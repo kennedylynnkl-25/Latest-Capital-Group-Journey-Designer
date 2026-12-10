@@ -1,0 +1,640 @@
+From 323451c8b6401d9482c5f82cdd5b5f2fb4464561 Mon Sep 17 00:00:00 2001
+From: Ragnar Rahuoja <noreply@alphafmc.com>
+Date: Thu, 10 Dec 2026 00:34:10 -0500
+Subject: [PATCH] Open journeys on Set It Up, remove blank new steps and
+ stages, fix white strip at some zoom levels
+
+---
+ CHANGELOG.md                                  |   8 +
+ README.md                                     |   1 +
+ dist/index.html                               |  49 ++-
+ docs/guide.html                               |  18 +-
+ docs/language-check.md                        |  48 +--
+ ...-Set-It-Up-remove-blank-new-steps-an.patch | 286 ++++++++++++++++++
+ src/core.js                                   |  32 +-
+ src/designer.js                               |  17 ++
+ 8 files changed, 413 insertions(+), 46 deletions(-)
+ create mode 100644 patches/0009-Open-journeys-on-Set-It-Up-remove-blank-new-steps-an.patch
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e49f643..c5ceb23 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -109,3 +109,11 @@ Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the s
+ - Tested in a desktop browser and in a hosted preview (backup, restore, picture), and with three laptops against a local stand-in for the database (edits, deletes, undo, start again, open questions, the cross-journey answer, a laptop joining later, and a laptop that only opened a journey). Not yet tested against the live Supabase project.
+ - Files: `src/extras.js` (new: backup, restore, picture), `src/sync.js`, `src/undo.js`, `src/core.js`, `src/designer.js`, `src/pages1.js`, `src/pages3.js`, `src/readout.js`, `build.py` (bundles `extras.js`, and adds the icon, which is built into the page, so there is no icon file), `docs/`, `README.md`.
+ - To undo: `git apply -R --exclude='dist/*' patches/0008-*.patch`, then `python3 build.py`.
++
++### 9. Opens on Set It Up, no blank steps, no white strip
++- **A journey always opens on Set It Up.** Opening a journey from Home, the header or another page shows Set It Up, even if The Journey was open last time. Selecting a box in See the flow still opens The Journey at that box.
++- **Blank new steps and stages are removed.** Add a step, + between steps and Add a stage give a blank to fill in. If you move to another step or page without changing anything, the blank is removed. A step counts as changed once anything on it is changed, including who decides. Blanks left from earlier sessions are removed when the app opens. Proposed steps are never removed this way.
++- **Fix: a white strip at some zoom levels.** On windows at least as wide as the page's design width, the page now takes its width from the window through CSS instead of a width set by script, and it refits whenever the window's width changes (zoom, resizing an installed app window, a scroll bar appearing). Narrower windows still scale down as before.
++- Tested in a desktop browser: opening a journey from Home, the header and See the flow; blank steps from Add a step, + and set-up Add a step; a new step with a change kept; blank stages; a saved blank step removed on load; resizing at many widths. The undo, drag, readout, backup, picture and three-laptop sync tests were run again.
++- Files: `src/core.js` (render, fit), `src/designer.js` (blank steps and stages), `docs/`, `README.md`.
++- To undo: `git apply -R --exclude='dist/*' patches/0009-*.patch`, then `python3 build.py`. Undo patch 9 before patch 8.
+diff --git a/README.md b/README.md
+index 0e48198..abac66a 100644
+--- a/README.md
++++ b/README.md
+@@ -14,6 +14,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ - **Undo and Cancel (patch 6):** Undo/Redo in the header (Ctrl+Z / ⌘Z); Cancel beside Save on every step; × to delete steps and stages on the flow; confirmations drawn by the app; links and dragging work in hosted previews.
+ - **Shared sessions:** every answer is shared, including journey designs (patch 8). A journey is sent only once someone edits it; if two laptops change the same journey, the later change wins.
+ - **Backup and picture (patch 8):** What we decided has Back up (file) and Restore from backup; Outputs and See the flow have Picture of the flow (PNG).
++- **Opening a journey (patch 9):** a journey always opens on Set It Up; a blank new step or stage that is left unchanged is removed; no white strip at any zoom.
+ - `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
+ - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
+ 
+diff --git a/dist/index.html b/dist/index.html
+index 719dfe5..442df39 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -2561,7 +2561,11 @@ function render(keepScroll){
+   // Widescreen: pg.w is the page's minimum design width. Wider windows get a page as wide as the window, so header
+   // bars and backgrounds run edge to edge; page content stops at 1920px and centres (styles.css). Narrower windows
+   // scale the page down, as before.
+-  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
++  // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
++  // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
++  const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
++  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') onlySec('setup');
++  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+   if (pg.after) pg.after(R.p);
+@@ -2575,14 +2579,24 @@ function fit(){
+   // clientWidth leaves out the scrollbar, so the page never runs wider than the window.
+   const vw = document.documentElement.clientWidth || window.innerWidth;
+   const base = +sc.dataset.w || parseFloat(sc.style.width); const max = +sc.dataset.max || base;
+-  const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
+-  const s = Math.min(1, vw / w);
+-  sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
+-  // At full size the page flows normally, so the window scrolls to its real end. Only a scaled-down page
+-  // needs its height set by hand, and the observer below keeps that height right as content grows.
+-  if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
+-  else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
+-  if (window.ResizeObserver) { fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; } }
++  fit.vw = vw;
++  if (vw >= base && max === Infinity) {
++    // Wide enough: the page takes the window's width from the layout itself, with no width set by script, so
++    // nothing can go stale when the window is resized or zoomed (some app windows zoom without a resize event).
++    sc.style.width = ''; sc.style.marginLeft = ''; sc.style.transform = ''; app.style.height = '';
++  } else {
++    const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
++    const s = Math.min(1, vw / w);
++    sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
++    // A scaled-down page needs its height set by hand; the observer below keeps it right as content grows.
++    if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
++    else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
++  }
++  if (window.ResizeObserver) {
++    fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; }
++    // the window's own width, watched directly: catches zoom and panel changes that send no resize event
++    if (!fit.wo) { fit.wo = new ResizeObserver(() => { if ((document.documentElement.clientWidth || window.innerWidth) !== fit.vw) requestAnimationFrame(fit); }); fit.wo.observe(document.documentElement); }
++  }
+   fitModal();
+ }
+ function fitHeight(){
+@@ -4258,8 +4272,21 @@ function jx(jid){
+   S.jx = S.jx || {};
+   if (!S.jx[jid] || S.jx[jid].v !== 1) S.jx[jid] = {v:1, steps: proposedSteps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages();
++  tidyBlank(x);
+   return x;
+ }
++/* A step or stage someone added and left blank (no name, nothing filled in, still marked Changed) is not kept: it goes as
++   soon as another box is open, and any left from before goes when the app loads. Nothing is added by the app itself. */
++const stepSig = s => JSON.stringify(['t', 'ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz', 'status'].map(f => s[f] === undefined ? null : s[f]));
++// blank = nothing at all changed since it was added (steps from before this rule: no name, nothing filled in, no teams picked)
++const blankStep = s => !!s.added && (s.pristine ? s.pristine === stepSig(s)
++  : !String(s.t || '').trim() && !s.work && !s.person && !s.sin && !s.out && !s.br && !s.dz && !(s.does || []).length && !(s.say || []).length && (s.status || 'changed') === 'changed');
++const blankStage = (x, g) => g.added && !g.edited && (g.t || '') === 'New stage' && !x.steps.some(s => s.st === g.id);
++function tidyBlank(x, all){
++  const open = all ? [] : [x.sel, x.sstep];
++  for (let i = x.steps.length - 1; i >= 0; i--) { const s = x.steps[i]; if (blankStep(s) && !open.includes(s.key)) x.steps.splice(i, 1); }
++  for (let i = x.stages.length - 1; i >= 0; i--) { const g = x.stages[i]; if (x.stages.length > 1 && blankStage(x, g) && !open.includes('stage:' + g.id)) x.stages.splice(i, 1); }
++}
+ const jxCur = () => jx(S.cur);
+ const ordered = x => [...x.steps.filter(s => s.ph === 'setup'), ...x.stages.flatMap(g => x.steps.filter(s => s.st === g.id))];
+ const jxStep = key => jxCur().steps.find(s => s.key === key);
+@@ -4773,6 +4800,7 @@ ACT.jxAdd = t => { const x = jxCur(); const n = +t.dataset.st; const g = stageOf
+   const same = x.steps.filter(y => y.st === n);
+   let at = t.dataset.at != null && t.dataset.at !== '' ? +t.dataset.at : same.length;
+   if (!n && t.dataset.after) { const a = same.findIndex(y => y.key === t.dataset.after); if (a >= 0) at = a + 1; }
++  if (!n) s.t = ''; s.pristine = stepSig(s);
+   x.steps.push(s); keepRefs(x, () => placeStep(x, s, n, at)); EDIT = {jid: S.cur, key: s.key, json: null, isNew: true};
+   if (n) x.sel = s.key; else { x.sstep = s.key; s.t = ''; } save(); refresh('board', 'setupboard', 'prog', 'editor');
+   if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confirm who decides. Drag it in the steps above to move it.'); return; }
+@@ -4992,6 +5020,9 @@ function stepsExport(jid){
+   return ordered(x).map(s => ({n: stepNum(x, s), ph: s.ph, st: s.ph === 'setup' ? 'Set it up' : (stageOf(x, s.st) || {}).t, t: s.t, ty: s.ty ? JTYPES[s.ty].n : '', roles: rolesLine(s), status: ST_LBL[s.status][0], raci: s.raci.map(rowShort).join(', ')}));
+ }
+ 
++/* leftovers from earlier sessions: blank added steps and stages go when the app loads */
++Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Array.isArray(x.stages)) tidyBlank(x, true); });
++
+ /* MAP Journey Designer · full session readout (Dec 9 update).
+    One collector, sessionData(), gathers everything the room captured. Two writers use it:
+    the Word readout (What we decided > Word document, and Day 2 readout > Download as Word)
+diff --git a/docs/guide.html b/docs/guide.html
+index 0dca8bc..6ece3ef 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -85,7 +85,7 @@ footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;co
+ </ol>
+ <h3>Change the set-up steps</h3>
+ <ul>
+-<li>Add a step adds one after the step that is open (or at the end).</li>
++<li>Add a step adds one after the step that is open (or at the end). If you leave it blank and move on, it is removed.</li>
+ <li>Drag a set-up step left or right along the bar, or use ← Earlier and Later → in the step.</li>
+ <li>Delete this step removes it. Undo brings it back.</li>
+ <li>Agree one brief together has Open the joint brief, the full brief page.</li>
+@@ -235,6 +235,15 @@ footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;co
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>9. Opens on Set It Up, No Blank Steps, No White Strip</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0009</p>
++<ul>
++<li><b>A journey always opens on Set It Up.</b> Opening a journey from Home, the header or another page shows Set It Up, even if The Journey was open last time. Selecting a box in See the flow still opens The Journey at that box.</li>
++<li><b>Blank new steps and stages are removed.</b> Add a step, + between steps and Add a stage give a blank to fill in. If you move to another step or page without changing anything, the blank is removed. Blanks left from earlier sessions are removed when the app opens.</li>
++<li><b>Fix: a white strip at some zoom levels.</b> On wide windows the page now takes its width from the window itself, so zooming in or out, or resizing an installed app window, no longer leaves a white strip on the right.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>8. Backup, a Picture of the Flow, and Shared Journeys</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0008</p>
+ <ul>
+@@ -308,7 +317,7 @@ footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;co
+ <p class="gd-meta">Dec 9, 2026, evening · Patch 0001 · From the internal walkthrough</p>
+ <ul>
+ <li>Pages grow with wide screens and scale down on small ones. On a 1440px laptop the journey page shows at 90%.</li>
+-<li>The journey page opens one section at a time: Set It Up, The Journey or Outputs.</li>
++<li>The journey page opens one section at a time: Set It Up, The Journey or Outputs. A journey always opens on Set It Up.</li>
+ <li>The tailoring box above the flow is one line, with Show details and Tailor it.</li>
+ <li>A floating See the flow button opens the current journey's whole flow from most pages.</li>
+ </ul>
+@@ -339,6 +348,7 @@ python3 -m http.server 5190 --directory dist</code></pre>
+ <table class="tbl" aria-label="Patches">
+ <thead><tr><th scope="col">Patch</th><th scope="col">What</th><th scope="col">Files</th></tr></thead>
+ <tbody>
++<tr><td class="gd-num">0009</td><td>Opens on Set It Up, blank new steps and stages removed, no white strip at any zoom</td><td><code>core.js</code>, <code>designer.js</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0008</td><td>Backup and restore, picture of the flow, journey designs in shared sessions, icon</td><td><code>extras.js</code> (new), <code>sync.js</code>, <code>undo.js</code>, <code>core.js</code>, <code>designer.js</code>, <code>pages1.js</code>, <code>pages3.js</code>, <code>readout.js</code>, <code>build.py</code> (bundles <code>extras.js</code> and adds the icon, which is built into the page, so there is no icon file), <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0007</td><td>This guide</td><td><code>docs/guide.html</code>, <code>README.md</code>, <code>CHANGELOG.md</code></td></tr>
+ <tr><td class="gd-num">0006</td><td>Undo and redo, Cancel, delete, confirmations, links and dragging in hosted previews</td><td><code>undo.js</code> (new), <code>core.js</code>, <code>designer.js</code>, <code>pages1.js</code>, <code>pages3.js</code>, <code>styles.css</code>, <code>build.py</code></td></tr>
+@@ -351,10 +361,10 @@ python3 -m http.server 5190 --directory dist</code></pre>
+ <p>Undo patches newest first: each builds on the ones before it, so to undo one, undo every later patch first.</p>
+ <div class="gd-code">
+ <div class="bar"><span class="t" id="cb-undo-name">Undo one patch</span><span class="gd-status" role="status" id="cb-undo-status"></span><button type="button" class="gd-copy" data-copy="cb-undo-code" data-status="cb-undo-status"><svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+-<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0008-*.patch
++<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0009-*.patch
+ python3 build.py</code></pre>
+ </div>
+-<p>Undoing all eight in order, newest first, gives back Kennedy's version as received. This was checked.</p>
++<p>Undoing all nine in order, newest first, gives back Kennedy's version as received. This was checked.</p>
+ </section>
+ 
+ <section class="gd-card"><h2>How It Was Tested</h2>
+diff --git a/docs/language-check.md b/docs/language-check.md
+index d0e26dd..56db11d 100644
+--- a/docs/language-check.md
++++ b/docs/language-check.md
+@@ -267,30 +267,30 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
+ 
+ ### designer.js
+ 
+-- `designer.js:75` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
+-- `designer.js:81` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
+-- `designer.js:140` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
+-- `designer.js:172` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
+-- `designer.js:218` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
+-- `designer.js:241` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
+-- `designer.js:245` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
+-- `designer.js:278` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
+-- `designer.js:332` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
+-- `designer.js:358` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
+-- `designer.js:368` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
+-- `designer.js:392` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
+-- `designer.js:517` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
+-- `designer.js:518` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
+-- `designer.js:519` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
+-- `designer.js:575` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
+-- `designer.js:661` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
+-- `designer.js:666` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
+-- `designer.js:680` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
+-- `designer.js:683` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
+-- `designer.js:691` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
+-- `designer.js:692` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
+-- `designer.js:700` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
+-- `designer.js:750` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
++- `designer.js:88` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
++- `designer.js:94` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
++- `designer.js:153` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
++- `designer.js:185` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
++- `designer.js:231` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
++- `designer.js:254` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
++- `designer.js:258` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
++- `designer.js:291` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
++- `designer.js:345` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
++- `designer.js:371` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
++- `designer.js:381` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
++- `designer.js:405` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
++- `designer.js:530` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
++- `designer.js:531` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
++- `designer.js:532` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
++- `designer.js:589` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
++- `designer.js:675` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
++- `designer.js:680` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
++- `designer.js:694` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
++- `designer.js:697` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
++- `designer.js:705` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
++- `designer.js:706` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
++- `designer.js:714` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
++- `designer.js:764` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
+ 
+ ### readout.js
+ 
+diff --git a/patches/0009-Open-journeys-on-Set-It-Up-remove-blank-new-steps-an.patch b/patches/0009-Open-journeys-on-Set-It-Up-remove-blank-new-steps-an.patch
+new file mode 100644
+index 0000000..fd34a62
+--- /dev/null
++++ b/patches/0009-Open-journeys-on-Set-It-Up-remove-blank-new-steps-an.patch
+@@ -0,0 +1,286 @@
++From 11f1233ad4ec628ea792f7678336679f283cef36 Mon Sep 17 00:00:00 2001
++From: Ragnar Rahuoja <noreply@alphafmc.com>
++Date: Thu, 10 Dec 2026 00:34:10 -0500
++Subject: [PATCH] Open journeys on Set It Up, remove blank new steps and
++ stages, fix white strip at some zoom levels
++
++---
++ CHANGELOG.md           |  8 +++++++
++ README.md              |  1 +
++ dist/index.html        | 49 ++++++++++++++++++++++++++++++++++--------
++ docs/language-check.md | 48 ++++++++++++++++++++---------------------
++ src/core.js            | 32 +++++++++++++++++++--------
++ src/designer.js        | 17 +++++++++++++++
++ 6 files changed, 113 insertions(+), 42 deletions(-)
++
++diff --git a/CHANGELOG.md b/CHANGELOG.md
++index e49f643..c5ceb23 100644
++--- a/CHANGELOG.md
+++++ b/CHANGELOG.md
++@@ -109,3 +109,11 @@ Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the s
++ - Tested in a desktop browser and in a hosted preview (backup, restore, picture), and with three laptops against a local stand-in for the database (edits, deletes, undo, start again, open questions, the cross-journey answer, a laptop joining later, and a laptop that only opened a journey). Not yet tested against the live Supabase project.
++ - Files: `src/extras.js` (new: backup, restore, picture), `src/sync.js`, `src/undo.js`, `src/core.js`, `src/designer.js`, `src/pages1.js`, `src/pages3.js`, `src/readout.js`, `build.py` (bundles `extras.js`, and adds the icon, which is built into the page, so there is no icon file), `docs/`, `README.md`.
++ - To undo: `git apply -R --exclude='dist/*' patches/0008-*.patch`, then `python3 build.py`.
+++
+++### 9. Opens on Set It Up, no blank steps, no white strip
+++- **A journey always opens on Set It Up.** Opening a journey from Home, the header or another page shows Set It Up, even if The Journey was open last time. Selecting a box in See the flow still opens The Journey at that box.
+++- **Blank new steps and stages are removed.** Add a step, + between steps and Add a stage give a blank to fill in. If you move to another step or page without changing anything, the blank is removed. A step counts as changed once anything on it is changed, including who decides. Blanks left from earlier sessions are removed when the app opens. Proposed steps are never removed this way.
+++- **Fix: a white strip at some zoom levels.** On windows at least as wide as the page's design width, the page now takes its width from the window through CSS instead of a width set by script, and it refits whenever the window's width changes (zoom, resizing an installed app window, a scroll bar appearing). Narrower windows still scale down as before.
+++- Tested in a desktop browser: opening a journey from Home, the header and See the flow; blank steps from Add a step, + and set-up Add a step; a new step with a change kept; blank stages; a saved blank step removed on load; resizing at many widths. The undo, drag, readout, backup, picture and three-laptop sync tests were run again.
+++- Files: `src/core.js` (render, fit), `src/designer.js` (blank steps and stages), `docs/`, `README.md`.
+++- To undo: `git apply -R --exclude='dist/*' patches/0009-*.patch`, then `python3 build.py`. Undo patch 9 before patch 8.
++diff --git a/README.md b/README.md
++index 0e48198..abac66a 100644
++--- a/README.md
+++++ b/README.md
++@@ -14,6 +14,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
++ - **Undo and Cancel (patch 6):** Undo/Redo in the header (Ctrl+Z / ⌘Z); Cancel beside Save on every step; × to delete steps and stages on the flow; confirmations drawn by the app; links and dragging work in hosted previews.
++ - **Shared sessions:** every answer is shared, including journey designs (patch 8). A journey is sent only once someone edits it; if two laptops change the same journey, the later change wins.
++ - **Backup and picture (patch 8):** What we decided has Back up (file) and Restore from backup; Outputs and See the flow have Picture of the flow (PNG).
+++- **Opening a journey (patch 9):** a journey always opens on Set It Up; a blank new step or stage that is left unchanged is removed; no white strip at any zoom.
++ - `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
++ - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
++ 
++diff --git a/dist/index.html b/dist/index.html
++index 719dfe5..442df39 100644
++--- a/dist/index.html
+++++ b/dist/index.html
++@@ -2561,7 +2561,11 @@ function render(keepScroll){
++   // Widescreen: pg.w is the page's minimum design width. Wider windows get a page as wide as the window, so header
++   // bars and backgrounds run edge to edge; page content stops at 1920px and centres (styles.css). Narrower windows
++   // scale the page down, as before.
++-  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
+++  // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
+++  // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
+++  const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
+++  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') onlySec('setup');
+++  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
++   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
++   hydrateImgs(app);
++   if (pg.after) pg.after(R.p);
++@@ -2575,14 +2579,24 @@ function fit(){
++   // clientWidth leaves out the scrollbar, so the page never runs wider than the window.
++   const vw = document.documentElement.clientWidth || window.innerWidth;
++   const base = +sc.dataset.w || parseFloat(sc.style.width); const max = +sc.dataset.max || base;
++-  const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
++-  const s = Math.min(1, vw / w);
++-  sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
++-  // At full size the page flows normally, so the window scrolls to its real end. Only a scaled-down page
++-  // needs its height set by hand, and the observer below keeps that height right as content grows.
++-  if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
++-  else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
++-  if (window.ResizeObserver) { fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; } }
+++  fit.vw = vw;
+++  if (vw >= base && max === Infinity) {
+++    // Wide enough: the page takes the window's width from the layout itself, with no width set by script, so
+++    // nothing can go stale when the window is resized or zoomed (some app windows zoom without a resize event).
+++    sc.style.width = ''; sc.style.marginLeft = ''; sc.style.transform = ''; app.style.height = '';
+++  } else {
+++    const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
+++    const s = Math.min(1, vw / w);
+++    sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
+++    // A scaled-down page needs its height set by hand; the observer below keeps it right as content grows.
+++    if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
+++    else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
+++  }
+++  if (window.ResizeObserver) {
+++    fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; }
+++    // the window's own width, watched directly: catches zoom and panel changes that send no resize event
+++    if (!fit.wo) { fit.wo = new ResizeObserver(() => { if ((document.documentElement.clientWidth || window.innerWidth) !== fit.vw) requestAnimationFrame(fit); }); fit.wo.observe(document.documentElement); }
+++  }
++   fitModal();
++ }
++ function fitHeight(){
++@@ -4258,8 +4272,21 @@ function jx(jid){
++   S.jx = S.jx || {};
++   if (!S.jx[jid] || S.jx[jid].v !== 1) S.jx[jid] = {v:1, steps: proposedSteps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
++   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages();
+++  tidyBlank(x);
++   return x;
++ }
+++/* A step or stage someone added and left blank (no name, nothing filled in, still marked Changed) is not kept: it goes as
+++   soon as another box is open, and any left from before goes when the app loads. Nothing is added by the app itself. */
+++const stepSig = s => JSON.stringify(['t', 'ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz', 'status'].map(f => s[f] === undefined ? null : s[f]));
+++// blank = nothing at all changed since it was added (steps from before this rule: no name, nothing filled in, no teams picked)
+++const blankStep = s => !!s.added && (s.pristine ? s.pristine === stepSig(s)
+++  : !String(s.t || '').trim() && !s.work && !s.person && !s.sin && !s.out && !s.br && !s.dz && !(s.does || []).length && !(s.say || []).length && (s.status || 'changed') === 'changed');
+++const blankStage = (x, g) => g.added && !g.edited && (g.t || '') === 'New stage' && !x.steps.some(s => s.st === g.id);
+++function tidyBlank(x, all){
+++  const open = all ? [] : [x.sel, x.sstep];
+++  for (let i = x.steps.length - 1; i >= 0; i--) { const s = x.steps[i]; if (blankStep(s) && !open.includes(s.key)) x.steps.splice(i, 1); }
+++  for (let i = x.stages.length - 1; i >= 0; i--) { const g = x.stages[i]; if (x.stages.length > 1 && blankStage(x, g) && !open.includes('stage:' + g.id)) x.stages.splice(i, 1); }
+++}
++ const jxCur = () => jx(S.cur);
++ const ordered = x => [...x.steps.filter(s => s.ph === 'setup'), ...x.stages.flatMap(g => x.steps.filter(s => s.st === g.id))];
++ const jxStep = key => jxCur().steps.find(s => s.key === key);
++@@ -4773,6 +4800,7 @@ ACT.jxAdd = t => { const x = jxCur(); const n = +t.dataset.st; const g = stageOf
++   const same = x.steps.filter(y => y.st === n);
++   let at = t.dataset.at != null && t.dataset.at !== '' ? +t.dataset.at : same.length;
++   if (!n && t.dataset.after) { const a = same.findIndex(y => y.key === t.dataset.after); if (a >= 0) at = a + 1; }
+++  if (!n) s.t = ''; s.pristine = stepSig(s);
++   x.steps.push(s); keepRefs(x, () => placeStep(x, s, n, at)); EDIT = {jid: S.cur, key: s.key, json: null, isNew: true};
++   if (n) x.sel = s.key; else { x.sstep = s.key; s.t = ''; } save(); refresh('board', 'setupboard', 'prog', 'editor');
++   if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confirm who decides. Drag it in the steps above to move it.'); return; }
++@@ -4992,6 +5020,9 @@ function stepsExport(jid){
++   return ordered(x).map(s => ({n: stepNum(x, s), ph: s.ph, st: s.ph === 'setup' ? 'Set it up' : (stageOf(x, s.st) || {}).t, t: s.t, ty: s.ty ? JTYPES[s.ty].n : '', roles: rolesLine(s), status: ST_LBL[s.status][0], raci: s.raci.map(rowShort).join(', ')}));
++ }
++ 
+++/* leftovers from earlier sessions: blank added steps and stages go when the app loads */
+++Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Array.isArray(x.stages)) tidyBlank(x, true); });
+++
++ /* MAP Journey Designer · full session readout (Dec 9 update).
++    One collector, sessionData(), gathers everything the room captured. Two writers use it:
++    the Word readout (What we decided > Word document, and Day 2 readout > Download as Word)
++diff --git a/docs/language-check.md b/docs/language-check.md
++index d0e26dd..56db11d 100644
++--- a/docs/language-check.md
+++++ b/docs/language-check.md
++@@ -267,30 +267,30 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
++ 
++ ### designer.js
++ 
++-- `designer.js:75` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
++-- `designer.js:81` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
++-- `designer.js:140` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
++-- `designer.js:172` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
++-- `designer.js:218` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
++-- `designer.js:241` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
++-- `designer.js:245` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
++-- `designer.js:278` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
++-- `designer.js:332` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
++-- `designer.js:358` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
++-- `designer.js:368` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
++-- `designer.js:392` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
++-- `designer.js:517` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
++-- `designer.js:518` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
++-- `designer.js:519` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
++-- `designer.js:575` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
++-- `designer.js:661` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
++-- `designer.js:666` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
++-- `designer.js:680` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
++-- `designer.js:683` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
++-- `designer.js:691` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
++-- `designer.js:692` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
++-- `designer.js:700` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
++-- `designer.js:750` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
+++- `designer.js:88` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
+++- `designer.js:94` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
+++- `designer.js:153` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
+++- `designer.js:185` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
+++- `designer.js:231` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
+++- `designer.js:254` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
+++- `designer.js:258` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
+++- `designer.js:291` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
+++- `designer.js:345` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
+++- `designer.js:371` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
+++- `designer.js:381` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
+++- `designer.js:405` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
+++- `designer.js:530` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
+++- `designer.js:531` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
+++- `designer.js:532` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
+++- `designer.js:589` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
+++- `designer.js:675` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
+++- `designer.js:680` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
+++- `designer.js:694` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
+++- `designer.js:697` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
+++- `designer.js:705` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
+++- `designer.js:706` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
+++- `designer.js:714` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
+++- `designer.js:764` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
++ 
++ ### readout.js
++ 
++diff --git a/src/core.js b/src/core.js
++index b2382cd..25331e1 100644
++--- a/src/core.js
+++++ b/src/core.js
++@@ -217,7 +217,11 @@ function render(keepScroll){
++   // Widescreen: pg.w is the page's minimum design width. Wider windows get a page as wide as the window, so header
++   // bars and backgrounds run edge to edge; page content stops at 1920px and centres (styles.css). Narrower windows
++   // scale the page down, as before.
++-  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
+++  // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
+++  // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
+++  const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
+++  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') onlySec('setup');
+++  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
++   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
++   hydrateImgs(app);
++   if (pg.after) pg.after(R.p);
++@@ -231,14 +235,24 @@ function fit(){
++   // clientWidth leaves out the scrollbar, so the page never runs wider than the window.
++   const vw = document.documentElement.clientWidth || window.innerWidth;
++   const base = +sc.dataset.w || parseFloat(sc.style.width); const max = +sc.dataset.max || base;
++-  const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
++-  const s = Math.min(1, vw / w);
++-  sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
++-  // At full size the page flows normally, so the window scrolls to its real end. Only a scaled-down page
++-  // needs its height set by hand, and the observer below keeps that height right as content grows.
++-  if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
++-  else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
++-  if (window.ResizeObserver) { fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; } }
+++  fit.vw = vw;
+++  if (vw >= base && max === Infinity) {
+++    // Wide enough: the page takes the window's width from the layout itself, with no width set by script, so
+++    // nothing can go stale when the window is resized or zoomed (some app windows zoom without a resize event).
+++    sc.style.width = ''; sc.style.marginLeft = ''; sc.style.transform = ''; app.style.height = '';
+++  } else {
+++    const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
+++    const s = Math.min(1, vw / w);
+++    sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
+++    // A scaled-down page needs its height set by hand; the observer below keeps it right as content grows.
+++    if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
+++    else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
+++  }
+++  if (window.ResizeObserver) {
+++    fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; }
+++    // the window's own width, watched directly: catches zoom and panel changes that send no resize event
+++    if (!fit.wo) { fit.wo = new ResizeObserver(() => { if ((document.documentElement.clientWidth || window.innerWidth) !== fit.vw) requestAnimationFrame(fit); }); fit.wo.observe(document.documentElement); }
+++  }
++   fitModal();
++ }
++ function fitHeight(){
++diff --git a/src/designer.js b/src/designer.js
++index eb4e613..480006d 100644
++--- a/src/designer.js
+++++ b/src/designer.js
++@@ -55,8 +55,21 @@ function jx(jid){
++   S.jx = S.jx || {};
++   if (!S.jx[jid] || S.jx[jid].v !== 1) S.jx[jid] = {v:1, steps: proposedSteps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
++   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages();
+++  tidyBlank(x);
++   return x;
++ }
+++/* A step or stage someone added and left blank (no name, nothing filled in, still marked Changed) is not kept: it goes as
+++   soon as another box is open, and any left from before goes when the app loads. Nothing is added by the app itself. */
+++const stepSig = s => JSON.stringify(['t', 'ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz', 'status'].map(f => s[f] === undefined ? null : s[f]));
+++// blank = nothing at all changed since it was added (steps from before this rule: no name, nothing filled in, no teams picked)
+++const blankStep = s => !!s.added && (s.pristine ? s.pristine === stepSig(s)
+++  : !String(s.t || '').trim() && !s.work && !s.person && !s.sin && !s.out && !s.br && !s.dz && !(s.does || []).length && !(s.say || []).length && (s.status || 'changed') === 'changed');
+++const blankStage = (x, g) => g.added && !g.edited && (g.t || '') === 'New stage' && !x.steps.some(s => s.st === g.id);
+++function tidyBlank(x, all){
+++  const open = all ? [] : [x.sel, x.sstep];
+++  for (let i = x.steps.length - 1; i >= 0; i--) { const s = x.steps[i]; if (blankStep(s) && !open.includes(s.key)) x.steps.splice(i, 1); }
+++  for (let i = x.stages.length - 1; i >= 0; i--) { const g = x.stages[i]; if (x.stages.length > 1 && blankStage(x, g) && !open.includes('stage:' + g.id)) x.stages.splice(i, 1); }
+++}
++ const jxCur = () => jx(S.cur);
++ const ordered = x => [...x.steps.filter(s => s.ph === 'setup'), ...x.stages.flatMap(g => x.steps.filter(s => s.st === g.id))];
++ const jxStep = key => jxCur().steps.find(s => s.key === key);
++@@ -570,6 +583,7 @@ ACT.jxAdd = t => { const x = jxCur(); const n = +t.dataset.st; const g = stageOf
++   const same = x.steps.filter(y => y.st === n);
++   let at = t.dataset.at != null && t.dataset.at !== '' ? +t.dataset.at : same.length;
++   if (!n && t.dataset.after) { const a = same.findIndex(y => y.key === t.dataset.after); if (a >= 0) at = a + 1; }
+++  if (!n) s.t = ''; s.pristine = stepSig(s);
++   x.steps.push(s); keepRefs(x, () => placeStep(x, s, n, at)); EDIT = {jid: S.cur, key: s.key, json: null, isNew: true};
++   if (n) x.sel = s.key; else { x.sstep = s.key; s.t = ''; } save(); refresh('board', 'setupboard', 'prog', 'editor');
++   if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confirm who decides. Drag it in the steps above to move it.'); return; }
++@@ -788,3 +802,6 @@ function stepsExport(jid){
++   const x = jx(jid);
++   return ordered(x).map(s => ({n: stepNum(x, s), ph: s.ph, st: s.ph === 'setup' ? 'Set it up' : (stageOf(x, s.st) || {}).t, t: s.t, ty: s.ty ? JTYPES[s.ty].n : '', roles: rolesLine(s), status: ST_LBL[s.status][0], raci: s.raci.map(rowShort).join(', ')}));
++ }
+++
+++/* leftovers from earlier sessions: blank added steps and stages go when the app loads */
+++Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Array.isArray(x.stages)) tidyBlank(x, true); });
++-- 
++2.43.0
++
+diff --git a/src/core.js b/src/core.js
+index b2382cd..25331e1 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -217,7 +217,11 @@ function render(keepScroll){
+   // Widescreen: pg.w is the page's minimum design width. Wider windows get a page as wide as the window, so header
+   // bars and backgrounds run edge to edge; page content stops at 1920px and centres (styles.css). Narrower windows
+   // scale the page down, as before.
+-  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
++  // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
++  // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
++  const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
++  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') onlySec('setup');
++  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+   if (pg.after) pg.after(R.p);
+@@ -231,14 +235,24 @@ function fit(){
+   // clientWidth leaves out the scrollbar, so the page never runs wider than the window.
+   const vw = document.documentElement.clientWidth || window.innerWidth;
+   const base = +sc.dataset.w || parseFloat(sc.style.width); const max = +sc.dataset.max || base;
+-  const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
+-  const s = Math.min(1, vw / w);
+-  sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
+-  // At full size the page flows normally, so the window scrolls to its real end. Only a scaled-down page
+-  // needs its height set by hand, and the observer below keeps that height right as content grows.
+-  if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
+-  else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
+-  if (window.ResizeObserver) { fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; } }
++  fit.vw = vw;
++  if (vw >= base && max === Infinity) {
++    // Wide enough: the page takes the window's width from the layout itself, with no width set by script, so
++    // nothing can go stale when the window is resized or zoomed (some app windows zoom without a resize event).
++    sc.style.width = ''; sc.style.marginLeft = ''; sc.style.transform = ''; app.style.height = '';
++  } else {
++    const w = Math.max(base, Math.min(vw, max)); sc.style.width = w + 'px';
++    const s = Math.min(1, vw / w);
++    sc.style.marginLeft = Math.max(0, (vw - w) / 2) + 'px';
++    // A scaled-down page needs its height set by hand; the observer below keeps it right as content grows.
++    if (s >= 1) { sc.style.transform = ''; app.style.height = ''; }
++    else { sc.style.transform = 'scale(' + s + ')'; app.style.height = Math.ceil(sc.offsetHeight * s) + 'px'; }
++  }
++  if (window.ResizeObserver) {
++    fit.ro = fit.ro || new ResizeObserver(() => requestAnimationFrame(fitHeight)); if (fit.obs !== sc) { fit.ro.disconnect(); fit.ro.observe(sc); fit.obs = sc; }
++    // the window's own width, watched directly: catches zoom and panel changes that send no resize event
++    if (!fit.wo) { fit.wo = new ResizeObserver(() => { if ((document.documentElement.clientWidth || window.innerWidth) !== fit.vw) requestAnimationFrame(fit); }); fit.wo.observe(document.documentElement); }
++  }
+   fitModal();
+ }
+ function fitHeight(){
+diff --git a/src/designer.js b/src/designer.js
+index eb4e613..480006d 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -55,8 +55,21 @@ function jx(jid){
+   S.jx = S.jx || {};
+   if (!S.jx[jid] || S.jx[jid].v !== 1) S.jx[jid] = {v:1, steps: proposedSteps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages();
++  tidyBlank(x);
+   return x;
+ }
++/* A step or stage someone added and left blank (no name, nothing filled in, still marked Changed) is not kept: it goes as
++   soon as another box is open, and any left from before goes when the app loads. Nothing is added by the app itself. */
++const stepSig = s => JSON.stringify(['t', 'ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz', 'status'].map(f => s[f] === undefined ? null : s[f]));
++// blank = nothing at all changed since it was added (steps from before this rule: no name, nothing filled in, no teams picked)
++const blankStep = s => !!s.added && (s.pristine ? s.pristine === stepSig(s)
++  : !String(s.t || '').trim() && !s.work && !s.person && !s.sin && !s.out && !s.br && !s.dz && !(s.does || []).length && !(s.say || []).length && (s.status || 'changed') === 'changed');
++const blankStage = (x, g) => g.added && !g.edited && (g.t || '') === 'New stage' && !x.steps.some(s => s.st === g.id);
++function tidyBlank(x, all){
++  const open = all ? [] : [x.sel, x.sstep];
++  for (let i = x.steps.length - 1; i >= 0; i--) { const s = x.steps[i]; if (blankStep(s) && !open.includes(s.key)) x.steps.splice(i, 1); }
++  for (let i = x.stages.length - 1; i >= 0; i--) { const g = x.stages[i]; if (x.stages.length > 1 && blankStage(x, g) && !open.includes('stage:' + g.id)) x.stages.splice(i, 1); }
++}
+ const jxCur = () => jx(S.cur);
+ const ordered = x => [...x.steps.filter(s => s.ph === 'setup'), ...x.stages.flatMap(g => x.steps.filter(s => s.st === g.id))];
+ const jxStep = key => jxCur().steps.find(s => s.key === key);
+@@ -570,6 +583,7 @@ ACT.jxAdd = t => { const x = jxCur(); const n = +t.dataset.st; const g = stageOf
+   const same = x.steps.filter(y => y.st === n);
+   let at = t.dataset.at != null && t.dataset.at !== '' ? +t.dataset.at : same.length;
+   if (!n && t.dataset.after) { const a = same.findIndex(y => y.key === t.dataset.after); if (a >= 0) at = a + 1; }
++  if (!n) s.t = ''; s.pristine = stepSig(s);
+   x.steps.push(s); keepRefs(x, () => placeStep(x, s, n, at)); EDIT = {jid: S.cur, key: s.key, json: null, isNew: true};
+   if (n) x.sel = s.key; else { x.sstep = s.key; s.t = ''; } save(); refresh('board', 'setupboard', 'prog', 'editor');
+   if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confirm who decides. Drag it in the steps above to move it.'); return; }
+@@ -788,3 +802,6 @@ function stepsExport(jid){
+   const x = jx(jid);
+   return ordered(x).map(s => ({n: stepNum(x, s), ph: s.ph, st: s.ph === 'setup' ? 'Set it up' : (stageOf(x, s.st) || {}).t, t: s.t, ty: s.ty ? JTYPES[s.ty].n : '', roles: rolesLine(s), status: ST_LBL[s.status][0], raci: s.raci.map(rowShort).join(', ')}));
+ }
++
++/* leftovers from earlier sessions: blank added steps and stages go when the app loads */
++Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Array.isArray(x.stages)) tidyBlank(x, true); });
+-- 
+2.43.0
+

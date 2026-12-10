@@ -1,0 +1,579 @@
+From d2043742c9b27db75ebd825d42d108de7edb2fad Mon Sep 17 00:00:00 2001
+From: Ragnar Rahuoja <noreply@alphafmc.com>
+Date: Wed, 9 Dec 2026 23:50:10 -0500
+Subject: [PATCH 6/7] Undo and redo, Cancel beside Save, delete steps and
+ stages, app confirmations, links and dragging that work in hosted previews
+
+---
+ CHANGELOG.md    |  19 ++++++++
+ README.md       |   1 +
+ build.py        |   2 +-
+ src/core.js     |  15 ++++--
+ src/designer.js | 126 ++++++++++++++++++++++++++++++++++++------------
+ src/pages1.js   |   2 +-
+ src/pages3.js   |   4 +-
+ src/styles.css  |  36 +++++++++++++-
+ src/undo.js     |  93 +++++++++++++++++++++++++++++++++++
+ 9 files changed, 256 insertions(+), 42 deletions(-)
+ create mode 100644 src/undo.js
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 37097c2..dcb34e4 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -67,3 +67,22 @@ Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the s
+ - **Markdown export on the journey page.** Outputs now has "Markdown for agents" next to Word (in the section bar and at the bottom). It downloads this journey's section of the full readout. The whole-session Markdown export is still on What we decided.
+ - Files: `src/pages1.js` (home), `src/core.js` (fit, page width), `src/designer.js` (steps, drag, Libraries, Outputs buttons), `src/readout.js` (per-journey Markdown), `src/pages2.js` (scorecard class), `src/styles.css`. Removed: the home page's link-rewriting hook in `src/designer.js` (the new home links directly).
+ - To undo: `git apply -R --exclude='dist/*' patches/0005-*.patch`, then `python3 build.py`. Undo patch 5 before undoing patch 1, 2 or 3.
++
++### 6. Undo and redo, Cancel, delete steps and stages, links and dragging in hosted previews
++- **Undo and Redo.** Undo and Redo buttons sit at the left of the header on every page. Ctrl+Z / ⌘Z undoes and Ctrl+Shift+Z / ⌘⇧Z (or Ctrl+Y) redoes, except while typing in a field, where the field keeps its own undo. The app keeps the last 50 changes. Only content counts as a change: opening a section, tab or box is not one. Typing in one field within a second counts as one change. Deleting, moving and similar actions show a message with an Undo button.
++- **Cancel next to Save.**
++  - In Set It Up, each step (including Who it is for and Tailor the journey) has Cancel beside Save this step.
++  - In the flow editor, Cancel sits beside Confirm roles / Send to the leadership forum.
++  - Cancel undoes the changes made to that step since it was opened or last saved, and is greyed out when there is nothing to cancel.
++  - On a step just added, it reads "Cancel new step" and removes the step.
++- **Delete steps and stages.**
++  - Hovering a step box on the flow shows × to delete it. The editor's Delete step still works.
++  - Every set-up step can now be deleted, not only added ones.
++  - Hovering a stage heading shows × to delete the stage. If the stage has steps, a box asks whether to delete them with it or keep them (they move to the stage before).
++  - Deletes are immediate and can be undone.
++- **Fix: Delete did nothing in some viewers.** The app asked "Are you sure?" with the browser's own confirm box, which hosted previews and some embedded browsers block, so the answer counted as No. Every confirmation is now a box drawn by the app: deleting a stage with steps, Start this journey again, deleting your own journey, clearing the log, clearing all answers, and filling a step from a known step.
++- **Fix: links did nothing in hosted previews.** Some viewers take over clicks on links written `#/page`, so Design this journey, Marketing Hub and the header links went nowhere there. Such links now go through the app (they still behave as links for keyboards and screen readers).
++- **Dragging** now uses pointer events instead of the browser's drag and drop, which hosted previews do not pass on. It also works on touch screens. A press that moves less than 6px is still a click. Escape cancels a drag.
++- Tested in a desktop browser and in a hosted preview: delete step and stage, Undo and Redo (buttons, message, keyboard), Cancel (flow editor, set-up step, tailoring, new step), insert, drag within and across stages, set-up drag, all links, the Marketing Hub, exports.
++- Files: `src/undo.js` (new: undo/redo, the confirmation box, app links), `build.py` (bundles it), `src/core.js` (save() records changes, toast with Undo, header buttons, icons), `src/designer.js` (Cancel, delete, stage delete, dragging), `src/pages1.js` and `src/pages3.js` (confirmations), `src/styles.css`.
++- To undo: `git apply -R --exclude='dist/*' patches/0006-*.patch`, then `python3 build.py`. Undo patch 6 before patch 5.
+diff --git a/README.md b/README.md
+index 2af56cf..f0ff727 100644
+--- a/README.md
++++ b/README.md
+@@ -10,6 +10,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ - **Decisions:** each stage on the flow has **◆ Add a decision**; the step editor has a decision block (question, if yes, if no).
+ - **Full readout:** What we decided > **Full readout (Word)**, Day 2 readout > **Download as Word**, and **Markdown for agents** now carry everything the room captured (`src/readout.js`).
+ - **UI review (patch 5):** the home page fills the window and has three tabs (The Journeys, Where This Goes, Activation Stages); every page runs full width; scrolling fixed; steps can be inserted anywhere and dragged to a new place or stage; Libraries pop-up redesigned; the journey page's Outputs has **Markdown for agents**.
++- **Undo and Cancel (patch 6):** Undo/Redo in the header (Ctrl+Z / ⌘Z); Cancel beside Save on every step; × to delete steps and stages on the flow; confirmations drawn by the app; links and dragging work in hosted previews.
+ - **Shared sessions:** journey designs (steps, decisions, what-ifs, tailoring, audiences) are not synced between laptops. Each table should download its own readout.
+ - `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
+ - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
+diff --git a/build.py b/build.py
+index 7e3b7b1..ec25099 100644
+--- a/build.py
++++ b/build.py
+@@ -14,7 +14,7 @@ else:
+     cfg = src / 'config.js' if (src / 'config.js').exists() else src / 'config.example.js'
+     cfg_js = cfg.read_text()
+     print('shared database:', 'from ' + cfg.name)
+-js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'model.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'designer.js', 'readout.js', 'sync.js']]
++js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'model.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'designer.js', 'readout.js', 'undo.js', 'sync.js']]
+ html = f'''<!DOCTYPE html>
+ <html lang="en">
+ <head>
+diff --git a/src/core.js b/src/core.js
+index 3d6f832..0f17a88 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -5,7 +5,7 @@ const KEY = 'mapjd-app-v4';
+ let S;
+ try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops|Marketing Operations/g, "Marketing Ops").replace(/Compliance and Legal/g, "Compliance & Legal").replace(/([Aa])udience team/g, "$1udience pod")); } catch (e) { S = null; }
+ if (!S || S.v !== 4) S = seedState();
+-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
++const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); if (typeof undoTrack === 'function') undoTrack(); };
+ 
+ /* ---------- helpers ---------- */
+ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+@@ -14,13 +14,17 @@ const $$ = (sel, root) => [...(root || document).querySelectorAll(sel)];
+ const uid = () => Math.random().toString(36).slice(2, 9);
+ const now = () => new Date().toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+ const clone = o => JSON.parse(JSON.stringify(o));
+-function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
++/* toast(m, {undo:true}) adds an Undo button and stays up longer; {redo:true} adds Redo. */
++function toast(m, o){ const t = $('#toast'); const b = o && (o.undo ? ['undo', 'Undo'] : o.redo ? ['redo', 'Redo'] : null);
++  t.innerHTML = esc(m) + (b ? `<button data-act="${b[0]}">${b[1]}</button>` : ''); t.classList.toggle('act', !!b); t.classList.add('on');
++  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on', 'act'), b ? 6000 : 2200); }
+ 
+ const ICON = {
+   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+   building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+   calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+   plus:'<path d="M12 5v14M5 12h14"/>', arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>', back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
++  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-2"/>', redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h2"/>',
+   eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+   refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+   bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>', shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+@@ -198,7 +202,7 @@ function go(path){ if (('#/' + path) === location.hash) render(); else location.
+ const PAGES = {};      // name -> {w, render(p), after?(p)}
+ let regions = {};
+ function region(name, fn){ regions[name] = fn; return `<div data-region="${name}">${fn()}</div>`; }
+-function refresh(...names){ names.forEach(n => { const el = $(`[data-region="${n}"]`); if (el && regions[n]) el.innerHTML = regions[n](); }); fit(); }
++function refresh(...names){ names.forEach(n => { const el = $(`[data-region="${n}"]`); if (el && regions[n]) el.innerHTML = regions[n](); }); fit(); if (typeof undoSync === 'function') { undoSync(); undoButtons(); } }
+ 
+ function render(keepScroll){
+   closeMenus();
+@@ -217,7 +221,7 @@ function render(keepScroll){
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+   if (pg.after) pg.after(R.p);
+-  updateCount(); fit(); if (typeof updateFab === 'function') updateFab();
++  updateCount(); fit(); if (typeof updateFab === 'function') updateFab(); if (typeof undoButtons === 'function') { undoSync(); undoButtons(); }
+   window.scrollTo(0, keepScroll ? y : 0);
+ }
+ function rerender(){ render(true); }
+@@ -257,6 +261,7 @@ function header(active, opts){
+       <a href="#/decided" class="${active === 'decided' ? 'on' : ''}">What we decided</a>
+     </nav>
+     <div class="hright">
++      ${typeof undoBtns === 'function' ? undoBtns() : ''}
+       <button class="hbtn" data-modal="Terms">${ic('book')}Terms</button>
+       <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
+       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
+@@ -308,7 +313,7 @@ document.addEventListener('click', e => {
+   const t = e.target.closest('[data-act],[data-go],[data-modal],[data-see],a[href^="#"]');
+   if (!t) { closeMenus(); return; }
+   if (t.dataset.act) { e.preventDefault(); const f = ACT[t.dataset.act]; if (f) f(t, e); else console.warn('no action', t.dataset.act); return; }
+-  if (t.dataset.go) { e.preventDefault(); closeModal(); go(t.dataset.go); return; }
++  if (t.dataset.go) { e.preventDefault(); closeModal(); if (typeof closeDrawer === 'function') closeDrawer(); go(t.dataset.go); return; }
+   if (t.dataset.modal) { e.preventDefault(); openModal(t.dataset.modal, Object.assign({}, t.dataset)); return; }
+   if (t.dataset.see) { e.preventDefault(); openModal('See', {id: t.dataset.see}); return; }
+   if (t.tagName === 'A') {
+diff --git a/src/designer.js b/src/designer.js
+index e525f34..41b75a7 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -89,7 +89,8 @@ function nodeBox(x, s){
+   const on = x.sel === s.key;
+   const dec = s.dec === DECIDES_OPEN ? '<span class="fl-open">Open</span>' : esc(s.dec || 'No one yet');
+   const line = s.ph === 'setup' ? s.work : (s.person && s.person !== 'No visible step' ? s.person : s.work);
+-  return `<div class="node fl-node ${on ? 'on' : ''} ${s.added ? 'added' : ''}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" draggable="true" data-drag="run" title="Click to edit. Drag to move it.">
++  return `<div class="node fl-node ${on ? 'on' : ''} ${s.added ? 'added' : ''}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" data-drag="run" title="Click to edit. Drag to move it.">
++    <button class="fl-x" data-act="jxDelK" data-k="${esc(s.key)}" title="Delete this step" aria-label="Delete this step">×</button>
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${typeBadge(s.ty)}${s.status !== 'proposed' ? stBadge(s.status) : ''}</div>
+     <b>${esc(s.t || 'New step')}</b>${line ? `<div class="fl-p">${esc(line)}</div>` : ''}
+     <div class="fl-dec">Decides: ${dec}</div></div>`;
+@@ -108,6 +109,25 @@ function branchOf(s){
+ const brText = d => { const q = (d.q || '').trim(); if (!q && !d.yes && !d.no) return '';
+   return `${q ? q.replace(/\?*$/, '?') : 'Decision?'} Yes → ${(d.yes || '').trim() || 'next step'}. No → ${(d.no || '').trim() || 'next step'}.`; };
+ 
++/* ---------- Cancel: undo what was changed in the open step since it was opened (or last saved) ---------- */
++let EDIT = {};
++const editObj = key => key === 'aud' ? audState(S.cur) : key === 'tailor' ? tailor(S.cur) : jxCur().steps.find(y => y.key === key);
++function editBase(key){ if (EDIT.jid === S.cur && EDIT.key === key) return; const o = editObj(key); EDIT = {jid: S.cur, key, json: o ? JSON.stringify(o) : null}; }
++function editMark(){ if (EDIT.jid !== S.cur || !EDIT.key) return; const o = editObj(EDIT.key); EDIT.json = o ? JSON.stringify(o) : null; EDIT.isNew = false; }
++function editDirty(){ if (EDIT.jid !== S.cur || !EDIT.key) return false; if (EDIT.isNew) return true; const o = editObj(EDIT.key); return !!o && JSON.stringify(o) !== EDIT.json; }
++function updCancel(){ $$('[data-act="edCancel"]').forEach(b => { b.disabled = !editDirty(); }); }
++const cancelBtn = (lg) => `<button class="btn ghost ${lg ? 'lg' : ''}" data-act="edCancel" ${editDirty() ? '' : 'disabled'} title="Undo the changes made to this step since you opened or last saved it">${EDIT.isNew ? 'Cancel new step' : 'Cancel'}</button>`;
++ACT.edCancel = t => { const x = jxCur(); if (!EDIT.key || EDIT.jid !== S.cur) return; const k = EDIT.key;
++  if (EDIT.isNew) { const s = jxStep(k); EDIT = {}; if (s) { if (s.ph === 'setup') { const L = ssList(x); const i = L.findIndex(o => o.k === k); x.sstep = (L[i - 1] || L[0]).k; } else x.sel = null;
++      keepRefs(x, () => x.steps.splice(x.steps.indexOf(s), 1)); }
++    save(); rerender(); PAGES.journey.after(); toast('New step cancelled', {undo: true}); return; }
++  if (!editDirty()) return;
++  const was = JSON.parse(EDIT.json);
++  if (k === 'aud') x.aud = was; else if (k === 'tailor') x.sum = was;
++  else { const s = jxStep(k); if (!s) return; const st = s.st; Object.keys(s).forEach(f => delete s[f]); Object.assign(s, was, {st}); }
++  OTHER.forEach(o => { if (o.startsWith(k + '|') || o.startsWith('tl' + S.cur + '|')) OTHER.delete(o); });
++  jxRe(); toast('Changes to this step cancelled', {undo: true}); };
++
+ /* ---------- the editor panel ---------- */
+ function teamChips(field, s, list){
+   return `<div class="chips">${list.map(t => `<span class="chip sm round ${(s[field] || []).includes(t) ? 'on' : ''}" data-act="jxTog" data-f="${field}" data-v="${esc(t)}" title="${esc(TEAM_NOTE[t] || '')}">${esc(t)}</span>`).join('')}</div>`;
+@@ -116,6 +136,7 @@ const stepSel = (s, f, lab, opts, none) => selBox({v: s[f], opts, act:'jxPick',
+ function stepEditorPanel(x){
+   if (x.sel && x.sel.startsWith('stage:')) return stageEditorPanel(x, +x.sel.slice(6));
+   const s = x.steps.find(y => y.key === x.sel);
++  if (s) editBase(s.key);
+   if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="margin-top:6px">Click any box in the journey to change it with the drop-downs and confirm who decides, who does the work and who has a say. Click a stage heading to rename, move or delete it. Use <b>+ Add a step</b> or <b>+ Add a stage</b> to grow the journey.</div>
+     <div class="dz-key"><div class="lbl" style="margin-bottom:6px">How roles read</div>
+     <div><span class="wp dec">Decides</span> One team is accountable (RACI A). Or <span class="wp dz-open">Open</span> while the room settles it.</div>
+@@ -149,6 +170,7 @@ function stepEditorPanel(x){
+         <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+           ${s.dec === DECIDES_OPEN ? `<button class="btn chal ${s.status === 'forum' ? 'on' : ''}" data-act="jxForum">${s.status === 'forum' ? '✓ Sent to the forum' : 'Send to the leadership forum'}</button>`
+             : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disabled'}>${ic('check', 13)} ${s.status === 'confirmed' ? 'Roles confirmed' : 'Confirm roles'}</button>`}
++          ${cancelBtn()}
+         </div></div>
+       ${setup ? '' : decisionBlock(x, s)}
+       <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, RACI rows, AI, measure</button>
+@@ -319,12 +341,12 @@ function setupSection(j, x){
+   const saved = L.filter(i => i.st === 'agreed').length;
+   return `<div class="sx-sum"><span>${saved} of ${n} steps saved</span></div>
+     <div class="sx" role="tablist" style="grid-template-columns:repeat(${n},1fr) 120px"><div class="sx-line" style="left:calc(100%/${2 * n + 2});right:calc(120px + (100% - 120px)/${2 * n})">${L.slice(1).map((s, i) => `<i class="${L[i].st !== 'notyet' && s.st !== 'notyet' ? 'on' : ''}"></i>`).join('')}</div>
+-      ${L.map((s, i) => `<button class="sx-step ${s.k === x.sstep ? 'on' : ''} ${s.st !== 'notyet' ? 'done ' + s.st : ''}" role="tab" aria-selected="${s.k === x.sstep}" data-act="ssSel" data-k="${esc(s.k)}" ${s.s ? 'draggable="true" data-drag="setup" title="Drag to move this step"' : ''}>
++      ${L.map((s, i) => `<button class="sx-step ${s.k === x.sstep ? 'on' : ''} ${s.st !== 'notyet' ? 'done ' + s.st : ''}" role="tab" aria-selected="${s.k === x.sstep}" data-act="ssSel" data-k="${esc(s.k)}" ${s.s ? 'data-drag="setup" title="Drag to move this step"' : ''}>
+         <span class="sx-dot">${s.st === 'agreed' ? '✓' : i + 1}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${esc(s.d)}</span>${SS_LBL[s.st] ? `<span class="sx-st">${SS_LBL[s.st]}</span>` : ''}</button>`).join('')}
+       <button class="sx-step sx-addb" data-act="jxAdd" data-st="0" data-after="${cur.s ? esc(cur.k) : ''}" title="${cur.s ? 'Adds a step after ' + esc(cur.t) : 'Adds a step at the end'}"><span class="sx-dot">+</span><span class="sx-t">Add a step</span><span class="sx-d">${cur.s ? 'after this one' : 'at the end'}</span></button></div>
+     <div class="card ss-body">${ssBody(j, x, cur, ix + 1)}
+       <div class="row between ss-foot"><span>${ix ? `<button class="btn ghost" data-act="ssSel" data-k="${esc(L[ix - 1].k)}">← ${esc(L[ix - 1].t)}</button>` : ''}</span>
+-        <div class="row" style="gap:8px">${cur.s && cur.s.dec === DECIDES_OPEN ? `<button class="btn chal ${cur.s.status === 'forum' ? 'on' : ''}" data-act="ssSave">${cur.s.status === 'forum' ? '✓ Sent to the forum' : 'Send who decides to the forum'}</button>`
++        <div class="row" style="gap:8px">${cancelBtn(true)}${cur.s && cur.s.dec === DECIDES_OPEN ? `<button class="btn chal ${cur.s.status === 'forum' ? 'on' : ''}" data-act="ssSave">${cur.s.status === 'forum' ? '✓ Sent to the forum' : 'Send who decides to the forum'}</button>`
+           : `<button class="btn lg ${cur.st === 'agreed' ? 'agree on' : ''}" data-act="ssSave" ${cur.s && !cur.s.dec ? 'disabled' : ''}>${cur.st === 'agreed' ? '✓ Saved' : 'Save this step'}</button>`}
+           ${L[ix + 1] ? `<button class="btn ghost lg" data-act="ssSel" data-k="${esc(L[ix + 1].k)}">Next: ${esc(L[ix + 1].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>`;
+ }
+@@ -332,6 +354,7 @@ function ssHead(n, t, sub, right){
+   return `<div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:16px"><div><div class="lbl" style="color:#0A63B0">Step ${n}</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(t)}</div><div class="sub" style="margin-top:4px;font-size:14px">${sub}</div></div>${right || ''}</div>`;
+ }
+ function ssBody(j, x, cur, n){
++  editBase(cur.k);
+   if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journey. Pick the audiences it reaches, then the people within them.`) + audienceBody(j);
+   if (cur.k === 'tailor') return ssHead(n, 'Tailor the Journey', `Proposed answers come from the ${esc(JOURNEYS[j.from || j.id] ? JOURNEYS[j.from || j.id].name : 'blank')} pattern. Change any of them for what your team wants this journey to do.`) + tailorBody(j);
+   const s = cur.s; const sp = jspec(j.id); const def = SETUP4.find(g => g.id === s.id) || {};
+@@ -356,7 +379,7 @@ function ssBody(j, x, cur, n){
+       <div class="lbl" style="margin-top:12px">Has a say</div>${teamChips('say', s, ROLE_TEAMS.filter(t => t !== 'AI agents'))}
+       <div class="small muted" style="margin-top:10px">Marketing Enablement is never accountable for a journey. AI agents assist; a person approves.</div>
+       <div class="row" style="gap:6px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" data-act="jxMove" data-d="-1" ${n > 3 ? '' : 'disabled'}>← Earlier</button><button class="btn ghost sm" data-act="jxMove" data-d="1" ${x.steps.filter(y => y.ph === 'setup').indexOf(s) < x.steps.filter(y => y.ph === 'setup').length - 1 ? '' : 'disabled'}>Later →</button>
+-        ${s.added ? `<button class="btn ghost sm" data-act="jxDel">${ic('trash', 12)} Delete this step</button>` : ''}</div></div></div>`;
++        <button class="btn ghost sm" data-act="jxDel">${ic('trash', 12)} Delete this step</button></div></div></div>`;
+ }
+ const inSS = t => !!(t && t.closest && t.closest('.ss-body'));
+ ACT.ssSel = t => { jxCur().sstep = t.dataset.k; ssRe(); };
+@@ -367,7 +390,7 @@ ACT.ssSave = t => { const x = jxCur(); const L = ssList(x); const cur = L.find(i
+     if (x.done.tailor) record({screen:'Set it up', what: j.name + ' · tailored', choice: [o.type, o.example, 'Starts: ' + o.start, 'Sales: ' + o.sales, 'Follow-up: ' + o.follow, o.content.length ? 'Content: ' + o.content.join(', ') : ''].filter(Boolean).join(' · '), type:'Set-up step'}); }
+   else { const s = cur.s; if (s.dec === DECIDES_OPEN) ACT.jxForum(t); else ACT.jxConfirm(t);
+     const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep = next.k; ssRe(); } return; }
+-  const next = L[L.indexOf(cur) + 1]; if (x.done[cur.k] && next) x.sstep = next.k;
++  editMark(); const next = L[L.indexOf(cur) + 1]; if (x.done[cur.k] && next) x.sstep = next.k;
+   if (x.done[cur.k]) toast('Step saved to What we decided'); ssRe(); };
+ ACT.ssDone = () => { onlySec('flow'); S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after(); };
+ 
+@@ -401,7 +424,7 @@ function runBoard(j, x){
+     <div class="fl" style="grid-template-columns:repeat(${n},minmax(176px,1fr)) 96px">${x.stages.map((g, i) => {
+       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+-      return `<div class="fl-col"><button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button>
++      return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
+         <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>
+         <div class="fl-steps" data-st="${g.id}">${i ? '<span class="fl-carr">→</span>' : ''}${steps.length ? flGap(g.id, 0, true) : ''}${steps.map((s, k) => { const b = branchOf(s);
+           return `${k ? flGap(g.id, k) : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
+@@ -478,8 +501,10 @@ ACT.jxPick = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) retu
+   if (t.value === '__other') { OTHER.add(k); refresh('editor', 'setupboard'); const a = $(`${inSS(t) ? '.ss-body' : '.dz-ed'} textarea[data-f="${f}"]`); if (a) a.focus(); return; }
+   OTHER.delete(k); s[f] = t.value; markEdited(s);
+   const tpl = f === 't' && s.ph === 'run' && KNOWN.steps[t.value];
+-  if (tpl && (s.added || confirm('Fill in this step with the details of the known step "' + t.value + '"? Your roles for it are replaced.'))) { FILL.forEach(g => s[g] = tpl[g] === undefined ? undefined : clone(tpl[g])); toast('Filled in from the known step. Change anything that differs for your audience.'); }
+-  jxRe(); };
++  const fill = () => { FILL.forEach(g => s[g] = tpl[g] === undefined ? undefined : clone(tpl[g])); jxRe(); toast('Filled in from the known step. Change anything that differs for your audience.', {undo: true}); };
++  if (tpl && s.added) { fill(); return; }
++  jxRe();
++  if (tpl) ask('Fill in this step with the details of the known step "' + t.value + '"? Its roles are replaced. Keep mine changes only the name.', 'Fill it in', fill, {title: 'Use the known step?', no: 'Keep mine', safe: true}); };
+ ACT.jxCh = t => { const s = jxStep(tgtKey(t)); if (!s) return; const a = (s.ch || '').split(/,\s*/).filter(Boolean).map(capF); const v = t.dataset.v;
+   s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); };
+ ACT.jxStage = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return; const n = +t.value; x.steps.splice(x.steps.indexOf(s), 1); const last = x.steps.map(y => y.st).lastIndexOf(n);
+@@ -490,15 +515,22 @@ ACT.jxRow = t => { const s = jxStep(tgtKey(t)); if (!s) return; const v = t.data
+ const rolesLine = s => `${s.dec === DECIDES_OPEN ? 'Decides: Open' : (s.dec || 'No one') + ' decides'}${s.does.length ? ' · Does the work: ' + s.does.join(', ') : ''}${s.say.length ? ' · Has a say: ' + s.say.join(', ') : ''}`;
+ ACT.jxConfirm = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s || !s.dec) return;
+   if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
+-  s.status = 'confirmed'; record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Roles confirmed: ' + rolesLine(s), type:'Roles confirmed', step: s.key});
++  s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Roles confirmed: ' + rolesLine(s), type:'Roles confirmed', step: s.key});
+   toast('Roles confirmed and saved to What we decided'); jxRe(); };
+ ACT.jxForum = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return;
+   if (s.status === 'forum') { s.status = 'changed'; jxRe(); return; }
+-  s.status = 'forum'; record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Open: who decides goes to the leadership forum' + (s.raci.length ? ' (RACI ' + s.raci.map(rowShort).join(', ') + ')' : ''), type:'To forum', step: s.key});
++  s.status = 'forum'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Open: who decides goes to the leadership forum' + (s.raci.length ? ' (RACI ' + s.raci.map(rowShort).join(', ') + ')' : ''), type:'To forum', step: s.key});
+   toast('Sent to the leadership forum'); jxRe(); };
+ ACT.jxReset = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); const p = proposedSteps(S.cur).find(y => y.key === s.key); if (!p) return;
+   if (!stageOf(x, p.st) && p.st) p.st = s.st; x.steps.splice(x.steps.indexOf(s), 1, p); save(); rerender(); toast('Back to the proposed step'); };
+-ACT.jxDel = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s || !confirm('Delete "' + (s.t || 'this step') + '"?')) return; keepRefs(x, () => x.steps.splice(x.steps.indexOf(s), 1)); if (inSS(t)) x.sstep = null; else x.sel = null; save(); rerender(); toast('Step deleted'); };
++function delStep(s, fromSS){ const x = jxCur(); const name = s.t || (s.ph === 'setup' ? 'New set-up step' : 'New step');
++  if (fromSS) { const L = ssList(x); const i = L.findIndex(o => o.k === s.key); x.sstep = (L[i + 1] && L[i + 1].k !== s.key ? L[i + 1] : L[i - 1] || L[0]).k; }
++  if (x.sel === s.key) x.sel = null;
++  keepRefs(x, () => x.steps.splice(x.steps.indexOf(s), 1));
++  if (typeof EDIT !== 'undefined' && EDIT.key === s.key) EDIT = {};
++  save(); rerender(); PAGES.journey.after(); toast('Deleted "' + name + '"', {undo: true}); }
++ACT.jxDel = t => { const s = jxStep(tgtKey(t)); if (s) delStep(s, inSS(t)); };
++ACT.jxDelK = t => { const s = jxStep(t.dataset.k); if (s) delStep(s, s.ph === 'setup'); };
+ /* Moving steps. Numbers come from the order, so they update on their own. Decision targets saved as
+    "2.3 Step name" are re-pointed to the step's new number after any move, insert or delete. */
+ function keepRefs(x, fn){
+@@ -538,38 +570,63 @@ ACT.jxAdd = t => { const x = jxCur(); const n = +t.dataset.st; const g = stageOf
+   const same = x.steps.filter(y => y.st === n);
+   let at = t.dataset.at != null && t.dataset.at !== '' ? +t.dataset.at : same.length;
+   if (!n && t.dataset.after) { const a = same.findIndex(y => y.key === t.dataset.after); if (a >= 0) at = a + 1; }
+-  x.steps.push(s); keepRefs(x, () => placeStep(x, s, n, at));
++  x.steps.push(s); keepRefs(x, () => placeStep(x, s, n, at)); EDIT = {jid: S.cur, key: s.key, json: null, isNew: true};
+   if (n) x.sel = s.key; else { x.sstep = s.key; s.t = ''; } save(); refresh('board', 'setupboard', 'prog', 'editor');
+   if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confirm who decides. Drag it in the steps above to move it.'); return; }
+   const sel = $('.dz-ed select[data-f="t"]'); if (sel) sel.focus(); toast('Step ' + stepNum(x, s) + ' added. Pick a known step to fill it in, or choose Other to write your own.'); };
+ 
+-/* Drag and drop: step boxes on the board (into any stage, any position) and set-up steps in the stepper. */
++/* Drag and drop: step boxes on the board (into any stage, any position) and set-up steps in the stepper.
++   Built on pointer events rather than the browser's drag and drop, which some viewers (hosted
++   previews) and touch screens do not pass on. A press that moves less than 6px is an ordinary click. */
+ let DRAG = null;
+ const dropMark = el => { $$('.drop-on').forEach(e => { if (e !== el) e.classList.remove('drop-on', 'drop-l', 'drop-r'); }); if (el) el.classList.add('drop-on'); };
+ function dragSlot(e){
+   if (!DRAG) return null;
++  const under = document.elementFromPoint(e.clientX, e.clientY); if (!under) return null;
+   if (DRAG.kind === 'run') {
+-    const col = e.target.closest && e.target.closest('.jleft .fl-col'); if (!col) return null;
++    const col = under.closest('.jleft .fl-col'); if (!col) return null;
+     const gaps = $$('.fl-gap', col); if (!gaps.length) return null;
+     let best = null, bd = Infinity; gaps.forEach(g => { const r = g.getBoundingClientRect(); const d = Math.abs(e.clientY - (r.top + r.height / 2)); if (d < bd) { bd = d; best = g; } });
+     return best && {el: best, st: +best.dataset.st, at: +best.dataset.at};
+   }
+-  const bar = e.target.closest && e.target.closest('.sx'); if (!bar) return null;
++  const bar = under.closest('.sx'); if (!bar) return null;
+   const btns = $$('.sx-step[data-drag="setup"]', bar); if (!btns.length) return null;
+   let at = btns.findIndex(b => { const r = b.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+   const el = at < 0 ? btns[btns.length - 1] : btns[at]; if (at < 0) at = btns.length;
+   return {el, st: 0, at, side: at === btns.length ? 'r' : 'l'};
+ }
+-document.addEventListener('dragstart', e => {
+-  const n = e.target.closest && e.target.closest('[data-drag]'); if (!n || n.closest('#modal')) return;
+-  DRAG = {k: n.dataset.k, kind: n.dataset.drag}; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', DRAG.k);
+-  n.classList.add('dragging'); document.body.classList.add('is-dragging', 'drag-' + DRAG.kind);
++document.addEventListener('pointerdown', e => {
++  if (e.button !== 0) return; const n = e.target.closest && e.target.closest('[data-drag]');
++  if (!n || n.closest('#modal') || e.target.closest('.fl-x,.fl-ins,input,select,textarea')) return;
++  DRAG = {k: n.dataset.k, kind: n.dataset.drag, el: n, x: e.clientX, y: e.clientY, on: false, id: e.pointerId};
++});
++document.addEventListener('pointermove', e => {
++  if (!DRAG) return;
++  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { dragEnd(); return; }   // the button was let go where we could not see it
++  if (!DRAG.on) { if (Math.hypot(e.clientX - DRAG.x, e.clientY - DRAG.y) < 6) return;
++    DRAG.on = true; try { document.documentElement.setPointerCapture(DRAG.id); } catch (err) {}   // keep getting the release, even outside the window
++    DRAG.el.classList.add('dragging'); document.body.classList.add('is-dragging', 'drag-' + DRAG.kind);
++    const r = DRAG.el.getBoundingClientRect(); const g = DRAG.el.cloneNode(true); g.id = 'dragghost'; g.removeAttribute('data-act');
++    g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:400;opacity:.9;box-shadow:0 12px 30px rgba(0,0,0,.25);transform:rotate(1.5deg)`;
++    DRAG.dx = DRAG.x - r.left; DRAG.dy = DRAG.y - r.top; document.body.appendChild(g); }
++  const g = $('#dragghost'); if (g) { g.style.left = (e.clientX - DRAG.dx) + 'px'; g.style.top = (e.clientY - DRAG.dy) + 'px'; }
++  const sl = dragSlot(e); dropMark(sl ? sl.el : null);
++  if (sl && sl.side) { sl.el.classList.toggle('drop-l', sl.side === 'l'); sl.el.classList.toggle('drop-r', sl.side === 'r'); }
++  e.preventDefault();
++});
++function dragEnd(){ try { if (DRAG) document.documentElement.releasePointerCapture(DRAG.id); } catch (err) {} $$('#dragghost').forEach(g => g.remove()); dropMark(null); $$('.dragging').forEach(x => x.classList.remove('dragging')); document.body.classList.remove('is-dragging', 'drag-run', 'drag-setup'); DRAG = null; }
++document.addEventListener('pointerup', e => {
++  if (!DRAG) return; if (!DRAG.on) { DRAG = null; return; }
++  const sl = dragSlot(e); const k = DRAG.k; dragEnd();
++  // the click that follows this release must not also open the step
++  const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, {capture: true, once: true}); setTimeout(() => window.removeEventListener('click', stop, true), 50);
++  const s = jxStep(k); if (!sl || !s) return; const x = jxCur();
++  UNDO.user = 'drop'; undoAct = 'drop'; clearTimeout(UNDO.ut); UNDO.ut = setTimeout(() => { UNDO.user = null; }, 0);
++  if (moveStep(s, sl.st, sl.at)) { if (s.ph === 'run') x.sel = s.key; jxRe(); toast(s.ph === 'run' ? 'Moved. It is now step ' + stepNum(x, s) + ', and the steps after it are renumbered.' : 'Moved. Steps renumbered.', {undo: true}); }
+ });
+-document.addEventListener('dragover', e => { const sl = dragSlot(e); if (!sl) { dropMark(null); return; } e.preventDefault(); e.dataTransfer.dropEffect = 'move'; dropMark(sl.el); if (sl.side) { sl.el.classList.toggle('drop-l', sl.side === 'l'); sl.el.classList.toggle('drop-r', sl.side === 'r'); } });
+-document.addEventListener('drop', e => { const sl = dragSlot(e); if (!sl) return; e.preventDefault();
+-  const s = jxStep(DRAG.k); if (!s) return; const x = jxCur();
+-  if (moveStep(s, sl.st, sl.at)) { if (s.ph === 'run') x.sel = s.key; jxRe(); toast(s.ph === 'run' ? 'Moved. It is now step ' + stepNum(x, s) + ', and the steps after it are renumbered.' : 'Moved. Steps renumbered.'); } });
+-document.addEventListener('dragend', () => { DRAG = null; dropMark(null); $$('.dragging').forEach(e => e.classList.remove('dragging')); document.body.classList.remove('is-dragging', 'drag-run', 'drag-setup'); });
++document.addEventListener('pointercancel', () => { if (DRAG) dragEnd(); });
++window.addEventListener('blur', () => { if (DRAG) dragEnd(); });
++document.addEventListener('keydown', e => { if (e.key === 'Escape' && DRAG) { dragEnd(); toast('Move cancelled'); } });
+ 
+ /* ---------- actions: stages ---------- */
+ const curStage = () => { const x = jxCur(); return x.sel && x.sel.startsWith('stage:') ? stageOf(x, +x.sel.slice(6)) : null; };
+@@ -584,18 +641,25 @@ ACT.stAdd = t => { const x = jxCur(); const id = Math.max(5, ...x.stages.map(g =
+   keepRefs(x, () => x.stages.splice(after < 0 ? x.stages.length : after + 1, 0, g)); x.sel = 'stage:' + id; OTHER.delete('stage' + id + '|t');
+   record({screen:'Journey', what: J(S.cur).name + ' · new stage', choice:'Stage added after ' + (x.stages[after] ? x.stages[after].t : 'the last stage'), type:'Stage added'});
+   save(); refresh('board', 'setupboard', 'editor'); toast('Stage added. Name it, then add steps to it.'); };
+-ACT.stDel = () => { const x = jxCur(); const g = curStage(); if (!g || x.stages.length < 2) return; const i = x.stages.indexOf(g); const to = x.stages[i ? i - 1 : 1];
+-  const n = x.steps.filter(s => s.st === g.id).length;
+-  if (!confirm(`Delete the stage "${g.t}"?` + (n ? ` Its ${n} step${n === 1 ? '' : 's'} move to "${to.t}".` : ''))) return;
+-  keepRefs(x, () => { x.steps.forEach(s => { if (s.st === g.id) { s.st = to.id; markEdited(s); } }); x.stages.splice(i, 1); }); x.sel = null;
+-  record({screen:'Journey', what: J(S.cur).name + ' · stage: ' + g.t, choice:'Stage deleted' + (n ? ', steps moved to ' + to.t : ''), type:'Stage deleted'}); save(); rerender(); };
++function delStage(g){ const x = jxCur(); if (!g || x.stages.length < 2) { toast('A journey needs at least one stage'); return; }
++  const i = x.stages.indexOf(g); const to = x.stages[i ? i - 1 : 1]; const n = x.steps.filter(s => s.st === g.id).length;
++  const go = keepSteps => { keepRefs(x, () => { if (keepSteps) x.steps.forEach(s => { if (s.st === g.id) { s.st = to.id; markEdited(s); } }); else x.steps = x.steps.filter(s => s.st !== g.id); x.stages.splice(i, 1); });
++    if (x.sel === 'stage:' + g.id || (x.sel && !jxStep(x.sel))) x.sel = null;
++    record({screen:'Journey', what: J(S.cur).name + ' · stage: ' + g.t, choice:'Stage deleted' + (n ? (keepSteps ? ', steps moved to ' + to.t : ', with its ' + n + ' step' + (n === 1 ? '' : 's')) : ''), type:'Stage deleted'});
++    save(); rerender(); PAGES.journey.after(); toast('Deleted the stage "' + g.t + '"', {undo: true}); };
++  if (!n) { go(false); return; }
++  ask(`"${g.t}" has ${n} step${n === 1 ? '' : 's'}. Delete them with the stage, or keep them and move them to "${to.t}"?`, `Delete stage and ${n} step${n === 1 ? '' : 's'}`, () => go(false),
++    {title: 'Delete this stage?', alt: ['Keep the steps', () => go(true)]});
++}
++ACT.stDel = () => delStage(curStage());
++ACT.stDelK = t => delStage(stageOf(jxCur(), +t.dataset.id));
+ 
+ /* ---------- actions: summary and saving ---------- */
+ ACT.jxSum = t => { const x = jxCur(); x.sum[t.dataset.f] = t.value; save(); };
+ ACT.jxWi = t => { const x = jxCur(); x.wi[t.dataset.i] = t.value; save(); };
+ ACT.jxOq = t => { jxCur().oq = t.value; save(); };
+-ACT.jxResetAll = () => { if (!confirm('Start this journey again from the proposed stages and steps? Your edits and confirmations for it are cleared. Saved decisions stay in What we decided.')) return;
+-  const keep = (S.jx[S.cur] || {}).sum; delete S.jx[S.cur]; if (keep && S.custom && S.custom[S.cur]) jx(S.cur).sum = keep; save(); rerender(); toast('Back to the proposed journey'); };
++ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in What we decided. You can undo this.', 'Start again', () => {
++  const keep = (S.jx[S.cur] || {}).sum; delete S.jx[S.cur]; if (keep && S.custom && S.custom[S.cur]) jx(S.cur).sum = keep; save(); rerender(); toast('Back to the proposed journey', {undo: true}); }, {title: 'Start this journey again?'});
+ function jxSaveNow(){
+   const j = J(S.cur); const x = jxCur(); x.saved = now(); jv(j.id).saved = x.saved;
+   const a = jxCounts(x, 'setup'), b = jxCounts(x, 'run'); const added = x.steps.filter(s => s.added).length; const ns = x.stages.filter(g => g.added).length;
+diff --git a/src/pages1.js b/src/pages1.js
+index 60f0b66..d6e0c55 100644
+--- a/src/pages1.js
++++ b/src/pages1.js
+@@ -86,7 +86,7 @@ PAGES.home = {
+   after(){ hydrateImgs($('#app')); }
+ };
+ ACT.homeTab = t => { S.homeTab = t.dataset.v; save(); rerender(); };
+-ACT.delCustom = t => { if (!confirm('Delete this journey and everything saved for it?')) return; delete S.custom[t.dataset.id]; if (S.cur === t.dataset.id) S.cur = 'u2k'; save(); rerender(); toast('Journey deleted'); };
++ACT.delCustom = t => { const id = t.dataset.id; const c = (S.custom || {})[id]; ask('Delete "' + (c ? c.name : 'this journey') + '" and everything saved for it? You can undo this.', 'Delete journey', () => { delete S.custom[id]; if (S.cur === id) S.cur = 'u2k'; save(); rerender(); toast('Journey deleted', {undo: true}); }, {title: 'Delete this journey?'}); };
+ 
+ /* =================== SET IT UP =================== */
+ const STEP_COLORS = {agreed:'#1D6B4F', changed:'#7A3FA0', challenged:'#C77B00', notyet:'#8A94A6'};
+diff --git a/src/pages3.js b/src/pages3.js
+index 761ceaf..6702a9b 100644
+--- a/src/pages3.js
++++ b/src/pages3.js
+@@ -133,8 +133,8 @@ const decText = () => S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choi
+ ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('Copied ' + S.dec.length + ' decisions'), () => download('decisions.txt', decText()));
+ const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+ ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
+-ACT.decClear = () => { if (!confirm('Clear the decisions log? RACI answers, briefs and overlaps stay.')) return; S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared'); };
+-ACT.resetBlank = () => { if (!confirm(SYNC.active() ? 'Clear every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '?' : 'Clear every answer, brief and decision saved in this browser?')) return; const a = S.aud; S = seedState(); S.aud = a; save(); rerender(); toast('All answers cleared'); };
++ACT.decClear = () => ask('RACI answers, briefs and overlaps stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?'});
++ACT.resetBlank = () => ask(SYNC.active() ? 'This clears every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '.' : 'This clears every answer, brief and decision saved in this browser. You can undo it while this page stays open.', 'Clear everything', () => { const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; save(); rerender(); toast('All answers cleared', {undo: true}); }, {title: 'Clear all answers?'});
+ ACT.expRaci = () => {
+   const out = [['Table', 'Row', 'Activity', ...TEAMS, 'AI agents', 'Across tables', ...AUDS.map(a => AL(a) + ' table'), 'Forum']];
+   ['r1', 'r2'].forEach(tk => RACI[tk].rows.forEach((r, i) => { const k = tk + '-' + (i + 1); const {L} = letters(k, null); const f = S.forum[k];
+diff --git a/src/styles.css b/src/styles.css
+index 18f492c..66786b6 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1074,13 +1074,13 @@ body:has(#modal.on) #flowfab,body:has(#drawer.on) #flowfab{display:none}
+ .fl-col:hover .fl-ins,.fl-ins:focus-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ .fl-ins:hover{background:#0A63B0;color:#fff}
+ .fmodal .fl-ins{display:none}
+-.fl-node[draggable="true"]{cursor:grab}
++.fl-node[data-drag]{cursor:grab;touch-action:none}
+ .fl-node.dragging,.sx-step.dragging{opacity:.35}
+ body.drag-run .fl-ins{display:none}
+ body.drag-run .fl-gap::after{content:'';position:absolute;left:-60px;right:-60px;top:50%;height:0;border-top:3px solid transparent;transform:translateY(-50%);border-radius:2px}
+ body.drag-run .fl-gap.drop-on::after{border-top-color:#0A63B0;box-shadow:0 0 0 3px rgba(10,99,176,.18)}
+ body.drag-run .fl-gap.drop-on{z-index:3}
+-.sx-step[draggable="true"]{cursor:grab}
++.sx-step[data-drag]{cursor:grab;touch-action:none}
+ .sx-step.drop-on.drop-l{box-shadow:-4px 0 0 #0A63B0}
+ .sx-step.drop-on.drop-r{box-shadow:4px 0 0 #0A63B0}
+ .sx-addb .sx-d{font-size:11px}
+@@ -1115,3 +1115,35 @@ body.drag-run .fl-gap.drop-on{z-index:3}
+ .lib-out dt{margin:0;font-size:14px;letter-spacing:0;text-transform:none;color:#0B2E59}
+ .lib-out dd{margin:0;font-size:14px;line-height:1.45;color:#374151}
+ .lib-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:26px;padding-top:16px;border-top:1px solid #E5E9EF;font-size:13px;color:#5B6472}
++
++/* ---- Dec 9 v2 (patch 6): undo / redo, Cancel, delete, in-app confirmations ---- */
++.ubg{display:inline-flex;gap:2px;margin-right:4px}
++.hbtn.ub:disabled{opacity:.4;cursor:default}
++.ubg .hbtn.ub:last-child{padding-left:8px;padding-right:8px}
++#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
++#toast button{all:unset;cursor:pointer;color:#7BD0E2;font-weight:700;padding:2px 4px;border-radius:4px}
++#toast button:hover{background:rgba(255,255,255,.12)}
++#toast button:focus-visible{outline:2px solid #7BD0E2}
++.btn.danger{background:#A3195B;border-color:#A3195B;color:#fff}.btn.danger:hover{background:#87134B}
++.btn:disabled{opacity:.45;cursor:default}
++#ask{position:fixed;inset:0;z-index:300;display:grid;place-items:center}
++.ask-bd{position:absolute;inset:0;background:rgba(6,25,55,.55)}
++.ask-box{position:relative;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:24px 26px 20px;width:min(520px,calc(100vw - 40px))}
++.ask-t{font-size:19px;font-weight:700;color:#0B2E59}
++.ask-box p{margin:8px 0 18px;font-size:15px;line-height:1.5;color:#374151}
++.ask-b{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
++/* delete buttons on the board, shown on hover */
++.fl-node{position:relative}
++.fl-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:1px solid #D9DEE5;background:#fff;color:#6B7280;font:600 15px/1 Inter,system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
++.fl-node:hover .fl-x,.fl-x:focus-visible{opacity:1}
++.fl-x:hover{background:#A3195B;border-color:#A3195B;color:#fff}
++.fl-shw{position:relative}
++.fl-sx{position:absolute;top:50%;left:6px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
++.fl-shw:hover .fl-sx,.fl-sx:focus-visible{opacity:1}
++.fl-sx:hover{background:#A3195B}
++.fl-shw .fl-sh{width:100%}
++.fmodal .fl-x,.fmodal .fl-sx{display:none}
++body.is-dragging .fl-x{display:none}
++
++a[data-go]{cursor:pointer}
++body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+diff --git a/src/undo.js b/src/undo.js
+new file mode 100644
+index 0000000..6d5d361
+--- /dev/null
++++ b/src/undo.js
+@@ -0,0 +1,93 @@
++/* MAP Journey Designer · undo, redo and in-app confirmations (Dec 9 v2, patch 6).
++   Undo: every save() made by a person's action (a click, a change, typing, a drop) keeps the state from before it,
++   up to 50 steps. Only content is tracked: which page, section, tab or box is open is left as it is, so undo never
++   just closes a panel. Typing in one field within a second counts as one change.
++   ask(): a confirmation box drawn by the app. The browser's own confirm() is blocked in some viewers (hosted
++   previews, some embedded browsers), which made Delete do nothing there. */
++'use strict';
++
++const UNDO = {past: [], future: [], last: null, user: null, t: 0, src: '', labels: [], flabels: []};
++const UI_TOP = new Set(['secs', 'homeTab', 'libTab', 'flSum', 'edMore', 'tlMore', 'hideWhy', 'jump', 'cur', 'aud']);
++function undoContent(){
++  const o = {}; Object.keys(S).forEach(k => { if (!UI_TOP.has(k)) o[k] = S[k]; });
++  return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' ? undefined : v);
++}
++const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
++  jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
++  jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change'};
++let undoAct = '';
++['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
++  UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
++  undoAct = type === 'drop' ? 'drop' : a ? (a.dataset.act || a.dataset.actChange || '') : '';
++  clearTimeout(UNDO.ut); UNDO.ut = setTimeout(() => { UNDO.user = null; }, 0);
++}, true));
++/* called by save() */
++function undoTrack(){
++  const c = undoContent();
++  if (UNDO.last === null || UNDO.restoring) { UNDO.last = c; return; }
++  if (c === UNDO.last) return;
++  const merge = UNDO.user === 'input' && UNDO.src === 'input' && Date.now() - UNDO.t < 1000;
++  if (UNDO.user && !merge) {
++    UNDO.past.push(UNDO.last); UNDO.labels.push(UNDO_LBL[undoAct] || (UNDO.user === 'input' ? 'typing' : 'last change'));
++    if (UNDO.past.length > 50) { UNDO.past.shift(); UNDO.labels.shift(); }
++    UNDO.future = []; UNDO.flabels = [];
++  }
++  if (UNDO.user) { UNDO.src = UNDO.user; UNDO.t = Date.now(); }
++  UNDO.last = c; undoButtons();
++  if (typeof updCancel === 'function') updCancel();
++}
++/* After a render: defaults the app fills in by itself (a journey's stages the first time it opens, and so on)
++   become part of the starting point, so they never show up as a change to undo. */
++function undoSync(){ if (UNDO.restoring || UNDO.last === null) return; const c = undoContent(); if (c !== UNDO.last) UNDO.last = c; }
++function undoRestore(c){
++  const keep = {}; UI_TOP.forEach(k => { if (k in S) keep[k] = S[k]; });
++  const open = {}; Object.entries(S.jx || {}).forEach(([j, x]) => { open[j] = {sel: x.sel, sstep: x.sstep}; });
++  Object.keys(S).forEach(k => { delete S[k]; }); Object.assign(S, JSON.parse(c), keep);
++  Object.entries(S.jx || {}).forEach(([j, x]) => { if (open[j]) { x.sel = open[j].sel; x.sstep = open[j].sstep; } });
++  UNDO.restoring = true; save(); UNDO.restoring = false; UNDO.last = c;
++  if (MODAL) rerenderModal(); rerender(); undoButtons();
++}
++ACT.undo = () => { if (!UNDO.past.length) { toast('Nothing to undo'); return; }
++  const c = UNDO.past.pop(); const l = UNDO.labels.pop(); UNDO.future.push(UNDO.last); UNDO.flabels.push(l); undoRestore(c); toast('Undone: ' + l, {redo: true}); };
++ACT.redo = () => { if (!UNDO.future.length) { toast('Nothing to redo'); return; }
++  const c = UNDO.future.pop(); const l = UNDO.flabels.pop(); UNDO.past.push(UNDO.last); UNDO.labels.push(l); undoRestore(c); toast('Redone: ' + l); };
++function undoButtons(){
++  $$('[data-act="undo"].ub').forEach(b => { b.disabled = !UNDO.past.length; b.title = UNDO.past.length ? 'Undo ' + UNDO.labels[UNDO.labels.length - 1] + ' (Ctrl+Z / ⌘Z)' : 'Nothing to undo'; });
++  $$('[data-act="redo"].ub').forEach(b => { b.disabled = !UNDO.future.length; b.title = UNDO.future.length ? 'Redo ' + UNDO.flabels[UNDO.flabels.length - 1] + ' (Ctrl+Shift+Z / ⌘⇧Z)' : 'Nothing to redo'; });
++}
++const undoBtns = () => `<span class="ubg"><button class="hbtn ub" data-act="undo" aria-label="Undo">${ic('undo')}Undo</button><button class="hbtn ub" data-act="redo" aria-label="Redo">${ic('redo')}</button></span>`;
++document.addEventListener('keydown', e => {
++  const k = e.key.toLowerCase(); if (!(e.metaKey || e.ctrlKey) || (k !== 'z' && k !== 'y')) return;
++  const el = document.activeElement; if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;   // the field's own undo
++  e.preventDefault(); UNDO.user = null;
++  if (k === 'y' || e.shiftKey) ACT.redo(); else ACT.undo();
++});
++UNDO.last = undoContent();
++
++/* ---------- confirmations drawn by the app ---------- */
++let ASK = null;
++function ask(msg, yes, fn, opts){
++  opts = opts || {}; closeAsk(); ASK = {fn, alt: opts.alt && opts.alt[1]};
++  const d = document.createElement('div'); d.id = 'ask'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
++  d.innerHTML = `<div class="ask-bd" data-act="askNo"></div><div class="ask-box"><div class="ask-t">${esc(opts.title || 'Are you sure?')}</div><p>${esc(msg)}</p>
++    <div class="ask-b"><button class="btn ghost" data-act="askNo">${esc(opts.no || 'Cancel')}</button>${opts.alt ? `<button class="btn ghost" data-act="askAlt">${esc(opts.alt[0])}</button>` : ''}<button class="btn ${opts.safe ? '' : 'danger'}" data-act="askYes">${esc(yes)}</button></div></div>`;
++  document.body.appendChild(d); setTimeout(() => { const b = $('#ask [data-act="askYes"]'); if (b) b.focus(); }, 0);
++}
++function closeAsk(){ const d = $('#ask'); if (d) d.remove(); ASK = null; }
++ACT.askNo = () => closeAsk();
++ACT.askAlt = () => { const f = ASK && ASK.alt; closeAsk(); if (f) f(); };
++ACT.askYes = () => { const f = ASK && ASK.fn; closeAsk(); if (f) f(); };
++document.addEventListener('keydown', e => { if (e.key === 'Escape' && ASK) { e.stopImmediatePropagation(); closeAsk(); } }, true);
++
++/* ---------- in-app links ---------- */
++/* Links between the app's pages are written href="#/page". Some viewers (hosted previews) take over a click
++   on such a link before the app sees it, so nothing happens. Each one is turned into an app link (data-go) as it
++   appears: no href, so the viewer leaves it alone; still a link for keyboards and screen readers. */
++function appLinks(root){
++  const list = root.matches && root.matches('a[href^="#/"]') ? [root] : [];
++  if (root.querySelectorAll) list.push(...root.querySelectorAll('a[href^="#/"]'));
++  list.forEach(a => { a.dataset.go = a.getAttribute('href').slice(2); a.removeAttribute('href'); a.setAttribute('role', 'link'); if (!a.hasAttribute('tabindex')) a.tabIndex = 0; });
++}
++new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) appLinks(n); }))).observe(document.documentElement, {childList: true, subtree: true});
++appLinks(document.documentElement);
++document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('a[data-go][role="link"]')) { e.preventDefault(); e.target.click(); } });
+-- 
+2.43.0
+

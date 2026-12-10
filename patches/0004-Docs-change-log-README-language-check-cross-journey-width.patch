@@ -1,0 +1,481 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+new file mode 100644
+index 0000000..6c029d1
+--- /dev/null
++++ b/CHANGELOG.md
+@@ -0,0 +1,49 @@
++# Change log
++
++Plain-language record of changes to the MAP Journey Designer, so each one can be reviewed or rolled back on its own.
++Each numbered entry is one patch file in `patches/` (made with `git format-patch` against Kennedy's version as received).
++To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
++Patches 2, 3 and 4 can each be undone on their own. Patch 1 (layout) can only be undone after patch 2 (decisions), because the decision code sits next to it.
++
++## Dec 9, 2026 (evening): actions from the internal walkthrough
++
++Source: internal Journey Designer walkthrough, Dec 9 (Brett, Kennedy, Esther, Chris, Ron, Ragnar).
++Content and wording are Kennedy's and are unchanged, apart from the few places noted below.
++
++### 0. Baseline
++Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the starting point).
++
++### 1. Widescreen and less scrolling
++- **Fills wide screens.** Pages used to sit in a fixed frame (1440px, or 1776px for the journey page), with empty space on wide monitors. Now each page's width is a minimum: wider windows get a wider page. Journey pages use the full width; text-heavy pages (home, brief, What we decided, readout) stop at 1920px so lines stay readable. Narrower windows still scale down as before.
++- **Better on laptops.** The journey page's minimum width is now 1600px (was 1776px), so on a 1440px laptop it shows at 90% instead of 81%. The step editor panel is 360px (was 400px) and stage columns can be a little narrower, so five stages fit without sideways scrolling. The cross-journey page's minimum is now 1440px (was 1680px; this one is in patch 4).
++- **One section open at a time.** On the journey page, opening Set It Up, The Journey or Outputs closes the other two (the hamburger pattern Ragnar showed). It starts on Set It Up; "Go to the journey" opens The Journey.
++- **Compact tailoring line.** The large "For / Type / Topic / Content / Sales / Follow-up" box above the flow is now one line ("Tailored: …") with Show details and Tailor it.
++- **See the flow from anywhere.** A floating "See the flow" button (bottom right) on the journey, brief, overlaps, cross-journey, compare, What we decided and Marketing Hub pages opens the current journey's whole flow in a window. Selecting any box opens that step in the journey for editing.
++- **Fix:** the window backdrop style also matched the badge row inside step boxes, so step boxes shown inside any window turned dark. The backdrop style now applies only to the backdrop.
++- Files: `src/core.js` (page width), `src/designer.js`, `src/styles.css`. Commit: "Widescreen layout, one-section-at-a-time journey page…".
++
++### 2. Decision forks in the flow
++- Teams could already add steps and stages on the flow. They can now add **decisions** too:
++  - Each stage column has **◆ Add a decision** under + Add a step. It adds a Yes/No fork after the last step in that stage that has no decision yet (or adds a new step if they all have one).
++  - The step editor shows **Decision after this step** without opening Step details: the question, where Yes goes and where No goes. Suggestions list the journey's own steps plus "Stay in nurture", "Exit the journey" and others; anything can be typed. "Start from a known decision" fills it from the three journeys. "Remove decision" takes it out.
++  - Selecting a diamond on the flow opens its step's decision.
++- Decisions are still stored in the same "Question? Yes → X. No → Y." text the app already used, so Word exports and known steps keep working.
++- Files: `src/designer.js`, `src/styles.css`. Commit: "Decision forks in the flow…".
++
++### 3. Full session readout and outputs check
++- **Checked every answer the app saves against the exports.** Before this change, the Word and Markdown exports left out: who each journey is for, its tailoring (topic, type, start, exits, content, channels, Sales connection, follow-up, rules, outcomes, measures), stage measures, decisions in the flow, what-if answers, the open question, overlap answers, the cross-journey answer, AI agent levels, open-question statuses, Marketing Hub picks and the Day 2 "starting view" notes. Some reached the decision log only as one-line entries.
++- **Now all of it is in the exports.** A new collector (`src/readout.js`) gathers everything, and three exports use it:
++  - What we decided > **Full readout (Word)**: summary, decisions for leadership, then each journey and audience pod (who it is for and tailoring, the joint brief, stages, every step with what happens, the decision after it, roles, AI assist, measure, RACI rows and status, what-ifs, open question, overlaps, Marketing Hub picks), then across the journeys, AI agents, open questions, the RACI as the room left it, the parking lot and the full decision log.
++  - Day 2 readout > **Download as Word**: the same full document, titled for Tuesday. It used to copy the on-screen cards, which came out poorly in Word.
++  - What we decided > **Markdown for agents**: the same content as Markdown.
++  - The two CSV exports (decisions, RACI) and the per-journey Word download are unchanged.
++- **Shared database note, printed at the top of the readout:** the shared session syncs RACI answers, overlaps, briefs, AI agent levels, custom journeys, the parking lot and the decision log. It does **not** sync edits to the three main journeys (steps, decisions, what-ifs, tailoring, audiences), the cross-journey answer or open-question statuses. A facilitator laptop's readout only holds the journey designs made on that laptop, so each table should download its own readout or journey Word file. Adding these to the sync needs care (one laptop's untouched copy must not overwrite another table's work) and is not done.
++- Label change: "Word document" is now "Full readout (Word)".
++- Files: `src/readout.js` (new), `build.py` (bundles it), `src/pages3.js` (label). Commit: "Full session readout…".
++
++### 4. Docs
++- This change log; README section on the Dec 9 changes; `docs/language-check.md` lists every place the words the Dec 7 notes asked to avoid ("owner", "confirm", "hand-off", "Marketing Ops") still appear. Kennedy's wording is left as it is.
++
++### Not changed
++- Journey content, breakout mapping (Advisor: Unknown to known; Institutional: Event follow-up; SRG: Sales follow-up), RACI data, briefs and all wording.
++- No backup/restore file and no canvas PNG (not in scope this round).
+diff --git a/README.md b/README.md
+index 2a0f4e8..3f31339 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,15 @@ Interactive workshop app for the Capital Group Marketing Activation Program. Tab
+ 
+ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrative Marketing Hub shown on the Run and tune tab. Deploy it on Netlify (below), or open `dist/index.html` in a browser.
+ 
++## Dec 9 update (see CHANGELOG.md)
++
++- **Widescreen:** pages fill wide monitors; the journey page shows one section at a time; a floating **See the flow** button opens the whole flow from most pages.
++- **Decisions:** each stage on the flow has **◆ Add a decision**; the step editor has a decision block (question, if yes, if no).
++- **Full readout:** What we decided > **Full readout (Word)**, Day 2 readout > **Download as Word**, and **Markdown for agents** now carry everything the room captured (`src/readout.js`).
++- **Shared sessions:** journey designs (steps, decisions, what-ifs, tailoring, audiences) are not synced between laptops. Each table should download its own readout.
++- `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
++- Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
++
+ ## Deploy on Netlify
+ 
+ 1. In Netlify, choose **Add new site > Import an existing project > GitHub**, and pick this repository.
+@@ -48,6 +57,7 @@ Without a database each laptop keeps its own answers in the browser. With a free
+ ```
+ src/
+   data.js        content: teams, journeys, RACI rows, overlaps, sample answers
++  readout.js     full session readout: Word and Markdown exports (Dec 9)
+   core.js        state, RACI logic, routing, header, modals, challenge drawer
+   pages1-3.js    screens
+   sync.js        shared database
+diff --git a/dist/index.html b/dist/index.html
+index 80be6f9..038c8ed 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -4624,7 +4624,7 @@ function acrossHTML(){
+         ${[...openSteps(), ...CROSS.opens.map(o => [o[0], o[1], false])].map(([jn, t, f]) => `<div class="dz-hr"><span class="wp dz-open">${esc(jn)}</span> ${esc(t)}${f ? ' <span class="badge st-challenged">To forum</span>' : ''}</div>`).join('')}</div></div></div>`;
+ }
+ PAGES.across = {
+-  w: 1680, title: 'Across all three journeys',
++  w: 1440, title: 'Across all three journeys',
+   render(){
+     return header('journey') + `<div class="wrap" style="padding-top:24px"><div class="eyebrow">ACROSS ALL THREE JOURNEYS</div><h1 class="title" style="margin:4px 0 6px">Where the Journeys Meet</h1>
+       <div class="sub" style="font-size:16px;margin-bottom:18px">The same person can qualify for more than one journey. Settle who leads, what the person sees, and which rule decides it.</div>${acrossHTML()}
+diff --git a/docs/language-check.md b/docs/language-check.md
+new file mode 100644
+index 0000000..960cd75
+--- /dev/null
++++ b/docs/language-check.md
+@@ -0,0 +1,366 @@
++# Language check: where the Dec 7 language-rule words appear
++
++Kennedy's wording is left as it is (decision on Dec 9). This list shows where the words the Dec 7 notes asked to avoid appear in the app's source, so they can be changed later if the team wants: "owner", "owned by", "confirm", "hand-off"/"handoff", and "Marketing Ops" (the notes preferred "MAP Ops").
++
++Counts include code comments and content that may not show on screen. Property names in code (for example `owner:` in data) are skipped.
++
++| Word | Occurrences | Mostly in |
++|---|---|---|
++| Marketing Ops | 107 | `data.js` (74), `model.js` (31), `core.js` (1) |
++| confirm (any form) | 98 | `data.js` (55), `designer.js` (20), `model.js` (10) |
++| owner / owned by / owns | 84 | `data.js` (38), `pages3.js` (15), `pages2.js` (7) |
++| hand-off/handoff | 22 | `pages2.js` (9), `data.js` (6), `model.js` (3) |
++
++Note: the new readout (`src/readout.js`) reuses two of Kennedy's existing labels, "Owner (proposed)" and "Owners are proposed, not CG-approved", so the exports match the screens.
++
++## Every occurrence
++
++### data.js
++
++- `data.js:5` [Marketing Ops] const TEAMS = ['Audience pod','Content teams','Marketing Ops','TMT / MarTech','Marketing leadership','Marketing Enablement','Sales
++- `data.js:37` [confirm (any form)] {t:'Confirm data readiness and consent', l:['A','I','I','R','I','R','I','R','C','
++- `data.js:47` [hand-off/handoff] {t:'Agree the Sales hand-off and SLA', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
++- `data.js:59` [hand-off/handoff] {t:'Follow up Sales hand-offs and return won and lost results', st:'Stage 4', l:['C','I','I','I','I
++- `data.js:108` [owner / owned by / owns] who:'Audience pod, with the content owner', ask:'What did they ask for, and how do we deliver it?', weight:'Tri
++- `data.js:110` [Marketing Ops] who:'Audience pod, content teams, Sales, Marketing Ops and Compliance', ask:'Who should get this, why, and what else are the
++- `data.js:112` [owner / owned by / owns] who:'Audience pod with the decision-engine owner, Marketing Ops, Compliance and I&A', ask:'What may the engine do, and
++- `data.js:112` [Marketing Ops] who:'Audience pod with the decision-engine owner, Marketing Ops, Compliance and I&A', ask:'What may the engine do, and when does a pe
++- `data.js:117` [confirm (any form)] /* Starting text for each journey's brief. [to confirm] marks what CG still needs to confirm. */
++- `data.js:117` [confirm (any form)] text for each journey's brief. [to confirm] marks what CG still needs to confirm. */
++- `data.js:123` [confirm (any form)] , wirehouse and broker-dealer advisors, and retirement plan advisors [to confirm].",
++- `data.js:125` [confirm (any form)] them to Sales follow-up. No response: no opens or visits for 60 days [to confirm].',
++- `data.js:128` [confirm (any form)] , wirehouse and broker-dealer advisors, and retirement plan advisors [to confirm].',
++- `data.js:130` [Marketing Ops] a week across all journeys (a global rule, held centrally, likely by Marketing Ops [to confirm]). Ranks below a live product launch. Held back: anyone o
++- `data.js:130` [confirm (any form)] all journeys (a global rule, held centrally, likely by Marketing Ops [to confirm]). Ranks below a live product launch. Held back: anyone opted out, an
++- `data.js:130` [confirm (any form)] e opted out, and anyone in Sales follow-up for 30 days after a touch [to confirm]. The audience pod is told when content is held.',
++- `data.js:132` [owner / owned by / owns] nt captured once, at the first sign-up, in the one consent record EDO owns.',
++- `data.js:133` [confirm (any form)] ures on every email. Circulation and record keeping stay as they are [to confirm with Compliance & Legal].',
++- `data.js:136` [confirm (any form)] from the events we already run, for retention as well as acquisition [to confirm].',
++- `data.js:137` [confirm (any form)] (push). Follow-up today depends on the event and the team running it [to confirm]. Past work: attendance and follow-up time are tracked, but not the s
++- `data.js:147` [Marketing Ops] a week across all journeys (a global rule, held centrally, likely by Marketing Ops [to confirm]). Registration confirmations and logistics always send.
++- `data.js:147` [confirm (any form)] all journeys (a global rule, held centrally, likely by Marketing Ops [to confirm]). Registration confirmations and logistics always send. Held back: a
++- `data.js:150` [confirm (any form)] ce:'Speaker content and recaps get a fresh review before they go out [to confirm]. Templates are reviewed once and reused.',
++- `data.js:153` [confirm (any form)] 'Every SRG meeting leads to a warmer next conversation with the firm [to confirm].',
++- `data.js:154` [confirm (any form)] consistent follow-up, and Marketing rarely hears what happened next [to confirm]. Meetings are logged in Salesforce, often days late.',
++- `data.js:157` [confirm (any form)] hat an SRG relationship lead has met, limited to priority-tier firms [to confirm].',
++- `data.js:160` [confirm (any form)] r a logged meeting, this journey goes first for a set number of days [to confirm], and other nurture for that contact pauses. Advisors at the same fir
++- `data.js:162` [confirm (any form)] sions:'Some broker-dealers and platforms need firm-approved versions [to confirm with Compliance & Legal].',
++- `data.js:164` [Marketing Ops] a week across all journeys (a global rule, held centrally, likely by Marketing Ops [to confirm]). This journey goes first after a meeting. Held back: do
++- `data.js:164` [confirm (any form)] all journeys (a global rule, held centrally, likely by Marketing Ops [to confirm]). This journey goes first after a meeting. Held back: do-not-contact
++- `data.js:164` [confirm (any form)] do-not-contact flags, and firms in an active RFP or contract renewal [to confirm].',
++- `data.js:179` [hand-off/handoff] {n:6, d:'KPIs, Sales hand-off and go-live', t:'Measures, Sales and Go-Live', complete:['KPIs and ta
++- `data.js:248` [owner / owned by / owns] const CENTRAL_OWNER = 'Central rules owner (to confirm)';
++- `data.js:248` [confirm (any form)] const CENTRAL_OWNER = 'Central rules owner (to confirm)';
++- `data.js:345` [confirm (any form)] confirm:'Alpha proposes these segments. The team confirms which ones are in s
++- `data.js:345` [confirm (any form)] confirm:'Alpha proposes these segments. The team confirms which ones are in scope.',
++- `data.js:389` [confirm (any form)] confirm:'To confirm: do advisors and SRG firm contacts stay out?',
++- `data.js:389` [confirm (any form)] confirm:'To confirm: do advisors and SRG firm contacts stay out?',
++- `data.js:398` [confirm (any form)] tendees who hear from us within a week are more likely to meet Sales [to confirm].',
++- `data.js:433` [confirm (any form)] confirm:'Open choice: every touch qualifies, or only priority-tier firms. Alp
++- `data.js:442` [confirm (any form)] consistent follow-up, and Marketing rarely hears what happened next [to confirm].',
++- `data.js:444` [confirm (any form)] and logged in Salesforce. Out: opted out, or in an RFP quiet period [to confirm]. For Institutional: the relationship manager picks the topics.',
++- `data.js:454` [Marketing Ops] const Q2 = ['Lead audience pod','Account and programs','Marketing Ops','Sales','Leadership forum'];
++- `data.js:503` [Marketing Ops] vernance forum','Not covered'],['#2 Global rules','Not covered'],['#3 Marketing Ops and TMT / MarTech','Not covered'],['#4 Platform boundaries','Not cove
++- `data.js:527` [confirm (any form)] approves who enters.'], comp:'Exclusions that rest on regulation are confirmed with Legal and Compliance.', src:'RACI 1 rows 2 and 8'},
++- `data.js:528` [confirm (any form)] A person decides what changes.'], comp:'Which messages always send is confirmed with Legal and Compliance.', src:'RACI 1 rows 6, 7 and 8'},
++- `data.js:530` [confirm (any form)] o-live, and lists anything missing.'], comp:'Consent and data use are confirmed with Legal and Compliance and EDO.', src:'RACI 1 rows 5, 12, 13 and 1
++- `data.js:537` [confirm (any form)] retirement plan advisors.", 'Alpha proposes these segments. The team confirms which are in scope.', 'Advisor audience pod', 'I&A, Sales'],
++- `data.js:540` [Marketing Ops] moves to the sales-led journey.', '', 'Advisor audience pod', 'Sales, Marketing Ops']],
++- `data.js:542` [Marketing Ops] journey runs whenever neither applies.', '', 'Advisor audience pod', 'Marketing Ops, Marketing Enablement'],
++- `data.js:543` [confirm (any form)] One marketing email a week across all journeys, set as a global rule [to confirm].', 'If every audience needs the same cap, it is a global rule and Ma
++- `data.js:543` [Marketing Ops] bal rule and Marketing leadership decides.', 'Marketing leadership', 'Marketing Ops, TMT / MarTech, Audience pods'],
++- `data.js:544` [confirm (any form)] opted out, anyone in the sales-led journey for 30 days after a touch [to confirm], and PCS contacts.', '', 'Advisor audience pod', 'Sales, EDO'],
++- `data.js:545` [confirm (any form)] ['Which messages always send?', 'The account registration confirmation and welcome send outside the cap. Consent still applies.', '', 'Compl
++- `data.js:545` [Marketing Ops] outside the cap. Consent still applies.', '', 'Compliance & Legal', 'Marketing Ops, Advisor audience pod']],
++- `data.js:549` [Marketing Ops] d reused. Target turnaround [to define].', '', 'Compliance & Legal', 'Marketing Ops, Content teams'],
++- `data.js:550` [confirm (any form)] rehouse and broker-dealer advisors, one for retirement plan advisors [to confirm].', 'Alpha would start with one version and add segments once the dat
++- `data.js:560` [Marketing Ops] passes and Compliance has signed off.', '', 'Advisor audience pod', 'Marketing Ops, TMT / MarTech']]
++- `data.js:569` [Marketing Ops] takes over.', '', 'Institutional audience pod', 'Institutional Sales, Marketing Ops'],
++- `data.js:570` [confirm (any form)] ard the weekly cap. Personal notes from relationship managers do not [to confirm].', '', 'Marketing leadership', 'Marketing Ops, Institutional audienc
++- `data.js:570` [Marketing Ops] tionship managers do not [to confirm].', '', 'Marketing leadership', 'Marketing Ops, Institutional audience pod'],
++- `data.js:572` [Marketing Ops] ation confirmations and event logistics.', '', 'Compliance & Legal', 'Marketing Ops']],
++- `data.js:576` [confirm (any form)] , 'Speaker content and recaps need a fresh review before they go out [to confirm]. Templates are reviewed once.', '', 'Compliance & Legal', 'Marketing
++- `data.js:576` [Marketing Ops] o confirm]. Templates are reviewed once.', '', 'Compliance & Legal', 'Marketing Ops, Content teams'],
++- `data.js:579` [confirm (any form)] rospect.', 'Some institutional contacts may not have a client ID yet [to confirm].', 'Institutional audience pod', 'TMT / MarTech, EDO, Institutional
++- `data.js:581` [confirm (any form)] 'Attendance from the event platform lands within a day of the event [to confirm].', '', 'TMT / MarTech', 'Events team, EDO'],
++- `data.js:587` [Marketing Ops] check pass.', '', 'Institutional audience pod', 'Institutional Sales, Marketing Ops']]
++- `data.js:596` [Marketing Ops] ng nurture pauses for that contact.', '', 'SRG audience pod', 'Sales, Marketing Ops'],
++- `data.js:597` [confirm (any form)] ting email a week. The SRG lead's own follow-up sits outside the cap [to confirm].", '', 'Marketing leadership', 'Marketing Ops, Sales'],
++- `data.js:597` [Marketing Ops] -up sits outside the cap [to confirm].", '', 'Marketing leadership', 'Marketing Ops, Sales'],
++- `data.js:598` [confirm (any form)] gged do not contact, and anyone in an active RFP or contract renewal [to confirm].', '', 'Sales', 'SRG audience pod, Compliance & Legal'],
++- `data.js:599` [Marketing Ops] ges always send?', 'Service emails only.', '', 'Compliance & Legal', 'Marketing Ops']],
++- `data.js:603` [Marketing Ops] reused. Anything new gets a full review.', '', 'Compliance & Legal', 'Marketing Ops, Content teams'],
++- `data.js:604` [confirm (any form)] rm?', 'Some broker-dealers and platforms need firm-approved versions [to confirm with Legal and Compliance].', '', 'SRG audience pod', 'Content teams,
++- `data.js:614` [Marketing Ops] les, once the journey check passes.', '', 'SRG audience pod', 'Sales, Marketing Ops']]
++- `data.js:617` [owner / owned by / owns] /* Added questions: entry rules, a central rules owner, who builds, decision rights, Sales input */
++- `data.js:632` [owner / owned by / owns] q[3].push(['Who holds the rules across journeys?', 'A central rules owner holds frequency, priority and suppression for every journey. The prop
++- `data.js:632` [owner / owned by / owns] pression for every journey. The proposal is that these sit centrally [owner to confirm: Marketing Ops?].', 'Who holds it is still open.', 'Market
++- `data.js:632` [confirm (any form)] on for every journey. The proposal is that these sit centrally [owner to confirm: Marketing Ops?].', 'Who holds it is still open.', 'Marketing leaders
++- `data.js:632` [Marketing Ops] journey. The proposal is that these sit centrally [owner to confirm: Marketing Ops?].', 'Who holds it is still open.', 'Marketing leadership', 'Marketin
++- `data.js:632` [Marketing Ops] ting Ops?].', 'Who holds it is still open.', 'Marketing leadership', 'Marketing Ops, every audience pod']);
++- `data.js:633` [Marketing Ops] ilds it?', 'Two people on the audience pod build it with the embedded Marketing Ops tech lead, so building journeys is not left to one person.', 'Risk: i
++- `data.js:633` [Marketing Ops] e team depends on one person, as happened with the prior build.', T, 'Marketing Ops, Marketing Enablement']);
++- `data.js:635` [owner / owned by / owns] pausing its own journey. Cross-journey rules go to the central rules owner; new channels go to the leadership forum.', 'Decision rights are writ
++- `data.js:656` [Marketing Ops] ', 'New profiles matched in AEP on one client ID'], ['Audience pod', 'Marketing Ops', 'Who is let into the journey']], ex:'AEP matches people as they sig
++- `data.js:659` [Marketing Ops] n4:{h:[['Audience pod', 'Marketing Ops', 'Rules for the nurture, set once in AJO']], ex:'The nurture sends w
++- `data.js:659` [Marketing Ops] set once in AJO']], ex:'The nurture sends when each person is ready; Marketing Ops sets it up once. SFMC sends alongside until sends move.'},
++- `data.js:663` [hand-off/handoff] /* Target state: handoffs that still leave the audience pod (the rest happens inside it) */
++- `data.js:674` [Marketing Ops] et priority and caps inside the central rules', now:'target', relies:'Marketing Ops sets them'},
++- `data.js:685` [Marketing Ops] embedded:[['Marketing Ops tech lead', 'Builds and runs the journey in the tools, across channel
++- `data.js:686` [owner / owned by / owns] pliance & Legal', 'Reviews new content and consent'], ['Central rules owner (likely Marketing Ops, to confirm)', 'Holds the global rules for freq
++- `data.js:686` [Marketing Ops] l', 'Reviews new content and consent'], ['Central rules owner (likely Marketing Ops, to confirm)', 'Holds the global rules for frequency, priority and su
++- `data.js:686` [confirm (any form)] w content and consent'], ['Central rules owner (likely Marketing Ops, to confirm)', 'Holds the global rules for frequency, priority and suppression, a
++- `data.js:687` [owner / owned by / owns] uns the AEP capabilities with TMT / MarTech, IT and Architecture. I&A owns the models and definitions. EDO owns the profile data and the one con
++- `data.js:687` [owner / owned by / owns] arTech, IT and Architecture. I&A owns the models and definitions. EDO owns the profile data and the one consent record. A decision-engine team s
++- `data.js:696` [Marketing Ops] ompliance & Legal', 'Sales', 'Institutional Sales', 'TMT / MarTech', 'Marketing Ops', 'Marketing Enablement', 'I&A', 'EDO'];
++- `data.js:701` [owner / owned by / owns] All of it is proposed. Which tool owns which part is not CG-agreed. */
++- `data.js:717` [Marketing Ops] Tech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'Marketing Ops', 'R', 'AJO']],
++- `data.js:719` [Marketing Ops] n3: {sys:[['Build and run the orientation journey', 'Marketing Ops', 'A/R', 'AJO'], ['Write the orientation content', 'Content teams', '
++- `data.js:721` [Marketing Ops] erson', 'Audience pod', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Ops', 'R', 'AJO']],
++- `data.js:731` [Marketing Ops] /R', 'Event platform'], ['Build the invitation and reminder emails', 'Marketing Ops', 'R', 'AJO'], ['Review invitation content', 'Compliance & Legal', 'C
++- `data.js:732` [confirm (any form)] rm.', open:'Some institutional contacts may not have a client ID yet [to confirm].'},
++- `data.js:735` [Marketing Ops] ent teams', 'A/R', 'AEM'], ['Run the attended and missed follow-up', 'Marketing Ops', 'R', 'AJO']],
++- `data.js:737` [Marketing Ops] erson', 'Audience pod', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Ops', 'R', 'AJO']],
++- `data.js:751` [Marketing Ops] n3: {sys:[['Run the follow-up', 'Marketing Ops', 'A/R', 'AJO'], ['Supply topic content', 'Content teams', 'R', 'AEM'
++- `data.js:753` [Marketing Ops] erson', 'Audience pod', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Ops', 'R', 'AJO']],
++- `data.js:755` [Marketing Ops] threshold', 'I&A', 'A/R', 'CJA'], ['Show the book-a-meeting prompt', 'Marketing Ops', 'R', 'AJO']],
++- `data.js:768` [confirm (any form)] ngagement', 'audience1', 'Picks ad audiences']], person:'Audience pod confirms or overrides the suggestion', never:'Does not pick the audience or la
++- `data.js:777` [confirm (any form)] a', 'audience1', 'Sorts registrants by topic']], person:'Audience pod confirms or overrides', never:'No autonomous classification'},
++- `data.js:787` [confirm (any form)] ts the follow-up']], person:'Audience pod verifies; the Sales contact confirms the topics', never:'No autonomous classification or send'},
++- `data.js:796` [hand-off/handoff] /* Handoffs between teams at each step: [from, to, what passes, when / where], pl
++- `data.js:797` [hand-off/handoff] const HANDOFFS = {
++- `data.js:800` [Marketing Ops] files matched to earlier visits', 'Daily, in AEP'], ['Audience pod', 'Marketing Ops', 'Who enters the journey and who is held out', 'Same day']], ex:'A r
++- `data.js:800` [confirm (any form)] to an advisor we know of and connects those visits; the Audience pod confirms they qualify, and Marketing Ops lets them into the journey.'},
++- `data.js:800` [Marketing Ops] nd connects those visits; the Audience pod confirms they qualify, and Marketing Ops lets them into the journey.'},
++- `data.js:801` [Marketing Ops] ntation drafts', 'Two weeks before go-live'], ['Compliance & Legal', 'Marketing Ops', 'Cleared emails, ready to build', 'After review, in AJO']], ex:'Con
++- `data.js:801` [Marketing Ops] e welcome email. Compliance clears it with the right disclosures, and Marketing Ops builds it in AJO so it sends the same day someone registers.'},
++- `data.js:802` [Marketing Ops] n4:{h:[['Content teams', 'Marketing Ops', 'Three tagged nurture emails', 'Before the first send'], ['Marketin
++- `data.js:802` [Marketing Ops] ting Ops', 'Three tagged nurture emails', 'Before the first send'], ['Marketing Ops', 'I&A', 'Send and engagement data', 'Weekly, into CJA']], ex:'The nu
++- `data.js:802` [Marketing Ops] ta', 'Weekly, into CJA']], ex:'The nurture goes out over three weeks. Marketing Ops sends what Content tagged; I&A watches which pieces get read so the n
++- `data.js:803` [Marketing Ops] dience needs that others do not', 'In the brief'], ['Content teams', 'Marketing Ops', 'The audience version, cleared', 'Before go-live']], ex:'Consultant
++- `data.js:803` [Marketing Ops] e Audience pod asks for it in the brief; Content adapts the piece and Marketing Ops adds it as an extra step.'},
++- `data.js:804` [Marketing Ops] n5:{h:[['Marketing Ops', 'Sales', 'An alert with what the person read', 'When engagement hit
++- `data.js:808` [Marketing Ops] pod', 'Sales', 'The draft invite list', 'Six weeks out'], ['Sales', 'Marketing Ops', 'The final named list', 'Four weeks out, in Salesforce']], ex:'For
++- `data.js:808` [Marketing Ops] in priority coverage. Institutional Sales adds and removes names, and Marketing Ops sends invitations from the final list.'},
++- `data.js:810` [Marketing Ops] session recap', 'Prepared before the event'], ['Compliance & Legal', 'Marketing Ops', 'Cleared recap, ready to send', 'Day after the event']], ex:'The re
++- `data.js:810` [Marketing Ops] event, then updated with what speakers said. Compliance clears it so Marketing Ops can send it within a day.'},
++- `data.js:811` [Marketing Ops] n4:{h:[['Content teams', 'Marketing Ops', 'Two topic emails for the sessions attended', 'Week 1'], ['Marketin
++- `data.js:811` [Marketing Ops] ting Ops', 'Two topic emails for the sessions attended', 'Week 1'], ['Marketing Ops', 'I&A', 'Who read which topic', 'Weekly, into CJA']], ex:'An attende
++- `data.js:811` [Marketing Ops] Weekly, into CJA']], ex:'An attendee sat in the fixed income session. Marketing Ops sends them the two fixed income pieces, not the equity ones.'},
++- `data.js:812` [Marketing Ops] e audience version of the recap', 'In the brief'], ['Content teams', 'Marketing Ops', 'Cleared audience recap', 'Before the event']], ex:'Consultants get
++- `data.js:812` [Marketing Ops] ey can pass to their plan sponsor clients. Content writes it once and Marketing Ops sends it only to consultants.'},
++- `data.js:813` [Marketing Ops] n5:{h:[['Marketing Ops', 'Sales', 'A summary: sessions attended, pieces read', 'Week 1, in S
++- `data.js:818` [Marketing Ops] e meeting on the profile', 'Next morning, in AEP'], ['Audience pod', 'Marketing Ops', 'Who starts follow-up and who is held', 'Same day']], ex:'The logge
++- `data.js:819` [Marketing Ops] e topics picked in the meeting', 'In Salesforce'], ['Content teams', 'Marketing Ops', 'A cleared recap with the chosen content', 'Within two days']], ex:
++- `data.js:820` [Marketing Ops] n4:{h:[['Content teams', 'Marketing Ops', 'Two topic pieces', 'Weeks 1 and 2'], ['Marketing Ops', 'Sales', 'W
++- `data.js:820` [Marketing Ops] tent teams', 'Marketing Ops', 'Two topic pieces', 'Weeks 1 and 2'], ['Marketing Ops', 'Sales', 'What was read', 'Weekly, in Salesforce']], ex:'Two more p
++- `data.js:822` [Marketing Ops] n5:{h:[['Marketing Ops', 'Sales', 'What the person read and did', 'Weekly, in Salesforce'],
++- `data.js:849` [owner / owned by / owns] and its effect on the person's week (messages held, messages added). owners: who makes the call. */
++- `data.js:856` [owner / owned by / owns] owners:[['Institutional audience pod','Owns the consultant relationship in m
++- `data.js:856` [owner / owned by / owns] owners:[['Institutional audience pod','Owns the consultant relationship in marketing'],['Advisor audience pod','O
++- `data.js:856` [owner / owned by / owns] s the consultant relationship in marketing'],['Advisor audience pod','Owns the advisor account and journey'],['Institutional Sales','Owns the li
++- `data.js:856` [owner / owned by / owns] pod','Owns the advisor account and journey'],['Institutional Sales','Owns the live relationship'],['Leadership forum','Cross-audience: escalate
++- `data.js:859` [confirm (any form)] {t:'Sales follow-up leads', d:'The welcome still confirms the registration. The outlook nurture and event invite wait until fol
++- `data.js:861` [confirm (any form)] it into Sales follow-up', d:'One message: the second Sales follow-up confirms the registration. No separate welcome or nurture.', rule:'Suppression
++- `data.js:862` [confirm (any form)] ing, but only the top send each week goes. The welcome is exempt as a confirmation.', rule:'Frequency cap', hold:['Outlook nurture email','Follow-up con
++- `data.js:863` [owner / owned by / owns] owners:[['Sales','Owns the live conversation'],['Advisor audience pod','Owns
++- `data.js:863` [owner / owned by / owns] owners:[['Sales','Owns the live conversation'],['Advisor audience pod','Owns the journey the
++- `data.js:863` [owner / owned by / owns] ners:[['Sales','Owns the live conversation'],['Advisor audience pod','Owns the journey the person just joined'],['Marketing Ops','Runs orchestra
++- `data.js:863` [Marketing Ops] ,['Advisor audience pod','Owns the journey the person just joined'],['Marketing Ops','Runs orchestration across journeys'],['Leadership forum','Sets cros
++- `data.js:869` [owner / owned by / owns] owners:[['SRG relationship lead','Owns the firm relationship'],['Institution
++- `data.js:869` [owner / owned by / owns] owners:[['SRG relationship lead','Owns the firm relationship'],['Institutional audience pod','Owns the event
++- `data.js:869` [owner / owned by / owns] ip lead','Owns the firm relationship'],['Institutional audience pod','Owns the event journey'],['Marketing Ops','Runs orchestration across journ
++- `data.js:869` [Marketing Ops] ationship'],['Institutional audience pod','Owns the event journey'],['Marketing Ops','Runs orchestration across journeys'],['Leadership forum','Cross-aud
++- `data.js:875` [owner / owned by / owns] owners:[['Compliance & Legal','Decides what is cleared for whom'],['Advisor
++- `data.js:875` [owner / owned by / owns] & Legal','Decides what is cleared for whom'],['Advisor audience pod','Owns the advisor experience'],['Content teams','Would build the advisor ve
++- `data.js:879` [owner / owned by / owns] {t:'The account owner leads', d:'The team that owns the account in Salesforce sends. The ot
++- `data.js:879` [owner / owned by / owns] {t:'The account owner leads', d:'The team that owns the account in Salesforce sends. The other team is copied.', rule:'Ac
++- `data.js:881` [owner / owned by / owns] owners:[['Account owner in Salesforce','Owns the relationship of record'],['
++- `data.js:881` [owner / owned by / owns] owners:[['Account owner in Salesforce','Owns the relationship of record'],['Sales leadership'
++- `data.js:881` [owner / owned by / owns] owners:[['Account owner in Salesforce','Owns the relationship of record'],['Sales leadership','Sets rules across S
++- `data.js:881` [Marketing Ops] ip of record'],['Sales leadership','Sets rules across Sales teams'],['Marketing Ops','Runs the follow-up sends'],['Leadership forum','Cross-team: escalat
++- `data.js:887` [owner / owned by / owns] owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner',
++- `data.js:887` [owner / owned by / owns] owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow
++- `data.js:887` [owner / owned by / owns] owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow-up'],['Marketing Ops','Runs the sends'],['Leadershi
++- `data.js:887` [owner / owned by / owns] [['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow-up'],['Marketing Ops','Runs the sends'],['Leadership forum
++- `data.js:887` [Marketing Ops] ting and the log'],['Sales-led journey owner','Owns the follow-up'],['Marketing Ops','Runs the sends'],['Leadership forum','Sets the logging standard']]}
++- `data.js:891` [confirm (any form)] ne email a week, highest priority wins', d:'A global cap. The welcome confirms registration; everything else rolls into one weekly email.', rule:'Fr
++- `data.js:893` [owner / owned by / owns] owners:[['Marketing Ops','Runs orchestration across journeys'],['Leadership
++- `data.js:893` [Marketing Ops] owners:[['Marketing Ops','Runs orchestration across journeys'],['Leadership forum','Sets glob
++- `data.js:893` [owner / owned by / owns] neys'],['Leadership forum','Sets global rules'],['Lead audience pod','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
++- `data.js:893` [owner / owned by / owns] es'],['Lead audience pod','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
++- `data.js:895` [owner / owned by / owns] ever these journeys meet'],['Decide each time','No standing rule; the owner calls it']];
++
++### model.js
++
++- `model.js:2` [owner / owned by / owns] Every step card follows A1. Owners are RACI proposals for the room to confirm. */
++- `model.js:2` [confirm (any form)] Every step card follows A1. Owners are RACI proposals for the room to confirm. */
++- `model.js:6` [Marketing Ops] const ROLE_TEAMS = ['Audience pod', 'Content teams', 'Marketing Ops', 'TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'S
++- `model.js:7` [Marketing Ops] AM_GROUP = {'Audience pod':'Marketing', 'Content teams':'Marketing', 'Marketing Ops':'Marketing', 'TMT / MarTech':'Marketing', 'Marketing leadership':'Ma
++- `model.js:25` [Marketing Ops] -1','r2-2'], dec:'Marketing Enablement (1) · Audience pod (2)', does:'Marketing Ops · TMT / MarTech · AI agents'},
++- `model.js:26` [Marketing Ops] n every send', rows:['r2-3','r2-4'], dec:'Audience pod (3, 4)', does:'Marketing Ops · TMT / MarTech · Marketing Enablement · AI agents'},
++- `model.js:27` [Marketing Ops] (5) · Compliance & Legal (6)', does:'Content teams · TMT / MarTech · Marketing Ops · AI agents'},
++- `model.js:31` [Marketing Ops] d a rule if needed', dec:'Marketing leadership', does:'Audience pod · Marketing Ops'};
++- `model.js:52` [hand-off/handoff] 'Conversion':['qualified leads accepted by Sales', 'Sales hand-off rate', 'meetings booked', 'Sales follow-up time', 'flows and sales in
++- `model.js:61` [Marketing Ops] dec:'Audience pod', does:['Content teams','Marketing Ops','I&A','Sales','TMT / MarTech','Marketing Enablement','AI agents'], s
++- `model.js:62` [Marketing Ops] rowDec:'Audience pod (all rows)', rowDoes:'Content teams (1, 3) · Marketing Ops (3) · I&A (2, 16) · Sales (15) · TMT / MarTech (16) · Marketing Enabl
++- `model.js:64` [Marketing Ops] dec:'Audience pod', does:['Marketing Ops','Marketing Enablement','TMT / MarTech','Content teams','AI agents'],
++- `model.js:64` [Marketing Ops] ','TMT / MarTech','Content teams','AI agents'], say:['Content teams','Marketing Ops','TMT / MarTech','Sales','I&A','Compliance & Legal'],
++- `model.js:65` [Marketing Ops] ec:'Audience pod (4, 7, 8, 10, 12, 13) · Content teams (9)', rowDoes:'Marketing Ops (4, 7) · Marketing Enablement (7, 8, 13) · TMT / MarTech (12, 13) · C
++- `model.js:67` [Marketing Ops] c:'Audience pod', does:['TMT / MarTech','Marketing Enablement','I&A','Marketing Ops','Audience pod','AI agents'], say:['EDO','Compliance & Legal','Sales'
++- `model.js:68` [Marketing Ops] MT / MarTech (5, 6, 14, 17) · Marketing Enablement (5, 6) · I&A (5) · Marketing Ops (6, 11) · Audience pod (17) · AI agents (11, 14)',
++- `model.js:69` [confirm (any form)] set once for the platform, not per journey. Here the governance check confirms the journey follows them.'},
++- `model.js:71` [Marketing Ops] dec:'Audience pod', does:['Marketing Ops','TMT / MarTech'], say:['Content teams','Marketing Enablement','Compl
++- `model.js:72` [Marketing Ops] rowDec:'Audience pod', rowDoes:'Marketing Ops · TMT / MarTech'}
++- `model.js:97` [owner / owned by / owns] hardest:['r1-2','r1-5','r1-15'], openQ:'Who owns people who stay unknown?',
++- `model.js:101` [confirm (any form)] S3:'Consent at registration is confirmed (confirm with Legal/Compliance). Gated content and disclosures are ap
++- `model.js:101` [confirm (any form)] S3:'Consent at registration is confirmed (confirm with Legal/Compliance). Gated content and disclosures are approved. T
++- `model.js:104` [Marketing Ops] search, social', 'Audience pod', ['Content teams','TMT / MarTech'], ['Marketing Ops','I&A'], ['r1-12','r2-2'], 'Suggests lookalike audiences and placemen
++- `model.js:106` [Marketing Ops] threshold', 'Offer shown', 'Website, landing page', 'Audience pod', ['Marketing Ops','TMT / MarTech'], ['Content teams'], ['r2-3','r2-4'], 'Picks which o
++- `model.js:107` [confirm (any form)] xists', 'Form submitted', 'Known, consented profile', 'Website, email confirmation', 'Audience pod', ['TMT / MarTech','Marketing Enablement'], ['EDO','C
++- `model.js:108` [confirm (any form)] elcome', 'pull', 'Gets what was promised and sets preferences', 'Send confirmation and the promised content, invite preference setting', 'Registration',
++- `model.js:108` [Marketing Ops] come delivered, preferences set', 'Email, website', 'Audience pod', ['Marketing Ops','Content teams'], ['Compliance & Legal'], ['r2-5','r2-6'], 'Drafts t
++- `model.js:109` [Marketing Ops] e, retargeting', 'Audience pod', ['Content teams','TMT / MarTech'], ['Marketing Ops','Compliance & Legal'], ['r2-3','r2-5'], 'Drafts versions by segment,
++- `model.js:110` [hand-off/handoff] 5','r2-4'], 'Scores readiness and explains why', 'Conversion', 'Sales hand-off rate', 'Sales / specialist engagement: connect to sales', 'Sales-read
++- `model.js:112` [Marketing Ops] ', 'Audience pod', ['I&A','TMT / MarTech'], ['Content teams','Sales','Marketing Ops'], ['r2-8','r2-9','r2-10'], 'Drafts the scorecard summary and flags d
++- `model.js:115` [confirm (any form)] rules:['Consent before any personal follow-up (confirm with Legal/Compliance)', 'Contact limits in nurture', 'Suppression on
++- `model.js:116` [owner / owned by / owns] eads that week?', 'The person never registers but keeps visiting. Who owns them, and when do we stop retargeting?', 'Sales rejects most alerts a
++- `model.js:135` [Marketing Ops] S1:'The audience pod, the events team (sits in Content teams or Marketing Ops, to be decided), content teams, and Sales agree the invitee list and
++- `model.js:137` [confirm (any form)] S3:'Registration consent confirmed. Each recording and takeaway is cleared for each audience. Test that
++- `model.js:140` [Marketing Ops] ments', 'CRM, platform audiences', 'Audience pod', ['Sales','I&A'], ['Marketing Ops'], ['r1-2','r2-2'], 'Suggests prospects similar to past attendees', '
++- `model.js:141` [Marketing Ops] clicked', 'Email, sales outreach, website, social', 'Audience pod', ['Marketing Ops','Content teams'], ['Sales'], ['r2-3','r2-5'], 'Drafts invitation ver
++- `model.js:142` [Marketing Ops] ttendee with interests', 'Event platform, website', 'Audience pod', ['Marketing Ops','TMT / MarTech'], ['Sales','Compliance & Legal'], ['r2-1','r2-3'], '
++- `model.js:143` [confirm (any form)] ['3.1', 3, 'Build up to the event', 'pull', 'Gets a confirmation, reminders, the agenda and something to read before the event', 'Run
++- `model.js:143` [Marketing Ops] ', 'Calendar adds, pre-reads opened', 'Email, SMS', 'Audience pod', ['Marketing Ops','Content teams'], ['Compliance & Legal'], ['r2-5','r2-6'], 'Drafts r
++- `model.js:145` [Marketing Ops] 'Content viewed', 'Email, website', 'Audience pod', ['Content teams','Marketing Ops'], ['Compliance & Legal'], ['r2-5','r2-6'], 'Drafts session recaps fo
++- `model.js:148` [Marketing Ops] ', 'Audience pod', ['I&A','TMT / MarTech'], ['Sales','Content teams','Marketing Ops'], ['r2-8','r2-9','r2-10'], 'Drafts the event report', 'Engagement',
++- `model.js:152` [owner / owned by / owns] ds on behalf of several clients covered by different Sales teams. Who owns the follow-up?', "An attendee from a different audience (e.g., an int
++- `model.js:176` [confirm (any form)] '], 'Transcribes or summarizes meeting notes into topics, for the rep to confirm', 'Operating efficiency', 'time from meeting to log', 'Sales / specia
++- `model.js:177` [Marketing Ops] CRM to marketing platform', 'Marketing Enablement', ['TMT / MarTech','Marketing Ops'], ['EDO'], ['r2-1','r2-2'], 'Flags activities with missing topics',
++- `model.js:178` [Marketing Ops] igned follow-up path, or paused', 'Platform rules', 'Audience pod', ['Marketing Ops','TMT / MarTech','Marketing Enablement'], ['Sales'], ['r2-3','r2-4'],
++- `model.js:179` [Marketing Ops] 'Content opened', 'Email, website', 'Audience pod', ['Content teams','Marketing Ops'], ['Compliance & Legal','Sales'], ['r2-5','r2-6'], 'Drafts a short p
++- `model.js:181` [hand-off/handoff] zes engagement into talking points for the rep', 'Conversion', 'Sales hand-off rate', 'Sales / specialist engagement: opportunity management'],
++- `model.js:200` [owner / owned by / owns] 'Global rules matter most where journeys overlap, which is why their owner (RACI 1.6, marketing leadership accountable) is a live question.'],
++- `model.js:203` [Marketing Ops] ['All journeys', 'Global rules day-to-day holder (Marketing Ops and TMT / MarTech are R, marketing leadership is A)'],
++- `model.js:214` [owner / owned by / owns] e audiences a journey reaches, defined in Set it up. The audience pod owns the journey; these are who it is for. */
++
++### core.js
++
++- `core.js:6` [Marketing Ops] age.getItem(KEY) // "null").replace(/MAP Ops/Marketing Operations/g, "Marketing Ops").replace(/Compliance and Legal/g, "Compliance & Legal").replace(/([A
++
++### pages1.js
++
++- `pages1.js:66` [confirm (any form)] ACT.delCustom = t => { if (!confirm('Delete this journey and everything saved for it?')) return; delete S
++- `pages1.js:143` [confirm (any form)] ${j.confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To conf
++- `pages1.js:143` [confirm (any form)] confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
++- `pages1.js:143` [confirm (any form)] ote" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
++- `pages1.js:230` [confirm (any form)] tion and continues with follow-up. Decision-engine ownership is to be confirmed.</span><button class="btn" data-act="closeModal">Done</button></div><
++- `pages1.js:254` [owner / owned by / owns] <div class="small muted" style="font-size:12px">Fields, owners and brief sizes are Alpha proposals to test in the workshop. "Central
++- `pages1.js:254` [confirm (any form)] proposals to test in the workshop. "Central team" is a working label. Confirm consent and disclosure points with CG Compliance & Legal.</div>
++- `pages1.js:324` [owner / owned by / owns] const owner = x.editing
++- `pages1.js:333` [owner / owned by / owns] <div class="sp-own">${owner}</div>
++- `pages1.js:337` [owner / owned by / owns] eta"><span>${ic('shield', 12)} ${esc(meta.comp)}</span><span>Proposed owners from ${esc(meta.src)}.</span>${s.see ? `<a class="lnk" style="margin-
++- `pages1.js:338` [owner / owned by / owns] cols"><span></span><span>Question and our proposed answer</span><span>Owner</span><span></span></div>${rows}${foot}</div>`;
++
++### pages2.js
++
++- `pages2.js:54` [owner / owned by / owns] <div><div class="lbl">Who owns it</div><div class="brm-v">${esc(b.owner)}</div></div>
++- `pages2.js:159` [owner / owned by / owns] const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and suppression rules sit cent
++- `pages2.js:159` [owner / owned by / owns] ally. Proposed to sit centrally; who holds it is still open.'], ...D0.owners]}); const pick = D.opts.find(x => x.t === ans.q1);
++- `pages2.js:179` [owner / owned by / owns] <div class="od-cards sm" style="grid-template-columns:repeat(${D.owners.length},1fr)">${D.owners.map(([t, d]) => `<button class="od-card ${an
++- `pages2.js:179` [owner / owned by / owns] sm" style="grid-template-columns:repeat(${D.owners.length},1fr)">${D.owners.map(([t, d]) => `<button class="od-card ${ans.q2 === t ? 'on' : ''}"
++- `pages2.js:298` [hand-off/handoff] who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'Sales hand-off and SLA: who decides'}; return map[k] // rowDef(k).t; }
++- `pages2.js:310` [owner / owned by / owns] ;font-size:16px">Each column is one journey and the audience pod that owns it. Where teams split is the decision-rights conversation. The forum
++- `pages2.js:432` [owner / owned by / owns] ['decides', 'Accountable', 'The owner', 1],
++- `pages2.js:500` [hand-off/handoff] /* ---------- Handoffs between teams at a step ---------- */
++- `pages2.js:508` [hand-off/handoff] passes from one team to another across this journey"><b>${n}</b><span>handoffs between teams<br>${vw === 'today' ? 'across the journey' : 'down from
++- `pages2.js:510` [hand-off/handoff] div><div class="sv-src">Today shows a typical current-state workflow. Handoff counts are illustrative.</div></div>`;
++- `pages2.js:524` [hand-off/handoff] "><span class="small muted">${on} of 10 on their own · ${hoCount(vw)} handoffs between teams</span><button class="btn" data-act="closeModal">Done</b
++- `pages2.js:535` [Marketing Ops] <p>A small team accountable for its journey end to end. People from Marketing Ops, Marketing Enablement and I&amp;A sit in the team. Choose whether eac
++- `pages2.js:552` [hand-off/handoff] er-spacing:0">${vw === 'today' ? 'Today' : 'Day one'} · ${h.h.length} handoff${h.h.length === 1 ? '' : 's'}</span></div>
++- `pages2.js:555` [hand-off/handoff] const h = ((HANDOFFS[j.from // j.id] // {})[nid]); if (!h) return '';
++- `pages2.js:557` [hand-off/handoff] " style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience pod here' : 'No handoff leaves the audience
++- `pages2.js:557` [hand-off/handoff] le="${out ? out + ' handoff still leaves the audience pod here' : 'No handoff leaves the audience pod here'}">Target</span></div>
++
++### pages3.js
++
++- `pages3.js:55` [owner / owned by / owns] rp-sub" style="margin-top:8px">${total} rows across both RACI tables. Owners stay proposed until CG validates them.</div></div>
++- `pages3.js:65` [owner / owned by / owns] {key:'agree', t:'Where Tables Agreed', d:'Owners the tables accepted as proposed.', c:'#1D6B4F', m: d => /^(RACI agree
++- `pages3.js:66` [owner / owned by / owns] {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(RACI challenge/Se
++- `pages3.js:89` [owner / owned by / owns] <div class="small muted" style="font-size:14px">Proposed owners, with every table's challenges and the forum's rulings applied. Nothi
++- `pages3.js:136` [confirm (any form)] ACT.decClear = () => { if (!confirm('Clear the decisions log? RACI answers, briefs and overlaps stay.'))
++- `pages3.js:137` [confirm (any form)] ACT.resetBlank = () => { if (!confirm(SYNC.active() ? 'Clear every answer, brief and decision for EVERY tab
++- `pages3.js:145` [owner / owned by / owns] signer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
++- `pages3.js:155` [owner / owned by / owns] ed ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p>`;
++- `pages3.js:172` [hand-off/handoff] const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the wor
++- `pages3.js:180` [confirm (any form)] al)}</td></tr><tr><td><b>Go-live date</b></td><td>${esc(br.launch // 'To confirm')}</td></tr><tr><td><b>Status</b></td><td>${esc(br.status)} · draft $
++- `pages3.js:182` [owner / owned by / owns] j.name, briefHtml(j, a) + '<p><i>Exported ' + esc(now()) + '. Fields, owners and brief sizes are Alpha proposals for discussion, not CG-approved.<
++- `pages3.js:202` [owner / owned by / owns] ">Every row links back to the step, overlap or RACI row it came from. Owners are proposed at team level.</div>
++- `pages3.js:207` [owner / owned by / owns] t the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr></thead><tbody>
++- `pages3.js:213` [owner / owned by / owns] e="margin-top:20px"><span class="small muted">Draft · For discussion. Owners are proposed at team level. Nothing here is CG-approved.</span>
++- `pages3.js:239` [owner / owned by / owns] n-top:16px">${[['Registered before use', 'RACI 1, row 17'], ['A named owner', 'answers for the output'], ['A set level', 'raised only by a decisi
++- `pages3.js:242` [owner / owned by / owns] out a major change', [3, 4, 5, 6, 7, 9]], ['Overrides', 'How often an owner stops or changes what an agent did', [8, 7, 6, 5, 4, 3]], ['Incidents
++- `pages3.js:243` [owner / owned by / owns] <div class="small" style="margin-top:10px">Owner: an AI and agent enablement lead.</div></div>
++- `pages3.js:402` [owner / owned by / owns] <div class="field" style="margin-top:14px"><label>Which audience pod owns it?</label><div class="chips">${AUDS.map(a => `<span class="chip ${(d
++- `pages3.js:430` [confirm (any form)] d.channels // 'Email and web') + '. Data and consent: ' + (d.data // 'to confirm').toLowerCase() + '.',
++- `pages3.js:469` [owner / owned by / owns] '}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
++- `pages3.js:473` [confirm (any form)] hange="parkMove" data-id="${p.id}">${['Day 2', 'Later', 'Follow-up', 'Confirm with Legal and Compliance'].map(x => `<option ${p.at === x ? 'selecte
++
++### designer.js
++
++- `designer.js:81` [confirm (any form)] roposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confirmed', 'st-agreed'], forum:['To forum', 'st-challenged']
++- `designer.js:119` [confirm (any form)] px">Click any box in the journey to change it with the drop-downs and confirm who decides, who does the work and who has a say. Click a stage headi
++- `designer.js:151` [confirm (any form)] >${ic('check', 13)} ${s.status === 'confirmed' ? 'Roles confirmed' : 'Confirm roles'}</button>`}
++- `designer.js:195` [confirm (any form)] div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `<span><b>${c.changed}</b> changed, not confirmed
++- `designer.js:195` [confirm (any form)] confirmed</span>${c.changed ? `<span><b>${c.changed}</b> changed, not confirmed yet</span>` : ''}${c.open ? `<span class="dz-o"><b>${c.open}</b> with
++- `designer.js:218` [owner / owned by / owns] class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}</span><button class="btn ghost" data-moda
++- `designer.js:222` [confirm (any form)] n('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flowSection(j, jxCur()))}
++- `designer.js:255` [hand-off/handoff] ; marketing supports', 'Sales activity starts the journey', 'No Sales hand-off'];
++- `designer.js:334` [owner / owned by / owns] urn ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journey. Pick the audiences it reaches, then the people within t
++- `designer.js:344` [confirm (any form)] === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs here, confirm who decides, then save the step.', stBadge(s.status)) + `<div class="
++- `designer.js:477` [confirm (any form)] if (tpl && (s.added // confirm('Fill in this step with the details of the known step "' + t.value +
++- `designer.js:489` [confirm (any form)] ', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Roles confirmed: ' + rolesLine(s), type:'Roles confirmed', step: s.key});
++- `designer.js:490` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
++- `designer.js:497` [confirm (any form)] l = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s // !confirm('Delete "' + (s.t // 'this step') + '"?')) return; x.steps.splice(x.s
++- `designer.js:503` [confirm (any form)] dy select[data-f="t"]'); if (e) e.focus(); toast('Name the step, then confirm who decides'); return; }
++- `designer.js:521` [confirm (any form)] if (!confirm(`Delete the stage "${g.t}"?` + (n ? ` Its ${n} step${n === 1 ? '' : '
++- `designer.js:529` [confirm (any form)] ACT.jxResetAll = () => { if (!confirm('Start this journey again from the proposed stages and steps? Your ed
++- `designer.js:534` [confirm (any form)] choice:`${x.stages.length} stages · Set-up: ${a.conf} of ${a.n} steps confirmed · Flow: ${b.conf} of ${b.n} steps confirmed${added ? ' · ' + added +
++- `designer.js:534` [confirm (any form)] ${a.conf} of ${a.n} steps confirmed · Flow: ${b.conf} of ${b.n} steps confirmed${added ? ' · ' + added + ' step' + (added === 1 ? '' : 's') + ' added
++- `designer.js:551` [confirm (any form)] n the journey</span><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${open.length ? `<span class="dz-o"><b>${open.length}</b> still
++- `designer.js:559` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" style="font-size:13px;line-height:20px">$
++- `designer.js:560` [confirm (any form)] h ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed.</div>' : ''}
++- `designer.js:568` [owner / owned by / owns] ed ${esc(now())}. Illustrative journey on a proposed operating model. Owners are proposed, not approved.</p>
++- `designer.js:611` [confirm (any form)] " data-act-change="crText" data-f="sees" placeholder="e.g., The event confirmation sends. The sales follow-up leads that week. The topic nurture pauses.
++
++### readout.js
++
++- `readout.js:47` [owner / owned by / owns] ed ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p><p><i>${esc(shareNote())}</i></p>`;
++- `readout.js:52` [owner / owned by / owns] t the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr>${L.lead.map((l, i) => `<tr><td>$
++- `readout.js:86` [owner / owned by / owns] signer · session readout\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n_${shareNote()}_\n\n`;
++- `readout.js:87` [owner / owned by / owns] {l.said}. Starting view: ${(S.rview // {})[l.t] // l.view // 'none'}. Owner (proposed): ${l.owner}. By: ${l.when}.`).join('\n') : 'None.') + '\n\
++
++### fragments/AI.html
++
++- `fragments/AI.html:33` [owner / owned by / owns] pan style="font-size: 13px; font-weight: 700; color: #FFFFFF">A named owner</span><span style="font-size: 12px; color: rgba(255,255,255,0.72)">an
++- `fragments/AI.html:39` [owner / owned by / owns] yle="font-size: 12px; line-height: 16px; color: #5B6472">How often an owner stops or changes what an agent did</span><div style="display: flex; a
++- `fragments/AI.html:40` [owner / owned by / owns] <span style="font-size: 12px; color: #145E55">Owner: an AI and agent enablement lead.</span>
++
++### fragments/CheckIn.html
++
++- `fragments/CheckIn.html:33` [owner / owned by / owns] color: rgba(0,41,75,0.78)">• What &ldquo;known&rdquo; means, and who owns people who stay unknown<br>• The engagement level that sends a lead t
++
++### fragments/SeeBrief.html
++
++- `fragments/SeeBrief.html:14` [hand-off/handoff] t: 26px; display: flex; align-items: center; justify-content: center">Hand-off</span></div></div></div>
++- `fragments/SeeBrief.html:18` [confirm (any form)] n style="font-size: 12px; line-height: 16px; color: #1F2937">Same-day confirmation and welcome after registration</span></div><div style="border-left: 3
++- `fragments/SeeBrief.html:18` [confirm (any form)] ved template, reviewed once. Outside marketing caps, consent applies [to confirm]</span></div>
++- `fragments/SeeBrief.html:24` [hand-off/handoff] t: 26px; display: flex; align-items: center; justify-content: center">Hand-off</span></div></div></div>
++
++### fragments/SeeRegister.html
++
++- `fragments/SeeRegister.html:14` [owner / owned by / owns] </li><li>Consent and preferences are captured once, here.</li><li>Who owns account registration is not settled. Tables test it.</li></ul>
++
++### fragments/Terms.html
++
++- `fragments/Terms.html:7` [owner / owned by / owns] size: 13px; line-height: 19px; color: #374151">One brief per journey, owned by the audience pod and agreed with the teams that supply content, build
+diff --git a/src/designer.js b/src/designer.js
+index 5529b1b..5b6ba3b 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -618,7 +618,7 @@ function acrossHTML(){
+         ${[...openSteps(), ...CROSS.opens.map(o => [o[0], o[1], false])].map(([jn, t, f]) => `<div class="dz-hr"><span class="wp dz-open">${esc(jn)}</span> ${esc(t)}${f ? ' <span class="badge st-challenged">To forum</span>' : ''}</div>`).join('')}</div></div></div>`;
+ }
+ PAGES.across = {
+-  w: 1680, title: 'Across all three journeys',
++  w: 1440, title: 'Across all three journeys',
+   render(){
+     return header('journey') + `<div class="wrap" style="padding-top:24px"><div class="eyebrow">ACROSS ALL THREE JOURNEYS</div><h1 class="title" style="margin:4px 0 6px">Where the Journeys Meet</h1>
+       <div class="sub" style="font-size:16px;margin-bottom:18px">The same person can qualify for more than one journey. Settle who leads, what the person sees, and which rule decides it.</div>${acrossHTML()}

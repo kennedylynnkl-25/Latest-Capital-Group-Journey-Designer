@@ -1,0 +1,133 @@
+# Change log
+
+Plain-language record of changes to the MAP Journey Designer, so each one can be reviewed or rolled back on its own.
+Each numbered entry is one patch file in `patches/` (made with `git format-patch` against Kennedy's version as received).
+To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+
+## Dec 9, 2026 (evening): actions from the internal walkthrough
+
+Source: internal Journey Designer walkthrough, Dec 9 (Brett, Kennedy, Esther, Chris, Ron, Ragnar).
+Content and wording are unchanged, apart from the few places noted below. The wording is for Kennedy to check (see `docs/language-check.md`).
+
+### 0. Baseline
+Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the starting point).
+
+### 1. Widescreen and less scrolling
+- **Fills wide screens.** Pages used to sit in a fixed frame (1440px, or 1776px for the journey page), with empty space on wide monitors. Now each page's width is a minimum: wider windows get a wider page. Journey pages use the full width; text-heavy pages (home, brief, What we decided, readout) stop at 1920px so lines stay readable. Narrower windows still scale down as before.
+- **Better on laptops.** The journey page's minimum width is now 1600px (was 1776px), so on a 1440px laptop it shows at 90% instead of 81%. The step editor panel is 360px (was 400px) and stage columns can be a little narrower, so five stages fit without sideways scrolling. The cross-journey page's minimum is now 1440px (was 1680px; this one is in patch 4).
+- **One section open at a time.** On the journey page, opening Set It Up, The Journey or Outputs closes the other two (the hamburger pattern Ragnar showed). It starts on Set It Up; "Go to the journey" opens The Journey.
+- **Compact tailoring line.** The large "For / Type / Topic / Content / Sales / Follow-up" box above the flow is now one line ("Tailored: …") with Show details and Tailor it.
+- **See the flow from anywhere.** A floating "See the flow" button (bottom right) on the journey, brief, overlaps, cross-journey, compare, What we decided and Marketing Hub pages opens the current journey's whole flow in a window. Selecting any box opens that step in the journey for editing.
+- **Fix:** the window backdrop style also matched the badge row inside step boxes, so step boxes shown inside any window turned dark. The backdrop style now applies only to the backdrop.
+- Files: `src/core.js` (page width), `src/designer.js`, `src/styles.css`. Commit: "Widescreen layout, one-section-at-a-time journey page…".
+
+### 2. Decision forks in the flow
+- Teams could already add steps and stages on the flow. They can now add **decisions** too:
+  - Each stage column has **◆ Add a decision** under + Add a step. It adds a Yes/No fork after the last step in that stage that has no decision yet (or adds a new step if they all have one).
+  - The step editor shows **Decision after this step** without opening Step details: the question, where Yes goes and where No goes. Suggestions list the journey's own steps plus "Stay in nurture", "Exit the journey" and others; anything can be typed. "Start from a known decision" fills it from the three journeys. "Remove decision" takes it out.
+  - Selecting a diamond on the flow opens its step's decision.
+- Decisions are still stored in the same "Question? Yes → X. No → Y." text the app already used, so Word exports and known steps keep working.
+- Files: `src/designer.js`, `src/styles.css`. Commit: "Decision forks in the flow…".
+
+### 3. Full session readout and outputs check
+- **Checked every answer the app saves against the exports.** Before this change, the Word and Markdown exports left out: who each journey is for, its tailoring (topic, type, start, exits, content, channels, Sales connection, follow-up, rules, outcomes, measures), stage measures, decisions in the flow, what-if answers, the open question, overlap answers, the cross-journey answer, AI agent levels, open-question statuses, Marketing Hub picks and the Day 2 "starting view" notes. Some reached the decision log only as one-line entries.
+- **Now all of it is in the exports.** A new collector (`src/readout.js`) gathers everything, and three exports use it:
+  - What we decided > **Full readout (Word)**: summary, decisions for leadership, then each journey and audience pod (who it is for and tailoring, the joint brief, stages, every step with what happens, the decision after it, roles, AI assist, measure, RACI rows and status, what-ifs, open question, overlaps, Marketing Hub picks), then across the journeys, AI agents, open questions, the RACI as the room left it, the parking lot and the full decision log.
+  - Day 2 readout > **Download as Word**: the same full document, titled for Tuesday. It used to copy the on-screen cards, which came out poorly in Word.
+  - What we decided > **Markdown for agents**: the same content as Markdown.
+  - The two CSV exports (decisions, RACI) and the per-journey Word download are unchanged.
+- **Shared database note, printed at the top of the readout:** the shared session syncs RACI answers, overlaps, briefs, AI agent levels, custom journeys, the parking lot and the decision log. It does **not** sync edits to the three main journeys (steps, decisions, what-ifs, tailoring, audiences), the cross-journey answer or open-question statuses. A facilitator laptop's readout only holds the journey designs made on that laptop, so each table should download its own readout or journey Word file. Adding these to the sync needs care (one laptop's untouched copy must not overwrite another table's work) and is not done. (Until patch 8. Since then every answer is shared, and the note says so.)
+- Label change: "Word document" is now "Full readout (Word)".
+- Files: `src/readout.js` (new), `build.py` (bundles it), `src/pages3.js` (label). Commit: "Full session readout…".
+
+### 4. Docs
+- This change log; README section on the Dec 9 changes; `docs/language-check.md` lists every place the words the Dec 7 notes asked to avoid ("owner", "confirm", "hand-off", "Marketing Ops") still appear, for Kennedy to check. The wording has not been changed.
+- The cross-journey page's minimum width is now 1440px (was 1680px). File: `src/designer.js`.
+
+### Not changed
+- Journey content, breakout mapping (Advisor: Unknown to known; Institutional: Event follow-up; SRG: Sales follow-up), RACI data, briefs and all wording.
+- No backup/restore file and no canvas PNG (not in scope this round).
+
+## Dec 9, 2026 (late): UI review (Ragnar)
+
+### 5. Home page, full-width pages, scrolling, moving steps, Libraries, Markdown export
+- **Home page rebuilt so it fills the window.** It used to be a fixed 1440px picture of a page (the CheckIn fragment). Since patch 1 made pages wider, it sat on the left with empty space on the right. It is now built in the app and fills any width. The copy is Kennedy's.
+- **Home is three tabs instead of one long scroll:** The Journeys · Where This Goes · Activation Stages. Before, the dark hero ran into a white section with Where This Goes and the stages below it, and the "Why the stages matter" panel had to be toggled open.
+- **Audience pods.** The static row of three pod chips ("Each table is one audience pod…") is gone. Each journey card now leads with its outcome and audience pod, and the line "Each table is one audience pod, working its own journey." sits beside The Journeys heading. A table clicks its own card. The card for the journey open on this laptop is outlined and says "Continue this journey".
+- **Every page fills the window.** Header bars and page backgrounds run edge to edge. Page content stops at 1920px and is centered (the journey page still uses the full width).
+- **Fix: white frame round every page.** The scorecard's `.sc` style had the same name as the page wrapper, which put a white border and 14px padding round every page. The scorecard style is now `.scd`.
+- **Fix: scrolling.** The page height was measured once, before fonts and images finished loading and before sections opened. Content added later was cut off and could not be scrolled to. Now a page at full size flows normally, and a scaled-down page keeps its height in step with its content.
+- **Insert steps anywhere and drag to reorder.**
+  - On the flow, hovering a stage shows + between steps (and above the first). Click it to insert a step there.
+  - Drag any step box to another place in its stage or to another stage. A blue line shows where it will land.
+  - The step editor's ↑ ↓ buttons now move a step into the stage before or after when it reaches the top or bottom of its stage. A new "Step after" button inserts a step below the one being edited.
+  - In Set It Up, set-up steps can be dragged left or right in the step bar, and have ← Earlier / Later → buttons. "Add a step" adds the new step after the open step (it says "after this one"), or at the end.
+  - Step numbers update with the order. Decision targets saved as a step number ("Yes → 3.1 Welcome", or "4.2") follow the step to its new number when steps or stages are moved, added or deleted.
+- **Libraries pop-up redesigned.** It had no padding, so the content ran to the window edges and under the close button. It now has a proper header and four tabs (Journey Types as three cards, Journey Outcomes, Measures, Teams), with the RACI key under Teams. Content unchanged.
+- **Markdown export on the journey page.** Outputs now has "Markdown for agents" next to Word (in the section bar and at the bottom). It downloads this journey's section of the full readout. The whole-session Markdown export is still on What we decided.
+- Files: `src/pages1.js` (home), `src/core.js` (fit, page width), `src/designer.js` (steps, drag, Libraries, Outputs buttons), `src/readout.js` (per-journey Markdown), `src/pages2.js` (scorecard class), `src/styles.css`. Removed: the home page's link-rewriting hook in `src/designer.js` (the new home links directly).
+- To undo: `git apply -R --exclude='dist/*' patches/0005-*.patch`, then `python3 build.py`. Undo patch 5 before undoing patch 1, 2 or 3.
+
+### 6. Undo and redo, Cancel, delete steps and stages, links and dragging in hosted previews
+- **Undo and Redo.** Undo and Redo buttons sit at the left of the header on every page. Ctrl+Z / ⌘Z undoes and Ctrl+Shift+Z / ⌘⇧Z (or Ctrl+Y) redoes, except while typing in a field, where the field keeps its own undo. The app keeps the last 50 changes. Only content counts as a change: opening a section, tab or box is not one. Typing in one field within a second counts as one change. Deleting, moving and similar actions show a message with an Undo button.
+- **Cancel next to Save.**
+  - In Set It Up, each step (including Who it is for and Tailor the journey) has Cancel beside Save this step.
+  - In the flow editor, Cancel sits beside Confirm roles / Send to the leadership forum.
+  - Cancel undoes the changes made to that step since it was opened or last saved, and is greyed out when there is nothing to cancel.
+  - On a step just added, it reads "Cancel new step" and removes the step.
+- **Delete steps and stages.**
+  - Hovering a step box on the flow shows × to delete it. The editor's Delete step still works.
+  - Every set-up step can now be deleted, not only added ones.
+  - Hovering a stage heading shows × to delete the stage. If the stage has steps, a box asks whether to delete them with it or keep them (they move to the stage before).
+  - Deletes are immediate and can be undone.
+- **Fix: Delete did nothing in some viewers.** The app asked "Are you sure?" with the browser's own confirm box, which hosted previews and some embedded browsers block, so the answer counted as No. Every confirmation is now a box drawn by the app: deleting a stage with steps, Start this journey again, deleting your own journey, clearing the log, clearing all answers, and filling a step from a known step.
+- **Fix: links did nothing in hosted previews.** Some viewers take over clicks on links written `#/page`, so Design this journey, Marketing Hub and the header links went nowhere there. Such links now go through the app (they still behave as links for keyboards and screen readers).
+- **Dragging** now uses pointer events instead of the browser's drag and drop, which hosted previews do not pass on. It also works on touch screens. A press that moves less than 6px is still a click. Escape cancels a drag.
+- Tested in a desktop browser and in a hosted preview: delete step and stage, Undo and Redo (buttons, message, keyboard), Cancel (flow editor, set-up step, tailoring, new step), insert, drag within and across stages, set-up drag, all links, the Marketing Hub, exports.
+- Files: `src/undo.js` (new: undo/redo, the confirmation box, app links), `build.py` (bundles it), `src/core.js` (save() records changes, toast with Undo, header buttons, icons), `src/designer.js` (Cancel, delete, stage delete, dragging), `src/pages1.js` and `src/pages3.js` (confirmations), `src/styles.css`.
+- To undo: `git apply -R --exclude='dist/*' patches/0006-*.patch`, then `python3 build.py`. Undo patch 6 before patch 5.
+
+### 7. Guide page
+- `docs/guide.html`: one page with how to use the app, things to know, what changed and notes for developers, in the app's own style. It opens in any browser, with no sign-in.
+- Files: `docs/guide.html`, `README.md` (one line), this change log.
+- To undo: `git apply -R --exclude='dist/*' patches/0007-*.patch`. Undo patch 7 before patch 6.
+
+## Dec 10, 2026: open items closed
+
+### 8. Backup and restore, a picture of the flow, journey designs in shared sessions, favicon
+- **Back up and restore.** What we decided has Back up (file), which saves every answer on this laptop as one `.json` file, and Restore from backup, which asks first and then replaces the answers on this laptop with the file's. A restore can be undone. A file that is not a backup is refused with a message.
+- **Picture of the flow.** Outputs (in the section bar and at the bottom) and the See the flow window have Picture of the flow: a PNG of the whole journey, with its stages, steps, who decides, decisions and their Yes and No, the start and the exits. It is drawn from the journey's data, so it looks the same on any computer.
+- **Shared sessions now include journey designs:** steps, decisions, stages, what-ifs, tailoring and audiences, plus open-question statuses and the cross-journey answer.
+  - A journey is sent only after someone has edited it. Opening a journey, or a laptop's untouched copy, never overwrites a table's work.
+  - If two laptops change the same journey, the later change wins for that journey, so each journey should stay on its own table's laptop.
+  - Undo, Cancel, Start this journey again and Restore are shared like any other change.
+  - Which box is open stays on each laptop.
+  - The readout's note now says it includes every table's answers.
+- **Fix: favicon.** The app has its own small icon, so the browser no longer reports a missing `favicon.ico`.
+- **Undo messages** name the action after a confirmation ("Undone: delete stage", not "last change"). The edit stamp used by shared sessions is not counted as a change, so one delete is one undo.
+- Tested in a desktop browser and in a hosted preview (backup, restore, picture), and with three laptops against a local stand-in for the database (edits, deletes, undo, start again, open questions, the cross-journey answer, a laptop joining later, and a laptop that only opened a journey). Not yet tested against the live Supabase project.
+- Files: `src/extras.js` (new: backup, restore, picture), `src/sync.js`, `src/undo.js`, `src/core.js`, `src/designer.js`, `src/pages1.js`, `src/pages3.js`, `src/readout.js`, `build.py` (bundles `extras.js`, and adds the icon, which is built into the page, so there is no icon file), `docs/`, `README.md`.
+- To undo: `git apply -R --exclude='dist/*' patches/0008-*.patch`, then `python3 build.py`.
+
+### 9. Opens on Set It Up, no blank steps, no white strip
+- **A journey always opens on Set It Up.** Opening a journey from Home, the header or another page shows Set It Up, even if The Journey was open last time. Selecting a box in See the flow still opens The Journey at that box.
+- **Blank new steps and stages are removed.** Add a step, + between steps and Add a stage give a blank to fill in. If you move to another step or page without changing anything, the blank is removed. A step counts as changed once anything on it is changed, including who decides. Blanks left from earlier sessions are removed when the app opens. Proposed steps are never removed this way.
+- **Fix: a white strip at some zoom levels.** On windows at least as wide as the page's design width, the page now takes its width from the window through CSS instead of a width set by script, and it refits whenever the window's width changes (zoom, resizing an installed app window, a scroll bar appearing). Narrower windows still scale down as before.
+- Tested in a desktop browser: opening a journey from Home, the header and See the flow; blank steps from Add a step, + and set-up Add a step; a new step with a change kept; blank stages; a saved blank step removed on load; resizing at many widths. The undo, drag, readout, backup, picture and three-laptop sync tests were run again.
+- Files: `src/core.js` (render, fit), `src/designer.js` (blank steps and stages), `docs/`, `README.md`.
+- To undo: `git apply -R --exclude='dist/*' patches/0009-*.patch`, then `python3 build.py`. Undo patch 9 before patch 8.
+
+### 10. The step panel stays in view
+- **Fix: an empty column beside the flow.** The panel to the right of The Journey (Pick a step or a stage, or the step editor) is meant to stay in view while the flow scrolls past it. The page container cut it off, so it scrolled away and left an empty column. It now stays at the top of the window while you scroll, at every window width, including when the page is scaled down to fit a narrower window. A long step editor scrolls inside the panel.
+- Tested in a desktop browser at 1190, 1776 and 2380px wide, scrolled and not scrolled, with nothing open and with a step open. The undo, drag, readout, backup and picture tests were run again.
+- Files: `src/core.js` (pinPanel), `src/styles.css` (`#app`, `.jright`), `docs/`, `README.md`.
+- To undo: `git apply -R --exclude='dist/*' patches/0010-*.patch`, then `python3 build.py`. Undo patch 10 before patch 9.
+
+### 11. The flow fills the screen; the editor slides in
+- **The flow fills the width until you select a box.** Selecting a step, a decision or a stage heading slides the editing panel in from the right. The × at its top right, Close, or Esc closes it again. Opening a journey always starts with no box selected. A box selected in See the flow opens with its panel.
+- **The See the flow button** is now a round teal button with the eye icon. Its label shows when you hover over it or tab to it. It is hidden while the editing panel is open, so it never covers the panel.
+- The "Pick a step or a stage" card that sat beside the flow is gone with the empty column; the section's own line ("click a box to change it") says the same.
+- Tested in a desktop browser at 1190 and 2380px wide: the flow at full width, opening the panel from a step and a stage, closing with × and Esc, See the flow, the panel staying in view while scrolling. The undo, drag, decision, readout, backup and picture tests were run again.
+- Files: `src/designer.js` (panel open and close, button), `src/core.js` (no box selected on arrival, pinPanel), `src/styles.css`, `docs/`, `README.md`.
+- To undo: `git apply -R --exclude='dist/*' patches/0011-*.patch`, then `python3 build.py`. Undo patch 11 before patch 10.

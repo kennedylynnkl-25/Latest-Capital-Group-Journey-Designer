@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP Journey Designer · Guide and Change Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1F2937;background:#E9EDF2;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.55}
+a{color:#0A63B0;text-decoration:none}a:hover{color:#0B2E59;text-decoration:underline}
+:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+.hero{background:#061937 radial-gradient(ellipse 55% 380px at 50% 0,rgba(0,95,158,.5),rgba(0,95,158,0) 75%) no-repeat;color:#fff}
+.hero .in{max-width:1180px;margin:0 auto;padding:22px 40px 30px}
+.top{display:flex;align-items:center;gap:14px}
+.logo{background:#fff;border-radius:6px;padding:6px;display:grid;place-items:center}.logo img{height:44px;width:auto;display:block}
+.org{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#DCE6F2}
+.ver{margin-left:auto;font-size:13px;color:#9FB3CC}
+.head{text-align:center;max-width:760px;margin:30px auto 0}
+.eye{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7BD0E2}
+.head h1{font-size:52px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:12px 0}
+.head p{font-size:17px;line-height:1.6;color:#C9D6E6;margin:0}
+.tabs{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin:26px auto 0;padding:4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.tabs button{border:0;background:none;color:#C9D6E6;font:600 15px Inter,system-ui,sans-serif;padding:10px 22px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.tabs button:hover{color:#fff}.tabs button.on{background:#fff;color:#061937}
+main{max-width:1180px;margin:0 auto;padding:28px 40px 20px}
+[role=tabpanel]{display:flex;flex-direction:column;gap:16px}[role=tabpanel][hidden]{display:none}
+.gd-card{background:#fff;border:1px solid #D9DEE5;border-radius:14px;padding:22px 26px 20px}
+.gd-card h2{margin:0;font-size:21px;line-height:1.3;font-weight:700;color:#0B2E59}
+.gd-meta{margin:4px 0 0;font-size:13px;color:#5B6472}
+.gd-card h3{margin:18px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0A63B0}
+.gd-card p,.gd-card ul,.gd-card ol{max-width:86ch}
+.gd-card p{margin:10px 0 0}
+.gd-card ul,.gd-card ol{margin:12px 0 0;padding-left:20px}
+.gd-card li{margin:0 0 7px;color:#374151}.gd-card li b{color:#0B2E59}
+.gd-card li::marker{color:#0A63B0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:#EEF3F9;color:#0B2E59;border-radius:5px;padding:1px 6px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #D9DEE5;border-radius:12px;background:#fff;overflow:hidden;margin-top:14px}
+.tbl th,.tbl td{border-bottom:1px solid #E5E9EF;padding:10px 12px;text-align:left;vertical-align:top;font-size:13.5px;line-height:19px}
+.tbl thead th{background:#0F4A43;color:#fff;font-weight:600;font-size:12px}
+.tbl tbody tr:last-child td{border-bottom:0}
+.gd-num{font-weight:700;color:#0B2E59;white-space:nowrap}
+.gd-note{display:flex;gap:10px;align-items:flex-start;background:#FFF8E8;border-left:3px solid #C77B00;padding:10px 14px;border-radius:6px;font-size:14px;line-height:20px;color:#4A3A12;margin-top:14px;max-width:86ch}
+.gd-note b{color:#4A3A12}
+.gd-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.gd-code{margin-top:14px;border:1px solid #D9DEE5;border-radius:12px;overflow:hidden;max-width:86ch}
+.gd-code .bar{display:flex;align-items:center;gap:10px;background:#F4F6F9;border-bottom:1px solid #E5E9EF;padding:6px 8px 6px 14px}
+.gd-code .t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472}
+.gd-status{margin-left:auto;font-size:12px;font-weight:600;color:#1D6B4F}
+.gd-copy{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:8px;border:1px solid #C9D1DC;background:#fff;color:#0B2E59;cursor:pointer}
+.gd-copy:hover{background:#EEF3F9}.gd-copy .gd-ic{width:14px;height:14px;margin:0}
+.gd-code pre{margin:0;padding:14px 16px;overflow-x:auto;background:#0B2E59}
+.gd-code pre code{background:none;color:#E6EEF8;padding:0;font-size:13px;line-height:1.6}
+footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;color:#5B6472;text-align:center}
+@media (max-width:760px){.hero .in,main,footer{padding-left:16px;padding-right:16px}.head h1{font-size:36px}.org{font-size:10.5px}.ver{display:none}.tabs{margin-left:0;margin-right:0}.tabs button{padding:9px 14px;font-size:14px}.gd-card{padding:18px}.tbl{display:block;overflow-x:auto}}
+@media print{.hero{background:#061937!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tabs{display:none}[role=tabpanel][hidden]{display:flex!important}.gd-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="top"><span class="logo"><img src="data:image/png;base64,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" alt="Capital Group logo"></span><span class="org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span><span class="ver">Updated Dec 10, 2026</span></div>
+  <div class="head"><div class="eye">MAP Journey Designer · On-site Dec 14–15</div><h1>Guide and Change Log</h1>
+    <p>How to run a table with the Journey Designer, what to watch for on the day, and what changed on Dec 9.</p></div>
+  <div class="tabs" role="tablist" aria-label="Guide sections"><button type="button" role="tab" id="tab-howto" aria-controls="view-howto" aria-selected="true" tabindex="0" class="on">How to Use It</button><button type="button" role="tab" id="tab-know" aria-controls="view-know" aria-selected="false" tabindex="-1" class="">Things to Know</button><button type="button" role="tab" id="tab-changes" aria-controls="view-changes" aria-selected="false" tabindex="-1" class="">What Changed</button><button type="button" role="tab" id="tab-dev" aria-controls="view-dev" aria-selected="false" tabindex="-1" class="">For Developers</button></div>
+</div></header>
+<main><section role="tabpanel" id="view-howto" aria-labelledby="tab-howto" tabindex="0" >
+
+<section class="gd-card"><h2>Before the Session</h2>
+<ol>
+<li>Open the app on one laptop per table: <code>dist/index.html</code> from the repo, or the hosted link if you were sent one. Use Chrome or Edge.</li>
+<li>Use the same browser on that laptop all session, in a normal window, not a private one. Answers are kept in the browser.</li>
+<li>Open the Home page. Where This Goes and Activation Stages are the tabs for the opening walk-through.</li>
+<li>Each table selects its own journey card under The Journeys. The laptop remembers it: next time the card says Continue this journey.</li>
+</ol>
+</section>
+
+<section class="gd-card"><h2>Set It Up</h2>
+<ol>
+<li>Work along the step bar: Who it is for, Tailor the journey, then the set-up steps.</li>
+<li>In each step, change what differs for your audience pod and pick who decides, who does the work and who has a say.</li>
+<li>Select Save this step. If Decides is Open, the button sends it to the leadership forum instead.</li>
+<li>Changed your mind before saving? Select Cancel to put the step back as it was when you opened it.</li>
+</ol>
+<h3>Change the set-up steps</h3>
+<ul>
+<li>Add a step adds one after the step that is open (or at the end). If you leave it blank and move on, it is removed.</li>
+<li>Drag a set-up step left or right along the bar, or use ← Earlier and Later → in the step.</li>
+<li>Delete this step removes it. Undo brings it back.</li>
+<li>Agree one brief together has Open the joint brief, the full brief page.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Design the Flow</h2>
+<p>Open The Journey. Each column is a stage; each box is a step.</p>
+<h3>Edit a step</h3>
+<ul>
+<li>Select a box. The editor on the right shows who decides, who does the work and who has a say.</li>
+<li>Select Confirm roles when the room agrees, or Send to the leadership forum when Decides is Open.</li>
+<li>Step details opens what the person sees, signals, channels, RACI rows, AI assist and the measure.</li>
+<li>Picking a known step in the Step list can fill in all its details. The app asks first; Keep mine changes only the name.</li>
+<li>Cancel undoes the changes to this step since you opened it or last confirmed it.</li>
+</ul>
+<h3>Add, move and delete</h3>
+<ul>
+<li>The flow fills the width. Select any box or stage heading to open its editor, which slides in from the right; × or Esc closes it.</li>
+<li>To insert a step, hover a stage and select + between two steps. Add a step at the bottom adds one at the end; Step after in the editor adds one below the open step.</li>
+<li>To move a step, drag its box to the place you want, in any stage. A blue line shows where it lands. The editor's ↑ and ↓ also move it, into the next stage at the ends.</li>
+<li>To delete a step, hover its box and select ×, or select Delete step in the editor.</li>
+<li>To add a decision, select ◆ Add a decision in a stage, or Add a decision after this step in the editor. Write the question and where Yes and No go.</li>
+</ul>
+<h3>Stages</h3>
+<ul>
+<li>Select a stage heading to rename it, set its measure, or move it left or right.</li>
+<li>Add a stage sits at the right of the flow, and in the stage editor.</li>
+<li>To delete a stage, hover its heading and select ×. If it has steps, choose to delete them with it or keep them.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Undo, Redo and Cancel</h2>
+<table class="tbl" aria-label="Undo, redo and cancel">
+<thead><tr><th scope="col">To</th><th scope="col">Use</th><th scope="col">What it covers</th></tr></thead>
+<tbody>
+<tr><td>Take back the last change</td><td>Undo in the header, the Undo in a message, or Ctrl+Z / ⌘Z</td><td>Any change on any page, one at a time, up to 50</td></tr>
+<tr><td>Put it back again</td><td>Redo in the header, or Ctrl+Shift+Z / ⌘⇧Z</td><td>What you just undid</td></tr>
+<tr><td>Drop your edits to one step</td><td>Cancel beside Save or Confirm roles</td><td>That step only, back to when you opened or saved it</td></tr>
+<tr><td>Stop a drag</td><td>Escape, or let go outside the flow</td><td>Nothing moves</td></tr>
+</tbody></table>
+</section>
+
+<section class="gd-card"><h2>Save and Export</h2>
+<ul>
+<li><b>Save the journey</b> (top right of the journey page) records it in What we decided and opens Outputs.</li>
+<li><b>Outputs</b> has this journey as Word, as Markdown for agents, and as a Picture of the flow (PNG). The See the flow window has the picture too.</li>
+<li><b>What we decided</b> has Full readout (Word), RACI (.csv) and Markdown for agents for the whole session on this laptop.</li>
+<li><b>Back up (file)</b> on What we decided saves every answer on this laptop as one file. <b>Restore from backup</b> puts a backup back; it asks first and can be undone.</li>
+<li><b>Day 2 readout</b> (from What we decided) has Download as Word and Download as PDF for Tuesday's leadership session.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Other Places</h2>
+<ul>
+<li><b>Libraries</b> (journey page): journey types, outcomes, measures and teams.</li>
+<li><b>See the flow</b> (the round button, bottom right): the whole flow of the current journey from most pages.</li>
+<li><b>Where the journeys meet</b> (bottom of the journey page): one advisor in three journeys in one week.</li>
+<li><b>Facilitator view</b> (Home): compare answers across tables.</li>
+<li><b>Marketing Hub</b>: an illustrative hub three months in. Each table picks its top features.</li>
+<li><b>AI agents</b> (Home): what the agents do and how they are governed.</li>
+<li><b>Parking lot / Questions</b> and <b>Terms</b> (header).</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Keyboard</h2>
+<table class="tbl" aria-label="Keyboard shortcuts">
+<thead><tr><th scope="col">Keys</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td>Ctrl+Z / ⌘Z</td><td>Undo, when you are not typing in a field</td></tr>
+<tr><td>Ctrl+Shift+Z / ⌘⇧Z, Ctrl+Y</td><td>Redo</td></tr>
+<tr><td>Escape</td><td>Close a pop-up or a confirmation; cancel a drag</td></tr>
+<tr><td>Tab, then Enter</td><td>Move to a link or button and use it</td></tr>
+</tbody></table>
+</section>
+</section><section role="tabpanel" id="view-know" aria-labelledby="tab-know" tabindex="0" hidden>
+
+<section class="gd-card"><h2>Answers Live in the Browser</h2>
+<div class="gd-note"><svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg><div><b>Back up before you close.</b> At the end of each session, select Back up (file) on What we decided, and download the readout or the journey's Word file.</div></div>
+<ul>
+<li>Without a shared session, each laptop keeps its own answers in that browser. Another browser, a private window or clearing browser data starts empty.</li>
+<li>Keep one laptop per table, and the same browser on it, for the whole workshop.</li>
+<li>Clear all answers (What we decided) wipes this browser's answers. Undo can bring them back while the page stays open.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Shared Sessions</h2>
+<ul>
+<li>With the database set up, Share joins laptops to one workshop code. Every answer is shared: journey designs, RACI answers, overlaps, briefs, AI agent levels, open questions, the cross-journey answer, the parking lot and the decision log.</li>
+<li>A journey is sent only once someone edits it. Opening a journey never sends it.</li>
+<li>If two laptops change the same journey, the later change wins for that journey. Keep each journey on its own table's laptop.</li>
+<li>Undo, Cancel, Start this journey again and Restore from backup are shared like any other change.</li>
+<li>Joining a code that already has answers replaces what is on the joining laptop.</li>
+<li>Clear all answers in a shared session clears every table's answers.</li>
+<li>Tested with three laptops against a local stand-in for the database, not yet against the live Supabase project. Try it there before the workshop.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>How Undo and Cancel Behave</h2>
+<ul>
+<li>Undo history lasts while the page is open. Reloading or closing the tab clears it; your answers stay.</li>
+<li>Undo history is per laptop. In a shared session, what you undo is shared like any other change.</li>
+<li>Only content counts. Opening a section, a tab or a step is not a change, so Undo never just closes a panel.</li>
+<li>Typing in one field within a second counts as one change. While you type in a field, Ctrl+Z undoes the typing in that field, not an app change.</li>
+<li>Cancel covers one step since you opened or last saved it. Moving a step is not undone by Cancel; use Undo.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Step Numbers and Decisions</h2>
+<ul>
+<li>Step numbers come from the order: stage, then position. Moving, adding or deleting renumbers the rest.</li>
+<li>A decision target written as a step number, such as "3.1 Welcome" or "4.2", follows the step to its new number.</li>
+<li>Free-text targets, such as "Stay in nurture", do not change. A target is not renamed when its step is renamed.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Deleting</h2>
+<ul>
+<li>A step is deleted at once, with Undo in the message.</li>
+<li>A stage with steps asks first: delete them with it, or keep them. Kept steps move to the stage before, or the next one if it was the first.</li>
+<li>A journey keeps at least one stage.</li>
+<li>Start this journey again (bottom of the journey page) asks first and can be undone.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>In a Hosted Preview</h2>
+<ul>
+<li>Downloads go through the preview's own save prompt.</li>
+<li>Word readouts save as .html files. They open in Word or a browser.</li>
+<li>Download as PDF on the Day 2 readout uses printing, which the preview blocks. Use the repo build for PDFs.</li>
+<li>Shared sessions are off. Each person's answers stay in their own browser.</li>
+<li>The address bar does not follow the pages, so share the main link.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Screens and Devices</h2>
+<ul>
+<li>Built for 1440px and wider. The journey page needs 1600px, so a 1440px laptop shows it at 90%. Smaller windows scale it further.</li>
+<li>On a touch screen, dragging step boxes works. Swipe on the space between boxes to scroll.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Still Open</h2>
+<ul>
+<li>Check the breakout mapping with Kennedy.</li>
+<li>For Kennedy to check: the wording. <code>docs/language-check.md</code> lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear; the Dec 7 notes asked to avoid them.</li>
+</ul>
+</section>
+</section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+
+<section class="gd-card"><h2>11. the Flow Fills the Screen; the Editor Slides in</h2>
+<p class="gd-meta">Dec 10, 2026 · Patch 0011</p>
+<ul>
+<li><b>The flow fills the width until you select a box.</b> Selecting a step, a decision or a stage heading slides the editing panel in from the right. The × at its top right, Close, or Esc closes it.</li>
+<li><b>The See the flow button</b> is a round teal button. Its label shows when you hover over it. It hides while the editing panel is open.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>10. the Step Panel Stays in View</h2>
+<p class="gd-meta">Dec 10, 2026 · Patch 0010</p>
+<ul>
+<li><b>Fix: an empty column beside the flow.</b> The panel to the right of The Journey (Pick a step or a stage, or the step editor) scrolled away and left an empty column. It now stays at the top of the window while you scroll, at any window width. A long step editor scrolls inside the panel.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>9. Opens on Set It Up, No Blank Steps, No White Strip</h2>
+<p class="gd-meta">Dec 10, 2026 · Patch 0009</p>
+<ul>
+<li><b>A journey always opens on Set It Up.</b> Opening a journey from Home, the header or another page shows Set It Up, even if The Journey was open last time. Selecting a box in See the flow still opens The Journey at that box.</li>
+<li><b>Blank new steps and stages are removed.</b> Add a step, + between steps and Add a stage give a blank to fill in. If you move to another step or page without changing anything, the blank is removed. Blanks left from earlier sessions are removed when the app opens.</li>
+<li><b>Fix: a white strip at some zoom levels.</b> On wide windows the page now takes its width from the window itself, so zooming in or out, or resizing an installed app window, no longer leaves a white strip on the right.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>8. Backup, a Picture of the Flow, and Shared Journeys</h2>
+<p class="gd-meta">Dec 10, 2026 · Patch 0008</p>
+<ul>
+<li><b>Back up and restore.</b> What we decided has Back up (file), which saves every answer on this laptop as one file, and Restore from backup, which asks first and can be undone.</li>
+<li><b>Picture of the flow.</b> Outputs and the See the flow window have Picture of the flow: a PNG of the whole journey, with stages, steps, who decides and the decision forks.</li>
+<li><b>Shared sessions now include journey designs</b>, open-question statuses and the cross-journey answer. A journey is sent only once someone edits it, so a laptop that just opened it never overwrites a table's work.</li>
+<li><b>Fix: the missing icon.</b> The app has its own small browser icon, so the console no longer reports an error.</li>
+<li>Undo messages name the action after a confirmation, for example "Undone: delete stage".</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>7. This Guide</h2>
+<p class="gd-meta">Dec 9, 2026, late evening · Patch 0007</p>
+<ul>
+<li>This page, <code>docs/guide.html</code>: how to use the app, things to know, what changed and notes for developers. It opens in any browser.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>6. Undo, Cancel and Delete</h2>
+<p class="gd-meta">Dec 9, 2026, late evening · Patch 0006 · From Ragnar's review</p>
+<ul>
+<li><b>Undo and Redo</b> buttons sit at the left of the header on every page. Ctrl+Z or ⌘Z undoes; Ctrl+Shift+Z, ⌘⇧Z or Ctrl+Y redoes. Deleting, moving and similar actions also show a message with an Undo button.</li>
+<li><b>Cancel next to Save.</b> Every set-up step, including Who it is for and Tailor the journey, has Cancel beside Save this step. The flow editor has Cancel beside Confirm roles. On a step you just added it reads Cancel new step and removes the step.</li>
+<li><b>Delete steps and stages.</b> Hover a step box on the flow and select × to delete it. Hover a stage heading and select × to delete the stage. Every set-up step can be deleted, not only added ones.</li>
+<li><b>Fix: Delete did nothing in some browsers.</b> The app asked with the browser's own "Are you sure?" box, which hosted previews and some embedded browsers block, so every answer counted as No. All confirmations are now drawn by the app.</li>
+<li><b>Fix: links did nothing in hosted previews.</b> Design this journey, Marketing Hub and the header links now go through the app.</li>
+<li><b>Dragging works in hosted previews and on touch screens.</b> It no longer uses the browser's drag and drop. Escape cancels a drag.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>5. Home Page, Full Width, Scrolling, Moving Steps</h2>
+<p class="gd-meta">Dec 9, 2026, late evening · Patch 0005 · From Ragnar's review</p>
+<ul>
+<li><b>Home fills the window</b> and has three tabs: The Journeys, Where This Goes and Activation Stages. It used to be a fixed 1440px picture of a page with a long scroll into a white section.</li>
+<li><b>Audience pods.</b> The static row of pod chips is gone. Each journey card leads with its outcome and audience pod. The card for the journey open on this laptop is outlined and says Continue this journey.</li>
+<li><b>Every page fills the window.</b> Header bars run edge to edge; page content stops at 1920px and is centered. A style clash that put a white frame round every page is fixed.</li>
+<li><b>Fix: scrolling.</b> Content that appeared after the page loaded (fonts, opened sections) was cut off. The page height now follows its content.</li>
+<li><b>Insert steps anywhere and drag them.</b> Hover a stage to see + between steps. Drag a step box to another place or stage. The editor's ↑ and ↓ cross into the next stage; Step after inserts below the open step. Set-up steps drag along the step bar.</li>
+<li><b>Step numbers update with the order</b>, and decision targets written as a step number follow the step.</li>
+<li><b>Libraries pop-up redesigned</b> with a header and four tabs. Content unchanged.</li>
+<li><b>Markdown export on the journey page.</b> Outputs has Markdown for agents next to Word.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>4. Docs</h2>
+<p class="gd-meta">Dec 9, 2026, evening · Patch 0004</p>
+<ul>
+<li>Change log, a README section on the Dec 9 changes, and <code>docs/language-check.md</code>, which lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear, for Kennedy to check. The wording has not been changed.</li>
+<li>The cross-journey page's minimum width is now 1440px (was 1680px).</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>3. Full Session Readout</h2>
+<p class="gd-meta">Dec 9, 2026, evening · Patch 0003 · From the internal walkthrough</p>
+<ul>
+<li>Every answer the app saves was checked against the exports. Before, the exports left out who each journey is for, its tailoring, stage measures, decisions in the flow, what-if answers, overlap answers, AI agent levels and more.</li>
+<li>Full readout (Word), the Day 2 readout's Download as Word, and Markdown for agents now carry all of it.</li>
+<li>The readout noted at the top what a shared session did not sync. Since patch 0008 every answer is shared, and the note says so.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>2. Decision Forks in the Flow</h2>
+<p class="gd-meta">Dec 9, 2026, evening · Patch 0002 · From the internal walkthrough</p>
+<ul>
+<li>Each stage has ◆ Add a decision. The step editor shows Decision after this step: the question, where Yes goes and where No goes.</li>
+<li>Selecting a diamond on the flow opens its step's decision.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>1. Widescreen and Less Scrolling</h2>
+<p class="gd-meta">Dec 9, 2026, evening · Patch 0001 · From the internal walkthrough</p>
+<ul>
+<li>Pages grow with wide screens and scale down on small ones. On a 1440px laptop the journey page shows at 90%.</li>
+<li>The journey page opens one section at a time: Set It Up, The Journey or Outputs. A journey always opens on Set It Up.</li>
+<li>The tailoring box above the flow is one line, with Show details and Tailor it.</li>
+<li>A floating See the flow button opens the current journey's whole flow from most pages.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>Not Changed</h2>
+<ul>
+<li>Journey content, RACI data, briefs and wording.</li>
+<li>The breakout mapping: Advisor works Unknown to known, Institutional works Event follow-up, SRG works Sales follow-up.</li>
+</ul>
+</section>
+</section><section role="tabpanel" id="view-dev" aria-labelledby="tab-dev" tabindex="0" hidden>
+
+<section class="gd-card"><h2>Build</h2>
+<p>The app is plain JavaScript in <code>src/</code>, bundled into one file by <code>build.py</code>. The Marketing Hub pages are copied to <code>dist/hub/</code>.</p>
+<div class="gd-code">
+<div class="bar"><span class="t" id="cb-build-name">Build</span><span class="gd-status" role="status" id="cb-build-status"></span><button type="button" class="gd-copy" data-copy="cb-build-code" data-status="cb-build-status"><svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+<pre tabindex="0" role="region" aria-labelledby="cb-build-name"><code id="cb-build-code">python3 build.py
+# then open dist/index.html, or serve dist/ locally:
+python3 -m http.server 5190 --directory dist</code></pre>
+</div>
+<p>Shared sessions need a Supabase project. Set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> when building, or copy <code>src/config.example.js</code> to <code>src/config.js</code>. See the README.</p>
+<p>The files added since Dec 9: <code>src/readout.js</code> (the full readout), <code>src/undo.js</code> (undo and redo, confirmations, in-app links) and <code>src/extras.js</code> (backup, restore and the picture of the flow), all bundled by <code>build.py</code>.</p>
+</section>
+
+<section class="gd-card"><h2>Patches</h2>
+<p>Each change is one patch in <code>patches/</code>, made against Kennedy's version as received.</p>
+<table class="tbl" aria-label="Patches">
+<thead><tr><th scope="col">Patch</th><th scope="col">What</th><th scope="col">Files</th></tr></thead>
+<tbody>
+<tr><td class="gd-num">0011</td><td>The flow fills the screen until a box is selected; the editor slides in; round See the flow button</td><td><code>designer.js</code>, <code>core.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+<tr><td class="gd-num">0010</td><td>The step panel stays in view while the flow scrolls</td><td><code>core.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+<tr><td class="gd-num">0009</td><td>Opens on Set It Up, blank new steps and stages removed, no white strip at any zoom</td><td><code>core.js</code>, <code>designer.js</code>, <code>docs/</code></td></tr>
+<tr><td class="gd-num">0008</td><td>Backup and restore, picture of the flow, journey designs in shared sessions, icon</td><td><code>extras.js</code> (new), <code>sync.js</code>, <code>undo.js</code>, <code>core.js</code>, <code>designer.js</code>, <code>pages1.js</code>, <code>pages3.js</code>, <code>readout.js</code>, <code>build.py</code> (bundles <code>extras.js</code> and adds the icon, which is built into the page, so there is no icon file), <code>docs/</code></td></tr>
+<tr><td class="gd-num">0007</td><td>This guide</td><td><code>docs/guide.html</code>, <code>README.md</code>, <code>CHANGELOG.md</code></td></tr>
+<tr><td class="gd-num">0006</td><td>Undo and redo, Cancel, delete, confirmations, links and dragging in hosted previews</td><td><code>undo.js</code> (new), <code>core.js</code>, <code>designer.js</code>, <code>pages1.js</code>, <code>pages3.js</code>, <code>styles.css</code>, <code>build.py</code></td></tr>
+<tr><td class="gd-num">0005</td><td>Home page, full width, scrolling, insert and drag, Libraries, journey Markdown</td><td><code>pages1.js</code>, <code>core.js</code>, <code>designer.js</code>, <code>readout.js</code>, <code>pages2.js</code>, <code>styles.css</code></td></tr>
+<tr><td class="gd-num">0004</td><td>Docs and cross-journey width</td><td><code>CHANGELOG.md</code>, <code>README.md</code>, <code>docs/</code>, <code>designer.js</code> (cross-journey width)</td></tr>
+<tr><td class="gd-num">0003</td><td>Full session readout</td><td><code>readout.js</code> (new), <code>build.py</code>, <code>pages3.js</code></td></tr>
+<tr><td class="gd-num">0002</td><td>Decision forks</td><td><code>designer.js</code>, <code>styles.css</code></td></tr>
+<tr><td class="gd-num">0001</td><td>Widescreen, one section at a time, See the flow</td><td><code>core.js</code>, <code>designer.js</code>, <code>styles.css</code></td></tr>
+</tbody></table>
+<p>Undo patches newest first: each builds on the ones before it, so to undo one, undo every later patch first.</p>
+<div class="gd-code">
+<div class="bar"><span class="t" id="cb-undo-name">Undo one patch</span><span class="gd-status" role="status" id="cb-undo-status"></span><button type="button" class="gd-copy" data-copy="cb-undo-code" data-status="cb-undo-status"><svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0011-*.patch
+python3 build.py</code></pre>
+</div>
+<p>Undoing all eleven in order, newest first, gives back Kennedy's version as received. This was checked.</p>
+</section>
+
+<section class="gd-card"><h2>How It Was Tested</h2>
+<ul>
+<li>In headless Chrome at 1170 to 2560px wide: every page, the home tabs, scrolling as content grows, exports, the readout content, insert and drag, decisions following their steps.</li>
+<li>Undo, redo, Cancel and delete: 29 checks with the browser's own confirm box blocked.</li>
+<li>In a hosted preview: 23 checks, covering links, the Marketing Hub, delete, Undo and Redo, Cancel, insert and dragging; and backup, restore and the picture of the flow.</li>
+<li>Shared sessions: three laptops against a local stand-in for the database, 13 checks. Not yet against the live Supabase project.</li>
+</ul>
+</section>
+
+<section class="gd-card"><h2>The Preview Build</h2>
+<p>The hosted preview runs the same <code>dist/index.html</code> with one small script added at the end. It sends downloads through the preview's save prompt and saves Word files as .html. That script is not in the repo.</p>
+</section>
+</section></main>
+<footer>Illustrative learning experience based on a proposed operating model, not an approved CG process, staffing plan or live integration.</footer>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function show(t, focus){ tabs.forEach(function(b){ var on=b===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; document.getElementById(b.getAttribute('aria-controls')).hidden=!on; });
+    if(focus) t.focus(); try{ history.replaceState(null,'','#'+t.id.slice(4)); }catch(e){} }
+  tabs.forEach(function(b,i){ b.addEventListener('click',function(){ show(b); });
+    b.addEventListener('keydown',function(e){ var k=e.key, j=k==='ArrowRight'?i+1:k==='ArrowLeft'?i-1:k==='Home'?0:k==='End'?tabs.length-1:null; if(j===null) return; e.preventDefault(); show(tabs[(j+tabs.length)%tabs.length],true); }); });
+  var h=location.hash.slice(1); var start=tabs.filter(function(b){return b.id==='tab-'+h;})[0]; if(start) show(start);
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-copy]'); if(!b) return;
+    var text=document.getElementById(b.getAttribute('data-copy')).textContent, st=document.getElementById(b.getAttribute('data-status'));
+    function done(ok){ if(st){ st.textContent=ok?'Copied':'Select the text and copy it'; setTimeout(function(){st.textContent='';},2500);} }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); else done(false); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+From 475d0628555da4875c7f898f2b63b6bb5d83206d Mon Sep 17 00:00:00 2001
+From: Ragnar Rahuoja <noreply@alphafmc.com>
+Date: Thu, 10 Dec 2026 00:52:25 -0500
+Subject: [PATCH] The flow fills the screen until a box is selected; the editor
+ slides in from the right; round See the flow button
+
+---
+ CHANGELOG.md    |  8 ++++++++
+ README.md       |  1 +
+ dist/index.html | 41 ++++++++++++++++++++++++++++++++---------
+ docs/guide.html | 16 +++++++++++++---
+ src/core.js     |  4 +++-
+ src/designer.js | 18 +++++++++++++++---
+ src/styles.css  | 19 ++++++++++++++-----
+ 7 files changed, 86 insertions(+), 21 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 239a404..68def25 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -123,3 +123,11 @@ Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the s
+ - Tested in a desktop browser at 1190, 1776 and 2380px wide, scrolled and not scrolled, with nothing open and with a step open. The undo, drag, readout, backup and picture tests were run again.
+ - Files: `src/core.js` (pinPanel), `src/styles.css` (`#app`, `.jright`), `docs/`, `README.md`.
+ - To undo: `git apply -R --exclude='dist/*' patches/0010-*.patch`, then `python3 build.py`. Undo patch 10 before patch 9.
++
++### 11. The flow fills the screen; the editor slides in
++- **The flow fills the width until you select a box.** Selecting a step, a decision or a stage heading slides the editing panel in from the right. The × at its top right, Close, or Esc closes it again. Opening a journey always starts with no box selected. A box selected in See the flow opens with its panel.
++- **The See the flow button** is now a round teal button with the eye icon. Its label shows when you hover over it or tab to it. It is hidden while the editing panel is open, so it never covers the panel.
++- The "Pick a step or a stage" card that sat beside the flow is gone with the empty column; the section's own line ("click a box to change it") says the same.
++- Tested in a desktop browser at 1190 and 2380px wide: the flow at full width, opening the panel from a step and a stage, closing with × and Esc, See the flow, the panel staying in view while scrolling. The undo, drag, decision, readout, backup and picture tests were run again.
++- Files: `src/designer.js` (panel open and close, button), `src/core.js` (no box selected on arrival, pinPanel), `src/styles.css`, `docs/`, `README.md`.
++- To undo: `git apply -R --exclude='dist/*' patches/0011-*.patch`, then `python3 build.py`. Undo patch 11 before patch 10.
+diff --git a/README.md b/README.md
+index 993004e..a049c09 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ - **Backup and picture (patch 8):** What we decided has Back up (file) and Restore from backup; Outputs and See the flow have Picture of the flow (PNG).
+ - **Opening a journey (patch 9):** a journey always opens on Set It Up; a blank new step or stage that is left unchanged is removed; no white strip at any zoom.
+ - **Step panel (patch 10):** the panel beside The Journey stays in view while the flow scrolls.
++- **Flow and editor (patch 11):** the flow fills the width until a box is selected; the editor then slides in from the right (× or Esc closes it). The See the flow button is round.
+ - `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
+ - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
+ 
+diff --git a/dist/index.html b/dist/index.html
+index edc96f5..2ae12a3 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -875,9 +875,15 @@ button.dz-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ /* One journey page: set it up · the journey · outputs */
+ .jw{padding:22px 36px 48px}
+ .podpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:6px 12px}
+-.jgrid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:14px;align-items:start}
++.jgrid{display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;margin-top:14px;align-items:start;transition:grid-template-columns .3s ease,column-gap .3s ease}
++.jgrid.open{grid-template-columns:minmax(0,1fr) 380px;column-gap:20px}
+ .jleft{min-width:0;display:flex;flex-direction:column;gap:14px}
+-.jright{position:relative;top:0;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px}
++.jright{position:relative;top:0;width:380px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;visibility:hidden;opacity:0;transform:translateX(40px);transition:transform .3s ease,opacity .2s ease,visibility 0s linear .3s}
++.jgrid.open .jright{visibility:visible;opacity:1;transform:none;transition:transform .3s ease,opacity .2s ease,visibility 0s}
++.jp-x{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;border:1px solid #D5DCE5;background:#fff;color:#334155;font:400 18px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
++.jp-x:hover{background:#EEF2F7}.jp-x:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
++.jright .dz-ed{padding-right:46px}
++@media (prefers-reduced-motion:reduce){.jgrid,.jright,.jgrid.open .jright{transition:none}}
+ .sec{background:#fff;border:1px solid #D9DEE5;border-radius:14px}
+ .sec-h{display:flex;align-items:center;gap:10px;padding-right:14px}
+ .sec-btn{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+@@ -990,9 +996,12 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .fl-sum .fl-sumt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fl-sum .fl-sumc{color:#0A63B0;font-weight:600;white-space:nowrap}
+ .fl-sumw{display:block}.fl-sumw[open] .fl-strip{margin-top:8px}
+-#flowfab{position:fixed;right:22px;bottom:22px;z-index:90;display:none;align-items:center;gap:8px;background:#0B2E59;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(6,25,55,.35);cursor:pointer}
+-#flowfab.on{display:inline-flex}
+-#flowfab:hover{background:#0A63B0}
++#flowfab{position:fixed;right:24px;bottom:24px;z-index:90;display:none;place-items:center;width:58px;height:58px;padding:0;background:#0D7F6B;color:#fff;border:0;border-radius:50%;box-shadow:0 8px 22px rgba(6,40,35,.32);cursor:pointer;transition:background .15s,transform .15s}
++#flowfab.on{display:grid}
++#flowfab:hover{background:#0A6656;transform:scale(1.05)}
++#flowfab .fab-l{position:absolute;right:70px;top:50%;transform:translate(8px,-50%);white-space:nowrap;background:#0B2E59;color:#fff;border-radius:8px;padding:8px 12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(6,25,55,.25);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
++#flowfab:hover .fab-l,#flowfab:focus-visible .fab-l{opacity:1;transform:translate(0,-50%)}
++body:has(.sec.open .jgrid.open) #flowfab{display:none}
+ #flowfab:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+ .fmodal .fl-add{display:none!important}
+ .fmodal .fl-ed{display:none}
+@@ -2564,7 +2573,7 @@ function render(keepScroll){
+   // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
+   // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
+   const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
+-  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') onlySec('setup');
++  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') { onlySec('setup'); const jx0 = (S.jx || {})[S.cur]; if (jx0) jx0.sel = null; }
+   app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+@@ -2602,7 +2611,9 @@ function fit(){
+ /* The journey page's side panel (the step editor) stays in view while the flow scrolls past it. This is done by script,
+    not CSS sticky, because sticky does not work once the page is scaled down to fit a narrower window. */
+ function pinPanel(){
++  if (typeof syncPanel === 'function') syncPanel();
+   const p = $('.jright'), g = p && p.parentElement; if (!g) return;
++  if (!g.classList.contains('open')) { p.style.top = '0px'; return; }
+   const sc = $('#app .sc'); const m = /scale\(([\d.]+)\)/.exec((sc && sc.style.transform) || ''); const s = m ? +m[1] : 1;
+   p.style.maxHeight = Math.max(240, (window.innerHeight - 24) / s) + 'px';
+   const room = g.offsetHeight - p.offsetHeight;
+@@ -4647,7 +4658,7 @@ ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) ret
+ ACT.ssSel2 = t => { jxCur().sstep = t.dataset.k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
+ function flowSection(j, x){
+   const sp = jspec(j.id); const rules = tailor(j.id).rules;
+-  return `${flowStrip(j)}<div class="jgrid"><div class="jleft">
++  return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
+     ${region('board', () => runBoard(j, jxCur()))}
+     <div class="dz-all"><span class="lbl" style="color:#fff">All stages · RACI 2.12</span> ${esc(ALL_STAGES_ROW.covers)}. <b>Decides:</b> ${esc(ALL_STAGES_ROW.dec)} · <b>Does the work:</b> ${esc(ALL_STAGES_ROW.does)}</div>
+     <div class="dz-two">
+@@ -4655,7 +4666,7 @@ function flowSection(j, x){
+         <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform: RACI 1.6, marketing leadership decides.</div></div>
+       <div class="card"><div class="h3">What If…</div><div class="small muted" style="margin:4px 0 10px">Answer each in a line. The answers save with the journey.</div>
+         ${(sp.whatifs || []).map((w, i) => `<div style="margin-bottom:12px"><div style="font-weight:600;color:#0B2E59;font-size:14px;line-height:20px">${esc(w)}</div><textarea class="ta" style="min-height:44px;margin-top:6px" placeholder="Who decides, and what happens" data-act-change="jxWi" data-i="${i}">${esc((x.wi || {})[i] || '')}</textarea></div>`).join('') || '<div class="muted">None yet</div>'}</div></div>
+-  </div><div class="jright">${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
++  </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
+ }
+ /* A slot between steps: hover shows "+" to insert a step there; while dragging, the nearest slot lights up. */
+ const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''} ${end ? 'short end' : ''}" data-st="${st}" data-at="${at}">${end ? '' : `<button class="fl-ins" data-act="jxAdd" data-st="${st}" data-at="${at}" title="Insert a step here" aria-label="Insert a step here">+</button>`}</span>`;
+@@ -4707,7 +4718,7 @@ function updateFab(){
+   let b = document.getElementById('flowfab');
+   if (!b) { b = document.createElement('button'); b.id = 'flowfab'; b.type = 'button'; b.dataset.act = 'fabOpen'; document.body.appendChild(b); }
+   const show = FAB_PAGES.has(R.name);
+-  b.innerHTML = ic('eye', 16) + '<span>See the flow · ' + esc(tc(J(S.cur).name)) + '</span>';
++  b.innerHTML = ic('eye', 24) + '<span class="fab-l">See the flow · ' + esc(tc(J(S.cur).name)) + '</span>';
+   b.setAttribute('aria-label', 'See the flow of ' + J(S.cur).name);
+   b.classList.toggle('on', show);
+ }
+@@ -5034,6 +5045,18 @@ function stepsExport(jid){
+ /* leftovers from earlier sessions: blank added steps and stages go when the app loads */
+ Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Array.isArray(x.stages)) tidyBlank(x, true); });
+ 
++/* The editing panel beside the flow: closed (the flow fills the width) until a box is selected; then it slides in from
++   the right. Esc closes it. */
++function syncPanel(){
++  const g = $('.jgrid'); if (!g || typeof jxCur !== 'function') return; const x = jxCur(); if (!x) return;
++  const open = !!x.sel; if (g.classList.contains('open') !== open) g.classList.toggle('open', open);
++}
++document.addEventListener('keydown', e => {
++  if (e.key !== 'Escape' || DRAG || MODAL || $('#drawer.on') || $('#ask.on') || !$('.jgrid.open')) return;
++  if (e.target.closest && e.target.closest('input,textarea,select')) return;
++  const x = jxCur(); if (x && x.sel) { x.sel = null; save(); refresh('board', 'editor'); }
++});
++
+ /* MAP Journey Designer · full session readout (Dec 9 update).
+    One collector, sessionData(), gathers everything the room captured. Two writers use it:
+    the Word readout (What we decided > Word document, and Day 2 readout > Download as Word)
+diff --git a/docs/guide.html b/docs/guide.html
+index 756cd06..4b644f6 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -104,6 +104,7 @@ footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;co
+ </ul>
+ <h3>Add, move and delete</h3>
+ <ul>
++<li>The flow fills the width. Select any box or stage heading to open its editor, which slides in from the right; × or Esc closes it.</li>
+ <li>To insert a step, hover a stage and select + between two steps. Add a step at the bottom adds one at the end; Step after in the editor adds one below the open step.</li>
+ <li>To move a step, drag its box to the place you want, in any stage. A blue line shows where it lands. The editor's ↑ and ↓ also move it, into the next stage at the ends.</li>
+ <li>To delete a step, hover its box and select ×, or select Delete step in the editor.</li>
+@@ -141,7 +142,7 @@ footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;co
+ <section class="gd-card"><h2>Other Places</h2>
+ <ul>
+ <li><b>Libraries</b> (journey page): journey types, outcomes, measures and teams.</li>
+-<li><b>See the flow</b> (bottom right): the whole flow of the current journey from most pages.</li>
++<li><b>See the flow</b> (the round button, bottom right): the whole flow of the current journey from most pages.</li>
+ <li><b>Where the journeys meet</b> (bottom of the journey page): one advisor in three journeys in one week.</li>
+ <li><b>Facilitator view</b> (Home): compare answers across tables.</li>
+ <li><b>Marketing Hub</b>: an illustrative hub three months in. Each table picks its top features.</li>
+@@ -235,6 +236,14 @@ footer{max-width:1180px;margin:0 auto;padding:10px 40px 40px;font-size:12.5px;co
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>11. the Flow Fills the Screen; the Editor Slides in</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0011</p>
++<ul>
++<li><b>The flow fills the width until you select a box.</b> Selecting a step, a decision or a stage heading slides the editing panel in from the right. The × at its top right, Close, or Esc closes it.</li>
++<li><b>The See the flow button</b> is a round teal button. Its label shows when you hover over it. It hides while the editing panel is open.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>10. the Step Panel Stays in View</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0010</p>
+ <ul>
+@@ -355,6 +364,7 @@ python3 -m http.server 5190 --directory dist</code></pre>
+ <table class="tbl" aria-label="Patches">
+ <thead><tr><th scope="col">Patch</th><th scope="col">What</th><th scope="col">Files</th></tr></thead>
+ <tbody>
++<tr><td class="gd-num">0011</td><td>The flow fills the screen until a box is selected; the editor slides in; round See the flow button</td><td><code>designer.js</code>, <code>core.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0010</td><td>The step panel stays in view while the flow scrolls</td><td><code>core.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0009</td><td>Opens on Set It Up, blank new steps and stages removed, no white strip at any zoom</td><td><code>core.js</code>, <code>designer.js</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0008</td><td>Backup and restore, picture of the flow, journey designs in shared sessions, icon</td><td><code>extras.js</code> (new), <code>sync.js</code>, <code>undo.js</code>, <code>core.js</code>, <code>designer.js</code>, <code>pages1.js</code>, <code>pages3.js</code>, <code>readout.js</code>, <code>build.py</code> (bundles <code>extras.js</code> and adds the icon, which is built into the page, so there is no icon file), <code>docs/</code></td></tr>
+@@ -369,10 +379,10 @@ python3 -m http.server 5190 --directory dist</code></pre>
+ <p>Undo patches newest first: each builds on the ones before it, so to undo one, undo every later patch first.</p>
+ <div class="gd-code">
+ <div class="bar"><span class="t" id="cb-undo-name">Undo one patch</span><span class="gd-status" role="status" id="cb-undo-status"></span><button type="button" class="gd-copy" data-copy="cb-undo-code" data-status="cb-undo-status"><svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+-<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0010-*.patch
++<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0011-*.patch
+ python3 build.py</code></pre>
+ </div>
+-<p>Undoing all ten in order, newest first, gives back Kennedy's version as received. This was checked.</p>
++<p>Undoing all eleven in order, newest first, gives back Kennedy's version as received. This was checked.</p>
+ </section>
+ 
+ <section class="gd-card"><h2>How It Was Tested</h2>
+diff --git a/src/core.js b/src/core.js
+index 5f735d8..cc6d93b 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -220,7 +220,7 @@ function render(keepScroll){
+   // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
+   // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
+   const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
+-  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') onlySec('setup');
++  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') { onlySec('setup'); const jx0 = (S.jx || {})[S.cur]; if (jx0) jx0.sel = null; }
+   app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+@@ -258,7 +258,9 @@ function fit(){
+ /* The journey page's side panel (the step editor) stays in view while the flow scrolls past it. This is done by script,
+    not CSS sticky, because sticky does not work once the page is scaled down to fit a narrower window. */
+ function pinPanel(){
++  if (typeof syncPanel === 'function') syncPanel();
+   const p = $('.jright'), g = p && p.parentElement; if (!g) return;
++  if (!g.classList.contains('open')) { p.style.top = '0px'; return; }
+   const sc = $('#app .sc'); const m = /scale\(([\d.]+)\)/.exec((sc && sc.style.transform) || ''); const s = m ? +m[1] : 1;
+   p.style.maxHeight = Math.max(240, (window.innerHeight - 24) / s) + 'px';
+   const room = g.offsetHeight - p.offsetHeight;
+diff --git a/src/designer.js b/src/designer.js
+index 480006d..40eee3e 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -419,7 +419,7 @@ ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) ret
+ ACT.ssSel2 = t => { jxCur().sstep = t.dataset.k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
+ function flowSection(j, x){
+   const sp = jspec(j.id); const rules = tailor(j.id).rules;
+-  return `${flowStrip(j)}<div class="jgrid"><div class="jleft">
++  return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
+     ${region('board', () => runBoard(j, jxCur()))}
+     <div class="dz-all"><span class="lbl" style="color:#fff">All stages · RACI 2.12</span> ${esc(ALL_STAGES_ROW.covers)}. <b>Decides:</b> ${esc(ALL_STAGES_ROW.dec)} · <b>Does the work:</b> ${esc(ALL_STAGES_ROW.does)}</div>
+     <div class="dz-two">
+@@ -427,7 +427,7 @@ function flowSection(j, x){
+         <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform: RACI 1.6, marketing leadership decides.</div></div>
+       <div class="card"><div class="h3">What If…</div><div class="small muted" style="margin:4px 0 10px">Answer each in a line. The answers save with the journey.</div>
+         ${(sp.whatifs || []).map((w, i) => `<div style="margin-bottom:12px"><div style="font-weight:600;color:#0B2E59;font-size:14px;line-height:20px">${esc(w)}</div><textarea class="ta" style="min-height:44px;margin-top:6px" placeholder="Who decides, and what happens" data-act-change="jxWi" data-i="${i}">${esc((x.wi || {})[i] || '')}</textarea></div>`).join('') || '<div class="muted">None yet</div>'}</div></div>
+-  </div><div class="jright">${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
++  </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
+ }
+ /* A slot between steps: hover shows "+" to insert a step there; while dragging, the nearest slot lights up. */
+ const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''} ${end ? 'short end' : ''}" data-st="${st}" data-at="${at}">${end ? '' : `<button class="fl-ins" data-act="jxAdd" data-st="${st}" data-at="${at}" title="Insert a step here" aria-label="Insert a step here">+</button>`}</span>`;
+@@ -479,7 +479,7 @@ function updateFab(){
+   let b = document.getElementById('flowfab');
+   if (!b) { b = document.createElement('button'); b.id = 'flowfab'; b.type = 'button'; b.dataset.act = 'fabOpen'; document.body.appendChild(b); }
+   const show = FAB_PAGES.has(R.name);
+-  b.innerHTML = ic('eye', 16) + '<span>See the flow · ' + esc(tc(J(S.cur).name)) + '</span>';
++  b.innerHTML = ic('eye', 24) + '<span class="fab-l">See the flow · ' + esc(tc(J(S.cur).name)) + '</span>';
+   b.setAttribute('aria-label', 'See the flow of ' + J(S.cur).name);
+   b.classList.toggle('on', show);
+ }
+@@ -805,3 +805,15 @@ function stepsExport(jid){
+ 
+ /* leftovers from earlier sessions: blank added steps and stages go when the app loads */
+ Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Array.isArray(x.stages)) tidyBlank(x, true); });
++
++/* The editing panel beside the flow: closed (the flow fills the width) until a box is selected; then it slides in from
++   the right. Esc closes it. */
++function syncPanel(){
++  const g = $('.jgrid'); if (!g || typeof jxCur !== 'function') return; const x = jxCur(); if (!x) return;
++  const open = !!x.sel; if (g.classList.contains('open') !== open) g.classList.toggle('open', open);
++}
++document.addEventListener('keydown', e => {
++  if (e.key !== 'Escape' || DRAG || MODAL || $('#drawer.on') || $('#ask.on') || !$('.jgrid.open')) return;
++  if (e.target.closest && e.target.closest('input,textarea,select')) return;
++  const x = jxCur(); if (x && x.sel) { x.sel = null; save(); refresh('board', 'editor'); }
++});
+diff --git a/src/styles.css b/src/styles.css
+index 95de203..3edffed 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -865,9 +865,15 @@ button.dz-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ /* One journey page: set it up · the journey · outputs */
+ .jw{padding:22px 36px 48px}
+ .podpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:6px 12px}
+-.jgrid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:14px;align-items:start}
++.jgrid{display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;margin-top:14px;align-items:start;transition:grid-template-columns .3s ease,column-gap .3s ease}
++.jgrid.open{grid-template-columns:minmax(0,1fr) 380px;column-gap:20px}
+ .jleft{min-width:0;display:flex;flex-direction:column;gap:14px}
+-.jright{position:relative;top:0;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px}
++.jright{position:relative;top:0;width:380px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;visibility:hidden;opacity:0;transform:translateX(40px);transition:transform .3s ease,opacity .2s ease,visibility 0s linear .3s}
++.jgrid.open .jright{visibility:visible;opacity:1;transform:none;transition:transform .3s ease,opacity .2s ease,visibility 0s}
++.jp-x{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;border:1px solid #D5DCE5;background:#fff;color:#334155;font:400 18px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
++.jp-x:hover{background:#EEF2F7}.jp-x:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
++.jright .dz-ed{padding-right:46px}
++@media (prefers-reduced-motion:reduce){.jgrid,.jright,.jgrid.open .jright{transition:none}}
+ .sec{background:#fff;border:1px solid #D9DEE5;border-radius:14px}
+ .sec-h{display:flex;align-items:center;gap:10px;padding-right:14px}
+ .sec-btn{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+@@ -980,9 +986,12 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .fl-sum .fl-sumt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fl-sum .fl-sumc{color:#0A63B0;font-weight:600;white-space:nowrap}
+ .fl-sumw{display:block}.fl-sumw[open] .fl-strip{margin-top:8px}
+-#flowfab{position:fixed;right:22px;bottom:22px;z-index:90;display:none;align-items:center;gap:8px;background:#0B2E59;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(6,25,55,.35);cursor:pointer}
+-#flowfab.on{display:inline-flex}
+-#flowfab:hover{background:#0A63B0}
++#flowfab{position:fixed;right:24px;bottom:24px;z-index:90;display:none;place-items:center;width:58px;height:58px;padding:0;background:#0D7F6B;color:#fff;border:0;border-radius:50%;box-shadow:0 8px 22px rgba(6,40,35,.32);cursor:pointer;transition:background .15s,transform .15s}
++#flowfab.on{display:grid}
++#flowfab:hover{background:#0A6656;transform:scale(1.05)}
++#flowfab .fab-l{position:absolute;right:70px;top:50%;transform:translate(8px,-50%);white-space:nowrap;background:#0B2E59;color:#fff;border-radius:8px;padding:8px 12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(6,25,55,.25);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
++#flowfab:hover .fab-l,#flowfab:focus-visible .fab-l{opacity:1;transform:translate(0,-50%)}
++body:has(.sec.open .jgrid.open) #flowfab{display:none}
+ #flowfab:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+ .fmodal .fl-add{display:none!important}
+ .fmodal .fl-ed{display:none}
+-- 
+2.43.0
+

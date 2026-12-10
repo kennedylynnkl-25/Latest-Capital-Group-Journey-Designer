@@ -1,0 +1,236 @@
+From 4ad897853b8aa6ddb7301174ab04c3ff1aa156ec Mon Sep 17 00:00:00 2001
+From: Ragnar Rahuoja <noreply@alphafmc.com>
+Date: Wed, 9 Dec 2026 21:55:11 -0500
+Subject: [PATCH 2/4] Decision forks in the flow: Add a decision per stage,
+ decision editor (question, if yes, if no)
+
+---
+ dist/index.html | 55 ++++++++++++++++++++++++++++++++++++++++++-------
+ src/designer.js | 49 ++++++++++++++++++++++++++++++++++++-------
+ src/styles.css  |  6 ++++++
+ 3 files changed, 96 insertions(+), 14 deletions(-)
+
+diff --git a/dist/index.html b/dist/index.html
+index e8e8239..9cbf584 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -993,6 +993,12 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .fmodal .fl-ed{display:none}
+ .fmodal .fl{overflow:visible}
+ body:has(#modal.on) #flowfab,body:has(#drawer.on) #flowfab{display:none}
++.fl-adds{display:flex;flex-direction:column;gap:6px}
++.fl-adddz{color:#0A63B0}
++.fl-dia{cursor:pointer}.fl-dia-new{color:#5B6472;font-style:italic}
++.dz-dec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px dashed #BFD3EA;border-radius:10px;background:#F7FAFE}
++.dz-dec.on{display:block;border-style:solid}
++.dz-dec .field{margin-top:8px}
+ 
+ </style>
+ </head>
+@@ -4099,6 +4105,14 @@ function parseBranch(br){
+   const m = String(br || '').match(/^(.*?\?)\s*Yes\s*→?\s*(.*?)\.?\s*No\s*→?\s*(.*)$/);
+   return m ? {q: m[1], yes: m[2].replace(/\.$/, ''), no: m[3].replace(/\.$/, '')} : {q: br, yes: '', no: ''};
+ }
++/* A step's decision fork. s.dz = {q, yes, no} once edited in the decision editor; otherwise parsed from the
++   branch text (s.br). s.br is kept in the same "Question? Yes → X. No → Y." form so exports keep working. */
++function branchOf(s){
++  if (s.dz) { const q = (s.dz.q || '').trim(); return {q: q ? q.replace(/\?*$/, '?') : '', yes: s.dz.yes || '', no: s.dz.no || '', isNew: !q}; }
++  return s.br ? parseBranch(s.br) : null;
++}
++const brText = d => { const q = (d.q || '').trim(); if (!q && !d.yes && !d.no) return '';
++  return `${q ? q.replace(/\?*$/, '?') : 'Decision?'} Yes → ${(d.yes || '').trim() || 'next step'}. No → ${(d.no || '').trim() || 'next step'}.`; };
+ 
+ /* ---------- the editor panel ---------- */
+ function teamChips(field, s, list){
+@@ -4142,7 +4156,8 @@ function stepEditorPanel(x){
+           ${s.dec === DECIDES_OPEN ? `<button class="btn chal ${s.status === 'forum' ? 'on' : ''}" data-act="jxForum">${s.status === 'forum' ? '✓ Sent to the forum' : 'Send to the leadership forum'}</button>`
+             : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disabled'}>${ic('check', 13)} ${s.status === 'confirmed' ? 'Roles confirmed' : 'Confirm roles'}</button>`}
+         </div></div>
+-      <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, RACI rows, AI, measure, branch</button>
++      ${setup ? '' : decisionBlock(x, s)}
++      <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, RACI rows, AI, measure</button>
+       <div class="dz-moreb" ${S.edMore ? '' : 'hidden'}>      ${setup ? '' : `<div class="dz-2"><label class="field"><span class="lbl">Stage</span><select class="sel" data-act-change="jxStage">${x.stages.map((g, i) => `<option value="${g.id}" ${g.id === s.st ? 'selected' : ''}>${i + 1} ${esc(g.t)}</option>`).join('')}</select></label>
+         <label class="field"><span class="lbl">Type</span><select class="sel" data-act-change="jxF" data-f="ty">${Object.keys(JTYPES).map(k => `<option value="${k}" ${s.ty === k ? 'selected' : ''}>${JTYPES[k].n}${k === 'indiv' ? ' (future)' : ''}</option>`).join('')}</select></label></div>
+       ${stepSel(s, 'person', 'What the person experiences', KNOWN.person)}`}
+@@ -4156,7 +4171,7 @@ function stepEditorPanel(x){
+       ${setup ? '' : `<label class="field"><span class="lbl">Measure: KPI category</span><select class="sel" data-act-change="jxF" data-f="mc"><option value="">Pick a category</option>${Object.keys(MEASURE_LIB).map(k => `<option ${s.mc === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
+         ${stepSel(s, 'mm', 'Metric', metricOpts)}
+         ${stepSel(s, 'tag', 'Outcome tag', tagOpts)}
+-        ${stepSel(s, 'br', 'Branch (Yes/No, where one exists)', KNOWN.br, 'No branch')}`}
++`}
+ </div>
+     </div>
+     <div class="row between dz-foot">
+@@ -4390,14 +4405,40 @@ function runBoard(j, x){
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+       return `<div class="fl-col"><button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button>
+         <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>
+-        <div class="fl-steps">${i ? '<span class="fl-carr">→</span>' : ''}${steps.map((s, k) => { const b = s.br ? parseBranch(s.br) : null;
+-          return `${k ? '<span class="fl-v"></span>' : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia">${esc(b.q)}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
+-          ${steps.length ? '<span class="fl-v short"></span>' : ''}<button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button></div></div>`; }).join('')}
++        <div class="fl-steps">${i ? '<span class="fl-carr">→</span>' : ''}${steps.map((s, k) => { const b = branchOf(s);
++          return `${k ? '<span class="fl-v"></span>' : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
++          ${steps.length ? '<span class="fl-v short"></span>' : ''}<div class="fl-adds"><button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button><button class="node fl-add fl-adddz" data-act="dzAdd" data-st="${g.id}" title="Add a Yes/No fork to this stage">◆ Add a decision</button></div></div></div>`; }).join('')}
+       <button class="node fl-add fl-addst" data-act="stAdd" data-after="${x.stages[n - 1] ? x.stages[n - 1].id : ''}">${ic('plus', 14)} Add a stage</button></div>
+     <div class="fl-out"><span>Leaves when</span>${esc(m.exits.split('\n').filter(Boolean).join(' · ') || 'Set the exits')}</div>
+     <div class="fl-loop">${ic('refresh', 14)} ${RUN_LOOP.map(esc).join(' → ')}</div>`;
+ }
+ 
++/* ---------- decisions: a Yes/No fork after a step ---------- */
++const DZ_COMMON = ['Continue to the next step', 'Stay in nurture', 'Back to the start', 'Hold until a person reviews it', 'Exit the journey'];
++function decisionBlock(x, s){
++  const b = branchOf(s);
++  if (!b) return `<div class="dz-dec"><button class="btn ghost sm" data-act="dzOn">◆ Add a decision after this step</button><span class="small muted">A Yes/No question with where each answer goes.</span></div>`;
++  const targets = [...ordered(x).filter(y => y.ph === 'run' && y.key !== s.key).map(y => stepNum(x, y) + ' ' + (y.t || 'New step')), ...DZ_COMMON];
++  return `<div class="dz-dec on"><div class="row between"><span class="lbl" style="color:#0A63B0">◆ Decision after this step</span><button class="lnk" data-act="dzDel">${ic('trash', 11)} Remove decision</button></div>
++    <datalist id="dz-targets">${targets.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
++    <label class="field"><span class="lbl">Question</span><input class="in" data-act-change="dzF" data-f="q" value="${esc(b.q)}" placeholder="e.g., Registered?"></label>
++    <div class="dz-2"><label class="field"><span class="lbl">If yes, goes to</span><input class="in" list="dz-targets" data-act-change="dzF" data-f="yes" value="${esc(b.yes)}" placeholder="Pick a step or write it"></label>
++      <label class="field"><span class="lbl">If no, goes to</span><input class="in" list="dz-targets" data-act-change="dzF" data-f="no" value="${esc(b.no)}" placeholder="Pick a step or write it"></label></div>
++    <label class="field"><span class="lbl">Or start from a known decision</span><select class="sel" data-act-change="dzKnown"><option value="">Choose…</option>${KNOWN.br.map(v => `<option>${esc(v)}</option>`).join('')}</select></label></div>`;
++}
++const dzSet = (s, d) => { s.dz = {q: d.q || '', yes: d.yes || '', no: d.no || ''}; s.br = brText(s.dz); markEdited(s); };
++ACT.dzOn = () => { const s = jxStep(jxCur().sel); if (!s) return; dzSet(s, {}); jxRe(); const e = $('.dz-ed .dz-dec input[data-f="q"]'); if (e) e.focus(); };
++ACT.dzF = t => { const s = jxStep(jxCur().sel); if (!s) return; const d = branchOf(s) || {}; d[t.dataset.f] = t.value; dzSet(s, d); jxRe('board', 'prog'); };
++ACT.dzKnown = t => { const s = jxStep(jxCur().sel); if (!s || !t.value) return; dzSet(s, parseBranch(t.value)); jxRe(); };
++ACT.dzDel = () => { const s = jxStep(jxCur().sel); if (!s) return; s.dz = null; s.br = ''; markEdited(s); jxRe(); toast('Decision removed'); };
++/* From the board: fork after the last step in the stage that has no decision yet, or a new step if all have one. */
++ACT.dzAdd = t => { const x = jxCur(); const n = +t.dataset.st; const steps = x.steps.filter(y => y.st === n);
++  let s = [...steps].reverse().find(y => !branchOf(y));
++  if (!s) { ACT.jxAdd(t); s = jxStep(x.sel); if (!s) return; }
++  dzSet(s, {}); x.sel = s.key; save(); refresh('board', 'setupboard', 'prog', 'editor');
++  const e = $('.dz-ed .dz-dec input[data-f="q"]'); if (e) { e.scrollIntoView({block:'center'}); e.focus(); }
++  toast('Decision added after "' + (s.t || 'the new step') + '". Write the question and where each answer goes.'); };
++
+ /* ---------- floating "See the flow" button: the canvas from anywhere ---------- */
+ const FAB_PAGES = new Set(['journey', 'brief', 'across', 'overlaps', 'decided', 'compare', 'run']);
+ function updateFab(){
+@@ -4434,12 +4475,12 @@ ACT.jxSel = t => { const x = jxCur(); const k = t.dataset.k || null; const st =
+   if (st && st.ph === 'setup') { x.sstep = k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); return; }
+   x.sel = k; save(); refresh('board', 'setupboard', 'editor'); };
+ ACT.jxF = t => { const s = jxStep(tgtKey(t)); if (!s) return; s[t.dataset.f] = t.value; markEdited(s); jxRe('board', 'setupboard', 'prog'); const h = $('.dz-ed .h3'); if (h && t.dataset.f === 't') h.textContent = t.value || 'Untitled step'; };
+-const FILL = ['ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br'];
++const FILL = ['ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz'];
+ ACT.jxPick = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return; const f = t.dataset.f; const k = s.key + '|' + f;
+   if (t.value === '__other') { OTHER.add(k); refresh('editor', 'setupboard'); const a = $(`${inSS(t) ? '.ss-body' : '.dz-ed'} textarea[data-f="${f}"]`); if (a) a.focus(); return; }
+   OTHER.delete(k); s[f] = t.value; markEdited(s);
+   const tpl = f === 't' && s.ph === 'run' && KNOWN.steps[t.value];
+-  if (tpl && (s.added || confirm('Fill in this step with the details of the known step "' + t.value + '"? Your roles for it are replaced.'))) { FILL.forEach(g => s[g] = clone(tpl[g])); toast('Filled in from the known step. Change anything that differs for your audience.'); }
++  if (tpl && (s.added || confirm('Fill in this step with the details of the known step "' + t.value + '"? Your roles for it are replaced.'))) { FILL.forEach(g => s[g] = tpl[g] === undefined ? undefined : clone(tpl[g])); toast('Filled in from the known step. Change anything that differs for your audience.'); }
+   jxRe(); };
+ ACT.jxCh = t => { const s = jxStep(tgtKey(t)); if (!s) return; const a = (s.ch || '').split(/,\s*/).filter(Boolean).map(capF); const v = t.dataset.v;
+   s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); };
+diff --git a/src/designer.js b/src/designer.js
+index 1818b15..5529b1b 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -99,6 +99,14 @@ function parseBranch(br){
+   const m = String(br || '').match(/^(.*?\?)\s*Yes\s*→?\s*(.*?)\.?\s*No\s*→?\s*(.*)$/);
+   return m ? {q: m[1], yes: m[2].replace(/\.$/, ''), no: m[3].replace(/\.$/, '')} : {q: br, yes: '', no: ''};
+ }
++/* A step's decision fork. s.dz = {q, yes, no} once edited in the decision editor; otherwise parsed from the
++   branch text (s.br). s.br is kept in the same "Question? Yes → X. No → Y." form so exports keep working. */
++function branchOf(s){
++  if (s.dz) { const q = (s.dz.q || '').trim(); return {q: q ? q.replace(/\?*$/, '?') : '', yes: s.dz.yes || '', no: s.dz.no || '', isNew: !q}; }
++  return s.br ? parseBranch(s.br) : null;
++}
++const brText = d => { const q = (d.q || '').trim(); if (!q && !d.yes && !d.no) return '';
++  return `${q ? q.replace(/\?*$/, '?') : 'Decision?'} Yes → ${(d.yes || '').trim() || 'next step'}. No → ${(d.no || '').trim() || 'next step'}.`; };
+ 
+ /* ---------- the editor panel ---------- */
+ function teamChips(field, s, list){
+@@ -142,7 +150,8 @@ function stepEditorPanel(x){
+           ${s.dec === DECIDES_OPEN ? `<button class="btn chal ${s.status === 'forum' ? 'on' : ''}" data-act="jxForum">${s.status === 'forum' ? '✓ Sent to the forum' : 'Send to the leadership forum'}</button>`
+             : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disabled'}>${ic('check', 13)} ${s.status === 'confirmed' ? 'Roles confirmed' : 'Confirm roles'}</button>`}
+         </div></div>
+-      <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, RACI rows, AI, measure, branch</button>
++      ${setup ? '' : decisionBlock(x, s)}
++      <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, RACI rows, AI, measure</button>
+       <div class="dz-moreb" ${S.edMore ? '' : 'hidden'}>      ${setup ? '' : `<div class="dz-2"><label class="field"><span class="lbl">Stage</span><select class="sel" data-act-change="jxStage">${x.stages.map((g, i) => `<option value="${g.id}" ${g.id === s.st ? 'selected' : ''}>${i + 1} ${esc(g.t)}</option>`).join('')}</select></label>
+         <label class="field"><span class="lbl">Type</span><select class="sel" data-act-change="jxF" data-f="ty">${Object.keys(JTYPES).map(k => `<option value="${k}" ${s.ty === k ? 'selected' : ''}>${JTYPES[k].n}${k === 'indiv' ? ' (future)' : ''}</option>`).join('')}</select></label></div>
+       ${stepSel(s, 'person', 'What the person experiences', KNOWN.person)}`}
+@@ -156,7 +165,7 @@ function stepEditorPanel(x){
+       ${setup ? '' : `<label class="field"><span class="lbl">Measure: KPI category</span><select class="sel" data-act-change="jxF" data-f="mc"><option value="">Pick a category</option>${Object.keys(MEASURE_LIB).map(k => `<option ${s.mc === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
+         ${stepSel(s, 'mm', 'Metric', metricOpts)}
+         ${stepSel(s, 'tag', 'Outcome tag', tagOpts)}
+-        ${stepSel(s, 'br', 'Branch (Yes/No, where one exists)', KNOWN.br, 'No branch')}`}
++`}
+ </div>
+     </div>
+     <div class="row between dz-foot">
+@@ -390,14 +399,40 @@ function runBoard(j, x){
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+       return `<div class="fl-col"><button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button>
+         <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>
+-        <div class="fl-steps">${i ? '<span class="fl-carr">→</span>' : ''}${steps.map((s, k) => { const b = s.br ? parseBranch(s.br) : null;
+-          return `${k ? '<span class="fl-v"></span>' : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia">${esc(b.q)}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
+-          ${steps.length ? '<span class="fl-v short"></span>' : ''}<button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button></div></div>`; }).join('')}
++        <div class="fl-steps">${i ? '<span class="fl-carr">→</span>' : ''}${steps.map((s, k) => { const b = branchOf(s);
++          return `${k ? '<span class="fl-v"></span>' : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
++          ${steps.length ? '<span class="fl-v short"></span>' : ''}<div class="fl-adds"><button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button><button class="node fl-add fl-adddz" data-act="dzAdd" data-st="${g.id}" title="Add a Yes/No fork to this stage">◆ Add a decision</button></div></div></div>`; }).join('')}
+       <button class="node fl-add fl-addst" data-act="stAdd" data-after="${x.stages[n - 1] ? x.stages[n - 1].id : ''}">${ic('plus', 14)} Add a stage</button></div>
+     <div class="fl-out"><span>Leaves when</span>${esc(m.exits.split('\n').filter(Boolean).join(' · ') || 'Set the exits')}</div>
+     <div class="fl-loop">${ic('refresh', 14)} ${RUN_LOOP.map(esc).join(' → ')}</div>`;
+ }
+ 
++/* ---------- decisions: a Yes/No fork after a step ---------- */
++const DZ_COMMON = ['Continue to the next step', 'Stay in nurture', 'Back to the start', 'Hold until a person reviews it', 'Exit the journey'];
++function decisionBlock(x, s){
++  const b = branchOf(s);
++  if (!b) return `<div class="dz-dec"><button class="btn ghost sm" data-act="dzOn">◆ Add a decision after this step</button><span class="small muted">A Yes/No question with where each answer goes.</span></div>`;
++  const targets = [...ordered(x).filter(y => y.ph === 'run' && y.key !== s.key).map(y => stepNum(x, y) + ' ' + (y.t || 'New step')), ...DZ_COMMON];
++  return `<div class="dz-dec on"><div class="row between"><span class="lbl" style="color:#0A63B0">◆ Decision after this step</span><button class="lnk" data-act="dzDel">${ic('trash', 11)} Remove decision</button></div>
++    <datalist id="dz-targets">${targets.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
++    <label class="field"><span class="lbl">Question</span><input class="in" data-act-change="dzF" data-f="q" value="${esc(b.q)}" placeholder="e.g., Registered?"></label>
++    <div class="dz-2"><label class="field"><span class="lbl">If yes, goes to</span><input class="in" list="dz-targets" data-act-change="dzF" data-f="yes" value="${esc(b.yes)}" placeholder="Pick a step or write it"></label>
++      <label class="field"><span class="lbl">If no, goes to</span><input class="in" list="dz-targets" data-act-change="dzF" data-f="no" value="${esc(b.no)}" placeholder="Pick a step or write it"></label></div>
++    <label class="field"><span class="lbl">Or start from a known decision</span><select class="sel" data-act-change="dzKnown"><option value="">Choose…</option>${KNOWN.br.map(v => `<option>${esc(v)}</option>`).join('')}</select></label></div>`;
++}
++const dzSet = (s, d) => { s.dz = {q: d.q || '', yes: d.yes || '', no: d.no || ''}; s.br = brText(s.dz); markEdited(s); };
++ACT.dzOn = () => { const s = jxStep(jxCur().sel); if (!s) return; dzSet(s, {}); jxRe(); const e = $('.dz-ed .dz-dec input[data-f="q"]'); if (e) e.focus(); };
++ACT.dzF = t => { const s = jxStep(jxCur().sel); if (!s) return; const d = branchOf(s) || {}; d[t.dataset.f] = t.value; dzSet(s, d); jxRe('board', 'prog'); };
++ACT.dzKnown = t => { const s = jxStep(jxCur().sel); if (!s || !t.value) return; dzSet(s, parseBranch(t.value)); jxRe(); };
++ACT.dzDel = () => { const s = jxStep(jxCur().sel); if (!s) return; s.dz = null; s.br = ''; markEdited(s); jxRe(); toast('Decision removed'); };
++/* From the board: fork after the last step in the stage that has no decision yet, or a new step if all have one. */
++ACT.dzAdd = t => { const x = jxCur(); const n = +t.dataset.st; const steps = x.steps.filter(y => y.st === n);
++  let s = [...steps].reverse().find(y => !branchOf(y));
++  if (!s) { ACT.jxAdd(t); s = jxStep(x.sel); if (!s) return; }
++  dzSet(s, {}); x.sel = s.key; save(); refresh('board', 'setupboard', 'prog', 'editor');
++  const e = $('.dz-ed .dz-dec input[data-f="q"]'); if (e) { e.scrollIntoView({block:'center'}); e.focus(); }
++  toast('Decision added after "' + (s.t || 'the new step') + '". Write the question and where each answer goes.'); };
++
+ /* ---------- floating "See the flow" button: the canvas from anywhere ---------- */
+ const FAB_PAGES = new Set(['journey', 'brief', 'across', 'overlaps', 'decided', 'compare', 'run']);
+ function updateFab(){
+@@ -434,12 +469,12 @@ ACT.jxSel = t => { const x = jxCur(); const k = t.dataset.k || null; const st =
+   if (st && st.ph === 'setup') { x.sstep = k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); return; }
+   x.sel = k; save(); refresh('board', 'setupboard', 'editor'); };
+ ACT.jxF = t => { const s = jxStep(tgtKey(t)); if (!s) return; s[t.dataset.f] = t.value; markEdited(s); jxRe('board', 'setupboard', 'prog'); const h = $('.dz-ed .h3'); if (h && t.dataset.f === 't') h.textContent = t.value || 'Untitled step'; };
+-const FILL = ['ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br'];
++const FILL = ['ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz'];
+ ACT.jxPick = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return; const f = t.dataset.f; const k = s.key + '|' + f;
+   if (t.value === '__other') { OTHER.add(k); refresh('editor', 'setupboard'); const a = $(`${inSS(t) ? '.ss-body' : '.dz-ed'} textarea[data-f="${f}"]`); if (a) a.focus(); return; }
+   OTHER.delete(k); s[f] = t.value; markEdited(s);
+   const tpl = f === 't' && s.ph === 'run' && KNOWN.steps[t.value];
+-  if (tpl && (s.added || confirm('Fill in this step with the details of the known step "' + t.value + '"? Your roles for it are replaced.'))) { FILL.forEach(g => s[g] = clone(tpl[g])); toast('Filled in from the known step. Change anything that differs for your audience.'); }
++  if (tpl && (s.added || confirm('Fill in this step with the details of the known step "' + t.value + '"? Your roles for it are replaced.'))) { FILL.forEach(g => s[g] = tpl[g] === undefined ? undefined : clone(tpl[g])); toast('Filled in from the known step. Change anything that differs for your audience.'); }
+   jxRe(); };
+ ACT.jxCh = t => { const s = jxStep(tgtKey(t)); if (!s) return; const a = (s.ch || '').split(/,\s*/).filter(Boolean).map(capF); const v = t.dataset.v;
+   s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); };
+diff --git a/src/styles.css b/src/styles.css
+index 3eabcd2..55a5b13 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -984,3 +984,9 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .fmodal .fl-ed{display:none}
+ .fmodal .fl{overflow:visible}
+ body:has(#modal.on) #flowfab,body:has(#drawer.on) #flowfab{display:none}
++.fl-adds{display:flex;flex-direction:column;gap:6px}
++.fl-adddz{color:#0A63B0}
++.fl-dia{cursor:pointer}.fl-dia-new{color:#5B6472;font-style:italic}
++.dz-dec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px dashed #BFD3EA;border-radius:10px;background:#F7FAFE}
++.dz-dec.on{display:block;border-style:solid}
++.dz-dec .field{margin-top:8px}
+-- 
+2.43.0
+

@@ -1,0 +1,417 @@
+From 1b222771698a7ce31022e2cc4a81013ef9a0bf66 Mon Sep 17 00:00:00 2001
+From: Ragnar Rahuoja <noreply@alphafmc.com>
+Date: Wed, 9 Dec 2026 21:53:50 -0500
+Subject: [PATCH 1/4] Widescreen layout, one-section-at-a-time journey page,
+ compact tailoring line, floating See the flow button
+
+---
+ dist/index.html | 90 ++++++++++++++++++++++++++++++++++++++-----------
+ src/core.js     | 10 ++++--
+ src/designer.js | 60 +++++++++++++++++++++++++--------
+ src/styles.css  | 20 +++++++++--
+ 4 files changed, 142 insertions(+), 38 deletions(-)
+
+diff --git a/dist/index.html b/dist/index.html
+index 54e932b..e8e8239 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -151,7 +151,7 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
+ /* Modal */
+ #modal{position:fixed;inset:0;z-index:100;display:none}
+ #modal.on{display:block}
+-#modal .bd{position:absolute;inset:0;background:rgba(6,25,55,.72)}
++#modal>.bd{position:absolute;inset:0;background:rgba(6,25,55,.72)}
+ #modal .mwrap{position:absolute;left:50%;top:0;transform-origin:top center;padding:30px 0}
+ #modal .mbox{background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative}
+ #modal .mx{position:absolute;right:20px;top:20px;width:36px;height:36px;border-radius:50%;border:1px solid #D9DEE5;background:#fff;font-size:18px;color:#0B2E59;z-index:2}
+@@ -870,7 +870,7 @@ button.dz-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ /* One journey page: set it up · the journey · outputs */
+ .jw{padding:22px 36px 48px}
+ .podpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:6px 12px}
+-.jgrid{display:grid;grid-template-columns:1fr 400px;gap:20px;margin-top:14px;align-items:start}
++.jgrid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:14px;align-items:start}
+ .jleft{min-width:0;display:flex;flex-direction:column;gap:14px}
+ .jright{position:sticky;top:12px}
+ .sec{background:#fff;border:1px solid #D9DEE5;border-radius:14px}
+@@ -978,6 +978,22 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .hm-row:first-of-type{border-top:0}.hm-row b{color:#0B2E59}
+ .dz-ed .dz-foot{flex-wrap:wrap;gap:8px}.dz-ed .dz-foot>.row{flex-wrap:wrap}
+ 
++/* ---- Dec 9 update: compact tailoring line, floating flow button, flow modal ---- */
++.fl-sum{display:flex;align-items:center;gap:10px;background:#F5F7FA;border:1px solid #E5E9EF;border-radius:10px;padding:8px 14px;font-size:13px;line-height:18px;color:#1F2937}
++.fl-sum summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex:1;min-width:0}
++.fl-sum summary::-webkit-details-marker{display:none}
++.fl-sum .fl-sumt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.fl-sum .fl-sumc{color:#0A63B0;font-weight:600;white-space:nowrap}
++.fl-sumw{display:block}.fl-sumw[open] .fl-strip{margin-top:8px}
++#flowfab{position:fixed;right:22px;bottom:22px;z-index:90;display:none;align-items:center;gap:8px;background:#0B2E59;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(6,25,55,.35);cursor:pointer}
++#flowfab.on{display:inline-flex}
++#flowfab:hover{background:#0A63B0}
++#flowfab:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
++.fmodal .fl-add{display:none!important}
++.fmodal .fl-ed{display:none}
++.fmodal .fl{overflow:visible}
++body:has(#modal.on) #flowfab,body:has(#drawer.on) #flowfab{display:none}
++
+ </style>
+ </head>
+ <body>
+@@ -2374,17 +2390,21 @@ function render(keepScroll){
+   regions = {};
+   const y = window.scrollY;
+   const app = $('#app');
+-  app.innerHTML = `<div class="sc" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
++  // Widescreen: pg.w is the page's minimum design width. Wider windows get a wider page (up to pg.maxW,
++  // default 1920; journey pages fill any width). Narrower windows scale the page down, as before.
++  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 1920}" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+   if (pg.after) pg.after(R.p);
+-  updateCount(); fit();
++  updateCount(); fit(); if (typeof updateFab === 'function') updateFab();
+   window.scrollTo(0, keepScroll ? y : 0);
+ }
+ function rerender(){ render(true); }
+ function fit(){
+   const sc = $('#app .sc'); if (!sc) return;
+-  const w = parseFloat(sc.style.width); const s = Math.min(1, window.innerWidth / w);
++  const base = +sc.dataset.w || parseFloat(sc.style.width); const max = +sc.dataset.max || base;
++  const w = Math.max(base, Math.min(window.innerWidth, max)); sc.style.width = w + 'px';
++  const s = Math.min(1, window.innerWidth / w);
+   sc.style.transform = 'scale(' + s + ')';
+   sc.style.marginLeft = Math.max(0, (window.innerWidth - w) / 2) + 'px';
+   $('#app').style.height = (sc.scrollHeight * s) + 'px';
+@@ -4166,18 +4186,20 @@ function progressLine(x, ph){
+   return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `<span><b>${c.changed}</b> changed, not confirmed yet</span>` : ''}${c.open ? `<span class="dz-o"><b>${c.open}</b> with Decides still Open</span>` : ''}${c.forum ? `<span><b>${c.forum}</b> sent to the forum</span>` : ''}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
+ }
+ /* =================== THE JOURNEY PAGE: set it up · journey · outputs =================== */
+-const secs = () => S.secs = S.secs || {setup:true, flow:true, out:false};
++const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if (S.secs.setup && S.secs.flow) S.secs.flow = false; return S.secs; };
+ function section(id, n, title, sub, body, extra){
+   const open = secs()[id];
+   return `<section class="sec ${open ? 'open' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
+       <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span><span class="sec-sub">${sub}</span><span class="sec-chev">${open ? '▾' : '▸'}</span></button>${extra || ''}</div>
+     ${open ? `<div class="sec-b">${body()}</div>` : ''}</section>`;
+ }
+-ACT.secTog = t => { const o = secs(); o[t.dataset.s] = !o[t.dataset.s]; save(); rerender(); };
+-const openSec = (id, jid) => { secs()[id] = true; S.jump = 'sec-' + id; save(); go('journey/' + jid); };
++/* Sections open one at a time (opening one closes the others), so the page stays short. */
++const onlySec = id => { const o = secs(); Object.keys(o).forEach(k => o[k] = k === id); };
++ACT.secTog = t => { const o = secs(); const id = t.dataset.s; if (o[id]) o[id] = false; else { onlySec(id); S.jump = 'sec-' + id; } save(); rerender(); PAGES.journey.after(); };
++const openSec = (id, jid) => { onlySec(id); S.jump = 'sec-' + id; save(); go('journey/' + jid); };
+ 
+ PAGES.journey = {
+-  w: 1776, journey: true, title: p => 'Journey · ' + J(p[0]).name,
++  w: 1600, maxW: Infinity, journey: true, title: p => 'Journey · ' + J(p[0]).name,
+   render(p){
+     const j = J(p[0]); const x = jx(j.id);
+     if (x.sel && !x.sel.startsWith('stage:') && !jxStep(x.sel)) x.sel = null;
+@@ -4195,8 +4217,8 @@ PAGES.journey = {
+   },
+   after(){ if (S.jump) { const e = document.getElementById(S.jump); S.jump = null; if (e) setTimeout(() => e.scrollIntoView({block:'start'}), 30); } }
+ };
+-PAGES.setup = {w: 1776, journey: true, title: 'Set it up', render(p){ setTimeout(() => openSec('setup', J(p[0]).id), 0); return ''; }};
+-PAGES.output = {w: 1776, journey: true, title: 'Outputs', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
++PAGES.setup = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout(() => openSec('setup', J(p[0]).id), 0); return ''; }};
++PAGES.output = {w: 1600, journey: true, title: 'Outputs', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
+ 
+ /* ---------- 1 Set it up: steps across the top, the open step below ---------- */
+ function audState(jid){
+@@ -4336,15 +4358,18 @@ ACT.ssSave = t => { const x = jxCur(); const L = ssList(x); const cur = L.find(i
+     const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep = next.k; ssRe(); } return; }
+   const next = L[L.indexOf(cur) + 1]; if (x.done[cur.k] && next) x.sstep = next.k;
+   if (x.done[cur.k]) toast('Step saved to What we decided'); ssRe(); };
+-ACT.ssDone = () => { secs().flow = true; S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after(); };
++ACT.ssDone = () => { onlySec('flow'); S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after(); };
+ 
+ /* ---------- 2 The journey ---------- */
+ function flowStrip(j){
+   const m = jSum(j.id); const o = tailor(j.id);
+-  return `<div class="fl-strip">${[['For', m.audience], ['Type', m.type], ['Topic', m.example], ['Content', o.content.join(', ')], ['Sales', o.sales], ['Follow-up', o.follow]].filter(a => a[1]).map(([l, v]) => `<div><span class="lbl">${l}</span><span>${esc(v)}</span></div>`).join('')}
+-    <button class="lnk" data-act="ssSel2" data-k="tailor">${ic('edit', 12)} Tailor it</button></div>`;
++  const items = [['For', m.audience], ['Type', m.type], ['Topic', m.example], ['Content', o.content.join(', ')], ['Sales', o.sales], ['Follow-up', o.follow]].filter(a => a[1]);
++  // One line by default; the full tailoring opens on demand, to save vertical space.
++  return `<details class="fl-sumw" ${S.flSum ? 'open' : ''}><summary class="fl-sum" data-act="flSumTog"><span class="lbl" style="margin:0">Tailored</span><span class="fl-sumt">${esc([m.type, m.example, o.follow].filter(Boolean).join(' · '))}</span><span class="fl-sumc">${S.flSum ? 'Hide details' : 'Show details'}</span><button class="lnk" data-act="ssSel2" data-k="tailor">${ic('edit', 12)} Tailor it</button></summary>
++    <div class="fl-strip">${items.map(([l, v]) => `<div><span class="lbl">${l}</span><span>${esc(v)}</span></div>`).join('')}</div></details>`;
+ }
+-ACT.ssSel2 = t => { jxCur().sstep = t.dataset.k; secs().setup = true; S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
++ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) return; S.flSum = !S.flSum; save(); rerender(); };
++ACT.ssSel2 = t => { jxCur().sstep = t.dataset.k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
+ function flowSection(j, x){
+   const sp = jspec(j.id); const rules = tailor(j.id).rules;
+   return `${flowStrip(j)}<div class="jgrid"><div class="jleft">
+@@ -4360,7 +4385,7 @@ function flowSection(j, x){
+ function runBoard(j, x){
+   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
+   return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
+-    <div class="fl" style="grid-template-columns:repeat(${n},minmax(190px,1fr)) 96px">${x.stages.map((g, i) => {
++    <div class="fl" style="grid-template-columns:repeat(${n},minmax(176px,1fr)) 96px">${x.stages.map((g, i) => {
+       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+       return `<div class="fl-col"><button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button>
+@@ -4373,13 +4398,40 @@ function runBoard(j, x){
+     <div class="fl-loop">${ic('refresh', 14)} ${RUN_LOOP.map(esc).join(' → ')}</div>`;
+ }
+ 
++/* ---------- floating "See the flow" button: the canvas from anywhere ---------- */
++const FAB_PAGES = new Set(['journey', 'brief', 'across', 'overlaps', 'decided', 'compare', 'run']);
++function updateFab(){
++  let b = document.getElementById('flowfab');
++  if (!b) { b = document.createElement('button'); b.id = 'flowfab'; b.type = 'button'; b.dataset.act = 'fabOpen'; document.body.appendChild(b); }
++  const show = FAB_PAGES.has(R.name);
++  b.innerHTML = ic('eye', 16) + '<span>See the flow · ' + esc(tc(J(S.cur).name)) + '</span>';
++  b.setAttribute('aria-label', 'See the flow of ' + J(S.cur).name);
++  b.classList.toggle('on', show);
++}
++MODALS.Flow = {
++  w: 1560,
++  render(){
++    const j = J(S.cur); const x = jx(j.id);
++    const board = runBoard(j, x).replace(/data-act="jxSel"/g, 'data-act="fabSel"');
++    return `<div style="padding:28px 32px 32px"><div class="row between" style="align-items:flex-end;gap:16px;margin-bottom:10px;padding-right:48px"><div><div class="eyebrow">THE JOURNEY</div>
++      <h2 class="title" style="font-size:26px;margin:4px 0 0">${esc(tc(j.name))}</h2><div class="sub" style="margin-top:4px">${esc(teamName(audOfJ(j.id)))} · select any box to open it in the journey and edit it</div></div>
++      <button class="btn" data-act="fabSel" data-k="">Open the journey to edit</button></div><div class="fmodal">${board}</div></div>`;
++  }
++};
++ACT.fabOpen = () => openModal('Flow');
++ACT.fabSel = t => {
++  const k = t.dataset.k || null; closeModal(); const x = jxCur(); const st = k && !k.startsWith('stage:') && jxStep(k);
++  if (st && st.ph === 'setup') { x.sstep = k; onlySec('setup'); S.jump = 'sec-setup'; } else { if (k) x.sel = k; onlySec('flow'); S.jump = 'sec-flow'; }
++  save(); go('journey/' + S.cur);
++};
++
+ /* ---------- actions: steps ---------- */
+ ACT.edMore = () => { S.edMore = !S.edMore; save(); refresh('editor'); };
+ const markEdited = s => { if (s.status !== 'forum' || s.dec !== DECIDES_OPEN) s.status = 'changed'; };
+ const tgtKey = t => inSS(t) ? jxCur().sstep : jxCur().sel;
+ const jxRe = (...r) => { save(); refresh(...(r.length ? r : ['board', 'setupboard', 'prog', 'editor'])); };
+ ACT.jxSel = t => { const x = jxCur(); const k = t.dataset.k || null; const st = k && jxStep(k);
+-  if (st && st.ph === 'setup') { x.sstep = k; secs().setup = true; S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); return; }
++  if (st && st.ph === 'setup') { x.sstep = k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); return; }
+   x.sel = k; save(); refresh('board', 'setupboard', 'editor'); };
+ ACT.jxF = t => { const s = jxStep(tgtKey(t)); if (!s) return; s[t.dataset.f] = t.value; markEdited(s); jxRe('board', 'setupboard', 'prog'); const h = $('.dz-ed .h3'); if (h && t.dataset.f === 't') h.textContent = t.value || 'Untitled step'; };
+ const FILL = ['ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br'];
+@@ -4446,7 +4498,7 @@ function jxSaveNow(){
+   const a = jxCounts(x, 'setup'), b = jxCounts(x, 'run'); const added = x.steps.filter(s => s.added).length; const ns = x.stages.filter(g => g.added).length;
+   record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.conf} of ${a.n} steps confirmed · Flow: ${b.conf} of ${b.n} steps confirmed${added ? ' · ' + added + ' step' + (added === 1 ? '' : 's') + ' added' : ''}${ns ? ' · ' + ns + ' stage' + (ns === 1 ? '' : 's') + ' added' : ''}${a.open + b.open ? ' · ' + (a.open + b.open) + ' still Open' : ''}`, type:'Journey saved'});
+ }
+-ACT.jxSave = () => { jxSaveNow(); toast('Journey saved. Your outputs are below.'); secs().out = true; S.jump = 'sec-out'; save(); rerender(); PAGES.journey.after(); };
++ACT.jxSave = () => { jxSaveNow(); toast('Journey saved. Your outputs are below.'); onlySec('out'); S.jump = 'sec-out'; save(); rerender(); PAGES.journey.after(); };
+ ACT.jxSaveGo = () => { jxSaveNow(); toast('Set-up saved. Now design the flow.'); go('journey/' + S.cur); };
+ 
+ /* ---------- 3 Outputs: the journey we designed and the roles we decided ---------- */
+@@ -4562,7 +4614,7 @@ ACT.newBlank = () => {
+   const def = Object.assign(base, {id, custom:true, from:null, name:'Our new journey', team: S.aud, badge:'Your own', blurb:'A journey your team designed.'});
+   S.custom = S.custom || {}; S.custom[id] = def; S.cur = id; const x = jx(id); x.sstep = 'aud';
+   record({screen:'Home', j: def.name, what:'New journey started', choice:'Blank journey · ' + teamName(S.aud), type:'Journey created'});
+-  secs().setup = true; S.jump = 'sec-setup'; save(); toast('New journey. Start with who it is for, then name it in Tailor the journey.'); go('journey/' + id); };
++  onlySec('setup'); S.jump = 'sec-setup'; save(); toast('New journey. Start with who it is for, then name it in Tailor the journey.'); go('journey/' + id); };
+ PAGES.pick = {w: 1440, title: 'Pick a journey', render(p){ setTimeout(() => go(p[0] && JSPEC[p[0]] ? 'journey/' + p[0] : 'home'), 0); return ''; }};
+ PAGES.create = {w: 1440, title: 'Pick a journey', render(){ setTimeout(() => go('home'), 0); return ''; }};
+ 
+diff --git a/src/core.js b/src/core.js
+index 8f41f81..3dd11c1 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -210,17 +210,21 @@ function render(keepScroll){
+   regions = {};
+   const y = window.scrollY;
+   const app = $('#app');
+-  app.innerHTML = `<div class="sc" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
++  // Widescreen: pg.w is the page's minimum design width. Wider windows get a wider page (up to pg.maxW,
++  // default 1920; journey pages fill any width). Narrower windows scale the page down, as before.
++  app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 1920}" style="width:${pg.w}px">${pg.render(R.p)}</div>`;
+   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
+   hydrateImgs(app);
+   if (pg.after) pg.after(R.p);
+-  updateCount(); fit();
++  updateCount(); fit(); if (typeof updateFab === 'function') updateFab();
+   window.scrollTo(0, keepScroll ? y : 0);
+ }
+ function rerender(){ render(true); }
+ function fit(){
+   const sc = $('#app .sc'); if (!sc) return;
+-  const w = parseFloat(sc.style.width); const s = Math.min(1, window.innerWidth / w);
++  const base = +sc.dataset.w || parseFloat(sc.style.width); const max = +sc.dataset.max || base;
++  const w = Math.max(base, Math.min(window.innerWidth, max)); sc.style.width = w + 'px';
++  const s = Math.min(1, window.innerWidth / w);
+   sc.style.transform = 'scale(' + s + ')';
+   sc.style.marginLeft = Math.max(0, (window.innerWidth - w) / 2) + 'px';
+   $('#app').style.height = (sc.scrollHeight * s) + 'px';
+diff --git a/src/designer.js b/src/designer.js
+index 6cfdfb0..1818b15 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -186,18 +186,20 @@ function progressLine(x, ph){
+   return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `<span><b>${c.changed}</b> changed, not confirmed yet</span>` : ''}${c.open ? `<span class="dz-o"><b>${c.open}</b> with Decides still Open</span>` : ''}${c.forum ? `<span><b>${c.forum}</b> sent to the forum</span>` : ''}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
+ }
+ /* =================== THE JOURNEY PAGE: set it up · journey · outputs =================== */
+-const secs = () => S.secs = S.secs || {setup:true, flow:true, out:false};
++const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if (S.secs.setup && S.secs.flow) S.secs.flow = false; return S.secs; };
+ function section(id, n, title, sub, body, extra){
+   const open = secs()[id];
+   return `<section class="sec ${open ? 'open' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
+       <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span><span class="sec-sub">${sub}</span><span class="sec-chev">${open ? '▾' : '▸'}</span></button>${extra || ''}</div>
+     ${open ? `<div class="sec-b">${body()}</div>` : ''}</section>`;
+ }
+-ACT.secTog = t => { const o = secs(); o[t.dataset.s] = !o[t.dataset.s]; save(); rerender(); };
+-const openSec = (id, jid) => { secs()[id] = true; S.jump = 'sec-' + id; save(); go('journey/' + jid); };
++/* Sections open one at a time (opening one closes the others), so the page stays short. */
++const onlySec = id => { const o = secs(); Object.keys(o).forEach(k => o[k] = k === id); };
++ACT.secTog = t => { const o = secs(); const id = t.dataset.s; if (o[id]) o[id] = false; else { onlySec(id); S.jump = 'sec-' + id; } save(); rerender(); PAGES.journey.after(); };
++const openSec = (id, jid) => { onlySec(id); S.jump = 'sec-' + id; save(); go('journey/' + jid); };
+ 
+ PAGES.journey = {
+-  w: 1776, journey: true, title: p => 'Journey · ' + J(p[0]).name,
++  w: 1600, maxW: Infinity, journey: true, title: p => 'Journey · ' + J(p[0]).name,
+   render(p){
+     const j = J(p[0]); const x = jx(j.id);
+     if (x.sel && !x.sel.startsWith('stage:') && !jxStep(x.sel)) x.sel = null;
+@@ -215,8 +217,8 @@ PAGES.journey = {
+   },
+   after(){ if (S.jump) { const e = document.getElementById(S.jump); S.jump = null; if (e) setTimeout(() => e.scrollIntoView({block:'start'}), 30); } }
+ };
+-PAGES.setup = {w: 1776, journey: true, title: 'Set it up', render(p){ setTimeout(() => openSec('setup', J(p[0]).id), 0); return ''; }};
+-PAGES.output = {w: 1776, journey: true, title: 'Outputs', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
++PAGES.setup = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout(() => openSec('setup', J(p[0]).id), 0); return ''; }};
++PAGES.output = {w: 1600, journey: true, title: 'Outputs', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
+ 
+ /* ---------- 1 Set it up: steps across the top, the open step below ---------- */
+ function audState(jid){
+@@ -356,15 +358,18 @@ ACT.ssSave = t => { const x = jxCur(); const L = ssList(x); const cur = L.find(i
+     const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep = next.k; ssRe(); } return; }
+   const next = L[L.indexOf(cur) + 1]; if (x.done[cur.k] && next) x.sstep = next.k;
+   if (x.done[cur.k]) toast('Step saved to What we decided'); ssRe(); };
+-ACT.ssDone = () => { secs().flow = true; S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after(); };
++ACT.ssDone = () => { onlySec('flow'); S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after(); };
+ 
+ /* ---------- 2 The journey ---------- */
+ function flowStrip(j){
+   const m = jSum(j.id); const o = tailor(j.id);
+-  return `<div class="fl-strip">${[['For', m.audience], ['Type', m.type], ['Topic', m.example], ['Content', o.content.join(', ')], ['Sales', o.sales], ['Follow-up', o.follow]].filter(a => a[1]).map(([l, v]) => `<div><span class="lbl">${l}</span><span>${esc(v)}</span></div>`).join('')}
+-    <button class="lnk" data-act="ssSel2" data-k="tailor">${ic('edit', 12)} Tailor it</button></div>`;
++  const items = [['For', m.audience], ['Type', m.type], ['Topic', m.example], ['Content', o.content.join(', ')], ['Sales', o.sales], ['Follow-up', o.follow]].filter(a => a[1]);
++  // One line by default; the full tailoring opens on demand, to save vertical space.
++  return `<details class="fl-sumw" ${S.flSum ? 'open' : ''}><summary class="fl-sum" data-act="flSumTog"><span class="lbl" style="margin:0">Tailored</span><span class="fl-sumt">${esc([m.type, m.example, o.follow].filter(Boolean).join(' · '))}</span><span class="fl-sumc">${S.flSum ? 'Hide details' : 'Show details'}</span><button class="lnk" data-act="ssSel2" data-k="tailor">${ic('edit', 12)} Tailor it</button></summary>
++    <div class="fl-strip">${items.map(([l, v]) => `<div><span class="lbl">${l}</span><span>${esc(v)}</span></div>`).join('')}</div></details>`;
+ }
+-ACT.ssSel2 = t => { jxCur().sstep = t.dataset.k; secs().setup = true; S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
++ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) return; S.flSum = !S.flSum; save(); rerender(); };
++ACT.ssSel2 = t => { jxCur().sstep = t.dataset.k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
+ function flowSection(j, x){
+   const sp = jspec(j.id); const rules = tailor(j.id).rules;
+   return `${flowStrip(j)}<div class="jgrid"><div class="jleft">
+@@ -380,7 +385,7 @@ function flowSection(j, x){
+ function runBoard(j, x){
+   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
+   return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
+-    <div class="fl" style="grid-template-columns:repeat(${n},minmax(190px,1fr)) 96px">${x.stages.map((g, i) => {
++    <div class="fl" style="grid-template-columns:repeat(${n},minmax(176px,1fr)) 96px">${x.stages.map((g, i) => {
+       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+       return `<div class="fl-col"><button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button>
+@@ -393,13 +398,40 @@ function runBoard(j, x){
+     <div class="fl-loop">${ic('refresh', 14)} ${RUN_LOOP.map(esc).join(' → ')}</div>`;
+ }
+ 
++/* ---------- floating "See the flow" button: the canvas from anywhere ---------- */
++const FAB_PAGES = new Set(['journey', 'brief', 'across', 'overlaps', 'decided', 'compare', 'run']);
++function updateFab(){
++  let b = document.getElementById('flowfab');
++  if (!b) { b = document.createElement('button'); b.id = 'flowfab'; b.type = 'button'; b.dataset.act = 'fabOpen'; document.body.appendChild(b); }
++  const show = FAB_PAGES.has(R.name);
++  b.innerHTML = ic('eye', 16) + '<span>See the flow · ' + esc(tc(J(S.cur).name)) + '</span>';
++  b.setAttribute('aria-label', 'See the flow of ' + J(S.cur).name);
++  b.classList.toggle('on', show);
++}
++MODALS.Flow = {
++  w: 1560,
++  render(){
++    const j = J(S.cur); const x = jx(j.id);
++    const board = runBoard(j, x).replace(/data-act="jxSel"/g, 'data-act="fabSel"');
++    return `<div style="padding:28px 32px 32px"><div class="row between" style="align-items:flex-end;gap:16px;margin-bottom:10px;padding-right:48px"><div><div class="eyebrow">THE JOURNEY</div>
++      <h2 class="title" style="font-size:26px;margin:4px 0 0">${esc(tc(j.name))}</h2><div class="sub" style="margin-top:4px">${esc(teamName(audOfJ(j.id)))} · select any box to open it in the journey and edit it</div></div>
++      <button class="btn" data-act="fabSel" data-k="">Open the journey to edit</button></div><div class="fmodal">${board}</div></div>`;
++  }
++};
++ACT.fabOpen = () => openModal('Flow');
++ACT.fabSel = t => {
++  const k = t.dataset.k || null; closeModal(); const x = jxCur(); const st = k && !k.startsWith('stage:') && jxStep(k);
++  if (st && st.ph === 'setup') { x.sstep = k; onlySec('setup'); S.jump = 'sec-setup'; } else { if (k) x.sel = k; onlySec('flow'); S.jump = 'sec-flow'; }
++  save(); go('journey/' + S.cur);
++};
++
+ /* ---------- actions: steps ---------- */
+ ACT.edMore = () => { S.edMore = !S.edMore; save(); refresh('editor'); };
+ const markEdited = s => { if (s.status !== 'forum' || s.dec !== DECIDES_OPEN) s.status = 'changed'; };
+ const tgtKey = t => inSS(t) ? jxCur().sstep : jxCur().sel;
+ const jxRe = (...r) => { save(); refresh(...(r.length ? r : ['board', 'setupboard', 'prog', 'editor'])); };
+ ACT.jxSel = t => { const x = jxCur(); const k = t.dataset.k || null; const st = k && jxStep(k);
+-  if (st && st.ph === 'setup') { x.sstep = k; secs().setup = true; S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); return; }
++  if (st && st.ph === 'setup') { x.sstep = k; onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); return; }
+   x.sel = k; save(); refresh('board', 'setupboard', 'editor'); };
+ ACT.jxF = t => { const s = jxStep(tgtKey(t)); if (!s) return; s[t.dataset.f] = t.value; markEdited(s); jxRe('board', 'setupboard', 'prog'); const h = $('.dz-ed .h3'); if (h && t.dataset.f === 't') h.textContent = t.value || 'Untitled step'; };
+ const FILL = ['ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br'];
+@@ -466,7 +498,7 @@ function jxSaveNow(){
+   const a = jxCounts(x, 'setup'), b = jxCounts(x, 'run'); const added = x.steps.filter(s => s.added).length; const ns = x.stages.filter(g => g.added).length;
+   record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.conf} of ${a.n} steps confirmed · Flow: ${b.conf} of ${b.n} steps confirmed${added ? ' · ' + added + ' step' + (added === 1 ? '' : 's') + ' added' : ''}${ns ? ' · ' + ns + ' stage' + (ns === 1 ? '' : 's') + ' added' : ''}${a.open + b.open ? ' · ' + (a.open + b.open) + ' still Open' : ''}`, type:'Journey saved'});
+ }
+-ACT.jxSave = () => { jxSaveNow(); toast('Journey saved. Your outputs are below.'); secs().out = true; S.jump = 'sec-out'; save(); rerender(); PAGES.journey.after(); };
++ACT.jxSave = () => { jxSaveNow(); toast('Journey saved. Your outputs are below.'); onlySec('out'); S.jump = 'sec-out'; save(); rerender(); PAGES.journey.after(); };
+ ACT.jxSaveGo = () => { jxSaveNow(); toast('Set-up saved. Now design the flow.'); go('journey/' + S.cur); };
+ 
+ /* ---------- 3 Outputs: the journey we designed and the roles we decided ---------- */
+@@ -582,7 +614,7 @@ ACT.newBlank = () => {
+   const def = Object.assign(base, {id, custom:true, from:null, name:'Our new journey', team: S.aud, badge:'Your own', blurb:'A journey your team designed.'});
+   S.custom = S.custom || {}; S.custom[id] = def; S.cur = id; const x = jx(id); x.sstep = 'aud';
+   record({screen:'Home', j: def.name, what:'New journey started', choice:'Blank journey · ' + teamName(S.aud), type:'Journey created'});
+-  secs().setup = true; S.jump = 'sec-setup'; save(); toast('New journey. Start with who it is for, then name it in Tailor the journey.'); go('journey/' + id); };
++  onlySec('setup'); S.jump = 'sec-setup'; save(); toast('New journey. Start with who it is for, then name it in Tailor the journey.'); go('journey/' + id); };
+ PAGES.pick = {w: 1440, title: 'Pick a journey', render(p){ setTimeout(() => go(p[0] && JSPEC[p[0]] ? 'journey/' + p[0] : 'home'), 0); return ''; }};
+ PAGES.create = {w: 1440, title: 'Pick a journey', render(){ setTimeout(() => go('home'), 0); return ''; }};
+ 
+diff --git a/src/styles.css b/src/styles.css
+index 0a7d903..3eabcd2 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -142,7 +142,7 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
+ /* Modal */
+ #modal{position:fixed;inset:0;z-index:100;display:none}
+ #modal.on{display:block}
+-#modal .bd{position:absolute;inset:0;background:rgba(6,25,55,.72)}
++#modal>.bd{position:absolute;inset:0;background:rgba(6,25,55,.72)}
+ #modal .mwrap{position:absolute;left:50%;top:0;transform-origin:top center;padding:30px 0}
+ #modal .mbox{background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative}
+ #modal .mx{position:absolute;right:20px;top:20px;width:36px;height:36px;border-radius:50%;border:1px solid #D9DEE5;background:#fff;font-size:18px;color:#0B2E59;z-index:2}
+@@ -861,7 +861,7 @@ button.dz-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ /* One journey page: set it up · the journey · outputs */
+ .jw{padding:22px 36px 48px}
+ .podpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:6px 12px}
+-.jgrid{display:grid;grid-template-columns:1fr 400px;gap:20px;margin-top:14px;align-items:start}
++.jgrid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:14px;align-items:start}
+ .jleft{min-width:0;display:flex;flex-direction:column;gap:14px}
+ .jright{position:sticky;top:12px}
+ .sec{background:#fff;border:1px solid #D9DEE5;border-radius:14px}
+@@ -968,3 +968,19 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .hm-row{display:grid;grid-template-columns:2fr 1.4fr 1.4fr auto auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #EEF1F5;font-size:14px}
+ .hm-row:first-of-type{border-top:0}.hm-row b{color:#0B2E59}
+ .dz-ed .dz-foot{flex-wrap:wrap;gap:8px}.dz-ed .dz-foot>.row{flex-wrap:wrap}
++
++/* ---- Dec 9 update: compact tailoring line, floating flow button, flow modal ---- */
++.fl-sum{display:flex;align-items:center;gap:10px;background:#F5F7FA;border:1px solid #E5E9EF;border-radius:10px;padding:8px 14px;font-size:13px;line-height:18px;color:#1F2937}
++.fl-sum summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex:1;min-width:0}
++.fl-sum summary::-webkit-details-marker{display:none}
++.fl-sum .fl-sumt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.fl-sum .fl-sumc{color:#0A63B0;font-weight:600;white-space:nowrap}
++.fl-sumw{display:block}.fl-sumw[open] .fl-strip{margin-top:8px}
++#flowfab{position:fixed;right:22px;bottom:22px;z-index:90;display:none;align-items:center;gap:8px;background:#0B2E59;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(6,25,55,.35);cursor:pointer}
++#flowfab.on{display:inline-flex}
++#flowfab:hover{background:#0A63B0}
++#flowfab:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
++.fmodal .fl-add{display:none!important}
++.fmodal .fl-ed{display:none}
++.fmodal .fl{overflow:visible}
++body:has(#modal.on) #flowfab,body:has(#drawer.on) #flowfab{display:none}
+-- 
+2.43.0
+
