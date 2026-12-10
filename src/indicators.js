@@ -131,7 +131,7 @@ const LAYER_USE = {'Signal / trigger':'What tells us the person did something, s
 const indProp = txt => `<span class="ind-prop-tag">Proposed</span>${txt ? ' ' + txt : ''}`;
 function indBody(jid, x, s, kind){
   const I = indStepInfo(jid, x, s) || {};
-  if (kind === 'tech') return `<div class="lbl">How technology could be used in this step</div>
+  if (kind === 'tech') return `<div class="lbl">How technology &amp; data power each step</div>
     <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
   if (kind === 'data') {
     const L = I.data || [];
@@ -139,7 +139,7 @@ function indBody(jid, x, s, kind){
       <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
   }
   const a = aiForActivity(s);
-  return `<div class="lbl">How AI could be used in this step</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
+  return `<div class="lbl">How AI could assist</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
     <div class="lbl" style="margin-top:14px">In every step</div><div class="ind-prop">${esc(AI_PROPOSAL)}</div>
     <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
 }

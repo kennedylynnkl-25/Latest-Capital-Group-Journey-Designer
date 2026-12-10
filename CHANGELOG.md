@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
 Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Patch 24 (Dec 10: new frame headings): the Technology frame says "How technology & data power each step" and the AI frame says "How AI could assist". Patch file: `patches/0024-New-frame-headings.patch`.
+
 Patch 23 (Dec 10: simpler data frames) has its own change log: `CHANGELOG-2026-12-10-data-simpler.md`.
 
 Patch 22 (Dec 10: proposed use cases and a switch for each of technology, data and AI) has its own change log: `CHANGELOG-2026-12-10-indicator-use-cases.md`.

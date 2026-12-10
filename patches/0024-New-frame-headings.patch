@@ -1,0 +1,93 @@
+From 507ea4ee8f22e955419293771e06479a238c2722 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Thu, 10 Dec 2026 23:28:53 +0000
+Subject: [PATCH] New frame headings
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md      | 2 ++
+ dist/index.html   | 4 ++--
+ docs/guide.html   | 8 ++++++++
+ src/indicators.js | 4 ++--
+ 4 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9c4178b..9ed57ae 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 24 (Dec 10: new frame headings): the Technology frame says "How technology & data power each step" and the AI frame says "How AI could assist". Patch file: `patches/0024-New-frame-headings.patch`.
++
+ Patch 23 (Dec 10: simpler data frames) has its own change log: `CHANGELOG-2026-12-10-data-simpler.md`.
+ 
+ Patch 22 (Dec 10: proposed use cases and a switch for each of technology, data and AI) has its own change log: `CHANGELOG-2026-12-10-indicator-use-cases.md`.
+diff --git a/dist/index.html b/dist/index.html
+index 72bcc53..70fd995 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5306,7 +5306,7 @@ const LAYER_USE = {'Signal / trigger':'What tells us the person did something, s
+ const indProp = txt => `<span class="ind-prop-tag">Proposed</span>${txt ? ' ' + txt : ''}`;
+ function indBody(jid, x, s, kind){
+   const I = indStepInfo(jid, x, s) || {};
+-  if (kind === 'tech') return `<div class="lbl">How technology could be used in this step</div>
++  if (kind === 'tech') return `<div class="lbl">How technology &amp; data power each step</div>
+     <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   if (kind === 'data') {
+     const L = I.data || [];
+@@ -5314,7 +5314,7 @@ function indBody(jid, x, s, kind){
+       <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   }
+   const a = aiForActivity(s);
+-  return `<div class="lbl">How AI could be used in this step</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
++  return `<div class="lbl">How AI could assist</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
+     <div class="lbl" style="margin-top:14px">In every step</div><div class="ind-prop">${esc(AI_PROPOSAL)}</div>
+     <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
+ }
+diff --git a/docs/guide.html b/docs/guide.html
+index 84493b3..577f817 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,14 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>24. New Frame Headings</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0024</p>
++<ul>
++<li>The Technology frame now says <b>How technology &amp; data power each step</b>.</li>
++<li>The AI frame now says <b>How AI could assist</b>.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>23. Simpler Data Frames</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0023</p>
+ <ul>
+diff --git a/src/indicators.js b/src/indicators.js
+index 913cfec..e23436d 100644
+--- a/src/indicators.js
++++ b/src/indicators.js
+@@ -131,7 +131,7 @@ const LAYER_USE = {'Signal / trigger':'What tells us the person did something, s
+ const indProp = txt => `<span class="ind-prop-tag">Proposed</span>${txt ? ' ' + txt : ''}`;
+ function indBody(jid, x, s, kind){
+   const I = indStepInfo(jid, x, s) || {};
+-  if (kind === 'tech') return `<div class="lbl">How technology could be used in this step</div>
++  if (kind === 'tech') return `<div class="lbl">How technology &amp; data power each step</div>
+     <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   if (kind === 'data') {
+     const L = I.data || [];
+@@ -139,7 +139,7 @@ function indBody(jid, x, s, kind){
+       <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   }
+   const a = aiForActivity(s);
+-  return `<div class="lbl">How AI could be used in this step</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
++  return `<div class="lbl">How AI could assist</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
+     <div class="lbl" style="margin-top:14px">In every step</div><div class="ind-prop">${esc(AI_PROPOSAL)}</div>
+     <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
+ }
+-- 
+2.43.0
+
