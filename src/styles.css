@@ -1275,3 +1275,19 @@ summary,.fl-sum{cursor:pointer}
 .jb-row>span{font-size:13px;font-weight:600;color:#334155}
 .jb-opt{opacity:.75}
 .jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
+
+/* see how this gets completed, and challenges */
+.jb-howl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.jb-chn{font-size:11px;font-weight:700;color:#8A5A00;background:#FFF1DC;border-radius:999px;padding:1px 8px}
+.jb-how{border:1px solid #D5DEEA;background:#F7FAFD;border-radius:12px;padding:14px 16px;margin:6px 0 14px}
+.jb-howr{background:#fff;border:1px solid #E5E9EF;border-radius:10px;padding:10px 14px;margin-top:8px}
+.jb-howt{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.jb-howt b{font-size:14px;color:#0B2E59}
+.jb-howg{display:grid;grid-template-columns:120px 1fr;gap:3px 12px;margin-top:6px;font-size:13px;line-height:19px;color:#1F2937}
+.jb-howp{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5B6472;padding-top:1px}
+.jb-chal{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:8px 10px;background:#FFF8EC;border-radius:8px;font-size:13px;line-height:19px}
+.jb-chal>div{flex:1}
+.jb-chtag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A5A00;background:#FFE7BF;border-radius:999px;padding:1px 8px;white-space:nowrap;margin-top:1px}
+.jb-chf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px;padding-top:10px;border-top:1px dashed #D5DEEA}
+.jb-chf .field{margin:0}.jb-chtx,.jb-chf>.row{grid-column:1 / -1}
+.jb-chf textarea{min-height:56px}

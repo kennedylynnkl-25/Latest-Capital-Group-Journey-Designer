@@ -1,0 +1,572 @@
+From 7d83f1ba224c631c58cc97a69b7425411f92388f Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Thu, 10 Dec 2026 22:49:22 +0000
+Subject: [PATCH] See how this gets completed, in place of Answered by
+
+Removes Answered by from every brief question. Each section gets a See how this gets completed link with who decides, does the work, has a say and is kept informed for that section's activities, and a Challenge this button on each. Challenges go to What we decided, the Day 2 readout and the exports.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG-2026-12-10-how-completed.md   |  37 ++++++++
+ CHANGELOG.md                            |   1 +
+ README.md                               |   4 +
+ dist/index.html                         | 112 ++++++++++++++++++++++--
+ docs/Simulator_Brief_Spec_2026-12-10.md |  12 +++
+ docs/guide.html                         |  12 ++-
+ src/brief.js                            |  88 +++++++++++++++++--
+ src/pages3.js                           |   4 +
+ src/readout.js                          |   2 +
+ src/styles.css                          |  16 ++++
+ src/undo.js                             |   2 +-
+ 11 files changed, 271 insertions(+), 19 deletions(-)
+ create mode 100644 CHANGELOG-2026-12-10-how-completed.md
+
+diff --git a/CHANGELOG-2026-12-10-how-completed.md b/CHANGELOG-2026-12-10-how-completed.md
+new file mode 100644
+index 0000000..49a0ac4
+--- /dev/null
++++ b/CHANGELOG-2026-12-10-how-completed.md
+@@ -0,0 +1,37 @@
++# Change log: see how this gets completed (Dec 10, 2026)
++
++Patch 18: `patches/0018-See-how-this-gets-completed.patch`.
++To undo it: `git apply -R --exclude='dist/*' patches/0018-See-how-this-gets-completed.patch`, then `python3 build.py`.
++
++Source: the proposed roles table for setting up a journey (draft, to validate during the onsites).
++
++## What changed
++
++### Answered by is removed
++- The Answered by team chips and notes are gone from every brief question. The "AI could pre-fill this" checkbox stays.
++- The brief exports (Word, Markdown, Outputs) drop the Answered by column.
++
++### See how this gets completed
++- Each of the five sections has a **See how this gets completed** link at its top right. It opens a short panel for that section only, not the whole roles table.
++- Each activity shows, in plain words, who **decides**, who **does the work**, who **has a say** and who is **kept informed**.
++- The activities per section:
++  - **1. Goals and success:** write the joint brief; set the big idea, goals and success measures; define the measures and build the scorecard.
++  - **2. Audience and triggers:** define the audience and the entry and exit rules; confirm data readiness and consent.
++  - **3. Content and channels:** plan and create the source content; create the journey content and audience versions.
++  - **4. Rules and partners:** set the journey rules; set the global rules in the platform; agree when Sales steps in and what comes back.
++  - **5. Approvals and AI:** review and approve content and disclosures; register and approve AI agents for this journey; approve go-live.
++- Activities about intake and scheduling, building and integrating, and testing are left out because no brief question covers them. They stay in the full roles table.
++
++### Challenge this
++- Every activity has **Challenge this**. The form asks:
++  - what would change (Decides, Does the work, Has a say, Kept informed or Something else),
++  - who is raising it (optional),
++  - what it should be, and why.
++- A saved challenge shows under the activity with a Remove link. The section's link shows how many challenges it has.
++- Each challenge is logged in What we decided (type: Challenge) and can be undone.
++- New **Challenges to Who Does What** section on the Day 2 readout page, and **Challenges to who does what** in the full readout (Word) and Markdown.
++- Each section of the brief in the exports lists how it gets completed, with any challenges under the activity.
++
++## Files
++- Changed: `src/brief.js`, `src/pages3.js`, `src/readout.js`, `src/undo.js`, `src/styles.css`, `docs/Simulator_Brief_Spec_2026-12-10.md`, `docs/guide.html`, `CHANGELOG.md`, `README.md`, `dist/`.
++- New: this file.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 5600d45..0dcfde2 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -8,6 +8,7 @@ Undo patches newest first: each patch builds on the ones before it, so to undo o
+ Patch 15 (Dec 10: Set It Up is the joint brief, and the wording changes) has its own change log: `CHANGELOG-2026-12-10-joint-brief.md`.
+ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own change log: `CHANGELOG-2026-12-10-indicators.md`.
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
++Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ 
+ ## Dec 9, 2026 (evening): actions from the internal walkthrough
+ 
+diff --git a/README.md b/README.md
+index 730fdea..f405703 100644
+--- a/README.md
++++ b/README.md
+@@ -8,6 +8,10 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ 
+ Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
+ 
++## Dec 10 update: see how this gets completed
++
++The brief no longer shows Answered by on each question. Each section has a See how this gets completed link with who decides, does the work, has a say and is kept informed for that section's activities, and every activity can be challenged. Details: `CHANGELOG-2026-12-10-how-completed.md`.
++
+ ## Dec 10 update: better brief questions
+ 
+ The brief adds a journey size, review dates and links, and new questions: the problem it solves, what we know, what to test, key messages by stage, clients and servicing, review rounds and who runs it after launch. What changed and how to undo it: `CHANGELOG-2026-12-10-brief-questions.md`.
+diff --git a/dist/index.html b/dist/index.html
+index 5982405..aed0cf5 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1286,6 +1286,22 @@ summary,.fl-sum{cursor:pointer}
+ .jb-opt{opacity:.75}
+ .jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
+ 
++/* see how this gets completed, and challenges */
++.jb-howl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
++.jb-chn{font-size:11px;font-weight:700;color:#8A5A00;background:#FFF1DC;border-radius:999px;padding:1px 8px}
++.jb-how{border:1px solid #D5DEEA;background:#F7FAFD;border-radius:12px;padding:14px 16px;margin:6px 0 14px}
++.jb-howr{background:#fff;border:1px solid #E5E9EF;border-radius:10px;padding:10px 14px;margin-top:8px}
++.jb-howt{display:flex;justify-content:space-between;align-items:center;gap:12px}
++.jb-howt b{font-size:14px;color:#0B2E59}
++.jb-howg{display:grid;grid-template-columns:120px 1fr;gap:3px 12px;margin-top:6px;font-size:13px;line-height:19px;color:#1F2937}
++.jb-howp{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5B6472;padding-top:1px}
++.jb-chal{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:8px 10px;background:#FFF8EC;border-radius:8px;font-size:13px;line-height:19px}
++.jb-chal>div{flex:1}
++.jb-chtag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A5A00;background:#FFE7BF;border-radius:999px;padding:1px 8px;white-space:nowrap;margin-top:1px}
++.jb-chf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px;padding-top:10px;border-top:1px dashed #D5DEEA}
++.jb-chf .field{margin:0}.jb-chtx,.jb-chf>.row{grid-column:1 / -1}
++.jb-chf textarea{min-height:56px}
++
+ </style>
+ </head>
+ <body>
+@@ -4073,6 +4089,10 @@ PAGES.readout = {
+       ${(() => { const rows = allJourneys().map(j => ({j, g: jbMustBeTrue(j.id)})).filter(r => r.g.length);
+         return rows.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(rows.length, 3)},1fr);gap:14px">${rows.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div>${r.g.map(g => `<div class="lbl" style="margin-top:10px">${g.s.n}. ${esc(g.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`
+           : '<div class="card muted small">No Marketing Enablement answers of Partly, No or Not sure yet. Answer them in each journey\'s brief.</div>'; })()}
++      <h2 class="h3" style="font-size:18px;margin:26px 0 4px">Challenges to Who Does What</h2>
++      <div class="sub" style="margin-bottom:12px">What the teams challenged under "See how this gets completed" in each brief.</div>
++      ${(() => { const R0 = jbChalAll(); return R0.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(R0.length, 3)},1fr);gap:14px">${R0.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:8px 0 0">${r.c.map(c => `<li><b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}</li>`).join('')}</ul></div>`).join('')}</div>`
++        : '<div class="card muted small">No challenges raised yet.</div>'; })()}
+       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">
+         <div class="card"><div class="h3" style="font-size:15px">Agreed by the Room</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.agreed.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">Nothing agreed by all three audiences yet</li>'}</ul></div>
+         <div class="card"><div class="h3" style="font-size:15px">Ruled by the Forum</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.ruled.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">No rulings yet</li>'}</ul></div>
+@@ -5325,7 +5345,27 @@ const JB_RUN_ROWS = [{k:'watch', l:'Watches the results'}, {k:'content', l:'Keep
+ const JB_READY = ['Yes, ready', 'Partly, needs work'];
+ const JB_NOTREADY = /^(Partly|No|Not sure)/;
+ 
+-/* by: who answers it (editable). byNote: the spec's own wording, shown under the picker. me: a Marketing Enablement question. */
++/* Who does what to complete each section: the two or three activities from the proposed roles table for setting up a journey.
++   d = decides, w = does the work, s = has a say, i = kept informed. A team that decides and does the work is in d and w.
++   Proposed, to validate with CG. Each activity can be challenged in the session. */
++const JB_HOW_ALL = {t:'Write the joint brief', d:['Audience team'], w:['Audience team', 'Content teams', 'Marketing Operations', 'AI agents'],
++  s:['TMT / MarTech', 'Marketing Enablement', 'Sales', 'I&A', 'Compliance & Legal'], i:['Marketing leadership', 'EDO']};
++const JB_HOW = {
++  1:[{k:'goals', t:'Set the big idea, goals and success measures', d:['Audience team'], w:['Audience team', 'Content teams'], s:['Marketing leadership', 'Marketing Enablement', 'Sales', 'I&A', 'EDO'], i:['Marketing Operations', 'TMT / MarTech', 'Compliance & Legal']},
++     {k:'kpis', t:'Define the measures and build the scorecard', d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['Content teams', 'Marketing Operations', 'Sales', 'EDO'], i:['Marketing leadership', 'Compliance & Legal']}],
++  2:[{k:'audience', t:'Define the audience and the entry and exit rules', d:['Audience team'], w:['Audience team', 'I&A', 'AI agents'], s:['Content teams', 'TMT / MarTech', 'Marketing Enablement', 'Sales', 'EDO', 'Compliance & Legal'], i:['Marketing Operations', 'Marketing leadership']},
++     {k:'data', t:'Confirm data readiness and consent', d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['EDO', 'Compliance & Legal'], i:['Content teams', 'Marketing Operations', 'Marketing leadership', 'Sales']}],
++  3:[{k:'source', t:'Plan and create the source content', d:['Content teams'], w:['Content teams', 'AI agents'], s:['Audience team', 'Marketing Operations', 'Sales', 'Compliance & Legal'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'I&A']},
++     {k:'variants', t:'Create the journey content and audience versions', d:['Audience team'], w:['Audience team', 'AI agents'], s:['Content teams', 'Marketing Operations', 'Sales', 'Compliance & Legal'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'I&A']}],
++  4:[{k:'jrules', t:'Set the journey rules (priority, exclusions, calendar)', d:['Audience team'], w:['Audience team', 'Marketing Operations', 'Marketing Enablement'], s:['Content teams', 'TMT / MarTech', 'Compliance & Legal'], i:['Marketing leadership', 'Sales', 'I&A', 'EDO']},
++     {k:'global', t:'Set the global rules in the platform', d:['Marketing leadership'], w:['Marketing Operations', 'TMT / MarTech', 'Marketing Enablement'], s:['Audience team', 'Content teams', 'Sales', 'I&A', 'EDO', 'Compliance & Legal'], i:[]},
++     {k:'sales', t:'Agree when Sales steps in and what comes back', d:['Audience team'], w:['Audience team', 'Sales'], s:['TMT / MarTech', 'I&A'], i:['Content teams', 'Marketing Operations', 'Marketing leadership', 'Marketing Enablement', 'Compliance & Legal']}],
++  5:[{k:'approve', t:'Review and approve content and disclosures', d:['Compliance & Legal'], w:['Compliance & Legal', 'Marketing Operations', 'AI agents'], s:['Audience team', 'Content teams'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'Sales', 'I&A']},
++     {k:'agents', t:'Register and approve AI agents for this journey', d:['Marketing leadership'], w:['Audience team', 'TMT / MarTech'], s:['Marketing Operations', 'Marketing Enablement', 'I&A', 'EDO', 'Compliance & Legal'], i:['Content teams', 'Sales']},
++     {k:'golive', t:'Approve go-live', d:['Audience team'], w:['Audience team', 'Marketing Operations', 'TMT / MarTech'], s:['Content teams', 'Marketing Enablement', 'Compliance & Legal'], i:['Marketing leadership', 'Sales', 'I&A', 'EDO']}]};
++const JB_HOW_PARTS = [['d', 'Decides'], ['w', 'Does the work'], ['s', 'Has a say'], ['i', 'Kept informed']];
++const jbHowRow = k => k === 'all' ? Object.assign({k:'all'}, JB_HOW_ALL) : Object.values(JB_HOW).flat().find(r => r.k === k);
++/* by: who answers it (kept in the data; no longer shown). byNote: the spec's own wording, shown under the picker. me: a Marketing Enablement question. */
+ const JB_SECS = [
+   {n:1, t:'Goals and success', fields:[
+     {id:'why', q:'Why are we building this journey now?', by:['Audience team', 'Content teams'], byNote:'Audience team, with Content teams',
+@@ -5490,15 +5530,14 @@ function jbInput(jid, jb, f, a){
+ }
+ function jbField(jid, jb, f){
+   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
+-  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort()); const opt = jbOptional(jb, f);
++  const opt = jbOptional(jb, f);
+   const sz = f.sizeNote && jb.size ? JB_SIZES.find(z => z.v === jb.size) : null;
+   return `<div class="jb-f ${f.me ? 'jb-me' : ''} ${f.kind && f.kind !== 'text' ? 'jb-wide' : ''} ${opt ? 'jb-opt' : ''}">
+     <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}${opt ? '<span class="jb-otag">Optional for a small journey</span>' : ''}</div>
+     ${jbInput(jid, jb, f, a)}
+     ${f.note ? `<div class="jb-note">${ic('shield', 12)} ${esc(f.note)}</div>` : ''}
+     ${f.sizeNote ? `<div class="small muted" style="margin-top:6px">${sz ? `Suggested for a ${sz.v.toLowerCase()} journey: ${esc(sz.rounds.toLowerCase())}.` : 'Pick the journey size at the top and a number of rounds is suggested.'}</div>` : ''}
+-    <div class="jb-fb"><div class="jb-by"><span class="jb-byl">Answered by</span>${JB_TEAMS.map(t => `<span class="chip xs round ${a.by.includes(t) ? 'on' : ''}" data-act="jbBy" data-f="${f.id}" data-v="${esc(t)}" role="checkbox" aria-checked="${a.by.includes(t)}" tabindex="0">${esc(t)}</span>`).join('')}
+-        ${sameBy && f.byNote ? `<span class="jb-byn">${esc(f.byNote)}</span>` : ''}</div>
++    <div class="jb-fb"><span></span>
+       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+   </div>`;
+ }
+@@ -5534,7 +5573,9 @@ function jbSection(j, x){
+         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
+     <div class="card ss-body">
+       <div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:6px"><div><div class="lbl" style="color:#0A63B0">Section ${sec.n} of 5</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(sec.t)}</div>
+-        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div></div>
++        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div>
++        ${jbHowLink(jb, sec.n)}</div>
++      ${JB_HOW_OPEN === sec.n ? jbHowPanel(jb, sec.n) : ''}
+       <div class="jb-grid">${sec.fields.map(f => jbField(j.id, jb, f)).join('')}</div>
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+@@ -5542,6 +5583,32 @@ function jbSection(j, x){
+     <div class="small muted" style="margin-top:10px">Alpha proposal for the Dec 14 onsite. Questions, options and who answers them are to be tested in the room, not agreed with CG.</div></div>`;
+ }
+ 
++/* ---------- see how this gets completed, and challenges ---------- */
++let JB_HOW_OPEN = null;   // the section whose panel is open
++let JB_CHAL = null;       // the activity whose challenge form is open
++const jbChals = (jb, k) => (jb.chal || []).filter(c => !k || c.row === k);
++const jbSecChals = (jb, n) => (jb.chal || []).filter(c => JB_HOW[n].some(r => r.k === c.row) || (n === 1 && c.row === 'all'));
++function jbHowLink(jb, n){
++  const c = jbSecChals(jb, n).length; const open = JB_HOW_OPEN === n;
++  return `<button class="lnk jb-howl" data-act="jbHow" data-n="${n}" aria-expanded="${open}">${ic('user', 13)} ${open ? 'Hide how this gets completed' : 'See how this gets completed'}${c ? ` <span class="jb-chn">${c} challenge${c === 1 ? '' : 's'}</span>` : ''}</button>`;
++}
++function jbHowCard(jb, r){
++  const ch = jbChals(jb, r.k); const form = JB_CHAL === r.k;
++  return `<div class="jb-howr"><div class="jb-howt"><b>${esc(r.t)}</b>${form ? '' : `<button class="btn ghost sm" data-act="jbChal" data-k="${r.k}">Challenge this</button>`}</div>
++    <div class="jb-howg">${JB_HOW_PARTS.filter(([p]) => r[p].length).map(([p, l]) => `<span class="jb-howp">${esc(l)}</span><span>${esc(r[p].join(', '))}</span>`).join('')}</div>
++    ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(JB_HOW_PARTS.find(p => p[0] === c.part) ? JB_HOW_PARTS.find(p => p[0] === c.part)[1] : 'Something else')}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="jbChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
++    ${form ? `<div class="jb-chf">
++      <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${JB_HOW_PARTS.map(([p, l]) => `<option value="${p}">${esc(l)}</option>`).join('')}<option value="x">Something else</option></select></label>
++      <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
++      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="For example: Sales should decide when they step in, because they own the relationship."></textarea></label>
++      <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="jbChalX">Cancel</button><button class="btn sm" data-act="jbChalAdd" data-k="${r.k}">Save the challenge</button></div></div>` : ''}
++  </div>`;
++}
++function jbHowPanel(jb, n){
++  return `<div class="jb-how"><div class="small muted" style="margin-bottom:8px">Who does what to complete this section. A proposal to test in the room: challenge anything that doesn't fit how your team works.</div>
++    ${n === 1 ? jbHowCard(jb, jbHowRow('all')) : ''}${JB_HOW[n].map(r => jbHowCard(jb, r)).join('')}</div>`;
++}
++
+ /* ---------- actions ---------- */
+ const jbRe = () => { save(); refresh('setupboard'); };
+ const jbCur = () => jbState(S.cur);
+@@ -5551,6 +5618,17 @@ ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' :
+ ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
+   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
+   jbRe(); };
++ACT.jbHow = t => { const n = +t.dataset.n; JB_HOW_OPEN = JB_HOW_OPEN === n ? null : n; JB_CHAL = null; refresh('setupboard'); };
++ACT.jbChal = t => { JB_CHAL = t.dataset.k; refresh('setupboard'); requestAnimationFrame(() => { const a = $('[data-chal="text"]'); if (a) a.focus(); }); };
++ACT.jbChalX = () => { JB_CHAL = null; refresh('setupboard'); };
++ACT.jbChalAdd = t => { const v = n => ($(`[data-chal="${n}"]`) || {}).value || ''; const text = v('text').trim();
++  if (!text) { const a = $('[data-chal="text"]'); if (a) a.focus(); toast('Say what should change first'); return; }
++  const jb = jbCur(); const r = jbHowRow(t.dataset.k); const part = v('part'); const by = v('by');
++  jb.chal = (jb.chal || []).concat({id: uid(), row: r.k, part, text, by, at: now()});
++  const pl = (JB_HOW_PARTS.find(p => p[0] === part) || [0, 'Something else'])[1];
++  record({screen:'Set it up', what: J(S.cur).name + ' · how the brief gets completed · ' + r.t, choice: 'Challenged (' + pl + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
++  JB_CHAL = null; jbRe(); toast('Challenge saved to What we decided'); };
++ACT.jbChalDel = t => { const jb = jbCur(); jb.chal = (jb.chal || []).filter(c => c.id !== t.dataset.id); jbRe(); };
+ ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v;
+   const z = JB_SIZES.find(s => s.v === jb.size); const r = jbA('rounds'); if (z && (!r.v.length || (r.v.length === 1 && JB_SIZES.some(s => s.rounds === r.v[0])))) r.v = [z.rounds];
+   jbRe(); };
+@@ -5592,16 +5670,30 @@ function jbVal(f, a, jid){
+ function jbHtml(jid){
+   const j = J(jid); const jb = jbState(jid);
+   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;
+-  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
+-    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
++  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:36%">Question</th><th>Answer</th><th style="width:12%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
++    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>${jbHowHtml(jb, s.n)}`; });
+   return b;
+ }
+ function jbMd(jid){
+   const j = J(jid); const jb = jbState(jid); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+   let m = `### Joint brief (${jb.status || 'Draft'})\n\n` + jbHeadRows(j, jb).map(([l, v]) => `- ${l}: ${v || ''}`).join('\n') + '\n\n';
+-  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
++  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | AI could pre-fill |\n|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n' + jbHowMd(jb, s.n); });
+   return m;
+ }
++const jbHowRows = n => (n === 1 ? [jbHowRow('all')] : []).concat(JB_HOW[n]);
++const jbHowLine = r => JB_HOW_PARTS.filter(([p]) => r[p].length).map(([p, l]) => l + ': ' + r[p].join(', ')).join(' · ');
++const jbChalLine = c => (JB_HOW_PARTS.find(p => p[0] === c.part) || [0, 'Something else'])[1] + ': ' + c.text + (c.by ? ' (raised by ' + c.by + ')' : '');
++function jbHowHtml(jb, n){
++  return `<p style="margin:6px 0 2px"><b>How this section gets completed</b> <i>(proposed)</i></p><ul>${jbHowRows(n).map(r => `<li><b>${esc(r.t)}.</b> ${esc(jbHowLine(r))}${jbChals(jb, r.k).map(c => `<br><span style="color:#8A5A00">Challenged · ${esc(jbChalLine(c))}</span>`).join('')}</li>`).join('')}</ul>`;
++}
++function jbHowMd(jb, n){
++  return `How this section gets completed (proposed):\n\n` + jbHowRows(n).map(r => `- **${r.t}.** ${jbHowLine(r)}` + jbChals(jb, r.k).map(c => `\n  - Challenged · ${jbChalLine(c)}`).join('')).join('\n') + '\n\n';
++}
++/* Every challenge across the journeys, for the readouts */
++function jbChalAll(){ return allJourneys().map(j => ({j, c: jbChals(jbState(j.id))})).filter(r => r.c.length); }
++const jbChalHtml = () => { const R0 = jbChalAll(); return R0.length ? R0.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.c.map(c => `<li><b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}</li>`).join('')}</ul>`).join('') : '<p><i>No challenges raised.</i></p>'; };
++const jbChalMd = () => { const R0 = jbChalAll(); return R0.length ? R0.map(r => `### ${r.j.name}\n\n` + r.c.map(c => `- **${jbHowRow(c.row).t}.** ${jbChalLine(c)}`).join('\n')).join('\n\n') + '\n\n' : 'No challenges raised.\n\n'; };
++
+ /* Options people added in the session, across all fields */
+ const jbAddedAll = () => JB_FIELDS.filter(f => !f.kind).map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
+ function jbMustHtml(){
+@@ -5681,6 +5773,7 @@ function fullReadoutHtml(title){
+ 
+   b += `<h2>Decisions for leadership</h2>` + (L.lead.length ? `<table><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr>${L.lead.map((l, i) => `<tr><td>${i + 1}</td><td><b>${esc(l.t)}</b><br><i>${esc(l.st)}</i></td><td>${esc(l.said)}</td><td>${esc((S.rview || {})[l.t] || l.view || '')}</td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('')}</table>` : '<p><i>Nothing is split or parked. Every table agreed, or the forum ruled.</i></p>');
+   b += `<h2>What must be true</h2><p>Every Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.</p>` + jbMustHtml();
++  b += `<h2>Challenges to who does what</h2>` + jbChalHtml();
+   b += `<h3>Agreed by the room</h3>${list(L.agreed, 'Nothing agreed by all three audiences yet.')}<h3>Ruled by the forum</h3>${list(L.ruled, 'No rulings yet.')}`;
+ 
+   D.journeys.forEach(J0 => {
+@@ -5733,6 +5826,7 @@ function fullReadoutMd(){
+   m += `## Decisions for leadership\n\n` + (L.lead.length ? L.lead.map((l, i) => `${i + 1}. **${l.t}** (${l.st}). Tables said: ${l.said}. Starting view: ${(S.rview || {})[l.t] || l.view || 'none'}. Owner (proposed): ${l.owner}. By: ${l.when}.`).join('\n') : 'None.') + '\n\n';
+   m += `Agreed by the room: ${L.agreed.join('; ') || 'none'}\n\nRuled by the forum: ${L.ruled.join('; ') || 'none'}\n\n`;
+   m += `## What must be true\n\nEvery Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.\n\n` + jbMustMd();
++  m += `## Challenges to who does what\n\n` + jbChalMd();
+   D.journeys.forEach(J0 => { m += journeyMd(J0); });
+   { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
+   m += notesMd();
+@@ -5771,7 +5865,7 @@ function undoContent(){
+ const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+-  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
++  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
+ let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
+ ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
+   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
+diff --git a/docs/Simulator_Brief_Spec_2026-12-10.md b/docs/Simulator_Brief_Spec_2026-12-10.md
+index 3452b64..c33abac 100644
+--- a/docs/Simulator_Brief_Spec_2026-12-10.md
++++ b/docs/Simulator_Brief_Spec_2026-12-10.md
+@@ -245,3 +245,15 @@ These are proposals for the Dec 14 onsite, to test in the room. Every question s
+ 
+ **Open**
+ - Whether project sizing (tiers) should apply across all marketing work, with the brief as one output of a tier, is for the client to decide. The session leaned towards one consistent brief per journey.
++
++
++## Addendum (Dec 10, later): see how this gets completed
++
++- Remove "Answered by" from every field. Keep "AI could pre-fill this".
++- Each section has a "See how this gets completed" link. It opens only that section's activities from the proposed roles table for setting up a journey, in plain words (Decides, Does the work, Has a say, Kept informed). Not the whole table.
++  - 1 Goals and success: Write the joint brief; Set the big idea, goals and success measures; Define the measures and build the scorecard.
++  - 2 Audience and triggers: Define the audience and the entry and exit rules; Confirm data readiness and consent.
++  - 3 Content and channels: Plan and create the source content; Create the journey content and audience versions.
++  - 4 Rules and partners: Set the journey rules; Set the global rules in the platform; Agree when Sales steps in and what comes back.
++  - 5 Approvals and AI: Review and approve content and disclosures; Register and approve AI agents for this journey; Approve go-live.
++- Every activity has "Challenge this": which part to change, who raised it, and what it should be and why. Challenges are saved to What we decided and included in the Day 2 readout and exports.
+diff --git a/docs/guide.html b/docs/guide.html
+index b4f2952..493c8a7 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -144,7 +144,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ <li>Work through the five sections on the bar, one at a time: Goals and success, Audience and triggers, Content and channels, Rules and partners, Approvals and AI. Each shows how many of its questions are answered.</li>
+ <li>Most questions are dropdowns: select one, tick every answer that applies, then select Done, press Esc or click elsewhere. Long lists have a filter. Three take a typed or picked answer instead: the one-sentence problem (section 1), a key message for each stage (section 3) and who runs the journey after launch (section 5).</li>
+ <li>Missing an answer? Choose <b>+ Other…</b> at the bottom of the list, type it and press Enter or Add. It is added to that dropdown for the rest of the session (on every journey and every laptop in a shared session), selected straight away, marked "added in session", and included in the exports.</li>
+-<li><b>Answered by</b> under each question shows who answers it. Select a team to add or remove it.</li>
++<li>Each section has <b>See how this gets completed</b> at its top right. It opens the two or three activities behind that section, with who decides, who does the work, who has a say and who is kept informed. Select <b>Challenge this</b> on any of them, say what should change and who is raising it, then Save the challenge. Challenges are logged in What we decided, counted on the link, and listed in the Day 2 readout and the exports.</li>
+ <li>Tick <b>AI could pre-fill this</b> on any question AI could draft.</li>
+ <li>Marketing Enablement questions sit inside sections 2, 3 and 4 and are shaded purple. Answers of Partly, No or Not sure yet go into "What must be true" on the Day 2 readout.</li>
+ <li>Select Save this section to log it in What we decided and move to the next. Cancel puts the brief back as it was when you opened it or last saved.</li>
+@@ -297,6 +297,16 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>18. See How This Gets Completed</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0018 · from the proposed roles table for setting up a journey</p>
++<ul>
++<li><b>Answered by is gone</b> from every brief question. The AI could pre-fill this checkbox stays.</li>
++<li><b>See how this gets completed</b> on each section opens a short list of that section's activities (two or three each, plus writing the brief in section 1), with who decides, does the work, has a say and is kept informed. It is not the whole roles table.</li>
++<li><b>Challenge this</b> on any activity records what should change, which part and who raised it. Challenges show under the activity, are counted on the link, go to What we decided, and appear in a new Challenges to Who Does What section of the Day 2 readout, the full readout and Markdown.</li>
++<li>The brief exports drop the Answered by column and show how each section gets completed, with any challenges.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>17. Better Brief Questions</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0017 · drawn from the client's brief templates, their journey template and the Dec 10 leadership working session</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index f5d4e52..2fa425e 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -23,7 +23,27 @@ const JB_RUN_ROWS = [{k:'watch', l:'Watches the results'}, {k:'content', l:'Keep
+ const JB_READY = ['Yes, ready', 'Partly, needs work'];
+ const JB_NOTREADY = /^(Partly|No|Not sure)/;
+ 
+-/* by: who answers it (editable). byNote: the spec's own wording, shown under the picker. me: a Marketing Enablement question. */
++/* Who does what to complete each section: the two or three activities from the proposed roles table for setting up a journey.
++   d = decides, w = does the work, s = has a say, i = kept informed. A team that decides and does the work is in d and w.
++   Proposed, to validate with CG. Each activity can be challenged in the session. */
++const JB_HOW_ALL = {t:'Write the joint brief', d:['Audience team'], w:['Audience team', 'Content teams', 'Marketing Operations', 'AI agents'],
++  s:['TMT / MarTech', 'Marketing Enablement', 'Sales', 'I&A', 'Compliance & Legal'], i:['Marketing leadership', 'EDO']};
++const JB_HOW = {
++  1:[{k:'goals', t:'Set the big idea, goals and success measures', d:['Audience team'], w:['Audience team', 'Content teams'], s:['Marketing leadership', 'Marketing Enablement', 'Sales', 'I&A', 'EDO'], i:['Marketing Operations', 'TMT / MarTech', 'Compliance & Legal']},
++     {k:'kpis', t:'Define the measures and build the scorecard', d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['Content teams', 'Marketing Operations', 'Sales', 'EDO'], i:['Marketing leadership', 'Compliance & Legal']}],
++  2:[{k:'audience', t:'Define the audience and the entry and exit rules', d:['Audience team'], w:['Audience team', 'I&A', 'AI agents'], s:['Content teams', 'TMT / MarTech', 'Marketing Enablement', 'Sales', 'EDO', 'Compliance & Legal'], i:['Marketing Operations', 'Marketing leadership']},
++     {k:'data', t:'Confirm data readiness and consent', d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['EDO', 'Compliance & Legal'], i:['Content teams', 'Marketing Operations', 'Marketing leadership', 'Sales']}],
++  3:[{k:'source', t:'Plan and create the source content', d:['Content teams'], w:['Content teams', 'AI agents'], s:['Audience team', 'Marketing Operations', 'Sales', 'Compliance & Legal'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'I&A']},
++     {k:'variants', t:'Create the journey content and audience versions', d:['Audience team'], w:['Audience team', 'AI agents'], s:['Content teams', 'Marketing Operations', 'Sales', 'Compliance & Legal'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'I&A']}],
++  4:[{k:'jrules', t:'Set the journey rules (priority, exclusions, calendar)', d:['Audience team'], w:['Audience team', 'Marketing Operations', 'Marketing Enablement'], s:['Content teams', 'TMT / MarTech', 'Compliance & Legal'], i:['Marketing leadership', 'Sales', 'I&A', 'EDO']},
++     {k:'global', t:'Set the global rules in the platform', d:['Marketing leadership'], w:['Marketing Operations', 'TMT / MarTech', 'Marketing Enablement'], s:['Audience team', 'Content teams', 'Sales', 'I&A', 'EDO', 'Compliance & Legal'], i:[]},
++     {k:'sales', t:'Agree when Sales steps in and what comes back', d:['Audience team'], w:['Audience team', 'Sales'], s:['TMT / MarTech', 'I&A'], i:['Content teams', 'Marketing Operations', 'Marketing leadership', 'Marketing Enablement', 'Compliance & Legal']}],
++  5:[{k:'approve', t:'Review and approve content and disclosures', d:['Compliance & Legal'], w:['Compliance & Legal', 'Marketing Operations', 'AI agents'], s:['Audience team', 'Content teams'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'Sales', 'I&A']},
++     {k:'agents', t:'Register and approve AI agents for this journey', d:['Marketing leadership'], w:['Audience team', 'TMT / MarTech'], s:['Marketing Operations', 'Marketing Enablement', 'I&A', 'EDO', 'Compliance & Legal'], i:['Content teams', 'Sales']},
++     {k:'golive', t:'Approve go-live', d:['Audience team'], w:['Audience team', 'Marketing Operations', 'TMT / MarTech'], s:['Content teams', 'Marketing Enablement', 'Compliance & Legal'], i:['Marketing leadership', 'Sales', 'I&A', 'EDO']}]};
++const JB_HOW_PARTS = [['d', 'Decides'], ['w', 'Does the work'], ['s', 'Has a say'], ['i', 'Kept informed']];
++const jbHowRow = k => k === 'all' ? Object.assign({k:'all'}, JB_HOW_ALL) : Object.values(JB_HOW).flat().find(r => r.k === k);
++/* by: who answers it (kept in the data; no longer shown). byNote: the spec's own wording, shown under the picker. me: a Marketing Enablement question. */
+ const JB_SECS = [
+   {n:1, t:'Goals and success', fields:[
+     {id:'why', q:'Why are we building this journey now?', by:['Audience team', 'Content teams'], byNote:'Audience team, with Content teams',
+@@ -188,15 +208,14 @@ function jbInput(jid, jb, f, a){
+ }
+ function jbField(jid, jb, f){
+   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
+-  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort()); const opt = jbOptional(jb, f);
++  const opt = jbOptional(jb, f);
+   const sz = f.sizeNote && jb.size ? JB_SIZES.find(z => z.v === jb.size) : null;
+   return `<div class="jb-f ${f.me ? 'jb-me' : ''} ${f.kind && f.kind !== 'text' ? 'jb-wide' : ''} ${opt ? 'jb-opt' : ''}">
+     <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}${opt ? '<span class="jb-otag">Optional for a small journey</span>' : ''}</div>
+     ${jbInput(jid, jb, f, a)}
+     ${f.note ? `<div class="jb-note">${ic('shield', 12)} ${esc(f.note)}</div>` : ''}
+     ${f.sizeNote ? `<div class="small muted" style="margin-top:6px">${sz ? `Suggested for a ${sz.v.toLowerCase()} journey: ${esc(sz.rounds.toLowerCase())}.` : 'Pick the journey size at the top and a number of rounds is suggested.'}</div>` : ''}
+-    <div class="jb-fb"><div class="jb-by"><span class="jb-byl">Answered by</span>${JB_TEAMS.map(t => `<span class="chip xs round ${a.by.includes(t) ? 'on' : ''}" data-act="jbBy" data-f="${f.id}" data-v="${esc(t)}" role="checkbox" aria-checked="${a.by.includes(t)}" tabindex="0">${esc(t)}</span>`).join('')}
+-        ${sameBy && f.byNote ? `<span class="jb-byn">${esc(f.byNote)}</span>` : ''}</div>
++    <div class="jb-fb"><span></span>
+       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+   </div>`;
+ }
+@@ -232,7 +251,9 @@ function jbSection(j, x){
+         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
+     <div class="card ss-body">
+       <div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:6px"><div><div class="lbl" style="color:#0A63B0">Section ${sec.n} of 5</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(sec.t)}</div>
+-        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div></div>
++        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div>
++        ${jbHowLink(jb, sec.n)}</div>
++      ${JB_HOW_OPEN === sec.n ? jbHowPanel(jb, sec.n) : ''}
+       <div class="jb-grid">${sec.fields.map(f => jbField(j.id, jb, f)).join('')}</div>
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+@@ -240,6 +261,32 @@ function jbSection(j, x){
+     <div class="small muted" style="margin-top:10px">Alpha proposal for the Dec 14 onsite. Questions, options and who answers them are to be tested in the room, not agreed with CG.</div></div>`;
+ }
+ 
++/* ---------- see how this gets completed, and challenges ---------- */
++let JB_HOW_OPEN = null;   // the section whose panel is open
++let JB_CHAL = null;       // the activity whose challenge form is open
++const jbChals = (jb, k) => (jb.chal || []).filter(c => !k || c.row === k);
++const jbSecChals = (jb, n) => (jb.chal || []).filter(c => JB_HOW[n].some(r => r.k === c.row) || (n === 1 && c.row === 'all'));
++function jbHowLink(jb, n){
++  const c = jbSecChals(jb, n).length; const open = JB_HOW_OPEN === n;
++  return `<button class="lnk jb-howl" data-act="jbHow" data-n="${n}" aria-expanded="${open}">${ic('user', 13)} ${open ? 'Hide how this gets completed' : 'See how this gets completed'}${c ? ` <span class="jb-chn">${c} challenge${c === 1 ? '' : 's'}</span>` : ''}</button>`;
++}
++function jbHowCard(jb, r){
++  const ch = jbChals(jb, r.k); const form = JB_CHAL === r.k;
++  return `<div class="jb-howr"><div class="jb-howt"><b>${esc(r.t)}</b>${form ? '' : `<button class="btn ghost sm" data-act="jbChal" data-k="${r.k}">Challenge this</button>`}</div>
++    <div class="jb-howg">${JB_HOW_PARTS.filter(([p]) => r[p].length).map(([p, l]) => `<span class="jb-howp">${esc(l)}</span><span>${esc(r[p].join(', '))}</span>`).join('')}</div>
++    ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(JB_HOW_PARTS.find(p => p[0] === c.part) ? JB_HOW_PARTS.find(p => p[0] === c.part)[1] : 'Something else')}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="jbChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
++    ${form ? `<div class="jb-chf">
++      <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${JB_HOW_PARTS.map(([p, l]) => `<option value="${p}">${esc(l)}</option>`).join('')}<option value="x">Something else</option></select></label>
++      <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
++      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="For example: Sales should decide when they step in, because they own the relationship."></textarea></label>
++      <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="jbChalX">Cancel</button><button class="btn sm" data-act="jbChalAdd" data-k="${r.k}">Save the challenge</button></div></div>` : ''}
++  </div>`;
++}
++function jbHowPanel(jb, n){
++  return `<div class="jb-how"><div class="small muted" style="margin-bottom:8px">Who does what to complete this section. A proposal to test in the room: challenge anything that doesn't fit how your team works.</div>
++    ${n === 1 ? jbHowCard(jb, jbHowRow('all')) : ''}${JB_HOW[n].map(r => jbHowCard(jb, r)).join('')}</div>`;
++}
++
+ /* ---------- actions ---------- */
+ const jbRe = () => { save(); refresh('setupboard'); };
+ const jbCur = () => jbState(S.cur);
+@@ -249,6 +296,17 @@ ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' :
+ ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
+   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
+   jbRe(); };
++ACT.jbHow = t => { const n = +t.dataset.n; JB_HOW_OPEN = JB_HOW_OPEN === n ? null : n; JB_CHAL = null; refresh('setupboard'); };
++ACT.jbChal = t => { JB_CHAL = t.dataset.k; refresh('setupboard'); requestAnimationFrame(() => { const a = $('[data-chal="text"]'); if (a) a.focus(); }); };
++ACT.jbChalX = () => { JB_CHAL = null; refresh('setupboard'); };
++ACT.jbChalAdd = t => { const v = n => ($(`[data-chal="${n}"]`) || {}).value || ''; const text = v('text').trim();
++  if (!text) { const a = $('[data-chal="text"]'); if (a) a.focus(); toast('Say what should change first'); return; }
++  const jb = jbCur(); const r = jbHowRow(t.dataset.k); const part = v('part'); const by = v('by');
++  jb.chal = (jb.chal || []).concat({id: uid(), row: r.k, part, text, by, at: now()});
++  const pl = (JB_HOW_PARTS.find(p => p[0] === part) || [0, 'Something else'])[1];
++  record({screen:'Set it up', what: J(S.cur).name + ' · how the brief gets completed · ' + r.t, choice: 'Challenged (' + pl + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
++  JB_CHAL = null; jbRe(); toast('Challenge saved to What we decided'); };
++ACT.jbChalDel = t => { const jb = jbCur(); jb.chal = (jb.chal || []).filter(c => c.id !== t.dataset.id); jbRe(); };
+ ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v;
+   const z = JB_SIZES.find(s => s.v === jb.size); const r = jbA('rounds'); if (z && (!r.v.length || (r.v.length === 1 && JB_SIZES.some(s => s.rounds === r.v[0])))) r.v = [z.rounds];
+   jbRe(); };
+@@ -290,16 +348,30 @@ function jbVal(f, a, jid){
+ function jbHtml(jid){
+   const j = J(jid); const jb = jbState(jid);
+   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;
+-  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
+-    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
++  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:36%">Question</th><th>Answer</th><th style="width:12%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
++    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>${jbHowHtml(jb, s.n)}`; });
+   return b;
+ }
+ function jbMd(jid){
+   const j = J(jid); const jb = jbState(jid); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+   let m = `### Joint brief (${jb.status || 'Draft'})\n\n` + jbHeadRows(j, jb).map(([l, v]) => `- ${l}: ${v || ''}`).join('\n') + '\n\n';
+-  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
++  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | AI could pre-fill |\n|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n' + jbHowMd(jb, s.n); });
+   return m;
+ }
++const jbHowRows = n => (n === 1 ? [jbHowRow('all')] : []).concat(JB_HOW[n]);
++const jbHowLine = r => JB_HOW_PARTS.filter(([p]) => r[p].length).map(([p, l]) => l + ': ' + r[p].join(', ')).join(' · ');
++const jbChalLine = c => (JB_HOW_PARTS.find(p => p[0] === c.part) || [0, 'Something else'])[1] + ': ' + c.text + (c.by ? ' (raised by ' + c.by + ')' : '');
++function jbHowHtml(jb, n){
++  return `<p style="margin:6px 0 2px"><b>How this section gets completed</b> <i>(proposed)</i></p><ul>${jbHowRows(n).map(r => `<li><b>${esc(r.t)}.</b> ${esc(jbHowLine(r))}${jbChals(jb, r.k).map(c => `<br><span style="color:#8A5A00">Challenged · ${esc(jbChalLine(c))}</span>`).join('')}</li>`).join('')}</ul>`;
++}
++function jbHowMd(jb, n){
++  return `How this section gets completed (proposed):\n\n` + jbHowRows(n).map(r => `- **${r.t}.** ${jbHowLine(r)}` + jbChals(jb, r.k).map(c => `\n  - Challenged · ${jbChalLine(c)}`).join('')).join('\n') + '\n\n';
++}
++/* Every challenge across the journeys, for the readouts */
++function jbChalAll(){ return allJourneys().map(j => ({j, c: jbChals(jbState(j.id))})).filter(r => r.c.length); }
++const jbChalHtml = () => { const R0 = jbChalAll(); return R0.length ? R0.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.c.map(c => `<li><b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}</li>`).join('')}</ul>`).join('') : '<p><i>No challenges raised.</i></p>'; };
++const jbChalMd = () => { const R0 = jbChalAll(); return R0.length ? R0.map(r => `### ${r.j.name}\n\n` + r.c.map(c => `- **${jbHowRow(c.row).t}.** ${jbChalLine(c)}`).join('\n')).join('\n\n') + '\n\n' : 'No challenges raised.\n\n'; };
++
+ /* Options people added in the session, across all fields */
+ const jbAddedAll = () => JB_FIELDS.filter(f => !f.kind).map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
+ function jbMustHtml(){
+diff --git a/src/pages3.js b/src/pages3.js
+index 39ff221..c3790d3 100644
+--- a/src/pages3.js
++++ b/src/pages3.js
+@@ -210,6 +210,10 @@ PAGES.readout = {
+       ${(() => { const rows = allJourneys().map(j => ({j, g: jbMustBeTrue(j.id)})).filter(r => r.g.length);
+         return rows.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(rows.length, 3)},1fr);gap:14px">${rows.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div>${r.g.map(g => `<div class="lbl" style="margin-top:10px">${g.s.n}. ${esc(g.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`
+           : '<div class="card muted small">No Marketing Enablement answers of Partly, No or Not sure yet. Answer them in each journey\'s brief.</div>'; })()}
++      <h2 class="h3" style="font-size:18px;margin:26px 0 4px">Challenges to Who Does What</h2>
++      <div class="sub" style="margin-bottom:12px">What the teams challenged under "See how this gets completed" in each brief.</div>
++      ${(() => { const R0 = jbChalAll(); return R0.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(R0.length, 3)},1fr);gap:14px">${R0.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:8px 0 0">${r.c.map(c => `<li><b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}</li>`).join('')}</ul></div>`).join('')}</div>`
++        : '<div class="card muted small">No challenges raised yet.</div>'; })()}
+       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">
+         <div class="card"><div class="h3" style="font-size:15px">Agreed by the Room</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.agreed.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">Nothing agreed by all three audiences yet</li>'}</ul></div>
+         <div class="card"><div class="h3" style="font-size:15px">Ruled by the Forum</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.ruled.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">No rulings yet</li>'}</ul></div>
+diff --git a/src/readout.js b/src/readout.js
+index 1c47e73..64bb843 100644
+--- a/src/readout.js
++++ b/src/readout.js
+@@ -51,6 +51,7 @@ function fullReadoutHtml(title){
+ 
+   b += `<h2>Decisions for leadership</h2>` + (L.lead.length ? `<table><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr>${L.lead.map((l, i) => `<tr><td>${i + 1}</td><td><b>${esc(l.t)}</b><br><i>${esc(l.st)}</i></td><td>${esc(l.said)}</td><td>${esc((S.rview || {})[l.t] || l.view || '')}</td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('')}</table>` : '<p><i>Nothing is split or parked. Every table agreed, or the forum ruled.</i></p>');
+   b += `<h2>What must be true</h2><p>Every Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.</p>` + jbMustHtml();
++  b += `<h2>Challenges to who does what</h2>` + jbChalHtml();
+   b += `<h3>Agreed by the room</h3>${list(L.agreed, 'Nothing agreed by all three audiences yet.')}<h3>Ruled by the forum</h3>${list(L.ruled, 'No rulings yet.')}`;
+ 
+   D.journeys.forEach(J0 => {
+@@ -103,6 +104,7 @@ function fullReadoutMd(){
+   m += `## Decisions for leadership\n\n` + (L.lead.length ? L.lead.map((l, i) => `${i + 1}. **${l.t}** (${l.st}). Tables said: ${l.said}. Starting view: ${(S.rview || {})[l.t] || l.view || 'none'}. Owner (proposed): ${l.owner}. By: ${l.when}.`).join('\n') : 'None.') + '\n\n';
+   m += `Agreed by the room: ${L.agreed.join('; ') || 'none'}\n\nRuled by the forum: ${L.ruled.join('; ') || 'none'}\n\n`;
+   m += `## What must be true\n\nEvery Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.\n\n` + jbMustMd();
++  m += `## Challenges to who does what\n\n` + jbChalMd();
+   D.journeys.forEach(J0 => { m += journeyMd(J0); });
+   { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
+   m += notesMd();
+diff --git a/src/styles.css b/src/styles.css
+index e8b341b..a151e70 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1275,3 +1275,19 @@ summary,.fl-sum{cursor:pointer}
+ .jb-row>span{font-size:13px;font-weight:600;color:#334155}
+ .jb-opt{opacity:.75}
+ .jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
++
++/* see how this gets completed, and challenges */
++.jb-howl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
++.jb-chn{font-size:11px;font-weight:700;color:#8A5A00;background:#FFF1DC;border-radius:999px;padding:1px 8px}
++.jb-how{border:1px solid #D5DEEA;background:#F7FAFD;border-radius:12px;padding:14px 16px;margin:6px 0 14px}
++.jb-howr{background:#fff;border:1px solid #E5E9EF;border-radius:10px;padding:10px 14px;margin-top:8px}
++.jb-howt{display:flex;justify-content:space-between;align-items:center;gap:12px}
++.jb-howt b{font-size:14px;color:#0B2E59}
++.jb-howg{display:grid;grid-template-columns:120px 1fr;gap:3px 12px;margin-top:6px;font-size:13px;line-height:19px;color:#1F2937}
++.jb-howp{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5B6472;padding-top:1px}
++.jb-chal{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:8px 10px;background:#FFF8EC;border-radius:8px;font-size:13px;line-height:19px}
++.jb-chal>div{flex:1}
++.jb-chtag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A5A00;background:#FFE7BF;border-radius:999px;padding:1px 8px;white-space:nowrap;margin-top:1px}
++.jb-chf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px;padding-top:10px;border-top:1px dashed #D5DEEA}
++.jb-chf .field{margin:0}.jb-chtx,.jb-chf>.row{grid-column:1 / -1}
++.jb-chf textarea{min-height:56px}
+diff --git a/src/undo.js b/src/undo.js
+index cc843eb..ac800ff 100644
+--- a/src/undo.js
++++ b/src/undo.js
+@@ -15,7 +15,7 @@ function undoContent(){
+ const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+-  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
++  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
+ let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
+ ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
+   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
+-- 
+2.43.0
+

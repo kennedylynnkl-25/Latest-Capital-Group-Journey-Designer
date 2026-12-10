@@ -23,7 +23,27 @@ const JB_RUN_ROWS = [{k:'watch', l:'Watches the results'}, {k:'content', l:'Keep
 const JB_READY = ['Yes, ready', 'Partly, needs work'];
 const JB_NOTREADY = /^(Partly|No|Not sure)/;
 
-/* by: who answers it (editable). byNote: the spec's own wording, shown under the picker. me: a Marketing Enablement question. */
+/* Who does what to complete each section: the two or three activities from the proposed roles table for setting up a journey.
+   d = decides, w = does the work, s = has a say, i = kept informed. A team that decides and does the work is in d and w.
+   Proposed, to validate with CG. Each activity can be challenged in the session. */
+const JB_HOW_ALL = {t:'Write the joint brief', d:['Audience team'], w:['Audience team', 'Content teams', 'Marketing Operations', 'AI agents'],
+  s:['TMT / MarTech', 'Marketing Enablement', 'Sales', 'I&A', 'Compliance & Legal'], i:['Marketing leadership', 'EDO']};
+const JB_HOW = {
+  1:[{k:'goals', t:'Set the big idea, goals and success measures', d:['Audience team'], w:['Audience team', 'Content teams'], s:['Marketing leadership', 'Marketing Enablement', 'Sales', 'I&A', 'EDO'], i:['Marketing Operations', 'TMT / MarTech', 'Compliance & Legal']},
+     {k:'kpis', t:'Define the measures and build the scorecard', d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['Content teams', 'Marketing Operations', 'Sales', 'EDO'], i:['Marketing leadership', 'Compliance & Legal']}],
+  2:[{k:'audience', t:'Define the audience and the entry and exit rules', d:['Audience team'], w:['Audience team', 'I&A', 'AI agents'], s:['Content teams', 'TMT / MarTech', 'Marketing Enablement', 'Sales', 'EDO', 'Compliance & Legal'], i:['Marketing Operations', 'Marketing leadership']},
+     {k:'data', t:'Confirm data readiness and consent', d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['EDO', 'Compliance & Legal'], i:['Content teams', 'Marketing Operations', 'Marketing leadership', 'Sales']}],
+  3:[{k:'source', t:'Plan and create the source content', d:['Content teams'], w:['Content teams', 'AI agents'], s:['Audience team', 'Marketing Operations', 'Sales', 'Compliance & Legal'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'I&A']},
+     {k:'variants', t:'Create the journey content and audience versions', d:['Audience team'], w:['Audience team', 'AI agents'], s:['Content teams', 'Marketing Operations', 'Sales', 'Compliance & Legal'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'I&A']}],
+  4:[{k:'jrules', t:'Set the journey rules (priority, exclusions, calendar)', d:['Audience team'], w:['Audience team', 'Marketing Operations', 'Marketing Enablement'], s:['Content teams', 'TMT / MarTech', 'Compliance & Legal'], i:['Marketing leadership', 'Sales', 'I&A', 'EDO']},
+     {k:'global', t:'Set the global rules in the platform', d:['Marketing leadership'], w:['Marketing Operations', 'TMT / MarTech', 'Marketing Enablement'], s:['Audience team', 'Content teams', 'Sales', 'I&A', 'EDO', 'Compliance & Legal'], i:[]},
+     {k:'sales', t:'Agree when Sales steps in and what comes back', d:['Audience team'], w:['Audience team', 'Sales'], s:['TMT / MarTech', 'I&A'], i:['Content teams', 'Marketing Operations', 'Marketing leadership', 'Marketing Enablement', 'Compliance & Legal']}],
+  5:[{k:'approve', t:'Review and approve content and disclosures', d:['Compliance & Legal'], w:['Compliance & Legal', 'Marketing Operations', 'AI agents'], s:['Audience team', 'Content teams'], i:['TMT / MarTech', 'Marketing leadership', 'Marketing Enablement', 'Sales', 'I&A']},
+     {k:'agents', t:'Register and approve AI agents for this journey', d:['Marketing leadership'], w:['Audience team', 'TMT / MarTech'], s:['Marketing Operations', 'Marketing Enablement', 'I&A', 'EDO', 'Compliance & Legal'], i:['Content teams', 'Sales']},
+     {k:'golive', t:'Approve go-live', d:['Audience team'], w:['Audience team', 'Marketing Operations', 'TMT / MarTech'], s:['Content teams', 'Marketing Enablement', 'Compliance & Legal'], i:['Marketing leadership', 'Sales', 'I&A', 'EDO']}]};
+const JB_HOW_PARTS = [['d', 'Decides'], ['w', 'Does the work'], ['s', 'Has a say'], ['i', 'Kept informed']];
+const jbHowRow = k => k === 'all' ? Object.assign({k:'all'}, JB_HOW_ALL) : Object.values(JB_HOW).flat().find(r => r.k === k);
+/* by: who answers it (kept in the data; no longer shown). byNote: the spec's own wording, shown under the picker. me: a Marketing Enablement question. */
 const JB_SECS = [
   {n:1, t:'Goals and success', fields:[
     {id:'why', q:'Why are we building this journey now?', by:['Audience team', 'Content teams'], byNote:'Audience team, with Content teams',
@@ -188,15 +208,14 @@ function jbInput(jid, jb, f, a){
 }
 function jbField(jid, jb, f){
   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
-  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort()); const opt = jbOptional(jb, f);
+  const opt = jbOptional(jb, f);
   const sz = f.sizeNote && jb.size ? JB_SIZES.find(z => z.v === jb.size) : null;
   return `<div class="jb-f ${f.me ? 'jb-me' : ''} ${f.kind && f.kind !== 'text' ? 'jb-wide' : ''} ${opt ? 'jb-opt' : ''}">
     <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}${opt ? '<span class="jb-otag">Optional for a small journey</span>' : ''}</div>
     ${jbInput(jid, jb, f, a)}
     ${f.note ? `<div class="jb-note">${ic('shield', 12)} ${esc(f.note)}</div>` : ''}
     ${f.sizeNote ? `<div class="small muted" style="margin-top:6px">${sz ? `Suggested for a ${sz.v.toLowerCase()} journey: ${esc(sz.rounds.toLowerCase())}.` : 'Pick the journey size at the top and a number of rounds is suggested.'}</div>` : ''}
-    <div class="jb-fb"><div class="jb-by"><span class="jb-byl">Answered by</span>${JB_TEAMS.map(t => `<span class="chip xs round ${a.by.includes(t) ? 'on' : ''}" data-act="jbBy" data-f="${f.id}" data-v="${esc(t)}" role="checkbox" aria-checked="${a.by.includes(t)}" tabindex="0">${esc(t)}</span>`).join('')}
-        ${sameBy && f.byNote ? `<span class="jb-byn">${esc(f.byNote)}</span>` : ''}</div>
+    <div class="jb-fb"><span></span>
       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
   </div>`;
 }
@@ -232,12 +251,40 @@ function jbSection(j, x){
         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
     <div class="card ss-body">
       <div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:6px"><div><div class="lbl" style="color:#0A63B0">Section ${sec.n} of 5</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(sec.t)}</div>
-        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div></div>
+        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div>
+        ${jbHowLink(jb, sec.n)}</div>
+      ${JB_HOW_OPEN === sec.n ? jbHowPanel(jb, sec.n) : ''}
       <div class="jb-grid">${sec.fields.map(f => jbField(j.id, jb, f)).join('')}</div>
       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
           ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
     <div class="small muted" style="margin-top:10px">Alpha proposal for the Dec 14 onsite. Questions, options and who answers them are to be tested in the room, not agreed with CG.</div></div>`;
+}
+
+/* ---------- see how this gets completed, and challenges ---------- */
+let JB_HOW_OPEN = null;   // the section whose panel is open
+let JB_CHAL = null;       // the activity whose challenge form is open
+const jbChals = (jb, k) => (jb.chal || []).filter(c => !k || c.row === k);
+const jbSecChals = (jb, n) => (jb.chal || []).filter(c => JB_HOW[n].some(r => r.k === c.row) || (n === 1 && c.row === 'all'));
+function jbHowLink(jb, n){
+  const c = jbSecChals(jb, n).length; const open = JB_HOW_OPEN === n;
+  return `<button class="lnk jb-howl" data-act="jbHow" data-n="${n}" aria-expanded="${open}">${ic('user', 13)} ${open ? 'Hide how this gets completed' : 'See how this gets completed'}${c ? ` <span class="jb-chn">${c} challenge${c === 1 ? '' : 's'}</span>` : ''}</button>`;
+}
+function jbHowCard(jb, r){
+  const ch = jbChals(jb, r.k); const form = JB_CHAL === r.k;
+  return `<div class="jb-howr"><div class="jb-howt"><b>${esc(r.t)}</b>${form ? '' : `<button class="btn ghost sm" data-act="jbChal" data-k="${r.k}">Challenge this</button>`}</div>
+    <div class="jb-howg">${JB_HOW_PARTS.filter(([p]) => r[p].length).map(([p, l]) => `<span class="jb-howp">${esc(l)}</span><span>${esc(r[p].join(', '))}</span>`).join('')}</div>
+    ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(JB_HOW_PARTS.find(p => p[0] === c.part) ? JB_HOW_PARTS.find(p => p[0] === c.part)[1] : 'Something else')}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="jbChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
+    ${form ? `<div class="jb-chf">
+      <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${JB_HOW_PARTS.map(([p, l]) => `<option value="${p}">${esc(l)}</option>`).join('')}<option value="x">Something else</option></select></label>
+      <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="For example: Sales should decide when they step in, because they own the relationship."></textarea></label>
+      <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="jbChalX">Cancel</button><button class="btn sm" data-act="jbChalAdd" data-k="${r.k}">Save the challenge</button></div></div>` : ''}
+  </div>`;
+}
+function jbHowPanel(jb, n){
+  return `<div class="jb-how"><div class="small muted" style="margin-bottom:8px">Who does what to complete this section. A proposal to test in the room: challenge anything that doesn't fit how your team works.</div>
+    ${n === 1 ? jbHowCard(jb, jbHowRow('all')) : ''}${JB_HOW[n].map(r => jbHowCard(jb, r)).join('')}</div>`;
 }
 
 /* ---------- actions ---------- */
@@ -249,6 +296,17 @@ ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' :
 ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
   jbRe(); };
+ACT.jbHow = t => { const n = +t.dataset.n; JB_HOW_OPEN = JB_HOW_OPEN === n ? null : n; JB_CHAL = null; refresh('setupboard'); };
+ACT.jbChal = t => { JB_CHAL = t.dataset.k; refresh('setupboard'); requestAnimationFrame(() => { const a = $('[data-chal="text"]'); if (a) a.focus(); }); };
+ACT.jbChalX = () => { JB_CHAL = null; refresh('setupboard'); };
+ACT.jbChalAdd = t => { const v = n => ($(`[data-chal="${n}"]`) || {}).value || ''; const text = v('text').trim();
+  if (!text) { const a = $('[data-chal="text"]'); if (a) a.focus(); toast('Say what should change first'); return; }
+  const jb = jbCur(); const r = jbHowRow(t.dataset.k); const part = v('part'); const by = v('by');
+  jb.chal = (jb.chal || []).concat({id: uid(), row: r.k, part, text, by, at: now()});
+  const pl = (JB_HOW_PARTS.find(p => p[0] === part) || [0, 'Something else'])[1];
+  record({screen:'Set it up', what: J(S.cur).name + ' · how the brief gets completed · ' + r.t, choice: 'Challenged (' + pl + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
+  JB_CHAL = null; jbRe(); toast('Challenge saved to What we decided'); };
+ACT.jbChalDel = t => { const jb = jbCur(); jb.chal = (jb.chal || []).filter(c => c.id !== t.dataset.id); jbRe(); };
 ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v;
   const z = JB_SIZES.find(s => s.v === jb.size); const r = jbA('rounds'); if (z && (!r.v.length || (r.v.length === 1 && JB_SIZES.some(s => s.rounds === r.v[0])))) r.v = [z.rounds];
   jbRe(); };
@@ -290,16 +348,30 @@ function jbVal(f, a, jid){
 function jbHtml(jid){
   const j = J(jid); const jb = jbState(jid);
   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;
-  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
-    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
+  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:36%">Question</th><th>Answer</th><th style="width:12%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
+    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>${jbHowHtml(jb, s.n)}`; });
   return b;
 }
 function jbMd(jid){
   const j = J(jid); const jb = jbState(jid); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
   let m = `### Joint brief (${jb.status || 'Draft'})\n\n` + jbHeadRows(j, jb).map(([l, v]) => `- ${l}: ${v || ''}`).join('\n') + '\n\n';
-  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
+  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | AI could pre-fill |\n|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n' + jbHowMd(jb, s.n); });
   return m;
 }
+const jbHowRows = n => (n === 1 ? [jbHowRow('all')] : []).concat(JB_HOW[n]);
+const jbHowLine = r => JB_HOW_PARTS.filter(([p]) => r[p].length).map(([p, l]) => l + ': ' + r[p].join(', ')).join(' · ');
+const jbChalLine = c => (JB_HOW_PARTS.find(p => p[0] === c.part) || [0, 'Something else'])[1] + ': ' + c.text + (c.by ? ' (raised by ' + c.by + ')' : '');
+function jbHowHtml(jb, n){
+  return `<p style="margin:6px 0 2px"><b>How this section gets completed</b> <i>(proposed)</i></p><ul>${jbHowRows(n).map(r => `<li><b>${esc(r.t)}.</b> ${esc(jbHowLine(r))}${jbChals(jb, r.k).map(c => `<br><span style="color:#8A5A00">Challenged · ${esc(jbChalLine(c))}</span>`).join('')}</li>`).join('')}</ul>`;
+}
+function jbHowMd(jb, n){
+  return `How this section gets completed (proposed):\n\n` + jbHowRows(n).map(r => `- **${r.t}.** ${jbHowLine(r)}` + jbChals(jb, r.k).map(c => `\n  - Challenged · ${jbChalLine(c)}`).join('')).join('\n') + '\n\n';
+}
+/* Every challenge across the journeys, for the readouts */
+function jbChalAll(){ return allJourneys().map(j => ({j, c: jbChals(jbState(j.id))})).filter(r => r.c.length); }
+const jbChalHtml = () => { const R0 = jbChalAll(); return R0.length ? R0.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.c.map(c => `<li><b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}</li>`).join('')}</ul>`).join('') : '<p><i>No challenges raised.</i></p>'; };
+const jbChalMd = () => { const R0 = jbChalAll(); return R0.length ? R0.map(r => `### ${r.j.name}\n\n` + r.c.map(c => `- **${jbHowRow(c.row).t}.** ${jbChalLine(c)}`).join('\n')).join('\n\n') + '\n\n' : 'No challenges raised.\n\n'; };
+
 /* Options people added in the session, across all fields */
 const jbAddedAll = () => JB_FIELDS.filter(f => !f.kind).map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
 function jbMustHtml(){

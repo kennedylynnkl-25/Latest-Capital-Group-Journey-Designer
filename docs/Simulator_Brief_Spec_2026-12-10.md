@@ -245,3 +245,15 @@ These are proposals for the Dec 14 onsite, to test in the room. Every question s
 
 **Open**
 - Whether project sizing (tiers) should apply across all marketing work, with the brief as one output of a tier, is for the client to decide. The session leaned towards one consistent brief per journey.
+
+
+## Addendum (Dec 10, later): see how this gets completed
+
+- Remove "Answered by" from every field. Keep "AI could pre-fill this".
+- Each section has a "See how this gets completed" link. It opens only that section's activities from the proposed roles table for setting up a journey, in plain words (Decides, Does the work, Has a say, Kept informed). Not the whole table.
+  - 1 Goals and success: Write the joint brief; Set the big idea, goals and success measures; Define the measures and build the scorecard.
+  - 2 Audience and triggers: Define the audience and the entry and exit rules; Confirm data readiness and consent.
+  - 3 Content and channels: Plan and create the source content; Create the journey content and audience versions.
+  - 4 Rules and partners: Set the journey rules; Set the global rules in the platform; Agree when Sales steps in and what comes back.
+  - 5 Approvals and AI: Review and approve content and disclosures; Register and approve AI agents for this journey; Approve go-live.
+- Every activity has "Challenge this": which part to change, who raised it, and what it should be and why. Challenges are saved to What we decided and included in the Day 2 readout and exports.
