@@ -1159,8 +1159,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 
 
 /* Save buttons are green and Delete buttons red, everywhere */
-.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal){background:#1D6B4F;border-color:#1D6B4F;color:#fff}
-.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal):not([disabled]):hover{background:#155239;border-color:#155239}
+.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=jbSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal){background:#1D6B4F;border-color:#1D6B4F;color:#fff}
+.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=jbSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal):not([disabled]):hover{background:#155239;border-color:#155239}
 .btn:is([data-act=jxDel],[data-act=stDel]){background:#C0262D;border-color:#C0262D;color:#fff}
 .btn:is([data-act=jxDel],[data-act=stDel]):not([disabled]):hover{background:#9E1D23;border-color:#9E1D23;color:#fff}
 .lnk:is([data-act=dzDel],[data-act=delCustom]){color:#C0262D !important}
@@ -1202,3 +1202,35 @@ summary,.fl-sum{cursor:pointer}
 .ms-g[hidden]{display:none}
 .ms-gh{position:sticky;top:0;background:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472;padding:8px 8px 4px;z-index:1}
 .ms-g+.ms-g{border-top:1px solid #EEF1F5;margin-top:2px}
+
+/* ---------- the joint brief (Set It Up), Dec 10 ---------- */
+.jb-head{background:#fff;border:1px solid #E5E9EF;border-radius:14px;padding:18px 22px;margin-bottom:18px}
+.jb-hgrid{display:grid;grid-template-columns:2fr 1.3fr 1fr 1fr;gap:14px 18px}
+.jb-hgrid .field{margin:0}
+.jb-types{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.jb-type{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #C9D1DC;border-radius:10px;background:#fff;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.jb-type:hover{border-color:#0A63B0}
+.jb-type:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(10,99,176,.25)}
+.jb-type.on{border:2px solid #0B2E59;padding:11px 13px;background:#F4F8FD}
+.jb-type b{display:block;font-size:15px;color:#0B2E59;margin-bottom:3px}
+.jb-type span span{font-size:13px;line-height:19px;color:#334155}
+.jb-rad{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #9AA5B4;margin-top:2px;box-sizing:border-box}
+.jb-type.on .jb-rad{border:5px solid #0B2E59}
+.jb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-top:16px}
+.jb-f{border:1px solid #E5E9EF;border-radius:12px;padding:14px 16px;background:#FBFCFD;min-width:0}
+.jb-f.jb-me{background:#F6F3FA;border-color:#DED3EC}
+.jb-fq{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:15px;font-weight:700;line-height:21px;color:#0B2E59;margin-bottom:8px}
+.jb-mtag{flex:none;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B3591;background:#EFE8F7;border-radius:999px;padding:3px 8px;line-height:14px}
+.jb-note{margin-top:8px;font-size:12px;line-height:17px;color:#8A5A00;display:flex;gap:6px;align-items:center}
+.jb-fb{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px}
+.jb-by{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+.jb-byl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5B6472;margin-right:4px}
+.jb-by .chip{font-size:11px;padding:2px 8px;line-height:16px;cursor:pointer}
+.jb-byn{width:100%;font-size:11px;color:#7A8494;margin-top:2px}
+.jb-ai{flex:none;display:flex;gap:6px;align-items:center;font-size:12px;color:#334155;cursor:pointer;white-space:nowrap}
+.jb-new{font-size:10px;font-weight:700;color:#0F7D8C;background:#E3F4F6;border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.ms-tok.jb-tnew{background:#E3F4F6;border-color:#B6DDE2;color:#0F4A43}
+.jb-other{border-top:1px solid #E5E9EF;margin-top:6px;padding:8px 4px 2px}
+.jb-otherb{all:unset;box-sizing:border-box;width:100%;cursor:pointer;color:#0A63B0;font-weight:600;font-size:14px;padding:6px 8px;border-radius:6px;font-family:Inter,system-ui,sans-serif}
+.jb-otherb:hover,.jb-otherb:focus-visible{background:#EEF5FC}
+.jb-oin{flex:1;min-width:0}

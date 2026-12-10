@@ -10,11 +10,12 @@ const UNDO = {past: [], future: [], last: null, user: null, t: 0, src: '', label
 const UI_TOP = new Set(['secs', 'homeTab', 'libTab', 'flSum', 'edMore', 'tlMore', 'hideWhy', 'jump', 'cur', 'aud']);
 function undoContent(){
   const o = {}; Object.keys(S).forEach(k => { if (!UI_TOP.has(k)) o[k] = S[k]; });
-  return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' || k === 'rev' ? undefined : v);   // rev: the shared-session edit stamp, not content
+  return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' || k === 'jbSec' || k === 'rev' ? undefined : v);   // rev: the shared-session edit stamp, not content
 }
 const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
-  jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change'};
+  jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbH:'brief header', jbSave:'save section'};
 let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
 ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
@@ -25,7 +26,7 @@ let undoAct = '';   // what the last change was, for Undo's message (a confirmed
    content changed through a person's action gets rev = now. Journeys the app created by itself, or that arrived
    from another laptop, are only recorded, not stamped. */
 const JXC = {};
-const jxKey = x => JSON.stringify(x, (k, v) => k === 'sel' || k === 'sstep' || k === 'rev' ? undefined : v);
+const jxKey = x => JSON.stringify(x, (k, v) => k === 'sel' || k === 'sstep' || k === 'jbSec' || k === 'rev' ? undefined : v);
 function jxCacheAll(){ Object.keys(JXC).forEach(j => { if (!(S.jx || {})[j]) delete JXC[j]; }); Object.entries(S.jx || {}).forEach(([j, x]) => { JXC[j] = jxKey(x); }); }
 function jxStamp(){
   Object.entries(S.jx || {}).forEach(([j, x]) => { const k = jxKey(x); if (j in JXC && JXC[j] !== k) x.rev = Date.now(); JXC[j] = k; });
@@ -52,9 +53,9 @@ function undoTrack(){
 function undoSync(){ if (UNDO.restoring || UNDO.last === null) return; const c = undoContent(); if (c !== UNDO.last) { UNDO.last = c; jxCacheAll(); } }
 function undoRestore(c){
   const keep = {}; UI_TOP.forEach(k => { if (k in S) keep[k] = S[k]; });
-  const open = {}; Object.entries(S.jx || {}).forEach(([j, x]) => { open[j] = {sel: x.sel, sstep: x.sstep, rev: x.rev}; });
+  const open = {}; Object.entries(S.jx || {}).forEach(([j, x]) => { open[j] = {sel: x.sel, sstep: x.sstep, jbSec: x.jbSec, rev: x.rev}; });
   Object.keys(S).forEach(k => { delete S[k]; }); Object.assign(S, JSON.parse(c), keep);
-  Object.entries(S.jx || {}).forEach(([j, x]) => { if (open[j]) { x.sel = open[j].sel; x.sstep = open[j].sstep; if (open[j].rev) x.rev = open[j].rev; } });
+  Object.entries(S.jx || {}).forEach(([j, x]) => { if (open[j]) { x.sel = open[j].sel; x.sstep = open[j].sstep; x.jbSec = open[j].jbSec; if (open[j].rev) x.rev = open[j].rev; } });
   jxStamp();   // an undo is a change people make: other laptops in a shared session get it too
   UNDO.restoring = true; save(); UNDO.restoring = false; UNDO.last = c;
   if (MODAL) rerenderModal(); rerender(); undoButtons();

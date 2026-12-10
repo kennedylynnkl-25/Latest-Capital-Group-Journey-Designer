@@ -34,9 +34,9 @@ PAGES.decided = {
     return header('decided') + `<div class="rp-wrap"><div class="rp-sheet">
       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer · Session Readout</div><h1 class="rp-h1">What We Decided</h1>
           <div class="rp-meta">${esc(now())}<span>·</span>${tables.length ? tables.map(a => esc(AL(a))).join(', ') : 'No tables have saved yet'}<span>·</span>Draft for discussion</div></div>
-        <div class="rp-actions"><button class="rp-btn primary" data-modal="Raci">View Full RACI</button><button class="rp-btn" data-go="readout">Day 2 Readout</button></div></div>
+        <div class="rp-actions"><button class="rp-btn primary" data-modal="Raci">View Full Roles Table</button><button class="rp-btn" data-go="readout">Day 2 Readout</button></div></div>
 
-      <div class="rp-kpis" style="grid-template-columns:repeat(3,1fr)">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'RACI rows settled'], [S.parking.length + ro.lead.length, 'Parked and open questions']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="rp-kpis" style="grid-template-columns:repeat(3,1fr)">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'role rows settled'], [S.parking.length + ro.lead.length, 'Parked and open questions']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 
       ${sec('01', 'What We Decided', saved.length ? `<button class="lnk" data-act="openLog">Full answer log</button>` : '')}
       <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Table</th><th>Position</th></tr></thead>
@@ -48,25 +48,25 @@ PAGES.decided = {
         ${S.parking.map(p => `<tr><td class="rp-item">${esc(p.t)}</td><td><span class="rp-tag ${p.kind === 'Question' ? 'part' : ''}">${p.kind === 'Question' ? 'Question' : 'Parked'}</span></td><td>${esc(p.at === 'Day 2' ? 'Day 2 leadership' : p.at)}</td><td>${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</td></tr>`).join('')}
         ${ro.lead.length || S.parking.length ? '' : empty(4, 'No open questions or parked points.')}</tbody></table>
 
-      ${sec('03', 'RACI Status')}
+      ${sec('03', 'Roles Status')}
       <div class="rp-raci"><div style="flex:1">
           <div class="rp-bar">${[[k.agreedAll, '#0B2E59'], [k.forum, '#3B6EA8'], [inDisc, '#8FB0D4'], [k.parked, '#C9A35B'], [k.notyet, '#E3E7ED']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
           <div class="rp-legend">${[['#0B2E59', 'Agreed by every table', k.agreedAll], ['#3B6EA8', 'Changed or ruled by the forum', k.forum], ['#8FB0D4', 'In discussion', inDisc], ['#C9A35B', 'Parked', k.parked], ['#E3E7ED', 'Not yet discussed', k.notyet]].map(([c, l, n]) => `<span><i style="background:${c}"></i>${l} <b>${n}</b></span>`).join('')}</div>
-          <div class="rp-sub" style="margin-top:8px">${total} rows across both RACI tables. Owners stay proposed until CG validates them.</div></div>
-        <div class="rp-links"><button class="rp-btn primary" data-modal="Raci">View Full RACI</button><button class="rp-btn" data-modal="Versions">Compare Audience Versions</button></div></div>
+          <div class="rp-sub" style="margin-top:8px">${total} rows across both roles tables. Owners stay proposed until CG validates them.</div></div>
+        <div class="rp-links"><button class="rp-btn primary" data-modal="Raci">View Full Roles Table</button><button class="rp-btn" data-modal="Versions">Compare Audience Versions</button></div></div>
 
-      <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expRaci">RACI (.csv)</button><button class="rp-link" data-act="expMd">Markdown for agents</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up (file)</button><button class="rp-link" data-act="restore">Restore from backup</button>
+      <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expRaci">Roles (.csv)</button><button class="rp-link" data-act="expMd">Markdown for agents</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up (file)</button><button class="rp-link" data-act="restore">Restore from backup</button>
         <button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button></div>
     </div></div>`;
   }
 };
 /* What we heard: the latest answer per table, grouped into plain themes. */
 const HEARD = [
-  {key:'agree', t:'Where Tables Agreed', d:'Owners the tables accepted as proposed.', c:'#1D6B4F', m: d => /^(RACI agree|Set-up step)$/.test(d.type)},
-  {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(RACI challenge|Set-up edit)$/.test(d.type)},
+  {key:'agree', t:'Where Tables Agreed', d:'Owners the tables accepted as proposed.', c:'#1D6B4F', m: d => /^(Role agreed|Set-up step)$/.test(d.type)},
+  {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(Role challenged|Set-up edit)$/.test(d.type)},
   {key:'forum', t:'Forum Rulings', d:'What the facilitator settled for every table.', c:'#0A63B0', m: d => /^Forum/.test(d.type || '')},
   {key:'overlap', t:'Where Journeys Overlap', d:'Who leads when one person is in two journeys.', c:'#7A3FA0', m: d => d.type === 'Overlap'},
-  {key:'journey', t:'Journeys, Versions and Briefs', d:'What each audience pod saved for its journey.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
+  {key:'journey', t:'Journeys, Versions and Briefs', d:'What each audience team saved for its journey.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
   {key:'tools', t:'AI and the Marketing Hub', d:'Agent levels and the hub features teams want.', c:'#0E7C86', m: d => /^(AI decision|Hub features)$/.test(d.type)}
 ];
 function heardGroups(){
@@ -85,12 +85,12 @@ MODALS.Raci = {
   w: 1360,
   render(){
     const f = F();
-    return `<div style="padding:28px 30px"><div class="eyebrow">The RACI</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Full RACI</div>
+    return `<div style="padding:28px 30px"><div class="eyebrow">The roles table</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Full Roles Table</div>
       <div class="small muted" style="font-size:14px">Proposed owners, with every table's challenges and the forum's rulings applied. Nothing here is CG-validated yet.</div>
       <div class="row between" style="margin-top:14px;flex-wrap:wrap;gap:10px"><span class="row" style="gap:6px"><b style="font-size:13px;color:#0B2E59;margin-right:4px">Show</b>${['All', ...AUDS].map(x => `<span class="chip sm round ${f.a === x ? 'on' : ''}" data-act="filt" data-k="a" data-v="${x}">${esc(x === 'All' ? 'The room' : AL(x) + ' table')}</span>`).join('')}</span>
         <span class="row small" style="gap:8px"><span class="rc AR">A/R</span><span class="rc A">A</span><span class="rc R">R</span><span class="rc C">C</span><span class="rc">I</span><span class="rc dec8" style="margin:0 4px">Upd</span>recently updated <span class="rc room" style="margin:0 4px">X</span>changed by ${f.a !== 'All' ? 'the table or ' : ''}the forum</span></div>
-      <details class="ro2-det"><summary>What changed in the starting RACI</summary>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;font-size:13px;line-height:19px;margin-top:8px"><div>• RACI 1, row 5: EDO moves from R to C on data readiness and consent.</div><div>• RACI 2: data quality, consent and delivery health become one row. Marketing Enablement holds it.</div><div>• EDO in the run phase drops to I, except C on reusing a journey for a new audience.</div><div>• I&amp;A in the run phase drops from R to C until CG decides whether I&amp;A sits in the run team.</div></div></details>
+      <details class="ro2-det"><summary>What changed in the starting roles table</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;font-size:13px;line-height:19px;margin-top:8px"><div>• roles table 1, row 5: EDO moves from R to C on data readiness and consent.</div><div>• Roles table 2: data quality, consent and delivery health become one row. Marketing Enablement holds it.</div><div>• EDO in the run phase drops to I, except C on reusing a journey for a new audience.</div><div>• I&amp;A in the run phase drops from R to C until CG decides whether I&amp;A sits in the run team.</div></div></details>
       ${raciTable('r1', f.a)}${raciTable('r2', f.a)}
       <div class="small muted" style="margin-top:6px">Exactly one A per row. ${f.a === 'All' ? 'Pick a table above to see its challenges applied.' : 'Forum rulings apply to every table and override a table\'s challenge.'}</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn ghost" data-act="expRaci">${ic('download')} Download (.csv)</button><button class="btn" data-act="closeModal">Done</button></div></div>`;
@@ -100,8 +100,8 @@ MODALS.Versions = {
   w: 1240,
   render(){
     const f = F(); const jsel = f.j === 'All' ? J(S.cur) : allJourneys().find(x => x.name === f.j) || J(S.cur);
-    return `<div style="padding:28px 30px"><div class="eyebrow">Journey versions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">What Each Audience Pod Changed</div>
-      <div class="small muted" style="font-size:14px">Purple: changed by the audience pod. Green: added.</div>
+    return `<div style="padding:28px 30px"><div class="eyebrow">Journey versions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">What Each Audience Team Changed</div>
+      <div class="small muted" style="font-size:14px">Purple: changed by the audience team. Green: added.</div>
       <div class="row" style="gap:6px;margin-top:14px">${allJourneys().map(x => `<span class="chip sm round ${jsel.id === x.id ? 'on' : ''}" data-act="filt" data-k="j" data-v="${esc(x.name)}">${esc(x.name)}</span>`).join('')}</div>
       ${audVersions(jsel)}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="closeModal">Done</button></div></div>`;
@@ -133,18 +133,18 @@ const decText = () => S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choi
 ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('Copied ' + S.dec.length + ' decisions'), () => download('decisions.txt', decText()));
 const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
-ACT.decClear = () => ask('RACI answers, briefs and overlaps stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
+ACT.decClear = () => ask('role answers, briefs and overlaps stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
 ACT.resetBlank = () => ask(SYNC.active() ? 'This clears every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '.' : 'This clears every answer, brief and decision saved in this browser. You can undo it while this page stays open.', 'Clear everything', () => { const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; save(); rerender(); toast('All answers cleared', {undo: true}); }, {title: 'Clear all answers?', label: 'clear all answers'});
 ACT.expRaci = () => {
   const out = [['Table', 'Row', 'Activity', ...TEAMS, 'AI agents', 'Across tables', ...AUDS.map(a => AL(a) + ' table'), 'Forum']];
   ['r1', 'r2'].forEach(tk => RACI[tk].rows.forEach((r, i) => { const k = tk + '-' + (i + 1); const {L} = letters(k, null); const f = S.forum[k];
     out.push([RACI[tk].title, (tk === 'r1' ? '1.' : '2.') + (i + 1), r.t, ...L, rowStatus(k).t, ...AUDS.map(a => { const e = (S.raci[a] || {})[k]; return !e ? '' : e.state === 'agreed' ? 'Agree' : 'Challenge: ' + e.decides + (e.reason ? ' (' + e.reason + ')' : ''); }), f ? (f.mode === 'rule' ? 'Ruled' + (f.decides ? ': ' + f.decides : '') : f.mode === 'park' ? 'Parked' : f.mode === 'data' ? 'Needs data' : 'Sent') + (f.text ? ' · ' + f.text : '') : '']); }));
-  download('MAP RACI with the room changes.csv', '﻿' + csv(out), 'text/csv');
+  download('MAP roles with the room changes.csv', '﻿' + csv(out), 'text/csv');
 };
 function mdExport(){
   let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
-  allJourneys().forEach(j => { m += `## ${j.name} · ${teamName(audOfJ(j.id))}\n\n`; stepsExport(j.id).forEach(s => { m += `- **${s.n} ${s.t}**${s.ty ? ' (' + s.ty + ')' : ''} · ${s.status}. ${s.roles}${s.raci ? '. RACI ' + s.raci : ''}\n`; }); m += '\n'; });
-  m += `## RACI (room view)\n\n| Row | Activity | Decides | Does | Status |\n|---|---|---|---|---|\n`;
+  allJourneys().forEach(j => { m += `## ${j.name} · ${teamName(audOfJ(j.id))}\n\n`; stepsExport(j.id).forEach(s => { m += `- **${s.n} ${s.t}**${s.ty ? ' (' + s.ty + ')' : ''} · ${s.status}. ${s.roles}${s.raci ? '. roles table ' + s.raci : ''}\n`; }); m += '\n'; });
+  m += `## Roles (room view)\n\n| Row | Activity | Decides | Does | Status |\n|---|---|---|---|---|\n`;
   allRows().forEach(k => { const w = who(k, null); m += `| ${rowShort(k)} | ${rowDef(k).t} | ${w.decides} | ${w.does.join(', ')} | ${rowStatus(k).t} |\n`; });
   m += `\n## Decisions log\n\n` + S.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**`).join('\n') + `\n\n## Parking lot and open questions\n\n` + S.parking.map(p => `- ${p.t} (${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') + '\n';
   return m;
@@ -153,9 +153,9 @@ ACT.expMd = () => download('MAP decisions for agents.md', mdExport(), 'text/mark
 function wordDoc(title, body){ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Calibri,Arial;font-size:11pt;color:#1F2937}h1{color:#0B2E59;font-size:20pt}h2{color:#0B2E59;font-size:15pt;margin-top:18pt}h3{color:#0A63B0;font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #C9D1DC;padding:4pt 6pt;font-size:9.5pt;vertical-align:top}th{background:#0B2E59;color:#fff;text-align:left}</style></head><body>${body}</body></html>`; }
 ACT.expWord = () => {
   let b = `<h1>MAP Journey Designer · what we decided</h1><p>Exported ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p>`;
-  allJourneys().forEach(j => { const TA = [audOfJ(j.id)]; b += `<h2>${esc(j.name)} · ${esc(teamName(TA[0]))}</h2><table><tr><th>Step</th><th>Type</th><th>Roles</th><th>RACI rows</th><th>Status</th></tr>${stepsExport(j.id).map(s => `<tr><td>${s.ph === 'setup' ? 'Set it up · ' : ''}${esc(s.n)} ${esc(s.t)}</td><td>${esc(s.ty)}</td><td>${esc(s.roles)}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
+  allJourneys().forEach(j => { const TA = [audOfJ(j.id)]; b += `<h2>${esc(j.name)} · ${esc(teamName(TA[0]))}</h2><table><tr><th>Step</th><th>Type</th><th>Roles</th><th>Rows</th><th>Status</th></tr>${stepsExport(j.id).map(s => `<tr><td>${s.ph === 'setup' ? 'Set it up · ' : ''}${esc(s.n)} ${esc(s.t)}</td><td>${esc(s.ty)}</td><td>${esc(s.roles)}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
     TA.forEach(a => { b += briefHtml(j, a); }); });
-  b += `<h2>RACI as the room left it</h2>`;
+  b += `<h2>Roles as the room left it</h2>`;
   ['r1', 'r2'].forEach(tk => { b += `<h3>${RACI[tk].title}</h3><table><tr><th>Activity</th>${TEAMS.map(t => `<th>${esc(t)}</th>`).join('')}<th>AI</th><th>Status</th></tr>${RACI[tk].rows.map((r, i) => { const k = tk + '-' + (i + 1); const {L, was} = letters(k, null); return `<tr><td>${i + 1}. ${esc(r.t)}</td>${L.map((x, ci) => `<td>${x}${was[ci] ? ' (was ' + was[ci] + ')' : ''}</td>`).join('')}<td>${rowStatus(k).t}</td></tr>`; }).join('')}</table>`; });
   b += `<h2>Decisions</h2><table><tr><th>When</th><th>Audience</th><th>Journey</th><th>About</th><th>Decision</th></tr>${S.dec.map(d => `<tr><td>${esc(d.at)}</td><td>${esc(d.aud)}</td><td>${esc(d.j)}</td><td>${esc(d.what)}</td><td>${esc(d.choice)}</td></tr>`).join('')}</table>`;
   b += `<h2>Parking lot and open questions</h2><ul>${S.parking.map(p => `<li>${esc(p.t)} (${esc(p.aud)}, ${esc(p.j)}, raise at ${esc(p.at)})</li>`).join('')}</ul>`;
@@ -164,22 +164,21 @@ ACT.expWord = () => {
 
 /* =================== READOUT =================== */
 function fromTo(j){
-  const a = audOfJ(j.id); const v = jv(j.id, a); const b = brief(j.id, a); const pr = briefProgress(b); const K = briefKind(b);
+  const a = audOfJ(j.id); const v = jv(j.id, a); 
   const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
   const ovs = Object.values(S.ov[a] || {}).filter(x => x && x.status && x.status !== 'open').length;
   const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
   const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
-  const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience pod'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
+  const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
-    <div class="ft-m">Brief: ${esc(K.name)}, ${esc(K.size.toLowerCase())} · ${pr.done} of ${pr.need} fields · ${esc(b.status)}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
+    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); const n = JB_FIELDS.filter(f => ((jb.f[f.id] || {}).v || []).length).length; return esc([jb.type, n + ' of ' + JB_FIELDS.length + ' questions answered', jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
 }
-function briefHtml(j, a){ const br = brief(j.id, a); const K = briefKind(br);
-  return `<h2>Joint brief · ${esc(j.name)}</h2><table><tr><td style="width:28%"><b>Journey</b></td><td>${esc(j.name)}</td></tr><tr><td><b>Type</b></td><td>${esc(K.name)} (${esc(K.sub)}) · ${esc(K.size)} brief</td></tr><tr><td><b>Audience</b></td><td>${esc(AL(a))}</td></tr><tr><td><b>Accountable team</b></td><td>${esc(teamName(a))}</td></tr><tr><td><b>Business goal</b></td><td>${esc(br.bgoal)}</td></tr><tr><td><b>Go-live date</b></td><td>${esc(br.launch || 'To confirm')}</td></tr><tr><td><b>Status</b></td><td>${esc(br.status)} · draft ${br.draft}</td></tr></table>${BRIEF_PARTS.map(pt => `<h3>${pt.n}. ${esc(pt.t)}</h3><table>${BRIEF_SECTIONS.filter(s => s.p === pt.n && briefNeed(br.kind, s) !== 'none').map(s => `<tr><td style="width:28%"><b>${s.t}</b><br><i>${esc(s.o)}</i></td><td>${esc(br.sec[s.k].text) || '<i>To fill</i>'}</td></tr>`).join('')}</table>`).join('')}`; }
+function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
 ACT.briefDoc = t => { const j = J(t.dataset.j || S.cur); const a = audOfJ(j.id);
-  download('Joint brief - ' + j.name + '.doc', wordDoc('Joint brief · ' + j.name, briefHtml(j, a) + '<p><i>Exported ' + esc(now()) + '. Fields, owners and brief sizes are Alpha proposals for discussion, not CG-approved.</i></p>'), 'application/msword'); toast('Brief downloaded'); };
+  download('Joint brief - ' + j.name + '.doc', wordDoc('Joint brief · ' + j.name, briefHtml(j, a) + '<p><i>Exported ' + esc(now()) + '. Questions, options and who answers them are Alpha proposals for the Dec 14 onsite, not agreed with CG.</i></p>'), 'application/msword'); toast('Brief downloaded'); };
 function readoutData(){
   const lead = [];
   compareRows().forEach(r => { const f = S.forum[r.key]; if ((f && (f.mode === 'park' || f.mode === 'data' || f.mode === 'sent')) || (!f && r.st.split)) {
@@ -199,13 +198,18 @@ PAGES.readout = {
       <div class="hright"><a class="hbtn" href="#/decided">${ic('back')} Back to What we decided</a></div></div>
       <div class="wrap" id="readout"><div class="eyebrow">For Tuesday's leadership session</div>
       <h1 class="title">Day 2 Readout</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
-      <div class="sub">Every row links back to the step, overlap or RACI row it came from. Owners are proposed at team level.</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'RACI rows agreed by every audience pod'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience pod'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
-      <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Pod</h2>
+      <div class="sub">Every row links back to the step, overlap or role row it came from. Owners are proposed at team level.</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'role rows agreed by every audience team'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
+      <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Team</h2>
       <div style="display:grid;grid-template-columns:repeat(${Math.min(allJourneys().length, 3)},1fr);gap:14px">${allJourneys().map(fromTo).join('')}</div>
       <h2 class="h3" style="font-size:18px;margin:26px 0 0">Decisions for Leadership</h2>
       <table class="tbl" style="margin-top:12px"><thead><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr></thead><tbody>
         ${d.lead.length ? d.lead.map((l, i) => `<tr><td>${i + 1}</td><td style="font-weight:600;color:#0B2E59">${esc(l.t)}<div class="small muted">${esc(l.st)}</div></td><td>${esc(l.said)}</td><td><div contenteditable="true" style="min-height:20px;outline:none;border-bottom:1px dashed #C9D1DC" data-rv="${i}" class="rv">${esc((S.rview || {})[l.t] || l.view || 'Add the starting view')}</div></td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Nothing is split or parked. Every table agreed, or the forum ruled.</td></tr>'}</tbody></table>
+      <h2 class="h3" style="font-size:18px;margin:26px 0 4px">What Must Be True</h2>
+      <div class="sub" style="margin-bottom:12px">Every Marketing Enablement answer in the briefs of Partly, No or Not sure yet, grouped by section.</div>
+      ${(() => { const rows = allJourneys().map(j => ({j, g: jbMustBeTrue(j.id)})).filter(r => r.g.length);
+        return rows.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(rows.length, 3)},1fr);gap:14px">${rows.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div>${r.g.map(g => `<div class="lbl" style="margin-top:10px">${g.s.n}. ${esc(g.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`
+          : '<div class="card muted small">No Marketing Enablement answers of Partly, No or Not sure yet. Answer them in each journey\'s brief.</div>'; })()}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">
         <div class="card"><div class="h3" style="font-size:15px">Agreed by the Room</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.agreed.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">Nothing agreed by all three audiences yet</li>'}</ul></div>
         <div class="card"><div class="h3" style="font-size:15px">Ruled by the Forum</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.ruled.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">No rulings yet</li>'}</ul></div>
@@ -236,7 +240,7 @@ PAGES.ai = {
         <div class="warn" style="margin-top:12px">${ic('users', 13)} A person approves at every client-facing step. Compliance approval is never removed.</div></div>
       <div style="display:grid;grid-template-columns:590px 1fr;gap:16px;margin-top:20px">
         <div style="background:#1A6B5C;border-radius:16px;padding:26px;color:#fff"><div style="font-size:20px;font-weight:700">${ic('shield', 18)} Every agent is governed the same way</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">${[['Registered before use', 'RACI 1, row 17'], ['A named owner', 'answers for the output'], ['A set level', 'raised only by a decision'], ['A person approves', 'before anything reaches a client'], ['Every action logged', 'reviewed in RACI 2, row 11'], ['Compliance stays', 'approval is never removed']].map(([a, b]) => `<div class="row" style="align-items:flex-start;gap:10px"><span style="width:22px;height:22px;border-radius:50%;background:#8ED3BC;color:#0F4A43;display:flex;align-items:center;justify-content:center;flex:none">${ic('check', 13)}</span><div><b>${a}</b><div style="font-size:13px;color:#CFEDE3">${b}</div></div></div>`).join('')}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">${[['Registered before use', 'roles table 1, row 17'], ['A named owner', 'answers for the output'], ['A set level', 'raised only by a decision'], ['A person approves', 'before anything reaches a client'], ['Every action logged', 'reviewed in roles table 2, row 11'], ['Compliance stays', 'approval is never removed']].map(([a, b]) => `<div class="row" style="align-items:flex-start;gap:10px"><span style="width:22px;height:22px;border-radius:50%;background:#8ED3BC;color:#0F4A43;display:flex;align-items:center;justify-content:center;flex:none">${ic('check', 13)}</span><div><b>${a}</b><div style="font-size:13px;color:#CFEDE3">${b}</div></div></div>`).join('')}</div>
           <div style="border-top:1px solid rgba(255,255,255,.2);margin-top:22px;padding-top:14px;font-size:14px;color:#DDF1EC">A fourth level, acting within limits with no person in the loop, is not switched on for any agent. Turning it on would be a leadership decision.</div></div>
         <div class="grid"><div class="ainote" style="padding:18px"><div class="h3" style="color:#0F4A43">✦ How AI Is Measured <span class="small muted" style="font-weight:400">Under every level, journey to CG-wide · illustrative trend</span></div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">${[['Suggestions accepted', 'Share of agent outputs used without a major change', [3, 4, 5, 6, 7, 9]], ['Overrides', 'How often an owner stops or changes what an agent did', [8, 7, 6, 5, 4, 3]], ['Incidents', 'Agent errors or limits broken, by severity', [8, 6, 6, 4, 2, 2]]].map(([t, d, v]) => `<div class="card" style="padding:12px"><b style="color:#0B2E59;font-size:14px">${t}</b><div class="small muted" style="margin:4px 0 8px">${d}</div><div class="row" style="gap:4px;align-items:flex-end;height:40px">${v.map((x, i) => `<i style="width:12px;height:${x * 4}px;background:${i === v.length - 1 ? '#0F4A43' : '#A8DCCB'};border-radius:2px"></i>`).join('')}</div></div>`).join('')}</div>
@@ -315,7 +319,7 @@ PAGES.run = {
         </div>
         <div style="position:sticky;top:12px">
           <div class="card" style="padding:18px">
-            <div class="eyebrow" style="font-size:11px">YOUR AUDIENCE POD · ${esc(AL(S.aud).toUpperCase())}</div>
+            <div class="eyebrow" style="font-size:11px">YOUR AUDIENCE TEAM · ${esc(AL(S.aud).toUpperCase())}</div>
             <div class="h3" style="font-size:18px;margin:4px 0 2px">Pick Your Top Features</div>
             <div class="small muted" style="font-size:13px">Pick up to three. "Show me" opens it in the hub.</div>
             ${region('hubpicks', hubPicks)}
@@ -390,7 +394,7 @@ const CREATE_STEPS = [
   {n:5, t:'Data, Build and Test', row:'r1-13', fields:[['data', 'Data and consent', ['Ready', 'Partly ready', 'New data needed']], ['channels', 'Channels', ['Email and web', 'Email, web and Sales connection', 'Add events, paid media and social']]]},
   {n:6, t:'Measures, Sales and Go-Live', row:'r1-16', fields:[['measures', 'Measures', ['Reach', 'Consistent engagement', 'Unknown to known', 'Meetings booked'], 'multi'], ['salesWhen', 'When Sales gets the lead', 'text', 'For example: after three engaged touches']]}
 ];
-function draft(){ return S.draftCreate = S.draftCreate || {name:'', kind:'Pull', leaves:[], measures:[], dec:{}}; }
+function draft(){ return S.draftCreate = S.draftCreate || {name:'', kind:'Transactional', leaves:[], measures:[], dec:{}}; }
 PAGES.create = {
   w: 1440, title: 'Create your own',
   render(){
@@ -399,9 +403,9 @@ PAGES.create = {
       <div class="eyebrow">Set it up · your own journey</div><h1 class="title">New Journey</h1>
       <div class="card" style="margin-top:18px"><div class="h3">Does One of These Already Do It?</div><div class="small muted" style="margin-top:2px">Most new journeys are the same pattern for another audience. Start from one, then change what differs. Fewer one-off journeys are easier to run and measure.</div>
         <div class="pat-row">${Object.values(JOURNEYS).map(j => `<button class="pat ${d.from === j.id ? 'on' : ''}" data-act="cPattern" data-j="${j.id}"><span class="lbl">Outcome ${OUTCOME[j.id].n} pattern</span><b>${esc(j.name)}</b><span>${esc(OUTCOME[j.id].t)}</span></button>`).join('')}<button class="pat ${d.from ? '' : 'on'}" data-act="cPattern" data-j=""><span class="lbl">Something new</span><b>Start blank</b><span>Only if none of the three fits</span></button></div>
-        <div class="field" style="margin-top:14px"><label>Which audience pod owns it?</label><div class="chips">${AUDS.map(a => `<span class="chip ${(d.team || S.aud) === a ? 'on' : ''}" data-act="cPick" data-k="team" data-v="${a}">${esc(teamName(a))}</span>`).join('')}</div></div></div>
+        <div class="field" style="margin-top:14px"><label>Which audience team owns it?</label><div class="chips">${AUDS.map(a => `<span class="chip ${(d.team || S.aud) === a ? 'on' : ''}" data-act="cPick" data-k="team" data-v="${a}">${esc(teamName(a))}</span>`).join('')}</div></div></div>
       <div class="card row" style="margin-top:14px;gap:16px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:300px"><label>Journey name</label><input class="in" data-bind="create||name" data-live="cfoot" placeholder="For example: New plan sponsor onboarding" value="${esc(d.name)}"></div>
-        <div class="field"><label>Kind of journey</label><div class="chips">${['Pull', 'Push', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div></div>
+        <div class="field"><label>Kind of journey</label><div class="chips">${['Transactional', 'Nurture', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div></div>
       ${CREATE_STEPS.map(s => { const dec = d.dec[s.n] || who(s.row, null).decides; return `<div class="card" style="margin-top:14px"><div class="row" style="gap:10px"><span class="num">${s.n}</span><span class="h3">${s.t}</span>${s.n === 1 ? '<span class="small muted" style="margin-left:auto">Write and save the full brief on CG\'s template after you create it</span>' : ''}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">${s.fields.map(([k, l, type, ph]) => `<div class="field"><label>${l}${ph === 'multi' ? ' · pick any' : ''}</label>${type === 'text' ? `<input class="in" data-bind="create||${k}" placeholder="${esc(ph)}" value="${esc(d[k] || '')}">` : `<div class="chips">${type.map(o => `<span class="chip sm ${(ph === 'multi' ? (d[k] || []).includes(o) : d[k] === o) ? 'on' : ''}" data-act="cPick" data-k="${k}" data-v="${esc(o)}" data-multi="${ph === 'multi' ? 1 : ''}">${esc(o)}</span>`).join('')}</div>`}</div>`).join('')}</div>
         <div class="field" style="margin-top:14px"><label>Who decides (proposed: ${esc(who(s.row, null).decides)}, ${rowLabel(s.row)})</label><div class="chips">${TEAMS.map(t => `<span class="chip sm round ${dec === t ? 'on' : ''}" data-act="cDec" data-n="${s.n}" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div></div></div>`; }).join('')}
@@ -422,17 +426,17 @@ ACT.cCreate = () => {
     diamonds:[d.enters ? d.enters.replace(/^They /, '').replace(/^./, c => c.toUpperCase()) + '?' : 'Qualifies?', 'Ready for Sales?'], reached:'Ready', tacticIf:'if in two',
     tactic:{t:'Already in another journey?', s:'Pops up as overlap 7'}, overlap:7,
     nodes:{ n1:{t: ({'They read content':'Reads content', 'They register':'Registers', 'They attend an event':'Attends an event', 'They meet Sales':'Meets Sales', 'A model picks them':'A model picks them'})[d.enters] || 'Enters the journey', d:'How people come in.', kind, status:'notyet'}, n2:{t:'Joins ' + nm, d:'The profile is matched and the journey starts.', kind, status:'notyet'},
-      n3:{t:'First touch', d: (d.content || 'Welcome content') + '.', kind:'Push', status:'notyet'}, n4:{t:'Nurture', d:'Follow-up content until the person is ready.', kind:'Push', status:'notyet'},
-      n5:{t:'Sales gets the lead', d: d.salesWhen ? 'Sales gets the lead ' + d.salesWhen.toLowerCase() + '.' : 'Sales gets the lead at an agreed level.', kind:'Push', status:'notyet'}, n6:{t:'Measure and learn', d:'Results against a holdout feed the next brief.', kind:'Push', status:'notyet'},
-      n7:{t:'Audience step', d:'Add a step only this audience needs.', kind:'Push', status:'notyet'} },
-    aud:{}, team: d.team || S.aud, setup:{goal: d.bigIdea || '', out: d.exclusions || '', rules: d.priority || '', content: d.content || '', channels: d.channels || '', measures:(d.measures || []).join(', '), sales: d.salesWhen || '', approves:'Audience pod'},
+      n3:{t:'First touch', d: (d.content || 'Welcome content') + '.', kind:'Nurture', status:'notyet'}, n4:{t:'Nurture', d:'Follow-up content until the person is ready.', kind:'Nurture', status:'notyet'},
+      n5:{t:'Sales gets the lead', d: d.salesWhen ? 'Sales gets the lead ' + d.salesWhen.toLowerCase() + '.' : 'Sales gets the lead at an agreed level.', kind:'Nurture', status:'notyet'}, n6:{t:'Measure and learn', d:'Results against a holdout feed the next brief.', kind:'Nurture', status:'notyet'},
+      n7:{t:'Audience step', d:'Add a step only this audience needs.', kind:'Nurture', status:'notyet'} },
+    aud:{}, team: d.team || S.aud, setup:{goal: d.bigIdea || '', out: d.exclusions || '', rules: d.priority || '', content: d.content || '', channels: d.channels || '', measures:(d.measures || []).join(', '), sales: d.salesWhen || '', approves:'Audience team'},
     enters: d.enters || '', leaves: (d.leaves || []).join(', '), keptOut: d.exclusions || '', clash: d.priority === 'Above product launches' ? ['This journey', 'Live product launch', 'Sales follow-up'] : ['Live product launch', 'Sales follow-up', 'This journey'], cap:1,
     assets: (d.content || 'Welcome email, Nurture email').split(/,|·/).map(x => [x.trim(), 0]).filter(x => x[0]), buildNote: (d.channels || 'Email and web') + '. Data and consent: ' + (d.data || 'to confirm').toLowerCase() + '.',
     measures: (d.measures && d.measures.length ? d.measures : ['Reach', 'Meetings booked']),
     briefKind: d.from && BRIEF_START[d.from] ? BRIEF_START[d.from].kind : kind === 'Push' ? 'push' : 'pull'};
   S.custom = S.custom || {}; S.custom[id] = def; S.cur = id;
   record({screen:'Create your own', j:nm, what:'New journey: ' + nm, choice:'Created · ' + kind + (d.from ? ' · from ' + JOURNEYS[d.from].name : ''), type:'Journey created'});
-  CREATE_STEPS.forEach(s => { const dec = d.dec[s.n]; const orig = who(s.row, null).decides; if (dec && dec !== orig) { S.raci[S.aud][s.row] = {state:'challenged', decides:dec, reason:'', note:'Set when creating ' + nm}; record({screen:'Create your own', j:nm, what:rowLabel(s.row) + ' · ' + rowDef(s.row).t, choice:'Challenge: ' + dec + ' decides (was ' + orig + ')', type:'RACI challenge', row:s.row}); } });
+  CREATE_STEPS.forEach(s => { const dec = d.dec[s.n]; const orig = who(s.row, null).decides; if (dec && dec !== orig) { S.raci[S.aud][s.row] = {state:'challenged', decides:dec, reason:'', note:'Set when creating ' + nm}; record({screen:'Create your own', j:nm, what:rowLabel(s.row) + ' · ' + rowDef(s.row).t, choice:'Challenge: ' + dec + ' decides (was ' + orig + ')', type:'Role challenged', row:s.row}); } });
   S.draftCreate = null; save(); toast(nm + ' created. Here is its flow.'); go('journey/' + id);
 };
 
@@ -464,7 +468,7 @@ MODALS.Parking = {
     const d = S.parkDraft = S.parkDraft || {t:'', at:'Day 2'}; const fj = S.parkFilter || 'All';
     const list = S.parking.filter(p => fj === 'All' || p.at === fj);
     return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot / open questions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot / Open Questions</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point or log a question so the table can keep moving.</div>
-      <div class="small muted" style="font-size:13px">Each item is tagged with your audience pod (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
+      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
       <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:6px;margin-bottom:10px">${['Question', 'Point to park'].map(x => `<span class="chip sm ${(d.kind || 'Question') === x ? 'on' : ''}" data-act="parkKind" data-v="${x}">${x === 'Question' ? 'An open question' : 'A point to park'}</span>`).join('')}</div>
         <div class="field"><label>${(d.kind || 'Question') === 'Question' ? 'The question' : 'The point'}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
         <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Add it</button></div></div>

@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 15 (Dec 10: Set It Up is the joint brief, and the wording changes) has its own change log: `CHANGELOG-2026-12-10-joint-brief.md`.
+
 ## Dec 9, 2026 (evening): actions from the internal walkthrough
 
 Source: internal Journey Designer walkthrough, Dec 9 (Brett, Kennedy, Esther, Chris, Ron, Ragnar).

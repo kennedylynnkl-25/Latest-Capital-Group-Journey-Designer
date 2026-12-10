@@ -1,9 +1,16 @@
-/* MAP Journey Designer · core: state, RACI logic, routing, shell */
+/* MAP Journey Designer · core: state, roles table logic, routing, shell */
 'use strict';
 
 const KEY = 'mapjd-app-v4';
 let S;
-try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops|Marketing Operations/g, "Marketing Ops").replace(/Compliance and Legal/g, "Compliance & Legal").replace(/([Aa])udience team/g, "$1udience pod")); } catch (e) { S = null; }
+/* Dec 10: saved answers use the current wording (Audience team, Marketing Operations, roles table, Nurture / Transactional).
+   Used for this laptop's answers, answers from other laptops in a shared session, and backups. */
+const migrateText = t => t.replace(/\bMAP Ops\b|\bMarketing Ops\b/g, 'Marketing Operations').replace(/Compliance and Legal/g, 'Compliance & Legal')
+  .replace(/\b([Aa])udience pod(s?)\b/g, '$1udience team$2').replace(/\bAudience Pod\b/g, 'Audience Team')
+  .replace(/RACI agree/g, 'Role agreed').replace(/RACI challenge/g, 'Role challenged').replace(/RACI (\d) · row/g, 'Roles table $1 · row')
+  .replace(/"Pull, then push"/g, '"Transactional, then nurture"').replace(/"Push"/g, '"Nurture"').replace(/"Pull"/g, '"Transactional"');
+const migrateObj = o => o == null ? o : JSON.parse(migrateText(JSON.stringify(o)));
+try { S = JSON.parse(migrateText(localStorage.getItem(KEY) || "null")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();
 const save = () => { if (typeof undoTrack === 'function') undoTrack(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
@@ -78,7 +85,7 @@ function nodeText(jid, nid, aud){
   const base = (j.nodes || {})[nid] || {};
   const t = v.nodes[nid].t || a[nid] || base.t || '';
   const d = v.nodes[nid].d || a[nid + 'd'] || base.d || '';
-  return {t: tc(t), d, kind: base.kind || 'Push', tag: base.tag || NODE_META[nid].tag};
+  return {t: tc(t), d, kind: base.kind || 'Nurture', tag: base.tag || NODE_META[nid].tag};
 }
 
 /* ---------- brief ---------- */
@@ -101,9 +108,9 @@ function briefProgress(b){
   return {need, done, ai};
 }
 
-/* ---------- RACI ---------- */
+/* ---------- roles table ---------- */
 const rowDef = key => { const [t, i] = key.split('-'); return RACI[t].rows[+i - 1]; };
-const rowLabel = key => { const [t, i] = key.split('-'); return (t === 'r1' ? 'RACI 1' : 'RACI 2') + ' · row ' + i; };
+const rowLabel = key => { const [t, i] = key.split('-'); return (t === 'r1' ? 'Roles table 1' : 'Roles table 2') + ' · row ' + i; };
 const rowShort = key => { const [t, i] = key.split('-'); return (t === 'r1' ? '1.' : '2.') + i; };
 const allRows = () => [...RACI.r1.rows.map((r, i) => 'r1-' + (i + 1)), ...RACI.r2.rows.map((r, i) => 'r2-' + (i + 1))];
 
@@ -186,7 +193,7 @@ function record(o){
 function updateCount(){ $$('[data-count]').forEach(e => e.textContent = S.dec.filter(d => !d.sample).length + ' saved'); }
 function agreeRow(key, ctx){
   S.raci[S.aud][key] = {state:'agreed'};
-  record({screen: ctx.screen, what: (ctx.what ? ctx.what + ' · ' : '') + rowLabel(key) + ' · ' + rowDef(key).t, choice: 'Agree: ' + who(key).decides + ' decides', type:'RACI agree', row:key});
+  record({screen: ctx.screen, what: (ctx.what ? ctx.what + ' · ' : '') + rowLabel(key) + ' · ' + rowDef(key).t, choice: 'Agree: ' + who(key).decides + ' decides', type:'Role agreed', row:key});
 }
 
 /* ---------- routing ---------- */
@@ -205,6 +212,7 @@ function region(name, fn){ regions[name] = fn; return `<div data-region="${name}
 function refresh(...names){ names.forEach(n => { const el = $(`[data-region="${n}"]`); if (el && regions[n]) el.innerHTML = regions[n](); }); fit(); if (typeof undoSync === 'function') { undoSync(); undoButtons(); } }
 
 function render(keepScroll){
+  if (typeof jbNames === 'function') jbNames();
   closeMenus();
   R = parse();
   const pg = PAGES[R.name] || PAGES.home;
@@ -293,7 +301,7 @@ function header(active, opts){
       <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
-      <span class="audpill team"><button data-act="openTeam" title="See who is on this audience pod">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience pod')}</button></span>
+      <span class="audpill team"><button data-act="openTeam" title="See who is on this audience team">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience team')}</button></span>
     </div></div>`;
 }
 function closeMenus(){ $$('.audmenu').forEach(m => m.remove()); }
@@ -391,7 +399,7 @@ function challengeHTML(){
    <div class="card" style="padding:20px 20px 16px">
     <a class="lnk green" data-act="closeDrawer">${ic('back', 12)} Back to ${esc(CH.back || 'the step')}</a>
     <div style="font-size:21px;font-weight:700;color:#0B2E59;margin:6px 0 6px">Challenge who decides</div>
-    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed in the starting RACI (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}):`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
+    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed in the starting roles table (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}):`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
     <div class="lbl" style="margin:16px 0 8px">Decides · one team only</div>
     <div class="chips">${TEAMS.map(t => `<span class="chip round sm ${t === CH.decides ? 'on' : ''} ${t === orig && !CH.decides ? 'was' : ''} ${t === orig && CH.decides ? 'was' : ''}" data-act="chDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
     <div class="small" style="margin-top:8px;font-weight:600;color:${ok ? '#1D6B4F' : '#5B6472'}">${ok ? 'One team decides: check passed' : 'Pick a team other than the proposed one, or go back and agree.'}</div>
@@ -407,7 +415,7 @@ function challengeHTML(){
     </div>
     <div class="row" style="margin-top:16px"><button class="btn lg" style="flex:1" data-act="chSave" ${ok ? '' : 'disabled'}>Save challenge as a decision</button><button class="btn ghost lg" data-act="closeDrawer">Cancel</button></div>
     ${CH.screen === 'Set it up' ? '' : `    <div class="hr" style="margin-top:28px"></div>
-    <div class="lbl">How it lands in the RACI (output only)</div>
+    <div class="lbl">How it lands in the roles table (output only)</div>
     <div style="font-size:13px;line-height:20px;margin-top:6px">${rowLabel(CH.row)} · ${esc(def.t)}<br>Proposed A: ${esc(orig)} → ${AL(S.aud)}: ${esc(CH.decides || '—')}<br>Reason: ${esc((CH.reason || '—').toLowerCase())} · Status: <b style="color:#7A4F00">${CH.forum ? 'Sent to the forum' : 'Challenged'}</b></div>
     <div class="small muted" style="margin-top:6px">Plain words in the room. Alpha converts to A, R and C in the output.</div>`}
    </div></div>`;
@@ -424,7 +432,7 @@ ACT.chSave = () => {
   S.raci[S.aud][CH.row] = {state:'challenged', decides: dec, does, reason: CH.reason, note: CH.note, forum: CH.forum};
   if (CH.forum && !S.forum[CH.row]) S.forum[CH.row] = {mode:'sent'};
   if (CH.onSave) CH.onSave();
-  record({screen: CH.screen || 'Challenge', what: (CH.what ? CH.what + ' · ' : '') + rowLabel(CH.row) + ' · ' + rowDef(CH.row).t, choice: `Challenge: ${dec} decides (was ${CH.orig})${CH.reason ? ' · ' + CH.reason.toLowerCase() : ''}${CH.forum ? ' · sent to forum' : ''}`, type: 'RACI challenge', row: CH.row, note: CH.note});
+  record({screen: CH.screen || 'Challenge', what: (CH.what ? CH.what + ' · ' : '') + rowLabel(CH.row) + ' · ' + rowDef(CH.row).t, choice: `Challenge: ${dec} decides (was ${CH.orig})${CH.reason ? ' · ' + CH.reason.toLowerCase() : ''}${CH.forum ? ' · sent to forum' : ''}`, type: 'Role challenged', row: CH.row, note: CH.note});
   save(); closeDrawer(); toast(CH && CH.forum ? 'Challenge saved and sent to the forum' : 'Challenge saved to What we decided'); rerender(); if (MODAL) rerenderModal();
 };
 document.addEventListener('input', e => {

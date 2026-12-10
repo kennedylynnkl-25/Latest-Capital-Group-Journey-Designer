@@ -1,5 +1,7 @@
 # Language check: where the Dec 7 language-rule words appear
 
+> **Dec 10 update:** "Marketing Ops" and "MAP Ops" are now "Marketing Operations" everywhere, and "pod", "RACI" and "push/pull" are gone from the app's screens and exports (see `CHANGELOG-2026-12-10-joint-brief.md`). The "Marketing Ops" rows below are out of date; the other words were not changed.
+
 For Kennedy to check. The wording has not been changed (decision on Dec 9). This list shows where the words the Dec 7 notes asked to avoid appear in the app's source, so they can be changed if the team wants: "owner", "owned by", "confirm", "hand-off"/"handoff", and "Marketing Ops" (the notes preferred "MAP Ops").
 
 Counts include code comments and content that may not show on screen. Property names in code (for example `owner:` in data) are skipped.

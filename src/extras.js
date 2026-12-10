@@ -18,7 +18,7 @@ function restoreFrom(text){
   const shared = typeof SYNC !== 'undefined' && SYNC.active();
   ask(`This replaces every answer on this laptop with the backup from ${at}.${shared ? ' This laptop is in a shared session, so the restored answers go to every table.' : ''} You can undo this.`, 'Restore backup', () => {
     const keep = {aud: S.aud, cur: S.cur};
-    Object.keys(S).forEach(k => delete S[k]); Object.assign(S, JSON.parse(JSON.stringify(d.state)));
+    Object.keys(S).forEach(k => delete S[k]); Object.assign(S, migrateObj(d.state));
     if (!S.cur) Object.assign(S, keep);
     save(); rerender(); toast('Backup restored', {undo: true});
   }, {title: 'Restore from backup?', label: 'restore backup'});

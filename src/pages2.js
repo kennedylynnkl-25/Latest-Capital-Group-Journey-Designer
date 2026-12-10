@@ -31,7 +31,7 @@ PAGES.journey = {
   },
   after(){ placeTimeline(); if (OV_PENDING) { const id = OV_PENDING; OV_PENDING = null; OV_SHOWN.add(S.aud + ':' + id); openModal('Overlap', {id}); } }
 };
-/* Branches, feedback loops and campaign bursts: proposals the audience pod keeps or drops */
+/* Branches, feedback loops and campaign bursts: proposals the audience team keeps or drops */
 const brState = (jid, id) => { S.br = S.br || {}; const a = S.br[S.aud] = S.br[S.aud] || {}; return a[jid + ':' + id] = a[jid + ':' + id] || {}; };
 function branchLayer(j){
   const list = BRANCHES[j.id] || []; if (!list.length) return '';
@@ -277,7 +277,7 @@ function compareRows(){
     const es = AUDS.map(a => (S.raci[a] || {})[k]);
     if (!es.some(Boolean) && !S.forum[k]) return;
     const prop = who(k, null).decides; const def = rowDef(k);
-    rows.push({key:k, t: compareName(k) + ' (RACI ' + rowShort(k) + ')', prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
+    rows.push({key:k, t: compareName(k) + ' (rows ' + rowShort(k) + ')', prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
       cells: es.map(e => !e ? {t:'—', m:true} : e.state === 'agreed' ? {t:'Agree'} : {t: e.decides + (e.reason ? ' · ' + e.reason.toLowerCase() : ''), hl:true}), st: rowStatus(k), kind:'raci'});
   });
   OVERLAPS.forEach(o => {
@@ -306,20 +306,20 @@ PAGES.compare = {
     S.forumDraft = draft;
     return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
       <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
-      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience pods reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
-      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience pod that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
-      <div class="sub" style="margin-top:6px">Live from every audience pod's saved answers. Rows the teams agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
+      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience teams reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
+      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience team that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
+      <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. Rows the teams agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
       <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(J(jOfAud(a)).name)}<div class="small" style="font-weight:500;color:rgba(255,255,255,.78)">${esc(teamName(a))}</div></th>`).join('')}<th>Status</th></tr></thead><tbody>
         ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, the rows appear here.</td></tr>`}</tbody></table>
       <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
         ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
           <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>
-          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience pod</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
-          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience pod</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience team</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience team</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
           <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
-          <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the RACI row for every audience.' : ''}</span></div></div>` : '<div></div>'}
+          <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the role row for every audience.' : ''}</span></div></div>` : '<div></div>'}
         <div class="card"><div class="h3">Why Teams Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
-          <div class="small muted" style="margin-top:8px">Decision-right challenges go to the RACI. Skills and capacity go to the workforce plan.</div></div></div></div>`;
+          <div class="small muted" style="margin-top:8px">Decision-right challenges go to the roles table. Skills and capacity go to the workforce plan.</div></div></div></div>`;
   }
 };
 ACT.selCmp = t => { S.selCmp = t.dataset.k; S.forumDraft = null; save(); rerender(); };
@@ -329,7 +329,7 @@ ACT.fText = t => { S.forumDraft.text = t.value; };
 ACT.fSave = () => { const d = S.forumDraft; const rows = compareRows(); const r = rows.find(x => x.key === d.key); if (!r) return;
   const orig = r.kind === 'raci' ? who(d.key, null).decides : '';
   S.forum[d.key] = {mode:d.mode, text:d.text, decides: d.mode === 'rule' ? (r.kind === 'raci' && d.decides === orig ? '' : d.decides) : ''};
-  record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · RACI' : 'Forum · overlap', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
+  record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · roles table' : 'Forum · overlap', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
   S.forumDraft = null; save(); toast('Ruling saved'); rerender(); };
 ACT.fClear = () => { const d = S.forumDraft; delete S.forum[d.key]; S.forumDraft = null; save(); toast('Reopened'); rerender(); };
 
@@ -476,7 +476,7 @@ ACT.rxSave = () => { const v = curV(); const id = v.selNode; const row = RX.row;
   S.raci[S.aud][row] = {state:'challenged', exact:true, decides:d.decides, does:d.does.slice(), say:d.say.slice(), inf:d.inf.slice()};
   const ch = RROLES.filter(([k]) => { const a = (k === 'decides' ? [d.decides] : d[k]).slice().sort().join('|'), b = (k === 'decides' ? [o.decides] : o[k]).slice().sort().join('|'); return a !== b; })
     .map(([k, lab]) => `${lab}: ${(k === 'decides' ? [d.decides] : d[k]).join(', ') || 'no team'}`);
-  record({screen:'Journey', what:'Step: ' + nodeText(S.cur, id).t + ' · ' + rowLabel(row) + ' · ' + rowDef(row).t, choice:'Challenge · ' + ch.join(' · '), type:'RACI challenge', row});
+  record({screen:'Journey', what:'Step: ' + nodeText(S.cur, id).t + ' · ' + rowLabel(row) + ' · ' + rowDef(row).t, choice:'Challenge · ' + ch.join(' · '), type:'Role challenged', row});
   v.nodes[id].status = 'challenged'; RX = null; save(); toast('Saved to What we decided'); jRefresh(); };
 ACT.rxReset = () => { const v = curV(); const row = NODE_META[v.selNode].raci; delete S.raci[S.aud][row]; v.nodes[v.selNode].status = 'notyet'; save(); toast('Back to the proposed roles'); jRefresh(); };
 
@@ -532,11 +532,11 @@ MODALS.Team = {
     const t = teamSt(); const q = (TEAM_Q[S.cur] || [])[0];
     const sec = (lbl, sub, list, modes) => `<div class="tm-sec"><div class="tm-lh"><b>${lbl}</b><span>${sub}</span></div>${list.map(([r, d]) => `<div class="tm-row"><div><b>${esc(r)}</b><span>${esc(d)}</span></div>${modes ? `<div class="tm-modes">${TEAM_MODES.map(m => `<button class="${(t.modes[r] || 'Dedicated') === m ? 'on' : ''}" data-act="teamMode" data-r="${esc(r)}" data-v="${m}">${m}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
     return `<div class="tm"><div class="cp-hd"><div class="od-lbl">${esc(J(S.cur).name)}</div><h2>Who is on the ${esc(teamName(S.aud))}</h2>
-      <p>A small team accountable for its journey end to end. People from Marketing Ops, Marketing Enablement and I&amp;A sit in the team. Choose whether each one is dedicated to this team or shared with a similar one.</p></div>
-      ${sec('Above the line', 'Accountable for the journey', TEAM_MAKEUP.above)}
+      <p>A small team accountable for its journey end to end. People from Marketing Operations, Marketing Enablement and I&amp;A sit in the team. Choose whether each one is dedicated to this team or shared with a similar one.</p></div>
+      ${sec('Leads the journey', 'Accountable for the journey', TEAM_MAKEUP.above)}
       ${sec('In the team', 'Embedded from central teams', TEAM_MAKEUP.embedded, true)}
       ${sec('Supporting', 'Work with the team at set points', TEAM_MAKEUP.support)}
-      <div class="tm-below"><b>Below the line</b> ${esc(TEAM_MAKEUP.below)}</div>
+      <div class="tm-below"><b>Platforms and data</b> ${esc(TEAM_MAKEUP.below)}</div>
       ${q ? `<div class="tm-q"><div class="od-lbl">For your team</div><div class="brm-q">${esc(q)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your team's answer, one line" value="${esc(t.q || '')}" data-act-change="teamQ"></div>` : ''}
       <div class="cp-ft"><span class="small muted">Saved to What we decided.</span><button class="btn" data-act="teamSave">Save the team</button></div></div>`;
   }
@@ -554,7 +554,7 @@ function handoffPanel(j, nid){
       <div class="ho-ex"><b>${vw === 'today' ? 'Today' : 'On day one'}:</b> ${esc(h.ex)}</div></div>`; }
   const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
   const out = HO_TARGET_OUT[nid] || 0;
-  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience pod here' : 'No handoff leaves the audience pod here'}">Target</span></div>
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience team here' : 'No handoff leaves the audience team here'}">Target</span></div>
     ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
     <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }

@@ -34,7 +34,7 @@ function sessionData(){
 }
 
 const shareNote = () => (typeof SYNC !== 'undefined' && SYNC.active())
-  ? `Shared session "${SYNC.conf.room}": every table's answers are included: journey designs, RACI answers, overlaps, briefs, AI agent levels, open questions, the parking lot and the decision log.`
+  ? `Shared session "${SYNC.conf.room}": every table's answers are included: journey designs, role answers, overlaps, briefs, AI agent levels, open questions, the parking lot and the decision log.`
   : 'Everything below was captured in this browser.';
 const decText2 = d => d ? `${d.q || 'Decision?'} Yes → ${d.yes || 'next step'}. No → ${d.no || 'next step'}.` : '';
 const ovLine = r => [r.ans.q1 ? 'Approach: ' + r.ans.q1 : '', r.ans.q2 ? 'Makes the call: ' + r.ans.q2 : '', r.ans.scope ? 'Standing rule: ' + r.ans.scope : '', r.ans.status === 'forum' ? 'Sent to the forum' : r.ans.status === 'saved' ? 'Saved' : '', r.ans.note ? 'Note: ' + r.ans.note : ''].filter(Boolean);
@@ -46,34 +46,32 @@ function fullReadoutHtml(title){
   const list = (a, empty) => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p><i>${esc(empty)}</i></p>`;
   let b = `<h1>${esc(title)}</h1><p>Exported ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p><p><i>${esc(shareNote())}</i></p>`;
 
-  b += `<h2>Summary</h2>` + kv([['RACI rows agreed by every audience pod', String(D.k.agreedAll)], ['Decisions for leadership', String(L.lead.length)],
-    ['Journeys saved by their audience pod', D.journeys.filter(x => x.saved).length + ' of ' + D.journeys.length], ['Decisions logged', String(D.dec.length)], ['Parking lot items', String(D.parking.length)]]);
+  b += `<h2>Summary</h2>` + kv([['role rows agreed by every audience team', String(D.k.agreedAll)], ['Decisions for leadership', String(L.lead.length)],
+    ['Journeys saved by their audience team', D.journeys.filter(x => x.saved).length + ' of ' + D.journeys.length], ['Decisions logged', String(D.dec.length)], ['Parking lot items', String(D.parking.length)]]);
 
   b += `<h2>Decisions for leadership</h2>` + (L.lead.length ? `<table><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr>${L.lead.map((l, i) => `<tr><td>${i + 1}</td><td><b>${esc(l.t)}</b><br><i>${esc(l.st)}</i></td><td>${esc(l.said)}</td><td>${esc((S.rview || {})[l.t] || l.view || '')}</td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('')}</table>` : '<p><i>Nothing is split or parked. Every table agreed, or the forum ruled.</i></p>');
+  b += `<h2>What must be true</h2><p>Every Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.</p>` + jbMustHtml();
   b += `<h3>Agreed by the room</h3>${list(L.agreed, 'Nothing agreed by all three audiences yet.')}<h3>Ruled by the forum</h3>${list(L.ruled, 'No rulings yet.')}`;
 
   D.journeys.forEach(J0 => {
-    const t = J0.tailor; const m = J0.sum;
     b += `<h2>${J0.outcome ? 'Outcome ' + J0.outcome.n + ' · ' : ''}${esc(J0.j.name)} · ${esc(J0.pod)}</h2>`;
-    b += `<p>${J0.saved ? 'Journey saved ' + esc(J0.saved) : 'Journey not saved yet'} · Who it is for: ${J0.done.aud ? 'saved' : 'not saved'} · Tailoring: ${J0.done.tailor ? 'saved' : 'not saved'}</p>`;
-    b += `<h3>Who it is for and how it is tailored</h3>` + kv([['Audiences', J0.audience || 'None picked'], ['Topic or theme', t.example], ['Journey type', t.type], ['What starts it', t.start],
-      ['Leaves when', (t.exits || '').split('\n').filter(Boolean).join('; ')], ['Content we offer', (t.content || []).join(', ')], ['Channels', t.channels], ['How Sales connects', t.sales],
-      ['Follow-up runs', t.follow], ['Rules that matter most', (t.rules || []).join('; ')], ['Outcomes', (t.tags || []).join('; ')], ['Success measures', (t.measures || []).join('; ')], ['Purpose', m.purpose]]);
-    b += briefHtml(J0.j, J0.a);
+    b += `<p>${J0.saved ? 'Journey saved ' + esc(J0.saved) : 'Journey not saved yet'}</p>`;
+    b += jbHtml(J0.j.id);
     b += `<h3>Stages</h3><table><tr><th>Stage</th><th>What happens</th><th>Measure</th><th>Who decides in this stage</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(g.t)}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.covers || g.sub)}</td><td>${esc(g.kpi)}</td><td>${esc(g.dec)}</td></tr>`).join('')}</table>`;
-    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>RACI</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
+    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>Rows</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
     const wis = J0.whatifs.filter(w => w.a);
     b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
     if (J0.openQ) b += `<h3>Open question</h3><p><b>${esc(J0.openQ.q)}</b><br>${esc(J0.openQ.a || 'No answer yet')}</p>`;
-    b += `<h3>Overlaps this audience pod decided</h3>${J0.ov.length ? `<table><tr><th style="width:35%">Overlap</th><th>Answer</th></tr>${J0.ov.map(r => `<tr><td>${r.o.id}. ${esc(r.o.t)}</td><td>${ovLine(r).map(esc).join('<br>')}</td></tr>`).join('')}</table>` : '<p><i>None answered.</i></p>'}`;
+    b += `<h3>Overlaps this audience team decided</h3>${J0.ov.length ? `<table><tr><th style="width:35%">Overlap</th><th>Answer</th></tr>${J0.ov.map(r => `<tr><td>${r.o.id}. ${esc(r.o.t)}</td><td>${ovLine(r).map(esc).join('<br>')}</td></tr>`).join('')}</table>` : '<p><i>None answered.</i></p>'}`;
     if (J0.hub) b += `<h3>Marketing Hub: who acts on which signals</h3><p>Picked: ${esc(J0.hub.picks.join(', '))}${J0.hub.note ? '<br>Note: ' + esc(J0.hub.note) : ''}</p>`;
     if (!wis.length && !J0.steps.some(s => s.status !== 'Proposed')) b += `<p><i>This journey has no edits from the team on this laptop.</i></p>`;
   });
 
+  { const ad = jbAddedAll(); b += `<h2>Brief options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
   b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
   b += `<h2>Open questions</h2><table><tr><th>Question</th><th>Status</th></tr>${D.oq.map(o => `<tr><td>${esc(o.q)}</td><td>${esc(o.st)}</td></tr>`).join('')}</table>`;
-  b += `<h2>RACI as the room left it</h2>`;
+  b += `<h2>Roles as the room left it</h2>`;
   ['r1', 'r2'].forEach(tk => { b += `<h3>${RACI[tk].title}</h3><table><tr><th>Activity</th>${TEAMS.map(t => `<th>${esc(t)}</th>`).join('')}<th>AI</th><th>Status</th></tr>${RACI[tk].rows.map((r, i) => { const k = tk + '-' + (i + 1); const {L: Ls, was} = letters(k, null); return `<tr><td>${i + 1}. ${esc(r.t)}</td>${Ls.map((x, ci) => `<td>${x}${was[ci] ? ' (was ' + was[ci] + ')' : ''}</td>`).join('')}<td>${rowStatus(k).t}</td></tr>`; }).join('')}</table>`; });
   b += `<h2>Parking lot and open questions</h2>${D.parking.length ? `<table><tr><th>Point</th><th>Type</th><th>Audience</th><th>Journey</th><th>Raise at</th></tr>${D.parking.map(p => `<tr><td>${esc(p.t)}</td><td>${esc(p.kind || '')}</td><td>${esc(p.aud)}</td><td>${esc(p.j)}</td><td>${esc(p.at)}</td></tr>`).join('')}</table>` : '<p><i>Empty.</i></p>'}`;
   b += `<h2>Decision log</h2>${D.dec.length ? `<table><tr><th>When</th><th>Audience</th><th>Journey</th><th>Screen</th><th>About</th><th>Decision</th><th>Note</th></tr>${D.dec.map(d => `<tr><td>${esc(d.at)}</td><td>${esc(d.aud)}</td><td>${esc(d.j)}</td><td>${esc(d.screen)}</td><td>${esc(d.what)}</td><td>${esc(d.choice)}</td><td>${esc(d.note || '')}</td></tr>`).join('')}</table>` : '<p><i>Nothing logged yet.</i></p>'}`;
@@ -82,14 +80,12 @@ function fullReadoutHtml(title){
 
 /* ---------- Markdown for agents ---------- */
 /* One journey's section of the Markdown readout (also the journey page's own Markdown export). */
-function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the RACI row column
+function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the role row column
   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' '); let m = '';
-    const t = J0.tailor;
-    m += `## ${J0.j.name} · ${J0.pod}\n\n- Audiences: ${J0.audience || 'none picked'}\n- Topic: ${t.example || ''}\n- Type: ${t.type || ''}\n- Starts when: ${t.start || ''}\n- Leaves when: ${(t.exits || '').split('\n').filter(Boolean).join('; ')}\n- Content: ${(t.content || []).join(', ')}\n- Channels: ${t.channels || ''}\n- How Sales connects: ${t.sales || ''}\n- Follow-up: ${t.follow || ''}\n- Rules: ${(t.rules || []).join('; ')}\n- Outcomes: ${(t.tags || []).join('; ')}\n- Measures: ${(t.measures || []).join('; ')}\n- Saved: ${J0.saved || 'not yet'}\n\n`;
-    const br = brief(J0.j.id, J0.a);
-    m += `### Brief (${br.status})\n\n` + BRIEF_SECTIONS.map(x => br.sec[x.k] && br.sec[x.k].text ? `- **${x.t || x.k}:** ${c(br.sec[x.k].text)}` : '').filter(Boolean).join('\n') + '\n\n';
+    m += `## ${J0.j.name} · ${J0.pod}\n\n`;
+    m += jbMd(J0.j.id);
     m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${g.t}**${g.kpi ? ' · measure: ' + g.kpi : ''}${g.dec ? ' · decides: ' + g.dec : ''}`).join('\n') + '\n\n';
-    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | ${noRaci ? '' : 'RACI | '}Status |\n|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
+    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | ${noRaci ? '' : 'Rows | '}Status |\n|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
     m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${noRaci ? '' : c(s.raci) + ' | '}${c(s.status)} |`).join('\n') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
@@ -102,11 +98,13 @@ function fullReadoutMd(){
   let m = `# MAP Journey Designer · session readout\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n_${shareNote()}_\n\n`;
   m += `## Decisions for leadership\n\n` + (L.lead.length ? L.lead.map((l, i) => `${i + 1}. **${l.t}** (${l.st}). Tables said: ${l.said}. Starting view: ${(S.rview || {})[l.t] || l.view || 'none'}. Owner (proposed): ${l.owner}. By: ${l.when}.`).join('\n') : 'None.') + '\n\n';
   m += `Agreed by the room: ${L.agreed.join('; ') || 'none'}\n\nRuled by the forum: ${L.ruled.join('; ') || 'none'}\n\n`;
+  m += `## What must be true\n\nEvery Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.\n\n` + jbMustMd();
   D.journeys.forEach(J0 => { m += journeyMd(J0); });
+  { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
   m += `## Open questions\n\n` + D.oq.map(o => `- ${o.q}: ${o.st}`).join('\n') + '\n\n';
-  m += `## RACI (room view)\n\n| Row | Activity | Decides | Does | Status |\n|---|---|---|---|---|\n`;
+  m += `## Roles (room view)\n\n| Row | Activity | Decides | Does | Status |\n|---|---|---|---|---|\n`;
   allRows().forEach(k => { const w = who(k, null); m += `| ${rowShort(k)} | ${c(rowDef(k).t)} | ${w.decides} | ${w.does.join(', ')} | ${rowStatus(k).t} |\n`; });
   m += `\n## Parking lot\n\n` + (D.parking.map(p => `- ${p.t} (${p.kind || 'Point'}, ${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') || 'Empty.') + '\n\n';
   m += `## Decision log\n\n` + (D.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**${d.note ? ' (' + d.note + ')' : ''}`).join('\n') || 'Nothing logged yet.') + '\n';

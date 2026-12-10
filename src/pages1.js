@@ -6,25 +6,25 @@
    window. One screen at a time: three tabs (The Journeys · Where This Goes · Activation Stages) replace the
    long scroll from the dark hero into a white section. Copy is Kennedy's, from the fragment. */
 const HOME_CARDS = [
-  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience pod', tag:'Reach',
+  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Reach',
     t:'Unknown to known: unknown visitors become known, and known advisors keep engaging',
-    d:'Pull, then push. Anonymous visitors who engage with topic content register and give consent, then a nurture builds interest until they are ready for Sales.',
+    d:'Transactional, then nurture. Anonymous visitors who engage with topic content register and give consent, then a nurture builds interest until they are ready for Sales.',
     tests:['What “known” means, and who owns people who stay unknown', 'The engagement level that sends a lead to Sales']},
-  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience pod', tag:'Consistency',
+  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Consistency',
     t:'Event follow-up: event invitations turn into attendance and months of follow-up',
-    d:'Pull, then push. An invitation or open promotion leads to registration and attendance, then months of follow-up that build relationships beyond the day.',
+    d:'Transactional, then nurture. An invitation or open promotion leads to registration and attendance, then months of follow-up that build relationships beyond the day.',
     tests:['Who leads follow-up once the event ends', 'Content cleared for one audience but not another']},
-  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience pod', tag:'Sales-ready',
+  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-ready',
     t:'Sales follow-up: sales conversations start sooner, and results flow back to Sales',
-    d:'Push. A logged sales meeting or call starts it. Marketing reinforces the conversation with relevant content, so the client sees one relationship, and engagement flows back to the rep.',
+    d:'Nurture. A logged sales meeting or call starts it. Marketing reinforces the conversation with relevant content, so the client sees one relationship, and engagement flows back to the rep.',
     tests:['The Sales service level for logging activity', 'When marketing pauses for a live negotiation']}
 ];
 const HOME_HOW = [
   ['edit', '1 · 10 min', 'Walk the set-up and the journey', 'Pick a journey, set it up step by step, then the flow stage by stage.'],
-  ['check', '2 · 40 min', 'Adapt it for your audience pod', 'Edit steps, challenge who decides, resolve overlaps as they pop up.'],
+  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Edit steps, challenge who decides, resolve overlaps as they pop up.'],
   ['gauge', '3 · 15 min', 'See it running', 'An example Marketing Hub view, three months in. Decide who acts on each signal.'],
-  ['share', '4 · 15 min', 'Compare the journeys', 'Where audience pods split, the leadership forum rules or parks it.'],
-  ['bookmark', '5 · 10 min', 'What we decided', 'Each audience pod saves its journey. We review and export them together.']
+  ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
+  ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
 ];
 const HOME_STAGES = [['1. Identify and segment', 'Who matters, and why', '#0B2E59'], ['2. Qualify and classify', 'Intent and the right journey', '#0A63B0'], ['3. Activate and execute', 'Launch the journey', '#0F7D8C'], ['4. Engage and deepen', 'Personalize, Sales gets the lead', '#0D7F6B'], ['5. Measure and learn', 'Feed outcomes back', '#6D1F5F']];
 const HOME_WHY = [
@@ -42,7 +42,7 @@ function homeJourneys(){
       <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
       <span class="hm-tl">What it tests</span><span class="hm-tests">${c.tests.map(x => `<span>${esc(x)}</span>`).join('')}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
-  return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience pod, working its own journey.</span></div>
+  return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
       <a class="hm-card hm-new" href="#/create" data-act="newBlank"><span class="hm-ic hm-icn">${ic('plus', 16)}</span><span class="hm-ct">Create your own journey</span>
         <span class="hm-cd">Start blank for a use case the three journeys don't cover. Pick who it is for, tailor it with drop-downs, then build the flow and save what you decide.</span>
@@ -53,7 +53,7 @@ function homeJourneys(){
         <span class="row" style="gap:16px;margin-top:auto;padding-top:14px"><a class="hm-go" style="padding:0" href="#/setup/${c.id}">Set it up ${ic('arrow', 13)}</a><a class="hm-go" style="padding:0" href="#/journey/${c.id}">Journey ${ic('arrow', 13)}</a></span></div>`).join('')}</div>` : ''}
     <div class="hm-lbl" style="margin-top:40px">How the designer works</div>
     <div class="hm-how">${HOME_HOW.map(([i, n, t, d]) => `<div><span class="hm-hn"><span>${ic(i, 14)}</span>${n}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
-    <div class="hm-note">One 90-minute session per journey. Each table is one audience pod. The Alpha driver taps for the room and saves each decision as it is made.</div>
+    <div class="hm-note">One 90-minute session per journey. Each table is one audience team. The Alpha driver taps for the room and saves each decision as it is made.</div>
     <div style="text-align:center;margin-top:16px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
 function homePath(){
@@ -77,7 +77,7 @@ PAGES.home = {
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/compare">${ic('users', 14)} Facilitator view</a><a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
       <div class="hm-hero"><div class="hm-eye">Marketing Activation Program · On-site Dec 14–15</div><h1>Journey Designer</h1>
-        <p>Design and stress-test three always-on journey outcomes, or create your own. Each journey belongs to one audience pod. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
+        <p>Design and stress-test three always-on journey outcomes, or create your own. Each journey belongs to one audience team. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
       <div class="hm-tabs" role="tablist">${HOME_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="homeTab" data-v="${k}">${l}</button>`).join('')}</div>
       <div class="hm-body">${body}</div>
       <div class="hm-foot">Illustrative learning experience based on a proposed operating model, not an approved CG process, staffing plan or live integration.</div>
@@ -100,7 +100,7 @@ PAGES.setup = {
     return header('setup') + `<div class="wrap" style="padding-top:26px">
       <div class="eyebrow">SET IT UP · ${esc(j.name)}</div>
       <h1 class="title">Set Up</h1>
-      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Agree our proposed answers, or edit them for your audience pod.</div>
+      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Agree our proposed answers, or edit them for your audience team.</div>
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
@@ -150,7 +150,7 @@ function stepPanel(j, v){
   const secs = BRIEF_PARTS.map(pt => `<div class="sp-bp">${pt.n} · ${esc(pt.t)}</div>` + BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => { const xs = secStatus(b, x.k);
     return `<div class="sp-bs ${xs === 'none' ? 'off' : ''}"><div><div class="sp-bt">${x.t}</div><div class="sp-bo">${esc(x.o)}</div></div><div class="sp-a clamp" style="margin:0">${xs === 'none' ? '<span class="muted">Not needed in a light brief</span>' : esc(b.sec[x.k].text) || `<span class="muted">${esc(x.q)}</span>`}</div><div style="text-align:right">${stl(xs)}</div></div>`; }).join('')).join('');
   const ag = AGENTS.find(a => a.id === s.agent);
-  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the fields marked AI draft from the kickoff notes. A person edits and the audience pod approves.</div>
+  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the fields marked AI draft from the kickoff notes. A person edits and the audience team approves.</div>
     <div class="sp-who"><span><i>Decides</i>${esc(w.decides)}</span>${w.does.length ? `<span><i>Does the work</i>${esc(w.does.slice(0, 2).join(', '))}</span>` : ''}${w.say.length ? `<span><i>Consulted</i>${esc(w.say.slice(0, 3).join(', '))}</span>` : ''}</div>
     <div class="sp-meta"><button class="btn sm ghost" data-go="brief/${j.id}">Edit the brief</button><a class="lnk" style="margin-left:auto" data-act="openKinds">How the brief changes by kind of journey</a><a class="lnk" data-go="brief/${j.id}">Full brief</a></div></div>`;
   return `<div class="sp">${head}${todo}<div class="sp-cols b"><span>Brief field</span><span>Content</span><span style="text-align:right">Status</span></div>${secs}${foot}</div>`;
@@ -160,7 +160,7 @@ function stepEditor(j, v, s){
   if (s.n === 2) { const area = (p, val, h) => `<textarea class="ta" style="min-height:${h || 64}px" data-bind="jv|${j.id}|${p}" data-live="cards">${esc(val || '')}</textarea>`;
     const segs = j.segments || []; const on = v.segs || [];
     return `<div class="grid" style="gap:14px">
-      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your audience pod.</div>` : ''}
+      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your audience team.</div>` : ''}
       <div class="field"><label>Who we target</label>${area('target', v.target, 76)}</div>
       ${segs.length ? `<div class="field"><label>${j.segOne ? 'Who qualifies · pick one' : 'Segments to name in the brief · click to keep in or take out'}</label><div class="chips">${segs.map(x => `<span class="chip ${on.includes(x) ? 'on' : ''}" data-act="audSeg" data-v="${esc(x)}">${on.includes(x) ? '✓ ' : ''}${esc(x)}</span>`).join('')}</div>
         ${j.confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
@@ -241,19 +241,7 @@ function kindStrip(b){
   return `<div class="bk"><div class="bk-hd"><b>${esc(K.name)}</b> <span>(${esc(K.sub)})</span><em>${esc(K.role)}</em><a class="lnk" data-act="openKinds">Compare the three kinds</a></div>
     <div class="bk-grid">${[['Starts when', esc(K.starts)], ['Brief size', `<b>${esc(K.size)}.</b> ${esc(K.sizeD)}`], ['Who writes it', esc(K.who)], ['The question it answers', esc(K.ask)], ['Sections that carry the weight', esc(K.weight)], ['How often it changes', esc(K.changes)], ['What AI does', esc(K.ai)], ['CG examples', esc(K.ex)]].map(([l, v]) => `<div><span>${l}</span><p>${v}</p></div>`).join('')}</div></div>`;
 }
-MODALS.Kinds = {
-  w: 1180,
-  render(){
-    const rows = [['Starts when', k => esc(k.starts)], ['Brief size', k => `<b>${esc(k.size)}.</b> ${esc(k.sizeD)}`], ['Who writes it', k => esc(k.who)], ['The question it answers', k => esc(k.ask)], ['Sections that carry the weight', k => esc(k.weight)], ['How often it changes', k => esc(k.changes)], ['What AI does', k => esc(k.ai)], ['CG starting examples', k => esc(k.ex)]];
-    const col = {pull:'#007A6E', push:'#0B2E59', indiv:'#0A63B0'};
-    return `<div class="cp"><div class="cp-hd"><div class="od-lbl">The joint brief</div><h2>How the Brief Changes by Kind of Journey</h2><p>As the decision moves from the person, to us, to the engine, the brief says less about content and more about rules.</p></div>
-      <table class="bkt"><thead><tr><th></th>${BRIEF_KINDS.map(k => `<th style="background:${col[k.id]}">${esc(k.name)} <span>(${esc(k.sub)})</span><div>${esc(k.role)}</div></th>`).join('')}</tr></thead>
-      <tbody>${rows.map(([l, fn]) => `<tr><td class="bkt-l">${l}</td>${BRIEF_KINDS.map(k => `<td>${fn(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <div class="bkt-ft"><b>Most of the brief effort sits in push journeys.</b> Pull briefs become reusable templates, and individualized briefs govern the engine rather than describe a journey.</div>
-      <div class="cp-ft"><span class="small muted">Alpha proposal for discussion. One journey can move from pull to push: a flagship event starts with registration and continues with follow-up. Decision-engine ownership is to be confirmed.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
-  }
-};
-ACT.openKinds = () => openModal('Kinds', {});
+
 PAGES.brief = {
   w: 1440, journey: true, title: p => 'Brief · ' + J(p[0]).name,
   render(p){
@@ -270,7 +258,7 @@ PAGES.brief = {
           <div class="card" style="padding:16px">${region('bnav', () => briefNav(j, b))}</div>
           <div class="card grid" style="padding:16px;gap:10px"><div class="lbl">Details</div>
             <div class="field"><label>Workfront project</label><input class="in" data-bind="brief|${j.id}|wf" data-live="bmeta" placeholder="Paste the link" value="${esc(b.wf)}"></div></div>
-          <div class="ainote">✦ The briefing agent can fill most fields from the kickoff notes. The audience pod approves the brief.</div>
+          <div class="ainote">✦ The briefing agent can fill most fields from the kickoff notes. The audience team approves the brief.</div>
         </div>
         <div class="grid" style="gap:22px">${BRIEF_PARTS.map(pt => `<div class="bpart" id="part-${pt.n}"><div class="bpart-h"><span>${pt.n}</span>${esc(pt.t)}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => briefSection(j, b, x)).join('')}</div></div>`).join('')}
@@ -309,7 +297,7 @@ ACT.briefRewrite = t => { const b = curB(); b.sec[t.dataset.k].text = ''; b.sec[
 ACT.briefMark = t => { const s = curB().sec[t.dataset.k]; s.status = s.status === 'done' ? 'fill' : 'done'; save(); rerender(); };
 function briefSaveNow(){ const b = curB(); b.draft++; b.savedAt = now(); b.snap = clone(Object.assign({}, b, {snap:null})); const pr = briefProgress(b);
   record({screen:'Brief', what:'Joint brief · ' + J(S.cur).name, choice:`Saved draft ${b.draft} · ${briefKind(b).name} (${briefKind(b).size.toLowerCase()}) · ${pr.done} of ${pr.need} fields done · ${b.status}`, type:'Brief saved'}); }
-ACT.briefSave = () => { briefSaveNow(); toast('Brief saved for your audience pod'); rerender(); };
+ACT.briefSave = () => { briefSaveNow(); toast('Brief saved for your audience team'); rerender(); };
 ACT.briefSaveBack = () => { briefSaveNow(); toast('Brief saved'); go('setup/' + S.cur); };
 ACT.briefDiscard = () => { const b = curB(); if (!b.snap) return; if (!briefDirty(b)) { toast('Nothing to discard'); return; } const snap = clone(b.snap); Object.keys(b).forEach(k => { if (k !== 'snap') delete b[k]; }); Object.assign(b, snap, {snap: clone(snap)}); save(); rerender(); toast('Changes discarded'); };
 ACT.briefChal = () => openChallenge({row:'r1-3', back:'the brief', screen:'Brief', what:'Joint brief · ' + J(S.cur).name});
