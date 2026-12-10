@@ -277,7 +277,7 @@ function compareRows(){
     const es = AUDS.map(a => (S.raci[a] || {})[k]);
     if (!es.some(Boolean) && !S.forum[k]) return;
     const prop = who(k, null).decides; const def = rowDef(k);
-    rows.push({key:k, t: compareName(k) + ' (rows ' + rowShort(k) + ')', prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
+    rows.push({key:k, t: compareName(k), prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
       cells: es.map(e => !e ? {t:'—', m:true} : e.state === 'agreed' ? {t:'Agree'} : {t: e.decides + (e.reason ? ' · ' + e.reason.toLowerCase() : ''), hl:true}), st: rowStatus(k), kind:'raci'});
   });
   OVERLAPS.forEach(o => {
@@ -308,9 +308,9 @@ PAGES.compare = {
       <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
       <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience teams reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
       <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience team that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
-      <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. Rows the teams agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
+      <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. What the teams agree on drops out of the conversation. Splits go to the leadership forum. Click one to rule on it.</div>
       <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(J(jOfAud(a)).name)}<div class="small" style="font-weight:500;color:rgba(255,255,255,.78)">${esc(teamName(a))}</div></th>`).join('')}<th>Status</th></tr></thead><tbody>
-        ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, the rows appear here.</td></tr>`}</tbody></table>
+        ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, they appear here.</td></tr>`}</tbody></table>
       <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
         ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
           <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>

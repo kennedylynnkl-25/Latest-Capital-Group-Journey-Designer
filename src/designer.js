@@ -128,7 +128,7 @@ const typeBadge = ty => ty && JTYPES[ty] ? `<span class="dz-type" style="backgro
 const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confirmed', 'st-agreed'], forum:['To forum', 'st-challenged']};
 const stBadge = st => `<span class="badge ${ST_LBL[st][1]}">${ST_LBL[st][0]}</span>`;
 const decChip = d => d === DECIDES_OPEN ? `<span class="wp dz-open"><i>Decides</i> Open</span>` : d ? `<span class="wp dec"><i>Decides</i> ${esc(d)}</span>` : `<span class="wp dz-open">No one decides yet</span>`;
-const rowTitle = k => { try { return rowShort(k) + ' ' + rowDef(k).t; } catch (e) { return k; } };
+const rowTitle = k => { try { return rowDef(k).t; } catch (e) { return k; } };
 const rowChip = k => `<span class="dz-row" title="${esc(rowTitle(k))}">${esc(rowShort(k))}</span>`;
 
 /* ---------- a step box, in the original journey-flow style ---------- */
@@ -221,16 +221,13 @@ function stepEditorPanel(x){
           ${cancelBtn()}
         </div></div>
       ${setup ? '' : decisionBlock(x, s)}
-      <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, role rows, AI, measure</button>
+      <button class="dz-more" data-act="edMore">${S.edMore ? '▾' : '▸'} Step details: what the person sees, signals, channels, AI, measure</button>
       <div class="dz-moreb" ${S.edMore ? '' : 'hidden'}>      ${setup ? '' : `<div class="dz-2"><label class="field"><span class="lbl">Stage</span><select class="sel" data-act-change="jxStage">${x.stages.map((g, i) => `<option value="${g.id}" ${g.id === s.st ? 'selected' : ''}>${i + 1} ${esc(g.t)}</option>`).join('')}</select></label>
         <label class="field"><span class="lbl">Type</span><select class="sel" data-act-change="jxF" data-f="ty">${Object.keys(JTYPES).map(k => `<option value="${k}" ${s.ty === k ? 'selected' : ''}>${JTYPES[k].n}${k === 'indiv' ? ' (future)' : ''}</option>`).join('')}</select></label></div>
       ${stepSel(s, 'person', 'What the person experiences', KNOWN.person)}`}
       ${stepSel(s, 'work', setup ? 'What this journey needs here' : 'The work', setup ? uniq([...(KNOWN.setupWork[s.id] || []), ...Object.values(KNOWN.setupWork).flat()]) : KNOWN.work)}
       ${setup ? '' : `${stepSel(s, 'sin', 'Signal in', KNOWN.sin)}${stepSel(s, 'out', 'Output', KNOWN.out)}
         <div class="field">${msBox('jxCh', 'ch', KNOWN.ch, chs, 'Channels', 'st-ch')}</div>`}
-      <div class="field"><span class="lbl">Role rows</span><div class="dz-rowpick">${rowsFor.map(k => `<span class="dz-row pick ${s.raci.includes(k) ? 'on' : ''}" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
-        <div class="dz-rowpick" style="margin-top:4px">${other.filter(k => s.raci.includes(k)).map(k => `<span class="dz-row pick on" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
-        ${s.raci.length ? `<div class="small muted">${s.raci.map(k => esc(rowTitle(k))).join(' · ')}</div>` : ''}</div>
       ${stepSel(s, 'ai', 'AI assist (assistive only, a person approves)', KNOWN.ai, 'No AI assist')}
       ${setup ? '' : `<label class="field"><span class="lbl">Measure: KPI category</span><select class="sel" data-act-change="jxF" data-f="mc"><option value="">Pick a category</option>${Object.keys(MEASURE_LIB).map(k => `<option ${s.mc === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
         ${stepSel(s, 'mm', 'Metric', metricOpts)}
@@ -255,7 +252,6 @@ function stageEditorPanel(x, id){
       <label class="field"><span class="lbl">Measure for this stage</span><input class="in" data-act-change="stF" data-f="kpi" value="${esc(g.kpi != null ? g.kpi : (g.id <= 5 ? ((JOURNEYS[J(S.cur).from || S.cur] || {}).kpis || [])[g.id] || '' : ''))}" placeholder="e.g., Entries, time to first touch"></label>
       <label class="field"><span class="lbl">What happens in this stage</span><textarea class="ta" style="min-height:56px" data-act-change="stF" data-f="covers">${esc(g.covers || '')}</textarea></label>
       ${selBox({v: g.dec, opts: decOpts, act:'stPick', txt:'stF', f:'dec', key:'stage' + id, lab:'Who decides in this stage'})}
-      <div class="field"><span class="lbl">Role rows</span><div class="dz-rowpick">${RACI.r2.rows.map((r, k) => 'r2-' + (k + 1)).map(k => `<span class="dz-row pick ${g.rows.includes(k) ? 'on' : ''}" data-act="stRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div></div>
     </div>
     <div class="row between dz-foot"><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="stMove" data-d="-1" ${i > 0 ? '' : 'disabled'} title="Move left">←</button><button class="btn ghost sm" data-act="stMove" data-d="1" ${i < x.stages.length - 1 ? '' : 'disabled'} title="Move right">→</button></div>
       <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="stAdd" data-after="${id}">${ic('plus', 12)} Add a stage after</button><button class="btn ghost sm" data-act="stDel" ${x.stages.length > 1 ? '' : 'disabled'}>${ic('trash', 12)} Delete stage</button><button class="btn ghost sm" data-act="jxSel" data-k="">Close</button></div></div></div>`;
@@ -345,10 +341,10 @@ function flowSection(j, x){
   const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
     ${region('board', () => runBoard(j, jxCur()))}
-    <div class="dz-all"><span class="lbl" style="color:#fff">All stages · row 2.12</span> ${esc(ALL_STAGES_ROW.covers)}. <b>Decides:</b> ${esc(ALL_STAGES_ROW.dec)} · <b>Does the work:</b> ${esc(ALL_STAGES_ROW.does)}</div>
+    <div class="dz-all"><span class="lbl" style="color:#fff">All stages</span> ${esc(ALL_STAGES_ROW.covers)}. <b>Decides:</b> ${esc(ALL_STAGES_ROW.dec)} · <b>Does the work:</b> ${esc(ALL_STAGES_ROW.does)}</div>
     <div class="dz-two">
       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
-        <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform: row 1.6, marketing leadership decides.</div></div>
+        <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform. Marketing leadership decides.</div></div>
       <div class="card"><div class="h3">What If…</div><div class="small muted" style="margin:4px 0 10px">Answer each in a line. The answers save with the journey.</div>
         ${(sp.whatifs || []).map((w, i) => `<div style="margin-bottom:12px"><div style="font-weight:600;color:#0B2E59;font-size:14px;line-height:20px">${esc(w)}</div><textarea class="ta" style="min-height:44px;margin-top:6px" placeholder="Who decides, and what happens" data-act-change="jxWi" data-i="${i}">${esc((x.wi || {})[i] || '')}</textarea></div>`).join('') || '<div class="muted">None yet</div>'}</div></div>
   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
@@ -456,7 +452,7 @@ ACT.jxConfirm = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s ||
   toast('Roles confirmed and saved to What we decided'); jxRe(); };
 ACT.jxForum = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return;
   if (s.status === 'forum') { s.status = 'changed'; jxRe(); return; }
-  s.status = 'forum'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Open: who decides goes to the leadership forum' + (s.raci.length ? ' (rows ' + s.raci.map(rowShort).join(', ') + ')' : ''), type:'To forum', step: s.key});
+  s.status = 'forum'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.cur).name} · ${stepNum(x, s)} ${s.t}`, choice: 'Open: who decides goes to the leadership forum' + '', type:'To forum', step: s.key});
   toast('Sent to the leadership forum'); jxRe(); };
 ACT.jxReset = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); const p = proposedSteps(S.cur).find(y => y.key === s.key); if (!p) return;
   if (!stageOf(x, p.st) && p.st) p.st = s.st; x.steps.splice(x.steps.indexOf(s), 1, p); save(); rerender(); toast('Back to the proposed step'); };
@@ -673,7 +669,7 @@ ACT.libTab = t => { S.libTab = t.dataset.v; save(); rerenderModal(); };
 /* ---------- Across all three journeys (Part E) ---------- */
 function openSteps(){
   const out = [];
-  allJourneys().forEach(j => { const x = jx(j.id); x.steps.filter(s => s.dec === DECIDES_OPEN).forEach(s => out.push([j.name, stepNum(x, s) + ' ' + s.t + (s.raci.length ? ' (rows ' + s.raci.map(rowShort).join(', ') + ')' : ''), s.status === 'forum'])); });
+  allJourneys().forEach(j => { const x = jx(j.id); x.steps.filter(s => s.dec === DECIDES_OPEN).forEach(s => out.push([j.name, stepNum(x, s) + ' ' + s.t + '', s.status === 'forum'])); });
   return out;
 }
 function acrossHTML(){

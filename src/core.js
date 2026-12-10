@@ -7,7 +7,7 @@ let S;
    Used for this laptop's answers, answers from other laptops in a shared session, and backups. */
 const migrateText = t => t.replace(/\bMAP Ops\b|\bMarketing Ops\b/g, 'Marketing Operations').replace(/Compliance and Legal/g, 'Compliance & Legal')
   .replace(/\b([Aa])udience pod(s?)\b/g, '$1udience team$2').replace(/\bAudience Pod\b/g, 'Audience Team')
-  .replace(/RACI agree/g, 'Role agreed').replace(/RACI challenge/g, 'Role challenged').replace(/RACI (\d) · row/g, 'Roles table $1 · row')
+  .replace(/RACI agree/g, 'Role agreed').replace(/RACI challenge/g, 'Role challenged').replace(/RACI (\d) · row \d+/g, (m, n) => n === '1' ? 'Set up a journey' : 'Run and refine').replace(/Roles table (\d) · row \d+/g, (m, n) => n === '1' ? 'Set up a journey' : 'Run and refine')
   .replace(/"Pull, then push"/g, '"Transactional, then nurture"').replace(/"Push"/g, '"Nurture"').replace(/"Pull"/g, '"Transactional"');
 const migrateObj = o => o == null ? o : JSON.parse(migrateText(JSON.stringify(o)));
 try { S = JSON.parse(migrateText(localStorage.getItem(KEY) || "null")); } catch (e) { S = null; }
@@ -110,7 +110,7 @@ function briefProgress(b){
 
 /* ---------- roles table ---------- */
 const rowDef = key => { const [t, i] = key.split('-'); return RACI[t].rows[+i - 1]; };
-const rowLabel = key => { const [t, i] = key.split('-'); return (t === 'r1' ? 'Roles table 1' : 'Roles table 2') + ' · row ' + i; };
+const rowLabel = key => { const [t] = key.split('-'); return (t === 'r1' ? 'Set up a journey' : 'Run and refine'); };
 const rowShort = key => { const [t, i] = key.split('-'); return (t === 'r1' ? '1.' : '2.') + i; };
 const allRows = () => [...RACI.r1.rows.map((r, i) => 'r1-' + (i + 1)), ...RACI.r2.rows.map((r, i) => 'r2-' + (i + 1))];
 
@@ -399,7 +399,7 @@ function challengeHTML(){
    <div class="card" style="padding:20px 20px 16px">
     <a class="lnk green" data-act="closeDrawer">${ic('back', 12)} Back to ${esc(CH.back || 'the step')}</a>
     <div style="font-size:21px;font-weight:700;color:#0B2E59;margin:6px 0 6px">Challenge who decides</div>
-    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed in the starting roles table (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}):`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
+    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed to ${esc(def.t.charAt(0).toLowerCase() + def.t.slice(1))}:`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
     <div class="lbl" style="margin:16px 0 8px">Decides · one team only</div>
     <div class="chips">${TEAMS.map(t => `<span class="chip round sm ${t === CH.decides ? 'on' : ''} ${t === orig && !CH.decides ? 'was' : ''} ${t === orig && CH.decides ? 'was' : ''}" data-act="chDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
     <div class="small" style="margin-top:8px;font-weight:600;color:${ok ? '#1D6B4F' : '#5B6472'}">${ok ? 'One team decides: check passed' : 'Pick a team other than the proposed one, or go back and agree.'}</div>

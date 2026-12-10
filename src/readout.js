@@ -46,7 +46,7 @@ function fullReadoutHtml(title){
   const list = (a, empty) => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p><i>${esc(empty)}</i></p>`;
   let b = `<h1>${esc(title)}</h1><p>Exported ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p><p><i>${esc(shareNote())}</i></p>`;
 
-  b += `<h2>Summary</h2>` + kv([['role rows agreed by every audience team', String(D.k.agreedAll)], ['Decisions for leadership', String(L.lead.length)],
+  b += `<h2>Summary</h2>` + kv([['roles agreed by every audience team', String(D.k.agreedAll)], ['Decisions for leadership', String(L.lead.length)],
     ['Journeys saved by their audience team', D.journeys.filter(x => x.saved).length + ' of ' + D.journeys.length], ['Decisions logged', String(D.dec.length)], ['Parking lot items', String(D.parking.length)]]);
 
   b += `<h2>Decisions for leadership</h2>` + (L.lead.length ? `<table><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr>${L.lead.map((l, i) => `<tr><td>${i + 1}</td><td><b>${esc(l.t)}</b><br><i>${esc(l.st)}</i></td><td>${esc(l.said)}</td><td>${esc((S.rview || {})[l.t] || l.view || '')}</td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('')}</table>` : '<p><i>Nothing is split or parked. Every table agreed, or the forum ruled.</i></p>');
@@ -60,7 +60,7 @@ function fullReadoutHtml(title){
     b += jbHtml(J0.j.id);
     b += indHtml(J0.j.id);
     b += `<h3>Stages</h3><table><tr><th>Stage</th><th>What happens</th><th>Measure</th><th>Who decides in this stage</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(g.t)}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.covers || g.sub)}</td><td>${esc(g.kpi)}</td><td>${esc(g.dec)}</td></tr>`).join('')}</table>`;
-    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Tools</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>Rows</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.tools)}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
+    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Tools</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.tools)}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
     const wis = J0.whatifs.filter(w => w.a);
     b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
     if (J0.openQ) b += `<h3>Open question</h3><p><b>${esc(J0.openQ.q)}</b><br>${esc(J0.openQ.a || 'No answer yet')}</p>`;
@@ -89,8 +89,8 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
     m += jbMd(J0.j.id);
     m += indMd(J0.j.id);
     m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${g.t}**${g.kpi ? ' · measure: ' + g.kpi : ''}${g.dec ? ' · decides: ' + g.dec : ''}`).join('\n') + '\n\n';
-    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Tools | Has a say | AI | Measure | ${noRaci ? '' : 'Rows | '}Status |\n|---|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
-    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.tools)} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${noRaci ? '' : c(s.raci) + ' | '}${c(s.status)} |`).join('\n') + '\n\n';
+    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Tools | Has a say | AI | Measure | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
+    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.tools)} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${c(s.status)} |`).join('\n') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
     m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
@@ -110,8 +110,8 @@ function fullReadoutMd(){
   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
   m += `## Open questions\n\n` + D.oq.map(o => `- ${o.q}: ${o.st}`).join('\n') + '\n\n';
-  m += `## Roles (room view)\n\n| Row | Activity | Decides | Does | Status |\n|---|---|---|---|---|\n`;
-  allRows().forEach(k => { const w = who(k, null); m += `| ${rowShort(k)} | ${c(rowDef(k).t)} | ${w.decides} | ${w.does.join(', ')} | ${rowStatus(k).t} |\n`; });
+  m += `## Roles (room view)\n\n| Activity | Decides | Does | Status |\n|---|---|---|---|\n`;
+  allRows().forEach(k => { const w = who(k, null); m += `| ${c(rowDef(k).t)} | ${w.decides} | ${w.does.join(', ')} | ${rowStatus(k).t} |\n`; });
   m += `\n## Parking lot\n\n` + (D.parking.map(p => `- ${p.t} (${p.kind || 'Point'}, ${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') || 'Empty.') + '\n\n';
   m += `## Decision log\n\n` + (D.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**${d.note ? ' (' + d.note + ')' : ''}`).join('\n') || 'Nothing logged yet.') + '\n';
   return m;

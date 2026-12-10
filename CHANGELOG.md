@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
 Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Patch 27 (Dec 10: no row numbers): removed every mention of rows and row numbers from the app and exports, including the Role rows picker in the editors and the Row columns in the readouts and downloads. Patch file: `patches/0027-No-row-numbers.patch`.
+
 Patch 26 (Dec 10): removed the help line next to the switches above the journey. Patch file: `patches/0026-Remove-switch-help-line.patch`.
 
 Patch 25 (Dec 10: technology and data combined): one Tech & data pill, switch and frame, with the tools and then the data layers. Ideas saved on Data show under Technology & data. Patch file: `patches/0025-Technology-and-data-combined.patch`.

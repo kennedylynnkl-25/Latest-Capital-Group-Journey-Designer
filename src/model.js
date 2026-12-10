@@ -66,7 +66,7 @@ const SETUP4 = [
   {id:'S3', t:'Governance check', rows:['r1-5','r1-6','r1-11','r1-14','r1-17'],
    dec:'Audience team', does:['TMT / MarTech','Marketing Enablement','I&A','Marketing Operations','Audience team','AI agents'], say:['EDO','Compliance & Legal','Sales','I&A'],
    rowDec:'Audience team (5, 14) · Marketing leadership (6, 17) · Compliance & Legal (11)', rowDoes:'TMT / MarTech (5, 6, 14, 17) · Marketing Enablement (5, 6) · I&A (5) · Marketing Operations (6, 11) · Audience team (17) · AI agents (11, 14)',
-   note:'Row 6 (global rules) is set once for the platform, not per journey. Here the governance check confirms the journey follows them.'},
+   note:'Global rules are set once for the platform, not per journey. Here the governance check confirms the journey follows them.'},
   {id:'S4', t:'Go live', rows:['r1-18'],
    dec:'Audience team', does:['Marketing Operations','TMT / MarTech'], say:['Content teams','Marketing Enablement','Compliance & Legal'],
    rowDec:'Audience team', rowDoes:'Marketing Operations · TMT / MarTech'}
@@ -147,7 +147,7 @@ const JSPEC = {
       ['4.2', 4, 'Sales connection', 'push', 'Meets their sales contact, who knows which sessions they joined', 'Alert Sales on the most engaged attendees, Sales follows up and logs the outcome', 'Engagement threshold or Sales request', 'Meetings, opportunities', 'CRM, sales outreach, meeting', 'Sales', ['Sales','AI agents'], ['Audience team'], ['r2-7'], 'Summarizes event engagement for the rep', 'Conversion', 'meetings booked; assets retained, for clients (Retention and growth)', 'Sales / specialist engagement: connect to sales, opportunity management'],
       ['5.1', 5, 'Learn and tune', 'push', '', 'Read results by session and audience. Feed into the next event and its content. Decide whether the follow-up becomes a standing nurture.', 'Follow-up period results', 'Event report, changes for next time', '', 'Audience team', ['I&A','TMT / MarTech'], ['Sales','Content teams','Marketing Operations'], ['r2-8','r2-9','r2-10'], 'Drafts the event report', 'Engagement', 'registration-to-attendance rate, post-event engagement, meetings booked, pipeline influenced', '']
     ],
-    sayNote:{'3.3':'Compliance & Legal decides what is cleared for whom (row 2.6).'},
+    sayNote:{'3.3':'Compliance & Legal decides what is cleared for whom.'},
     rules:['Content versions by audience (some material is cleared for one audience only)', 'No duplicate contact from Sales and marketing', 'Pause during a live sales conversation', 'Follow-up has an end date'],
     whatifs:['A recording is cleared for one audience but not another. Who decides the version, and who builds it?', 'One adviser attends on behalf of several clients covered by different Sales teams. Who owns the follow-up?', "An attendee from a different audience (e.g., an intermediary firm) attends. Event follow-up, the other audience's nurture, or both?"]
   },
@@ -192,12 +192,12 @@ const JSPEC = {
 const CROSS = {
   scenario:'One advisor qualifies for all three journeys in the same week: registers after reading topic content (Journey 1), registers for the event (Journey 2), and meets a sales rep (Journey 3).',
   asks:['Which journey leads?', 'What does the person see?', 'Which rule settles it?'],
-  settle:['Frequency', 'Priority', 'Suppression', 'Disputes forum (row 2.12, marketing leadership decides)'],
+  settle:['Frequency', 'Priority', 'Suppression', 'Disputes forum (marketing leadership decides)'],
   patterns:[
     'Every journey has a trigger, a clear exit and a learning loop back to the start.',
-    'The Sales connection is the most debated step in all three. row 1.15 and row 2.7 are where "Open" appears most.',
+    'The Sales connection is the most debated step in all three. The Sales hand-off and the signal back from Sales are where "Open" appears most.',
     'Transactional steps cluster in stages 2 and 3 (register, welcome, attend). Nurture steps dominate stages 1 and 4.',
-    'Global rules matter most where journeys overlap, which is why their owner (row 1.6, marketing leadership accountable) is a live question.'],
+    'Global rules matter most where journeys overlap, which is why their owner (marketing leadership decides) is a live question.'],
   opens:[
     ['Event Follow-Up', 'Follow-up ownership after the event (audience team or Sales)'],
     ['All journeys', 'Global rules day-to-day holder (Marketing Operations and TMT / MarTech are R, marketing leadership is A)'],
