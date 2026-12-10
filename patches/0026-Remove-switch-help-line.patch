@@ -1,0 +1,57 @@
+From 8e84fdda99bea6e918a3bbb57f5b089ad1e268dd Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Thu, 10 Dec 2026 23:37:01 +0000
+Subject: [PATCH] Remove switch help line
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md      | 2 ++
+ dist/index.html   | 3 +--
+ src/indicators.js | 3 +--
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 37bfca5..67eaa8d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 26 (Dec 10): removed the help line next to the switches above the journey. Patch file: `patches/0026-Remove-switch-help-line.patch`.
++
+ Patch 25 (Dec 10: technology and data combined): one Tech & data pill, switch and frame, with the tools and then the data layers. Ideas saved on Data show under Technology & data. Patch file: `patches/0025-Technology-and-data-combined.patch`.
+ 
+ Patch 24 (Dec 10: new frame headings): the Technology frame says "How technology & data power each step" and the AI frame says "How AI could assist". Patch file: `patches/0024-New-frame-headings.patch`.
+diff --git a/dist/index.html b/dist/index.html
+index 807e0bd..2c70bac 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5290,8 +5290,7 @@ function indPills(x, s){
+ }
+ function indToggle(){
+   const sw = (k, lbl) => `<button type="button" class="ind-sw ind-sw-${k} ${indShown(k) ? 'on' : ''}" role="switch" aria-checked="${indShown(k)}" data-act="indView" data-kind="${k}"><span class="ind-swt" aria-hidden="true"><i></i></span>${k === 'ai' ? ic('sparkle', 11) + ' ' : ''}${lbl}</button>`;
+-  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}
+-    <span class="ind-barh">Proposed. Select a pill to see how it could be used, and add an idea.</span></div>`;
++  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}</div>`;
+ }
+ ACT.indView = t => { const k = t.dataset.kind; S.indHide = Object.assign({}, S.indHide || {}, {[k]: indShown(k)}); save(); refresh('board'); };
+ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('ind-pill') && t.dataset.act) { e.preventDefault(); e.stopPropagation(); t.click(); } }, true);
+diff --git a/src/indicators.js b/src/indicators.js
+index 0aeedf8..3a0405c 100644
+--- a/src/indicators.js
++++ b/src/indicators.js
+@@ -114,8 +114,7 @@ function indPills(x, s){
+ }
+ function indToggle(){
+   const sw = (k, lbl) => `<button type="button" class="ind-sw ind-sw-${k} ${indShown(k) ? 'on' : ''}" role="switch" aria-checked="${indShown(k)}" data-act="indView" data-kind="${k}"><span class="ind-swt" aria-hidden="true"><i></i></span>${k === 'ai' ? ic('sparkle', 11) + ' ' : ''}${lbl}</button>`;
+-  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}
+-    <span class="ind-barh">Proposed. Select a pill to see how it could be used, and add an idea.</span></div>`;
++  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}</div>`;
+ }
+ ACT.indView = t => { const k = t.dataset.kind; S.indHide = Object.assign({}, S.indHide || {}, {[k]: indShown(k)}); save(); refresh('board'); };
+ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('ind-pill') && t.dataset.act) { e.preventDefault(); e.stopPropagation(); t.click(); } }, true);
+-- 
+2.43.0
+

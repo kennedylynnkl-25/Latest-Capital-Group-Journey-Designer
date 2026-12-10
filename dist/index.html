@@ -5290,8 +5290,7 @@ function indPills(x, s){
 }
 function indToggle(){
   const sw = (k, lbl) => `<button type="button" class="ind-sw ind-sw-${k} ${indShown(k) ? 'on' : ''}" role="switch" aria-checked="${indShown(k)}" data-act="indView" data-kind="${k}"><span class="ind-swt" aria-hidden="true"><i></i></span>${k === 'ai' ? ic('sparkle', 11) + ' ' : ''}${lbl}</button>`;
-  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}
-    <span class="ind-barh">Proposed. Select a pill to see how it could be used, and add an idea.</span></div>`;
+  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}</div>`;
 }
 ACT.indView = t => { const k = t.dataset.kind; S.indHide = Object.assign({}, S.indHide || {}, {[k]: indShown(k)}); save(); refresh('board'); };
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('ind-pill') && t.dataset.act) { e.preventDefault(); e.stopPropagation(); t.click(); } }, true);
