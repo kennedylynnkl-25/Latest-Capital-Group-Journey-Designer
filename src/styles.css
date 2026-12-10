@@ -1234,3 +1234,33 @@ summary,.fl-sum{cursor:pointer}
 .jb-otherb{all:unset;box-sizing:border-box;width:100%;cursor:pointer;color:#0A63B0;font-weight:600;font-size:14px;padding:6px 8px;border-radius:6px;font-family:Inter,system-ui,sans-serif}
 .jb-otherb:hover,.jb-otherb:focus-visible{background:#EEF5FC}
 .jb-oin{flex:1;min-width:0}
+
+/* ---------- technology, data and AI flags on each stage (Dec 10) ---------- */
+.ind-flags{display:flex;gap:3px;margin-top:6px}
+.ind-flag{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;font:600 11px/14px Inter,system-ui,sans-serif;color:#0B2E59;background:#EEF3F9;border:1px solid #C8D8EC;border-radius:6px;padding:4px 2px;cursor:pointer;white-space:nowrap}
+.ind-flag span{overflow:hidden;text-overflow:ellipsis}
+.ind-flag b{font-weight:700;background:#fff;border-radius:999px;padding:0 5px;font-size:10px}
+.ind-flag:hover,.ind-flag:focus-visible{border-color:#0A63B0;outline:none}
+.ind-flag.on{background:#0B2E59;border-color:#0B2E59;color:#fff}.ind-flag.on b{color:#0B2E59}
+.ind-flag.empty{background:#fff;border-style:dashed;color:#5B6472}
+.ind-tabs{display:flex;gap:4px;margin:10px 0 4px;border-bottom:1px solid #E5E9EF}
+.ind-tab{all:unset;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;color:#5B6472;padding:6px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ind-tab.on{color:#0B2E59;border-bottom-color:#0B2E59}
+.ind-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ind-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#0B2E59;background:#E6EEF8;border:1px solid #C8D8EC;border-radius:999px;padding:3px 10px}
+.ind-chip i{font-style:normal;font-size:10px;background:#fff;border-radius:999px;padding:0 5px;color:#5B6472}
+.ind-chip.ind-layer{background:#fff}
+.ind-st{font-size:10px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ind-proposed{background:#E6EEF8;color:#0B4F8A}.ind-planned{background:#E3F4EE;color:#1D6B4F}.ind-constraint{background:#FFF1DC;color:#8A5A00}.ind-open{background:#EFE8F7;color:#5B3591}
+.ind-step{border:1px solid #E5E9EF;border-radius:10px;padding:10px 12px;margin-top:8px;background:#FBFCFD}
+.ind-sh{font-weight:700;color:#0B2E59;font-size:13px;margin-bottom:6px}
+.ind-team{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:6px}
+.ind-team>span{font-size:12px;font-weight:600;color:#334155}
+.ind-ms .ms-btn{min-height:36px;padding:4px 10px}
+.ind-note{border-left:3px solid #C9D1DC;padding:6px 10px;margin-top:8px;font-size:13px;line-height:19px;color:#1F2937}
+.ind-nh{display:flex;gap:8px;align-items:center;margin-bottom:2px}.ind-nh b{font-size:12px;color:#0B2E59}
+.ind-key{margin-top:12px;font-size:11px;line-height:17px;color:#5B6472}
+.ind-prop{font-size:13px;line-height:19px;color:#334155;background:#F4F8FD;border-radius:8px;padding:10px 12px}
+.ind-kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13px;line-height:18px}.ind-kv span{font-size:11px;font-weight:700;color:#5B6472;text-transform:uppercase;letter-spacing:.04em}
+.ind-guard{margin-top:12px;font-size:12px;line-height:17px;color:#8A5A00;display:flex;gap:6px;align-items:flex-start}
+.ind-guard svg{flex:none;margin-top:2px}

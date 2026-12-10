@@ -171,6 +171,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 <h3>Stages</h3>
 <ul>
 <li>Select a stage heading to rename it, set its measure, or move it left or right.</li>
+<li>Under each stage's measure are three flags: <b>Tech</b>, <b>Data</b> and <b>AI</b>, each with a count. Select one to open its detail on the right: the tools each team uses (pick from the list, or Other to add your own), the data layers with their status and notes, and what AI can do and who checks it. A dashed flag with + is empty. Stages you add start empty.</li>
 <li>Add a stage sits at the right of the flow, and in the stage editor.</li>
 <li>To delete a stage, hover its heading and select ×. If it has steps, choose to delete them with it or keep them.</li>
 </ul>
@@ -294,6 +295,17 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </ul>
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+
+<section class="gd-card"><h2>16. Technology, Data and AI Flags on Each Stage</h2>
+<p class="gd-meta">Dec 10, 2026 · Patch 0016 · data mapping and notes: <code>docs/data-indicators.md</code></p>
+<ul>
+<li><b>Three flags on each stage</b> (Tech, Data, AI), brought back from the Dec 8 build. Selecting one opens its detail in the right-hand panel, with tabs to switch between them.</li>
+<li><b>Technology:</b> each team doing a step has a Tools dropdown (AEP, AJO, CJA, AEM, Workfront, Salesforce, SFMC, Paid social, Event platform, Email, Manual / offline, then Other). A tool typed in Other is added to the list for the session and to the exports. The flag rolls the tools up for the stage.</li>
+<li><b>Data:</b> the stage's data layers as chips with status badges (Proposed, Planned, Current gap, Open), and the matching data status notes. Cross-cutting notes show on every stage.</li>
+<li><b>AI:</b> the Dec 8 AI proposal, what AI can do and who checks it for each step with AI help, a field for the whole stage, and the guardrail.</li>
+<li>Stages a team adds show the three flags empty and editable. The Day 2 readout, full readout, Markdown and journey outputs include all three.</li>
+</ul>
+</section>
 
 <section class="gd-card"><h2>15. Set It Up Is the Joint Brief; Wording</h2>
 <p class="gd-meta">Dec 10, 2026 · Patch 0015 · spec: <code>docs/Simulator_Brief_Spec_2026-12-10.md</code></p>

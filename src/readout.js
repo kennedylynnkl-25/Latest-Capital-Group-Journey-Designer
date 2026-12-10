@@ -14,7 +14,7 @@ function sessionData(){
       signal: [s.sin ? 'In: ' + s.sin : '', s.out ? 'Out: ' + s.out : ''].filter(Boolean).join(' · '), channels: s.ch || '',
       dec: s.dec === DECIDES_OPEN ? 'Open' : (s.dec || ''), does: s.does || [], say: s.say || [], ai: s.ai || '',
       measure: [s.mc, s.mm].filter(Boolean).join(': '), tag: s.tag || '', raci: (s.raci || []).map(rowShort).join(', '),
-      status: (ST_LBL[s.status] || ST_LBL.proposed)[0], decision: branchOf(s), added: !!s.added,
+      status: (ST_LBL[s.status] || ST_LBL.proposed)[0], decision: branchOf(s), added: !!s.added, tools: toolsStepLine(s, j.id),
       checks: s.ph === 'setup' ? ((x.chk || {})[s.key] || []).filter(Boolean).length + ' of ' + (s.raci || []).length : ''
     }));
     const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
@@ -57,8 +57,9 @@ function fullReadoutHtml(title){
     b += `<h2>${J0.outcome ? 'Outcome ' + J0.outcome.n + ' · ' : ''}${esc(J0.j.name)} · ${esc(J0.pod)}</h2>`;
     b += `<p>${J0.saved ? 'Journey saved ' + esc(J0.saved) : 'Journey not saved yet'}</p>`;
     b += jbHtml(J0.j.id);
+    b += indHtml(J0.j.id);
     b += `<h3>Stages</h3><table><tr><th>Stage</th><th>What happens</th><th>Measure</th><th>Who decides in this stage</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(g.t)}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.covers || g.sub)}</td><td>${esc(g.kpi)}</td><td>${esc(g.dec)}</td></tr>`).join('')}</table>`;
-    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>Rows</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
+    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Tools</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>Rows</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.tools)}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.raci)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
     const wis = J0.whatifs.filter(w => w.a);
     b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
     if (J0.openQ) b += `<h3>Open question</h3><p><b>${esc(J0.openQ.q)}</b><br>${esc(J0.openQ.a || 'No answer yet')}</p>`;
@@ -68,6 +69,8 @@ function fullReadoutHtml(title){
   });
 
   { const ad = jbAddedAll(); b += `<h2>Brief options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
+  b += notesHtml();
+  { const ta = toolAdded(); b += `<h2>Tools added in the session</h2>` + (ta.length ? `<p>${esc(ta.join(', '))}</p>` : '<p><i>None.</i></p>'); }
   b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
   b += `<h2>Open questions</h2><table><tr><th>Question</th><th>Status</th></tr>${D.oq.map(o => `<tr><td>${esc(o.q)}</td><td>${esc(o.st)}</td></tr>`).join('')}</table>`;
@@ -84,9 +87,10 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' '); let m = '';
     m += `## ${J0.j.name} · ${J0.pod}\n\n`;
     m += jbMd(J0.j.id);
+    m += indMd(J0.j.id);
     m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${g.t}**${g.kpi ? ' · measure: ' + g.kpi : ''}${g.dec ? ' · decides: ' + g.dec : ''}`).join('\n') + '\n\n';
-    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | ${noRaci ? '' : 'Rows | '}Status |\n|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
-    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${noRaci ? '' : c(s.raci) + ' | '}${c(s.status)} |`).join('\n') + '\n\n';
+    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Tools | Has a say | AI | Measure | ${noRaci ? '' : 'Rows | '}Status |\n|---|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
+    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.tools)} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${noRaci ? '' : c(s.raci) + ' | '}${c(s.status)} |`).join('\n') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
     m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
@@ -101,6 +105,8 @@ function fullReadoutMd(){
   m += `## What must be true\n\nEvery Marketing Enablement answer of Partly, No or Not sure yet, by journey and section.\n\n` + jbMustMd();
   D.journeys.forEach(J0 => { m += journeyMd(J0); });
   { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
+  m += notesMd();
+  m += `## Tools added in the session\n\n${toolAdded().join(', ') || 'None.'}\n\n`;
   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
   m += `## Open questions\n\n` + D.oq.map(o => `- ${o.q}: ${o.st}`).join('\n') + '\n\n';

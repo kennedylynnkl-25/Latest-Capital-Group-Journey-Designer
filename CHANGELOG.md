@@ -6,6 +6,7 @@ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
 Patch 15 (Dec 10: Set It Up is the joint brief, and the wording changes) has its own change log: `CHANGELOG-2026-12-10-joint-brief.md`.
+Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own change log: `CHANGELOG-2026-12-10-indicators.md`.
 
 ## Dec 9, 2026 (evening): actions from the internal walkthrough
 

@@ -100,7 +100,7 @@ const blankStep = s => !!s.added && (s.pristine ? s.pristine === stepSig(s)
   : !String(s.t || '').trim() && !s.work && !s.person && !s.sin && !s.out && !s.br && !s.dz && !(s.does || []).length && !(s.say || []).length && (s.status || 'changed') === 'changed');
 const blankStage = (x, g) => g.added && !g.edited && (g.t || '') === 'New stage' && !x.steps.some(s => s.st === g.id);
 function tidyBlank(x, all){
-  const open = all ? [] : [x.sel, x.sstep];
+  const open = all ? [] : [x.sel, x.sstep, ...(x.sel && x.sel.startsWith('ind:') ? ['stage:' + x.sel.split(':')[1]] : [])];
   for (let i = x.steps.length - 1; i >= 0; i--) { const s = x.steps[i]; if (blankStep(s) && !open.includes(s.key)) x.steps.splice(i, 1); }
   for (let i = x.stages.length - 1; i >= 0; i--) { const g = x.stages[i]; if (x.stages.length > 1 && blankStage(x, g) && !open.includes('stage:' + g.id)) x.stages.splice(i, 1); }
 }
@@ -182,11 +182,12 @@ function teamChips(field, s, list){
 const stepSel = (s, f, lab, opts, none) => selBox({v: s[f], opts, act:'jxPick', txt:'jxF', f, key: s.key, lab, none});
 function stepEditorPanel(x){
   if (x.sel && x.sel.startsWith('stage:')) return stageEditorPanel(x, +x.sel.slice(6));
+  if (x.sel && x.sel.startsWith('ind:')) return indPanel(x, x.sel);
   const s = x.steps.find(y => y.key === x.sel);
   if (s) editBase(s.key);
   if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="margin-top:6px">Click any box in the journey to change it with the drop-downs and confirm who decides, who does the work and who has a say. Click a stage heading to rename, move or delete it. Use <b>+ Add a step</b> or <b>+ Add a stage</b> to grow the journey.</div>
     <div class="dz-key"><div class="lbl" style="margin-bottom:6px">How roles read</div>
-    <div><span class="wp dec">Decides</span> One team is accountable (accountable). Or <span class="wp dz-open">Open</span> while the room settles it.</div>
+    <div><span class="wp dec">Decides</span> One team is accountable. Or <span class="wp dz-open">Open</span> while the room settles it.</div>
     <div><span class="wp does">Does the work</span> Responsible (R). A team that is A/R both decides and does the work.</div>
     <div><span class="wp say">Has a say</span> Consulted (C). Kept informed (I) is not shown on step cards.</div>
     <div class="small muted" style="margin-top:6px">AI agents are assistive only. A person approves. IT sits in Roles table 3, not in journey set-up or running.</div></div></div>`;
@@ -213,6 +214,7 @@ function stepEditorPanel(x){
         ${setup ? '<div class="small muted" style="margin-top:4px">Marketing Enablement is never accountable for a journey.</div>' : ''}
         ${note ? `<div class="dz-note" style="margin-top:8px">${esc(note)}</div>` : ''}
         <div class="lbl" style="margin-top:12px">Does the work <span class="dz-h">R</span></div>${teamChips('does', s, ROLE_TEAMS)}
+        ${setup || !(s.does || []).length ? '' : `<div class="lbl" style="margin-top:12px">Tools <span class="dz-h">for each team doing the work</span></div>${s.does.map(t => `<div class="ind-team"><span>${esc(t)}</span>${toolMs('tl-' + s.key + '-' + t, stepTools(s, t), `data-k="${esc(s.key)}" data-team="${esc(t)}"`)}</div>`).join('')}`}
         <div class="lbl" style="margin-top:12px">Has a say <span class="dz-h">C</span></div>${teamChips('say', s, ROLE_TEAMS.filter(t => t !== 'AI agents'))}
         <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
           ${s.dec === DECIDES_OPEN ? `<button class="btn chal ${s.status === 'forum' ? 'on' : ''}" data-act="jxForum">${s.status === 'forum' ? '✓ Sent to the forum' : 'Send to the leadership forum'}</button>`
@@ -227,7 +229,7 @@ function stepEditorPanel(x){
       ${stepSel(s, 'work', setup ? 'What this journey needs here' : 'The work', setup ? uniq([...(KNOWN.setupWork[s.id] || []), ...Object.values(KNOWN.setupWork).flat()]) : KNOWN.work)}
       ${setup ? '' : `${stepSel(s, 'sin', 'Signal in', KNOWN.sin)}${stepSel(s, 'out', 'Output', KNOWN.out)}
         <div class="field">${msBox('jxCh', 'ch', KNOWN.ch, chs, 'Channels', 'st-ch')}</div>`}
-      <div class="field"><span class="lbl">role rows</span><div class="dz-rowpick">${rowsFor.map(k => `<span class="dz-row pick ${s.raci.includes(k) ? 'on' : ''}" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
+      <div class="field"><span class="lbl">Role rows</span><div class="dz-rowpick">${rowsFor.map(k => `<span class="dz-row pick ${s.raci.includes(k) ? 'on' : ''}" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
         <div class="dz-rowpick" style="margin-top:4px">${other.filter(k => s.raci.includes(k)).map(k => `<span class="dz-row pick on" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
         ${s.raci.length ? `<div class="small muted">${s.raci.map(k => esc(rowTitle(k))).join(' · ')}</div>` : ''}</div>
       ${stepSel(s, 'ai', 'AI assist (assistive only, a person approves)', KNOWN.ai, 'No AI assist')}
@@ -254,7 +256,7 @@ function stageEditorPanel(x, id){
       <label class="field"><span class="lbl">Measure for this stage</span><input class="in" data-act-change="stF" data-f="kpi" value="${esc(g.kpi != null ? g.kpi : (g.id <= 5 ? ((JOURNEYS[J(S.cur).from || S.cur] || {}).kpis || [])[g.id] || '' : ''))}" placeholder="e.g., Entries, time to first touch"></label>
       <label class="field"><span class="lbl">What happens in this stage</span><textarea class="ta" style="min-height:56px" data-act-change="stF" data-f="covers">${esc(g.covers || '')}</textarea></label>
       ${selBox({v: g.dec, opts: decOpts, act:'stPick', txt:'stF', f:'dec', key:'stage' + id, lab:'Who decides in this stage'})}
-      <div class="field"><span class="lbl">role rows</span><div class="dz-rowpick">${RACI.r2.rows.map((r, k) => 'r2-' + (k + 1)).map(k => `<span class="dz-row pick ${g.rows.includes(k) ? 'on' : ''}" data-act="stRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div></div>
+      <div class="field"><span class="lbl">Role rows</span><div class="dz-rowpick">${RACI.r2.rows.map((r, k) => 'r2-' + (k + 1)).map(k => `<span class="dz-row pick ${g.rows.includes(k) ? 'on' : ''}" data-act="stRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div></div>
     </div>
     <div class="row between dz-foot"><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="stMove" data-d="-1" ${i > 0 ? '' : 'disabled'} title="Move left">←</button><button class="btn ghost sm" data-act="stMove" data-d="1" ${i < x.stages.length - 1 ? '' : 'disabled'} title="Move right">→</button></div>
       <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="stAdd" data-after="${id}">${ic('plus', 12)} Add a stage after</button><button class="btn ghost sm" data-act="stDel" ${x.stages.length > 1 ? '' : 'disabled'}>${ic('trash', 12)} Delete stage</button><button class="btn ghost sm" data-act="jxSel" data-k="">Close</button></div></div></div>`;
@@ -281,7 +283,8 @@ PAGES.journey = {
   w: 1600, maxW: Infinity, journey: true, title: p => 'Journey · ' + J(p[0]).name,
   render(p){
     const j = J(p[0]); const x = jx(j.id);
-    if (x.sel && !x.sel.startsWith('stage:') && !jxStep(x.sel)) x.sel = null;
+    if (x.sel && !x.sel.startsWith('stage:') && !x.sel.startsWith('ind:') && !jxStep(x.sel)) x.sel = null;
+    if (x.sel && x.sel.startsWith('ind:') && !stageOf(x, +x.sel.split(':')[1])) x.sel = null;
     const o = OUTCOME[j.from || j.id];
     return header('journey') + `<div class="jw">
       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
@@ -340,12 +343,12 @@ function flowStrip(j){
 ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) return; S.flSum = !S.flSum; save(); rerender(); };
 ACT.ssSel2 = t => { onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
 function flowSection(j, x){
-  const sp = jspec(j.id); const rules = tailor(j.id).rules;
+  const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
     ${region('board', () => runBoard(j, jxCur()))}
     <div class="dz-all"><span class="lbl" style="color:#fff">All stages · row 2.12</span> ${esc(ALL_STAGES_ROW.covers)}. <b>Decides:</b> ${esc(ALL_STAGES_ROW.dec)} · <b>Does the work:</b> ${esc(ALL_STAGES_ROW.does)}</div>
     <div class="dz-two">
-      <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in Tailor the journey.</li>'}</ul>
+      <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
         <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform: row 1.6, marketing leadership decides.</div></div>
       <div class="card"><div class="h3">What If…</div><div class="small muted" style="margin:4px 0 10px">Answer each in a line. The answers save with the journey.</div>
         ${(sp.whatifs || []).map((w, i) => `<div style="margin-bottom:12px"><div style="font-weight:600;color:#0B2E59;font-size:14px;line-height:20px">${esc(w)}</div><textarea class="ta" style="min-height:44px;margin-top:6px" placeholder="Who decides, and what happens" data-act-change="jxWi" data-i="${i}">${esc((x.wi || {})[i] || '')}</textarea></div>`).join('') || '<div class="muted">None yet</div>'}</div></div>
@@ -360,7 +363,7 @@ function runBoard(j, x){
       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
       return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
-        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>
+        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>${indFlags(j.id, x, g)}
         <div class="fl-steps" data-st="${g.id}">${i ? '<span class="fl-carr">→</span>' : ''}${steps.length ? flGap(g.id, 0, true) : ''}${steps.map((s, k) => { const b = branchOf(s);
           return `${k ? flGap(g.id, k) : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
           ${steps.length ? flGap(g.id, steps.length, false, true) : flGap(g.id, 0, false, true)}<div class="fl-adds"><button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button><button class="node fl-add fl-adddz" data-act="dzAdd" data-st="${g.id}" title="Add a Yes/No fork to this stage">◆ Add a decision</button></div></div></div>`; }).join('')}
@@ -634,6 +637,7 @@ ACT.outDoc = () => {
   const tbl = ph => `<table><tr><th>${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th>Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th>AI assist</th><th>Measure</th>' : ''}<th>Status</th></tr>${ordered(x).filter(s => s.ph === ph).map(s => `<tr><td>${esc(stepNum(x, s))} ${esc(s.t)}${ph === 'run' ? '<br><i>' + esc((stageOf(x, s.st) || {}).t || '') + '</i>' : ''}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td>${ph === 'run' ? `<td>${esc(s.ai)}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': '))}</td>` : ''}<td>${ST_LBL[s.status][0]}</td></tr>`).join('')}</table>`;
   let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journey on a proposed operating model. Owners are proposed, not approved.</p>
     ${jbHtml(j.id)}
+    ${indHtml(j.id)}
     <h2>The always-on flow</h2><table><tr>${x.stages.map((g, i) => `<th>${i + 1} ${esc(g.t)}</th>`).join('')}</tr><tr>${x.stages.map(g => `<td>${x.steps.filter(s => s.st === g.id).map(s => `<p><b>${esc(stepNum(x, s))} ${esc(s.t)}</b>${s.ty ? ' (' + JTYPES[s.ty].n + ')' : ''}<br>${esc(s.person && s.person !== 'No visible step' ? s.person : s.work)}<br><i>Decides: ${esc(s.dec || '—')}</i>${s.br ? '<br>◆ ' + esc(s.br) : ''}</p>`).join('')}</td>`).join('')}</tr></table>
     <p>Always on: people enter whenever they act or qualify, results are measured as they happen, and the team tunes message, timing or audience before it loops back to the start.</p>
     <h2>Roles and responsibilities</h2>${tbl('run')}`;
