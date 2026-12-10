@@ -267,30 +267,30 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 
 ### designer.js
 
-- `designer.js:88` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
-- `designer.js:94` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
-- `designer.js:153` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
-- `designer.js:185` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
-- `designer.js:231` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
-- `designer.js:254` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
-- `designer.js:258` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
-- `designer.js:291` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
-- `designer.js:345` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
-- `designer.js:371` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
-- `designer.js:381` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
-- `designer.js:405` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
-- `designer.js:530` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
-- `designer.js:531` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
-- `designer.js:532` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
-- `designer.js:589` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
-- `designer.js:675` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
-- `designer.js:680` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
-- `designer.js:694` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
-- `designer.js:697` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
-- `designer.js:705` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
-- `designer.js:706` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
-- `designer.js:714` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
-- `designer.js:764` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
+- `designer.js:122` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
+- `designer.js:128` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
+- `designer.js:187` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
+- `designer.js:219` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
+- `designer.js:265` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
+- `designer.js:288` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
+- `designer.js:292` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
+- `designer.js:325` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
+- `designer.js:374` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
+- `designer.js:402` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
+- `designer.js:412` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
+- `designer.js:435` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
+- `designer.js:560` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
+- `designer.js:561` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
+- `designer.js:562` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
+- `designer.js:619` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
+- `designer.js:705` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
+- `designer.js:710` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
+- `designer.js:724` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
+- `designer.js:727` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
+- `designer.js:735` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
+- `designer.js:736` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
+- `designer.js:744` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
+- `designer.js:794` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
 
 ### readout.js
 

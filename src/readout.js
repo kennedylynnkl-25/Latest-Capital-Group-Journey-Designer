@@ -82,15 +82,15 @@ function fullReadoutHtml(title){
 
 /* ---------- Markdown for agents ---------- */
 /* One journey's section of the Markdown readout (also the journey page's own Markdown export). */
-function journeyMd(J0){
+function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the RACI row column
   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' '); let m = '';
     const t = J0.tailor;
     m += `## ${J0.j.name} · ${J0.pod}\n\n- Audiences: ${J0.audience || 'none picked'}\n- Topic: ${t.example || ''}\n- Type: ${t.type || ''}\n- Starts when: ${t.start || ''}\n- Leaves when: ${(t.exits || '').split('\n').filter(Boolean).join('; ')}\n- Content: ${(t.content || []).join(', ')}\n- Channels: ${t.channels || ''}\n- How Sales connects: ${t.sales || ''}\n- Follow-up: ${t.follow || ''}\n- Rules: ${(t.rules || []).join('; ')}\n- Outcomes: ${(t.tags || []).join('; ')}\n- Measures: ${(t.measures || []).join('; ')}\n- Saved: ${J0.saved || 'not yet'}\n\n`;
     const br = brief(J0.j.id, J0.a);
     m += `### Brief (${br.status})\n\n` + BRIEF_SECTIONS.map(x => br.sec[x.k] && br.sec[x.k].text ? `- **${x.t || x.k}:** ${c(br.sec[x.k].text)}` : '').filter(Boolean).join('\n') + '\n\n';
     m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${g.t}**${g.kpi ? ' · measure: ' + g.kpi : ''}${g.dec ? ' · decides: ' + g.dec : ''}`).join('\n') + '\n\n';
-    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | RACI | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
-    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${c(s.raci)} | ${c(s.status)} |`).join('\n') + '\n\n';
+    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | ${noRaci ? '' : 'RACI | '}Status |\n|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
+    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${noRaci ? '' : c(s.raci) + ' | '}${c(s.status)} |`).join('\n') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
     m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
@@ -118,4 +118,4 @@ ACT.expWord = () => download('MAP session readout.doc', wordDoc('MAP session rea
 ACT.roWord = () => download('MAP Day 2 leadership readout.doc', wordDoc('Day 2 leadership readout', fullReadoutHtml('Day 2 leadership readout')), 'application/msword');
 ACT.expMd = () => download('MAP session readout for agents.md', fullReadoutMd(), 'text/markdown');
 ACT.outMd = () => { const D = sessionData(); const J0 = D.journeys.find(o => o.j.id === S.cur); if (!J0) { toast('Nothing to export yet'); return; }
-  download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n` + journeyMd(J0), 'text/markdown'); };
+  download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n` + journeyMd(J0, true), 'text/markdown'); };

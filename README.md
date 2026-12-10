@@ -17,6 +17,9 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 - **Opening a journey (patch 9):** a journey always opens on Set It Up; a blank new step or stage that is left unchanged is removed; no white strip at any zoom.
 - **Step panel (patch 10):** the panel beside The Journey stays in view while the flow scrolls.
 - **Flow and editor (patch 11):** the flow fills the width until a box is selected; the editor then slides in from the right (× or Esc closes it). The See the flow button is round.
+- **Team feedback (patch 12):** Set It Up as collapsing rows; editor about 30% wide; Save green, Delete red; no RACI column in Outputs.
+- **Patch 13:** the set-up step bar is back; long pick-any lists are multi-select dropdowns; Delete and Move sit beside Save.
+- **Patch 14:** outcomes and success measures are grouped dropdowns too.
 - `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
 - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
 

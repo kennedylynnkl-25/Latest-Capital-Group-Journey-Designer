@@ -1,0 +1,299 @@
+From fb40a1a51155a902b66de4068ae1502aae371b75 Mon Sep 17 00:00:00 2001
+From: Ragnar Rahuoja <noreply@alphafmc.com>
+Date: Thu, 10 Dec 2026 14:40:10 -0500
+Subject: [PATCH] Outcomes and success measures as grouped dropdowns
+
+---
+ CHANGELOG.md           |  7 ++++++
+ README.md              |  1 +
+ dist/index.html        | 21 +++++++++++-------
+ docs/guide.html        | 14 +++++++++---
+ docs/language-check.md | 48 +++++++++++++++++++++---------------------
+ src/designer.js        | 18 +++++++++-------
+ src/styles.css         |  3 +++
+ 7 files changed, 69 insertions(+), 43 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index a42b5a5..30b6994 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -151,3 +151,10 @@ Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the s
+ - Tested in a desktop browser: the step bar, the four dropdowns (open, tick, filter, keyboard, Esc, click away, Cancel, Undo), the flow step Channels dropdown, the footer buttons and Move later, and the cursor. The patch 12 checks and the undo, drag, decision, readout, backup and picture tests were run again.
+ - Files: `src/designer.js`, `src/styles.css`, `docs/`, `README.md`.
+ - To undo: `git apply -R --exclude='dist/*' patches/0013-*.patch`, then `python3 build.py`. Undo patch 13 before patch 12.
++
++### 14. Outcomes and success measures as dropdowns
++- **Journey outcomes and Success measures** in Tailor the journey are multi-select dropdowns like the other lists, as a third row of the same grid. Their checklists keep the library's categories as headings (sticky while scrolling); the filter hides a category with no match. The separate "Outcomes and success measures" toggle is removed.
++- The dropdown now takes options in named groups as well as a plain list.
++- Tested in a desktop browser: six dropdowns in Tailor, the grouped checklist, ticking outcomes and measures, the filter, Cancel. The other tests were run again.
++- Files: `src/designer.js`, `src/styles.css`, `docs/`.
++- To undo: `git apply -R --exclude='dist/*' patches/0014-*.patch`, then `python3 build.py`. Undo patch 14 before patch 13.
+diff --git a/README.md b/README.md
+index bf6b9ac..4753dc1 100644
+--- a/README.md
++++ b/README.md
+@@ -19,6 +19,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ - **Flow and editor (patch 11):** the flow fills the width until a box is selected; the editor then slides in from the right (× or Esc closes it). The See the flow button is round.
+ - **Team feedback (patch 12):** Set It Up as collapsing rows; editor about 30% wide; Save green, Delete red; no RACI column in Outputs.
+ - **Patch 13:** the set-up step bar is back; long pick-any lists are multi-select dropdowns; Delete and Move sit beside Save.
++- **Patch 14:** outcomes and success measures are grouped dropdowns too.
+ - `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
+ - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
+ 
+diff --git a/dist/index.html b/dist/index.html
+index 001bb0f..9ed6716 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1209,6 +1209,9 @@ summary,.fl-sum{cursor:pointer}
+ .ms-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E5E9EF;margin-top:6px;padding:8px 4px 2px}
+ .jright .ms-pop{min-width:0}
+ @media (max-width:900px){.tl-ms{grid-template-columns:1fr}}
++.ms-g[hidden]{display:none}
++.ms-gh{position:sticky;top:0;background:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472;padding:8px 8px 4px;z-index:1}
++.ms-g+.ms-g{border-top:1px solid #EEF1F5;margin-top:2px}
+ 
+ </style>
+ </head>
+@@ -4329,14 +4332,18 @@ const chipSet = (act, f, opts, on, extra) => `<div class="chips">${uniq([...opts
+    It stays open while you tick, even though the step re-renders on every change. */
+ let MS_OPEN = null, MS_Q = '';
+ function msBox(act, f, opts, on, lab, id){
+-  on = on || []; const all = uniq([...opts, ...on]); const open = MS_OPEN === id; const q = open ? MS_Q.toLowerCase() : '';
++  on = on || []; const groups = Array.isArray(opts) ? null : opts; if (groups) opts = Object.values(groups).flat();
++  const all = uniq([...opts, ...on]); const open = MS_OPEN === id; const q = open ? MS_Q.toLowerCase() : '';
+   return `<div class="ms ${open ? 'open' : ''}" data-ms="${esc(id)}"><span class="lbl">${esc(lab)}</span>
+     <button type="button" class="ms-btn" data-act="msTog" data-ms="${esc(id)}" aria-haspopup="true" aria-expanded="${open}">
+       ${on.length ? `<span class="ms-toks">${on.map(v => `<span class="ms-tok">${esc(v)}</span>`).join('')}</span>` : '<span class="ms-ph">None picked</span>'}
+       <span class="ms-n">${on.length} of ${all.length}</span><span class="ms-car" aria-hidden="true">▾</span></button>
+     ${open ? `<div class="ms-pop" role="group" aria-label="${esc(lab)}">
+       ${all.length > 8 ? `<input class="in ms-q" type="search" placeholder="Filter the list" value="${esc(MS_Q)}" data-ms-q aria-label="Filter ${esc(lab)}">` : ''}
+-      <div class="ms-list">${all.map(v => `<label class="ms-opt" ${q && !v.toLowerCase().includes(q) ? 'hidden' : ''}><input type="checkbox" ${on.includes(v) ? 'checked' : ''} data-act-change="${act}" data-f="${f}" data-v="${esc(v)}"><span>${esc(v)}</span></label>`).join('')}</div>
++      <div class="ms-list">${(() => { const opt = v => `<label class="ms-opt" ${q && !v.toLowerCase().includes(q) ? 'hidden' : ''}><input type="checkbox" ${on.includes(v) ? 'checked' : ''} data-act-change="${act}" data-f="${f}" data-v="${esc(v)}"><span>${esc(v)}</span></label>`;
++        if (!groups) return all.map(opt).join('');
++        const extra = on.filter(v => !opts.includes(v));
++        return Object.entries(groups).concat(extra.length ? [['Other', extra]] : []).map(([g, a]) => `<div class="ms-g" ${q && !a.some(v => v.toLowerCase().includes(q)) ? 'hidden' : ''}><div class="ms-gh">${esc(g)}</div>${a.map(opt).join('')}</div>`).join(''); })()}</div>
+       <div class="ms-foot"><span class="small muted">${on.length} picked</span><button type="button" class="btn sm" data-act="msTog" data-ms="${esc(id)}">Done</button></div></div>` : ''}
+   </div>`;
+ }
+@@ -4349,7 +4356,8 @@ ACT.msTog = t => { const id = t.dataset.ms; if (MS_OPEN === id) { msClose(true);
+ const msKeep = t => { if (t.type !== 'checkbox') return; const v = t.dataset.v;
+   requestAnimationFrame(() => { const i = $$('.ms.open input[type=checkbox]').find(x => x.dataset.v === v); if (i) i.focus(); }); };
+ document.addEventListener('input', e => { if (!e.target.matches('[data-ms-q]')) return; MS_Q = e.target.value; const q = MS_Q.toLowerCase();
+-  $$('.ms.open .ms-opt').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); }); });
++  $$('.ms.open .ms-opt').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); });
++  $$('.ms.open .ms-g').forEach(g => { g.hidden = !$$('.ms-opt', g).some(l => !l.hidden); }); });
+ document.addEventListener('pointerdown', e => { if (MS_OPEN && !e.target.closest('.ms.open')) msClose(false); }, true);
+ document.addEventListener('keydown', e => { if (e.key === 'Escape' && MS_OPEN) { e.stopImmediatePropagation(); msClose(true); } }, true);
+ 
+@@ -4621,7 +4629,6 @@ function tailorBody(j){
+   const sel = (f, lab, opts) => selBox({v: o[f], opts, act:'tlSel', txt:'tlTxt', f, key, lab});
+   const arr = f => f === 'channels' ? o.channels.split(/,\s*/).filter(Boolean).map(capF) : f === 'exits' ? o.exits.split('\n').filter(Boolean) : o[f];
+   const ms = (f, lab, opts) => msBox('tlTog', f, opts, arr(f), lab, 'tl-' + f);
+-  const lib = (L, f) => Object.entries(L).map(([c, a]) => `<div class="pk-g"><span class="lbl">${esc(c)}</span>${chipSet('tlTog', f, a, o[f].filter(v => a.includes(v)))}</div>`).join('');
+   return `<div class="tl-grid">
+       ${j.custom ? `<label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="tlName" value="${esc(j.name)}"></label>` : ''}
+       ${sel('example', 'Topic or theme', uniq([...TOPICS, ...Object.values(JSPEC).map(sp => sp.example)]))}
+@@ -4630,9 +4637,8 @@ function tailorBody(j){
+       <div class="tl-wide">${sel('start', 'What starts it', KNOWN.start)}</div>
+       <div class="tl-wide">${sel('sales', 'How Sales connects', SALES_OPTS)}</div></div>
+     <div class="tl-ms">${ms('content', 'Content we offer', CONTENT_OPTS)}${ms('channels', 'Channels', KNOWN.ch)}
+-      ${ms('exits', 'When people leave', KNOWN.exits)}${ms('rules', 'Rules that matter most', RULE_OPTS)}</div>
+-    <details class="tl-more" ${S.tlMore ? 'open' : ''} data-act-toggle><summary data-act="tlMore">Outcomes and success measures</summary>
+-      <div class="pk-two"><div class="tl-sec"><span class="lbl">Journey outcomes</span>${lib(OUTCOME_LIB, 'tags')}</div><div class="tl-sec"><span class="lbl">Success measures</span>${lib(MEASURE_LIB, 'measures')}</div></div></details>`;
++      ${ms('exits', 'When people leave', KNOWN.exits)}${ms('rules', 'Rules that matter most', RULE_OPTS)}
++      ${msBox('tlTog', 'tags', OUTCOME_LIB, o.tags, 'Journey outcomes', 'tl-tags')}${msBox('tlTog', 'measures', MEASURE_LIB, o.measures, 'Success measures', 'tl-measures')}</div>`;
+ }
+ const tlMark = () => { const x = jxCur(); x.done = x.done || {}; if (x.done.tailor) x.done.tailor = null; };
+ ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl' + S.cur + '|' + f;
+@@ -4640,7 +4646,6 @@ ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl
+   OTHER.delete(k); o[f] = t.value; tlMark(); ssRe(); };
+ ACT.tlTxt = t => { tailor(S.cur)[t.dataset.f] = t.value; tlMark(); save(); };
+ ACT.tlName = t => { const j = S.custom && S.custom[S.cur]; if (j && t.value.trim()) { j.name = t.value.trim(); save(); rerender(); } };
+-ACT.tlMore = (t, e) => { e.preventDefault(); S.tlMore = !S.tlMore; ssRe(); };
+ ACT.tlTog = t => { const o = tailor(S.cur); const f = t.dataset.f, v = t.dataset.v;
+   const tog = a => a.includes(v) ? a.filter(y => y !== v) : a.concat(v);
+   if (f === 'channels') o.channels = tog(o.channels.split(/,\s*/).filter(Boolean).map(capF)).join(', ');
+diff --git a/docs/guide.html b/docs/guide.html
+index 0aff559..c125201 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -140,7 +140,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ <section class="gd-card"><h2>Set It Up</h2>
+ <ol>
+ <li>Work along the step bar: Who it is for, Tailor the journey, then the set-up steps.</li>
+-<li>Long "pick any" lists (content, channels, when people leave, rules) are dropdowns. The field shows what is picked; select it to open a checklist, with a filter for long lists. Tick as many as you like, then select Done, press Esc or click elsewhere.</li>
++<li>Long "pick any" lists (content, channels, when people leave, rules, outcomes and success measures) are dropdowns. The field shows what is picked; select it to open a checklist, with a filter for long lists. Tick as many as you like, then select Done, press Esc or click elsewhere.</li>
+ <li>In each step, change what differs for your audience pod and pick who decides, who does the work and who has a say.</li>
+ <li>Select Save this step. If Decides is Open, the button sends it to the leadership forum instead.</li>
+ <li>Changed your mind before saving? Select Cancel to put the step back as it was when you opened it.</li>
+@@ -299,6 +299,13 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>14. Outcomes and Success Measures as Dropdowns</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0014</p>
++<ul>
++<li><b>Journey outcomes and Success measures</b> in Tailor the journey are dropdowns like the other lists, as a third row. Their checklists keep the categories as headings, and the filter hides categories with no match. The separate "Outcomes and success measures" toggle is gone.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>13. Set-up Step Bar Back; Dropdowns for Long Lists</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0013</p>
+ <ul>
+@@ -448,6 +455,7 @@ python3 -m http.server 5190 --directory dist</code></pre>
+ <table class="tbl" aria-label="Patches">
+ <thead><tr><th scope="col">Patch</th><th scope="col">What</th><th scope="col">Files</th></tr></thead>
+ <tbody>
++<tr><td class="gd-num">0014</td><td>Outcomes and success measures as grouped dropdowns</td><td><code>designer.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0013</td><td>Step bar back; multi-select dropdowns for long lists; Delete and Move beside Save; pointer on Show details</td><td><code>designer.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0012</td><td>Set It Up rows, editor about 30% wide, Save green and Delete red, no RACI column in Outputs</td><td><code>designer.js</code>, <code>readout.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+ <tr><td class="gd-num">0011</td><td>The flow fills the screen until a box is selected; the editor slides in; round See the flow button</td><td><code>designer.js</code>, <code>core.js</code>, <code>styles.css</code>, <code>docs/</code></td></tr>
+@@ -465,10 +473,10 @@ python3 -m http.server 5190 --directory dist</code></pre>
+ <p>Undo patches newest first: each builds on the ones before it, so to undo one, undo every later patch first.</p>
+ <div class="gd-code">
+ <div class="bar"><span class="t" id="cb-undo-name">Undo one patch</span><span class="gd-status" role="status" id="cb-undo-status"></span><button type="button" class="gd-copy" data-copy="cb-undo-code" data-status="cb-undo-status"><svg class="gd-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+-<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0013-*.patch
++<pre tabindex="0" role="region" aria-labelledby="cb-undo-name"><code id="cb-undo-code">git apply -R --exclude='dist/*' patches/0014-*.patch
+ python3 build.py</code></pre>
+ </div>
+-<p>Undoing all thirteen in order, newest first, gives back Kennedy's version as received. This was checked.</p>
++<p>Undoing all fourteen in order, newest first, gives back Kennedy's version as received. This was checked.</p>
+ </section>
+ 
+ <section class="gd-card"><h2>How It Was Tested</h2>
+diff --git a/docs/language-check.md b/docs/language-check.md
+index 7ac4267..3a00ee2 100644
+--- a/docs/language-check.md
++++ b/docs/language-check.md
+@@ -267,30 +267,30 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
+ 
+ ### designer.js
+ 
+-- `designer.js:117` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
+-- `designer.js:123` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
+-- `designer.js:182` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
+-- `designer.js:214` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
+-- `designer.js:260` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
+-- `designer.js:283` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
+-- `designer.js:287` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
+-- `designer.js:320` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
+-- `designer.js:372` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
+-- `designer.js:400` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
+-- `designer.js:410` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
+-- `designer.js:433` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
+-- `designer.js:558` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
+-- `designer.js:559` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
+-- `designer.js:560` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
+-- `designer.js:617` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
+-- `designer.js:703` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
+-- `designer.js:708` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
+-- `designer.js:722` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
+-- `designer.js:725` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
+-- `designer.js:733` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
+-- `designer.js:734` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
+-- `designer.js:742` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
+-- `designer.js:792` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
++- `designer.js:122` [confirm (any form)] return {n: st.length, conf: st.filter(s => s.status === 'confirmed').length, changed: st.filter(s => s.status 
++- `designer.js:128` [confirm (any form)] const ST_LBL = {proposed:['Proposed', 'st-notyet'], changed:['Changed', 'st-changed'], confirmed:['Roles confi
++- `designer.js:187` [confirm (any form)] if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="ma
++- `designer.js:219` [confirm (any form)] : `<button class="btn agree ${s.status === 'confirmed' ? 'on' : ''}" data-act="jxConfirm" ${s.dec ? '' : 'disa
++- `designer.js:265` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
++- `designer.js:288` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
++- `designer.js:292` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
++- `designer.js:325` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
++- `designer.js:374` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
++- `designer.js:402` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
++- `designer.js:412` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
++- `designer.js:435` [confirm (any form)] const next = L[L.indexOf(cur) + 1]; if ((s.status === 'confirmed' || s.status === 'forum') && next) { x.sstep 
++- `designer.js:560` [confirm (any form)] if (s.status === 'confirmed') { s.status = 'changed'; jxRe(); return; }
++- `designer.js:561` [confirm (any form)] s.status = 'confirmed'; editMark(); record({screen: s.ph === 'setup' ? 'Set it up' : 'Journey', what: `${J(S.c
++- `designer.js:562` [confirm (any form)] toast('Roles confirmed and saved to What we decided'); jxRe(); };
++- `designer.js:619` [confirm (any form)] if (!n) { const e = $('.ss-body select[data-f="t"]'); if (e) e.focus(); toast('Step added. Name it, then confi
++- `designer.js:705` [confirm (any form)] ACT.jxResetAll = () => ask('Your edits and confirmations for this journey are cleared. Saved decisions stay in
++- `designer.js:710` [confirm (any form)] record({screen:'Journey', what:'Journey saved · ' + j.name, choice:`${x.stages.length} stages · Set-up: ${a.co
++- `designer.js:724` [confirm (any form)] const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !=
++- `designer.js:727` [confirm (any form)] <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'ru
++- `designer.js:735` [confirm (any form)] ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" st
++- `designer.js:736` [confirm (any form)] ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed
++- `designer.js:744` [owner / owned by / owns] let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journ
++- `designer.js:794` [confirm (any form)] <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class
+ 
+ ### readout.js
+ 
+diff --git a/src/designer.js b/src/designer.js
+index e60364a..27091ad 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -47,14 +47,18 @@ const chipSet = (act, f, opts, on, extra) => `<div class="chips">${uniq([...opts
+    It stays open while you tick, even though the step re-renders on every change. */
+ let MS_OPEN = null, MS_Q = '';
+ function msBox(act, f, opts, on, lab, id){
+-  on = on || []; const all = uniq([...opts, ...on]); const open = MS_OPEN === id; const q = open ? MS_Q.toLowerCase() : '';
++  on = on || []; const groups = Array.isArray(opts) ? null : opts; if (groups) opts = Object.values(groups).flat();
++  const all = uniq([...opts, ...on]); const open = MS_OPEN === id; const q = open ? MS_Q.toLowerCase() : '';
+   return `<div class="ms ${open ? 'open' : ''}" data-ms="${esc(id)}"><span class="lbl">${esc(lab)}</span>
+     <button type="button" class="ms-btn" data-act="msTog" data-ms="${esc(id)}" aria-haspopup="true" aria-expanded="${open}">
+       ${on.length ? `<span class="ms-toks">${on.map(v => `<span class="ms-tok">${esc(v)}</span>`).join('')}</span>` : '<span class="ms-ph">None picked</span>'}
+       <span class="ms-n">${on.length} of ${all.length}</span><span class="ms-car" aria-hidden="true">▾</span></button>
+     ${open ? `<div class="ms-pop" role="group" aria-label="${esc(lab)}">
+       ${all.length > 8 ? `<input class="in ms-q" type="search" placeholder="Filter the list" value="${esc(MS_Q)}" data-ms-q aria-label="Filter ${esc(lab)}">` : ''}
+-      <div class="ms-list">${all.map(v => `<label class="ms-opt" ${q && !v.toLowerCase().includes(q) ? 'hidden' : ''}><input type="checkbox" ${on.includes(v) ? 'checked' : ''} data-act-change="${act}" data-f="${f}" data-v="${esc(v)}"><span>${esc(v)}</span></label>`).join('')}</div>
++      <div class="ms-list">${(() => { const opt = v => `<label class="ms-opt" ${q && !v.toLowerCase().includes(q) ? 'hidden' : ''}><input type="checkbox" ${on.includes(v) ? 'checked' : ''} data-act-change="${act}" data-f="${f}" data-v="${esc(v)}"><span>${esc(v)}</span></label>`;
++        if (!groups) return all.map(opt).join('');
++        const extra = on.filter(v => !opts.includes(v));
++        return Object.entries(groups).concat(extra.length ? [['Other', extra]] : []).map(([g, a]) => `<div class="ms-g" ${q && !a.some(v => v.toLowerCase().includes(q)) ? 'hidden' : ''}><div class="ms-gh">${esc(g)}</div>${a.map(opt).join('')}</div>`).join(''); })()}</div>
+       <div class="ms-foot"><span class="small muted">${on.length} picked</span><button type="button" class="btn sm" data-act="msTog" data-ms="${esc(id)}">Done</button></div></div>` : ''}
+   </div>`;
+ }
+@@ -67,7 +71,8 @@ ACT.msTog = t => { const id = t.dataset.ms; if (MS_OPEN === id) { msClose(true);
+ const msKeep = t => { if (t.type !== 'checkbox') return; const v = t.dataset.v;
+   requestAnimationFrame(() => { const i = $$('.ms.open input[type=checkbox]').find(x => x.dataset.v === v); if (i) i.focus(); }); };
+ document.addEventListener('input', e => { if (!e.target.matches('[data-ms-q]')) return; MS_Q = e.target.value; const q = MS_Q.toLowerCase();
+-  $$('.ms.open .ms-opt').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); }); });
++  $$('.ms.open .ms-opt').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); });
++  $$('.ms.open .ms-g').forEach(g => { g.hidden = !$$('.ms-opt', g).some(l => !l.hidden); }); });
+ document.addEventListener('pointerdown', e => { if (MS_OPEN && !e.target.closest('.ms.open')) msClose(false); }, true);
+ document.addEventListener('keydown', e => { if (e.key === 'Escape' && MS_OPEN) { e.stopImmediatePropagation(); msClose(true); } }, true);
+ 
+@@ -339,7 +344,6 @@ function tailorBody(j){
+   const sel = (f, lab, opts) => selBox({v: o[f], opts, act:'tlSel', txt:'tlTxt', f, key, lab});
+   const arr = f => f === 'channels' ? o.channels.split(/,\s*/).filter(Boolean).map(capF) : f === 'exits' ? o.exits.split('\n').filter(Boolean) : o[f];
+   const ms = (f, lab, opts) => msBox('tlTog', f, opts, arr(f), lab, 'tl-' + f);
+-  const lib = (L, f) => Object.entries(L).map(([c, a]) => `<div class="pk-g"><span class="lbl">${esc(c)}</span>${chipSet('tlTog', f, a, o[f].filter(v => a.includes(v)))}</div>`).join('');
+   return `<div class="tl-grid">
+       ${j.custom ? `<label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="tlName" value="${esc(j.name)}"></label>` : ''}
+       ${sel('example', 'Topic or theme', uniq([...TOPICS, ...Object.values(JSPEC).map(sp => sp.example)]))}
+@@ -348,9 +352,8 @@ function tailorBody(j){
+       <div class="tl-wide">${sel('start', 'What starts it', KNOWN.start)}</div>
+       <div class="tl-wide">${sel('sales', 'How Sales connects', SALES_OPTS)}</div></div>
+     <div class="tl-ms">${ms('content', 'Content we offer', CONTENT_OPTS)}${ms('channels', 'Channels', KNOWN.ch)}
+-      ${ms('exits', 'When people leave', KNOWN.exits)}${ms('rules', 'Rules that matter most', RULE_OPTS)}</div>
+-    <details class="tl-more" ${S.tlMore ? 'open' : ''} data-act-toggle><summary data-act="tlMore">Outcomes and success measures</summary>
+-      <div class="pk-two"><div class="tl-sec"><span class="lbl">Journey outcomes</span>${lib(OUTCOME_LIB, 'tags')}</div><div class="tl-sec"><span class="lbl">Success measures</span>${lib(MEASURE_LIB, 'measures')}</div></div></details>`;
++      ${ms('exits', 'When people leave', KNOWN.exits)}${ms('rules', 'Rules that matter most', RULE_OPTS)}
++      ${msBox('tlTog', 'tags', OUTCOME_LIB, o.tags, 'Journey outcomes', 'tl-tags')}${msBox('tlTog', 'measures', MEASURE_LIB, o.measures, 'Success measures', 'tl-measures')}</div>`;
+ }
+ const tlMark = () => { const x = jxCur(); x.done = x.done || {}; if (x.done.tailor) x.done.tailor = null; };
+ ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl' + S.cur + '|' + f;
+@@ -358,7 +361,6 @@ ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl
+   OTHER.delete(k); o[f] = t.value; tlMark(); ssRe(); };
+ ACT.tlTxt = t => { tailor(S.cur)[t.dataset.f] = t.value; tlMark(); save(); };
+ ACT.tlName = t => { const j = S.custom && S.custom[S.cur]; if (j && t.value.trim()) { j.name = t.value.trim(); save(); rerender(); } };
+-ACT.tlMore = (t, e) => { e.preventDefault(); S.tlMore = !S.tlMore; ssRe(); };
+ ACT.tlTog = t => { const o = tailor(S.cur); const f = t.dataset.f, v = t.dataset.v;
+   const tog = a => a.includes(v) ? a.filter(y => y !== v) : a.concat(v);
+   if (f === 'channels') o.channels = tog(o.channels.split(/,\s*/).filter(Boolean).map(capF)).join(', ');
+diff --git a/src/styles.css b/src/styles.css
+index 2f926a1..61b5889 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1199,3 +1199,6 @@ summary,.fl-sum{cursor:pointer}
+ .ms-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E5E9EF;margin-top:6px;padding:8px 4px 2px}
+ .jright .ms-pop{min-width:0}
+ @media (max-width:900px){.tl-ms{grid-template-columns:1fr}}
++.ms-g[hidden]{display:none}
++.ms-gh{position:sticky;top:0;background:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472;padding:8px 8px 4px;z-index:1}
++.ms-g+.ms-g{border-top:1px solid #EEF1F5;margin-top:2px}
+-- 
+2.43.0
+

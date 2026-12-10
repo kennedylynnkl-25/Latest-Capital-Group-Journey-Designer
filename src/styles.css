@@ -866,9 +866,9 @@ button.dz-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
 .jw{padding:22px 36px 48px}
 .podpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:6px 12px}
 .jgrid{display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;margin-top:14px;align-items:start;transition:grid-template-columns .3s ease,column-gap .3s ease}
-.jgrid.open{grid-template-columns:minmax(0,1fr) 380px;column-gap:20px}
+.jgrid.open{grid-template-columns:minmax(0,1fr) var(--pw,380px);column-gap:20px}
 .jleft{min-width:0;display:flex;flex-direction:column;gap:14px}
-.jright{position:relative;top:0;width:380px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;visibility:hidden;opacity:0;transform:translateX(40px);transition:transform .3s ease,opacity .2s ease,visibility 0s linear .3s}
+.jright{position:relative;top:0;width:var(--pw,380px);max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;visibility:hidden;opacity:0;transform:translateX(40px);transition:transform .3s ease,opacity .2s ease,visibility 0s linear .3s}
 .jgrid.open .jright{visibility:visible;opacity:1;transform:none;transition:transform .3s ease,opacity .2s ease,visibility 0s}
 .jp-x{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;border:1px solid #D5DCE5;background:#fff;color:#334155;font:400 18px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
 .jp-x:hover{background:#EEF2F7}.jp-x:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
@@ -1133,7 +1133,7 @@ body.drag-run .fl-gap.drop-on{z-index:3}
 #toast button{all:unset;cursor:pointer;color:#7BD0E2;font-weight:700;padding:2px 4px;border-radius:4px}
 #toast button:hover{background:rgba(255,255,255,.12)}
 #toast button:focus-visible{outline:2px solid #7BD0E2}
-.btn.danger{background:#A3195B;border-color:#A3195B;color:#fff}.btn.danger:hover{background:#87134B}
+.btn.danger{background:#C0262D;border-color:#C0262D;color:#fff}.btn.danger:hover{background:#9E1D23;border-color:#9E1D23}
 .btn:disabled{opacity:.45;cursor:default}
 #ask{position:fixed;inset:0;z-index:300;display:grid;place-items:center}
 .ask-bd{position:absolute;inset:0;background:rgba(6,25,55,.55)}
@@ -1145,14 +1145,60 @@ body.drag-run .fl-gap.drop-on{z-index:3}
 .fl-node{position:relative}
 .fl-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:1px solid #D9DEE5;background:#fff;color:#6B7280;font:600 15px/1 Inter,system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
 .fl-node:hover .fl-x,.fl-x:focus-visible{opacity:1}
-.fl-x:hover{background:#A3195B;border-color:#A3195B;color:#fff}
+.fl-x:hover{background:#C0262D;border-color:#C0262D;color:#fff}
 .fl-shw{position:relative}
 .fl-sx{position:absolute;top:50%;left:6px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
 .fl-shw:hover .fl-sx,.fl-sx:focus-visible{opacity:1}
-.fl-sx:hover{background:#A3195B}
+.fl-sx:hover{background:#C0262D}
 .fl-shw .fl-sh{width:100%}
 .fmodal .fl-x,.fmodal .fl-sx{display:none}
 body.is-dragging .fl-x{display:none}
 
 a[data-go]{cursor:pointer}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+
+
+/* Save buttons are green and Delete buttons red, everywhere */
+.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal){background:#1D6B4F;border-color:#1D6B4F;color:#fff}
+.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal):not([disabled]):hover{background:#155239;border-color:#155239}
+.btn:is([data-act=jxDel],[data-act=stDel]){background:#C0262D;border-color:#C0262D;color:#fff}
+.btn:is([data-act=jxDel],[data-act=stDel]):not([disabled]):hover{background:#9E1D23;border-color:#9E1D23;color:#fff}
+.lnk:is([data-act=dzDel],[data-act=delCustom]){color:#C0262D !important}
+
+/* With the editor open the flow has about 70% of the width: columns may get narrower, and stage names wrap */
+.jgrid.open .fl{--colmin:138px;gap:10px}
+button.fl-sh{height:auto;min-height:34px;padding:6px 24px;line-height:16px;text-align:center}
+
+.ss-acts{gap:6px;flex-wrap:wrap}
+.ss-foot{flex-wrap:wrap;gap:10px}
+/* a summary is clicked like a link */
+summary,.fl-sum{cursor:pointer}
+.fl-sum .fl-sumc:hover{text-decoration:underline}
+
+/* multi-select dropdown */
+.tl-ms{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}
+.ms{position:relative;min-width:0}
+.ms>.lbl{display:block;margin-bottom:6px}
+.ms-btn{all:unset;box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid #C9D1DC;border-radius:10px;background:#fff;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.ms-btn:hover{border-color:#0A63B0}
+.ms-btn:focus-visible,.ms.open .ms-btn{outline:none;border-color:#0A63B0;box-shadow:0 0 0 3px rgba(10,99,176,.18)}
+.ms-toks{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px}
+.ms-tok{font-size:12px;font-weight:600;line-height:16px;color:#0B2E59;background:#E6EEF8;border:1px solid #C8D8EC;border-radius:999px;padding:3px 10px}
+.ms-ph{flex:1;font-size:14px;color:#7A8494}
+.ms-n{font-size:12px;color:#5B6472;white-space:nowrap}
+.ms-car{color:#5B6472;font-size:12px}
+.ms.open .ms-car{transform:rotate(180deg)}
+.ms-pop{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:60;background:#fff;border:1px solid #C9D1DC;border-radius:10px;box-shadow:0 14px 34px rgba(11,46,89,.18);padding:8px;min-width:280px}
+.ms-q{width:100%;margin-bottom:6px}
+.ms-list{max-height:300px;overflow-y:auto;display:flex;flex-direction:column}
+.ms-opt{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;border-radius:6px;font-size:14px;line-height:19px;color:#1F2937;cursor:pointer}
+.ms-opt:hover{background:#F1F5FA}
+.ms-opt[hidden]{display:none}
+.ms-opt input{margin:2px 0 0;width:16px;height:16px;accent-color:#0B2E59;flex:none;cursor:pointer}
+.ms-opt:has(input:checked) span{font-weight:600;color:#0B2E59}
+.ms-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E5E9EF;margin-top:6px;padding:8px 4px 2px}
+.jright .ms-pop{min-width:0}
+@media (max-width:900px){.tl-ms{grid-template-columns:1fr}}
+.ms-g[hidden]{display:none}
+.ms-gh{position:sticky;top:0;background:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472;padding:8px 8px 4px;z-index:1}
+.ms-g+.ms-g{border-top:1px solid #EEF1F5;margin-top:2px}

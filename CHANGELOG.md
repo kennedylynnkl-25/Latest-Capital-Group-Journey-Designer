@@ -131,3 +131,30 @@ Kennedy's repo as received (zip created Dec 9, 7:11 PM). No patch (this is the s
 - Tested in a desktop browser at 1190 and 2380px wide: the flow at full width, opening the panel from a step and a stage, closing with × and Esc, See the flow, the panel staying in view while scrolling. The undo, drag, decision, readout, backup and picture tests were run again.
 - Files: `src/designer.js` (panel open and close, button), `src/core.js` (no box selected on arrival, pinPanel), `src/styles.css`, `docs/`, `README.md`.
 - To undo: `git apply -R --exclude='dist/*' patches/0011-*.patch`, then `python3 build.py`. Undo patch 11 before patch 10.
+
+### 12. Team feedback: Set It Up rows, wider editor, colors, Outputs
+- **Set It Up as collapsing rows.** The row of numbered circles is replaced by one row per set-up step, opening and closing like the page's sections, one at a time. Selecting an open row closes it. The row shows the step's number (a check when saved, colored when changed or sent to the forum), name, a short summary and its status. Add a step sits under the rows and adds after the open step. Rows for added steps can be dragged up or down. The step's title is no longer repeated inside the open row.
+- **Wider editor beside the flow.** With a box open, the editor takes about 30% of the width (at least 380px) and the flow about 70%. Flow columns may narrow to 138px while it is open, and stage names wrap instead of running under the pencil.
+- **Save is green, Delete is red** on every page: Save this step, Save the journey and every other Save button; Delete step, Delete stage, Remove decision, Delete on a journey card, the Delete button in confirmations, and the × on boxes and stages.
+- **No RACI column in Outputs.** The Outputs tables, the journey's Word file and its Markdown file leave out the RACI row numbers. The session readouts on What we decided (Word and Markdown) keep them.
+- **Guide:** a search box, and How to Use It has step-by-step instructions for sharing answers across laptops.
+- Not changed yet: the Day 2 file, until the team says what the Day 2 readout needs.
+- Tested in a desktop browser: Set It Up rows (open, close, Next, add, name, drag, delete), button colors, the editor width, the Outputs table and both downloads, the session readout, and the guide search. The undo, drag, decision, readout, backup and picture tests were run again.
+- Files: `src/designer.js`, `src/readout.js`, `src/styles.css`, `docs/`, `README.md`.
+- To undo: `git apply -R --exclude='dist/*' patches/0012-*.patch`, then `python3 build.py`. Undo patch 12 before patch 11.
+
+### 13. Set-up step bar back; dropdowns for long lists
+- **The left-to-right step bar is back** in Set It Up; the collapsing rows from patch 12 are removed.
+- **Multi-select dropdowns for long "pick any" lists.** In Tailor the journey: Content we offer, Channels, When people leave and Rules that matter most, two to a row. In the flow step editor: Channels. Closed, the field shows only what is picked (as light tokens) and a count ("4 of 15"). Open, a checklist; lists over 8 items have a filter. It stays open while you tick, keeps focus on the box you ticked, and closes with Done, Esc or a click elsewhere. Cancel and Undo work on it like any other change. Short lists and the team role pickers stay as chips.
+- **Delete and Move next to Save.** On added set-up steps, Delete this step (red), ← Move earlier and Move later → sit in the footer row with Cancel and Save this step, instead of in the Who Does It box. The ← previous-step button shows on built-in steps only.
+- **Fix:** Show details / Hide details on the journey page now has a pointer cursor; every `<summary>` does.
+- Tested in a desktop browser: the step bar, the four dropdowns (open, tick, filter, keyboard, Esc, click away, Cancel, Undo), the flow step Channels dropdown, the footer buttons and Move later, and the cursor. The patch 12 checks and the undo, drag, decision, readout, backup and picture tests were run again.
+- Files: `src/designer.js`, `src/styles.css`, `docs/`, `README.md`.
+- To undo: `git apply -R --exclude='dist/*' patches/0013-*.patch`, then `python3 build.py`. Undo patch 13 before patch 12.
+
+### 14. Outcomes and success measures as dropdowns
+- **Journey outcomes and Success measures** in Tailor the journey are multi-select dropdowns like the other lists, as a third row of the same grid. Their checklists keep the library's categories as headings (sticky while scrolling); the filter hides a category with no match. The separate "Outcomes and success measures" toggle is removed.
+- The dropdown now takes options in named groups as well as a plain list.
+- Tested in a desktop browser: six dropdowns in Tailor, the grouped checklist, ticking outcomes and measures, the filter, Cancel. The other tests were run again.
+- Files: `src/designer.js`, `src/styles.css`, `docs/`.
+- To undo: `git apply -R --exclude='dist/*' patches/0014-*.patch`, then `python3 build.py`. Undo patch 14 before patch 13.

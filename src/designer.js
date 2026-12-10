@@ -42,6 +42,40 @@ function selBox(o){
 }
 const chipSet = (act, f, opts, on, extra) => `<div class="chips">${uniq([...opts, ...(on || [])]).map(x => `<span class="chip sm ${(on || []).includes(x) ? 'on' : ''}" data-act="${act}" data-f="${f}" data-v="${esc(x)}" ${extra || ''}>${esc(x)}</span>`).join('')}</div>`;
 
+/* ---------- multi-select dropdown ----------
+   For long "pick any" lists: closed, it shows only what is picked; open, a checklist (with a filter for long lists).
+   It stays open while you tick, even though the step re-renders on every change. */
+let MS_OPEN = null, MS_Q = '';
+function msBox(act, f, opts, on, lab, id){
+  on = on || []; const groups = Array.isArray(opts) ? null : opts; if (groups) opts = Object.values(groups).flat();
+  const all = uniq([...opts, ...on]); const open = MS_OPEN === id; const q = open ? MS_Q.toLowerCase() : '';
+  return `<div class="ms ${open ? 'open' : ''}" data-ms="${esc(id)}"><span class="lbl">${esc(lab)}</span>
+    <button type="button" class="ms-btn" data-act="msTog" data-ms="${esc(id)}" aria-haspopup="true" aria-expanded="${open}">
+      ${on.length ? `<span class="ms-toks">${on.map(v => `<span class="ms-tok">${esc(v)}</span>`).join('')}</span>` : '<span class="ms-ph">None picked</span>'}
+      <span class="ms-n">${on.length} of ${all.length}</span><span class="ms-car" aria-hidden="true">▾</span></button>
+    ${open ? `<div class="ms-pop" role="group" aria-label="${esc(lab)}">
+      ${all.length > 8 ? `<input class="in ms-q" type="search" placeholder="Filter the list" value="${esc(MS_Q)}" data-ms-q aria-label="Filter ${esc(lab)}">` : ''}
+      <div class="ms-list">${(() => { const opt = v => `<label class="ms-opt" ${q && !v.toLowerCase().includes(q) ? 'hidden' : ''}><input type="checkbox" ${on.includes(v) ? 'checked' : ''} data-act-change="${act}" data-f="${f}" data-v="${esc(v)}"><span>${esc(v)}</span></label>`;
+        if (!groups) return all.map(opt).join('');
+        const extra = on.filter(v => !opts.includes(v));
+        return Object.entries(groups).concat(extra.length ? [['Other', extra]] : []).map(([g, a]) => `<div class="ms-g" ${q && !a.some(v => v.toLowerCase().includes(q)) ? 'hidden' : ''}><div class="ms-gh">${esc(g)}</div>${a.map(opt).join('')}</div>`).join(''); })()}</div>
+      <div class="ms-foot"><span class="small muted">${on.length} picked</span><button type="button" class="btn sm" data-act="msTog" data-ms="${esc(id)}">Done</button></div></div>` : ''}
+  </div>`;
+}
+function msClose(focusBtn){ if (!MS_OPEN) return; const id = MS_OPEN; MS_OPEN = null; MS_Q = '';
+  $$('.ms.open').forEach(m => { m.classList.remove('open'); const p = $('.ms-pop', m); if (p) p.remove(); const b = $('.ms-btn', m); if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBtn && m.dataset.ms === id) b.focus(); } }); }
+ACT.msTog = t => { const id = t.dataset.ms; if (MS_OPEN === id) { msClose(true); return; } MS_OPEN = id; MS_Q = '';
+  refresh('setupboard', 'editor');
+  requestAnimationFrame(() => { const f = $(`.ms.open .ms-q`) || $(`.ms.open input[type=checkbox]`); if (f) f.focus(); }); };
+/* after a tick re-renders the step, put focus back on the same box */
+const msKeep = t => { if (t.type !== 'checkbox') return; const v = t.dataset.v;
+  requestAnimationFrame(() => { const i = $$('.ms.open input[type=checkbox]').find(x => x.dataset.v === v); if (i) i.focus(); }); };
+document.addEventListener('input', e => { if (!e.target.matches('[data-ms-q]')) return; MS_Q = e.target.value; const q = MS_Q.toLowerCase();
+  $$('.ms.open .ms-opt').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); });
+  $$('.ms.open .ms-g').forEach(g => { g.hidden = !$$('.ms-opt', g).some(l => !l.hidden); }); });
+document.addEventListener('pointerdown', e => { if (MS_OPEN && !e.target.closest('.ms.open')) msClose(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && MS_OPEN) { e.stopImmediatePropagation(); msClose(true); } }, true);
+
 /* ---------- journey state ---------- */
 const jspec = jid => { const j = J(jid); return JSPEC[jid] || JSPEC[j.from] || SKELETON; };
 const defaultStages = () => STAGE_LIST.slice(1).map(g => ({id: g.n, t: g.t, sub: g.sub, c: g.c, rows: RUN_STAGE[g.n].rows.slice(), covers: RUN_STAGE[g.n].covers, dec: RUN_STAGE[g.n].dec}));
@@ -192,7 +226,7 @@ function stepEditorPanel(x){
       ${stepSel(s, 'person', 'What the person experiences', KNOWN.person)}`}
       ${stepSel(s, 'work', setup ? 'What this journey needs here' : 'The work', setup ? uniq([...(KNOWN.setupWork[s.id] || []), ...Object.values(KNOWN.setupWork).flat()]) : KNOWN.work)}
       ${setup ? '' : `${stepSel(s, 'sin', 'Signal in', KNOWN.sin)}${stepSel(s, 'out', 'Output', KNOWN.out)}
-        <div class="field"><span class="lbl">Channels · pick any</span>${chipSet('jxCh', 'ch', KNOWN.ch, chs)}</div>`}
+        <div class="field">${msBox('jxCh', 'ch', KNOWN.ch, chs, 'Channels', 'st-ch')}</div>`}
       <div class="field"><span class="lbl">RACI rows</span><div class="dz-rowpick">${rowsFor.map(k => `<span class="dz-row pick ${s.raci.includes(k) ? 'on' : ''}" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
         <div class="dz-rowpick" style="margin-top:4px">${other.filter(k => s.raci.includes(k)).map(k => `<span class="dz-row pick on" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
         ${s.raci.length ? `<div class="small muted">${s.raci.map(k => esc(rowTitle(k))).join(' · ')}</div>` : ''}</div>
@@ -309,8 +343,7 @@ function tailorBody(j){
   const o = tailor(j.id); const key = 'tl' + j.id;
   const sel = (f, lab, opts) => selBox({v: o[f], opts, act:'tlSel', txt:'tlTxt', f, key, lab});
   const arr = f => f === 'channels' ? o.channels.split(/,\s*/).filter(Boolean).map(capF) : f === 'exits' ? o.exits.split('\n').filter(Boolean) : o[f];
-  const chips = (f, opts) => chipSet('tlTog', f, opts, arr(f));
-  const lib = (L, f) => Object.entries(L).map(([c, a]) => `<div class="pk-g"><span class="lbl">${esc(c)}</span>${chipSet('tlTog', f, a, o[f].filter(v => a.includes(v)))}</div>`).join('');
+  const ms = (f, lab, opts) => msBox('tlTog', f, opts, arr(f), lab, 'tl-' + f);
   return `<div class="tl-grid">
       ${j.custom ? `<label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="tlName" value="${esc(j.name)}"></label>` : ''}
       ${sel('example', 'Topic or theme', uniq([...TOPICS, ...Object.values(JSPEC).map(sp => sp.example)]))}
@@ -318,12 +351,9 @@ function tailorBody(j){
       ${sel('follow', 'How long the follow-up runs', FOLLOW_OPTS)}
       <div class="tl-wide">${sel('start', 'What starts it', KNOWN.start)}</div>
       <div class="tl-wide">${sel('sales', 'How Sales connects', SALES_OPTS)}</div></div>
-    <div class="tl-sec"><span class="lbl">Content we offer · pick any</span>${chips('content', CONTENT_OPTS)}</div>
-    <div class="tl-sec"><span class="lbl">Channels · pick any</span>${chips('channels', KNOWN.ch)}</div>
-    <div class="tl-sec"><span class="lbl">When people leave · pick any</span>${chips('exits', KNOWN.exits)}</div>
-    <div class="tl-sec"><span class="lbl">Rules that matter most · pick any</span>${chips('rules', RULE_OPTS)}</div>
-    <details class="tl-more" ${S.tlMore ? 'open' : ''} data-act-toggle><summary data-act="tlMore">Outcomes and success measures</summary>
-      <div class="pk-two"><div class="tl-sec"><span class="lbl">Journey outcomes</span>${lib(OUTCOME_LIB, 'tags')}</div><div class="tl-sec"><span class="lbl">Success measures</span>${lib(MEASURE_LIB, 'measures')}</div></div></details>`;
+    <div class="tl-ms">${ms('content', 'Content we offer', CONTENT_OPTS)}${ms('channels', 'Channels', KNOWN.ch)}
+      ${ms('exits', 'When people leave', KNOWN.exits)}${ms('rules', 'Rules that matter most', RULE_OPTS)}
+      ${msBox('tlTog', 'tags', OUTCOME_LIB, o.tags, 'Journey outcomes', 'tl-tags')}${msBox('tlTog', 'measures', MEASURE_LIB, o.measures, 'Success measures', 'tl-measures')}</div>`;
 }
 const tlMark = () => { const x = jxCur(); x.done = x.done || {}; if (x.done.tailor) x.done.tailor = null; };
 ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl' + S.cur + '|' + f;
@@ -331,13 +361,12 @@ ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl
   OTHER.delete(k); o[f] = t.value; tlMark(); ssRe(); };
 ACT.tlTxt = t => { tailor(S.cur)[t.dataset.f] = t.value; tlMark(); save(); };
 ACT.tlName = t => { const j = S.custom && S.custom[S.cur]; if (j && t.value.trim()) { j.name = t.value.trim(); save(); rerender(); } };
-ACT.tlMore = (t, e) => { e.preventDefault(); S.tlMore = !S.tlMore; ssRe(); };
 ACT.tlTog = t => { const o = tailor(S.cur); const f = t.dataset.f, v = t.dataset.v;
   const tog = a => a.includes(v) ? a.filter(y => y !== v) : a.concat(v);
   if (f === 'channels') o.channels = tog(o.channels.split(/,\s*/).filter(Boolean).map(capF)).join(', ');
   else if (f === 'exits') o.exits = tog(o.exits.split('\n').filter(Boolean)).join('\n');
   else o[f] = tog(o[f]);
-  tlMark(); ssRe(); };
+  tlMark(); ssRe(); msKeep(t); };
 
 /* the set-up steps */
 function ssList(x){
@@ -358,7 +387,9 @@ function setupSection(j, x){
         <span class="sx-dot">${s.st === 'agreed' ? '✓' : i + 1}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${esc(s.d)}</span>${SS_LBL[s.st] ? `<span class="sx-st">${SS_LBL[s.st]}</span>` : ''}</button>`).join('')}
       <button class="sx-step sx-addb" data-act="jxAdd" data-st="0" data-after="${cur.s ? esc(cur.k) : ''}" title="${cur.s ? 'Adds a step after ' + esc(cur.t) : 'Adds a step at the end'}"><span class="sx-dot">+</span><span class="sx-t">Add a step</span><span class="sx-d">${cur.s ? 'after this one' : 'at the end'}</span></button></div>
     <div class="card ss-body">${ssBody(j, x, cur, ix + 1)}
-      <div class="row between ss-foot"><span>${ix ? `<button class="btn ghost" data-act="ssSel" data-k="${esc(L[ix - 1].k)}">← ${esc(L[ix - 1].t)}</button>` : ''}</span>
+      <div class="row between ss-foot"><span class="row ss-acts">${cur.s ? (() => { const sp = x.steps.filter(y => y.ph === 'setup'); const k = sp.indexOf(cur.s);
+          return `<button class="btn sm" data-act="jxDel">${ic('trash', 12)} Delete this step</button><button class="btn ghost sm" data-act="jxMove" data-d="-1" ${k > 0 ? '' : 'disabled'} title="Move this step one place earlier">← Move earlier</button><button class="btn ghost sm" data-act="jxMove" data-d="1" ${k < sp.length - 1 ? '' : 'disabled'} title="Move this step one place later">Move later →</button>`; })()
+          : ix ? `<button class="btn ghost" data-act="ssSel" data-k="${esc(L[ix - 1].k)}">← ${esc(L[ix - 1].t)}</button>` : ''}</span>
         <div class="row" style="gap:8px">${cancelBtn(true)}${cur.s && cur.s.dec === DECIDES_OPEN ? `<button class="btn chal ${cur.s.status === 'forum' ? 'on' : ''}" data-act="ssSave">${cur.s.status === 'forum' ? '✓ Sent to the forum' : 'Send who decides to the forum'}</button>`
           : `<button class="btn lg ${cur.st === 'agreed' ? 'agree on' : ''}" data-act="ssSave" ${cur.s && !cur.s.dec ? 'disabled' : ''}>${cur.st === 'agreed' ? '✓ Saved' : 'Save this step'}</button>`}
           ${L[ix + 1] ? `<button class="btn ghost lg" data-act="ssSel" data-k="${esc(L[ix + 1].k)}">Next: ${esc(L[ix + 1].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>`;
@@ -391,8 +422,7 @@ function ssBody(j, x, cur, n){
       <div class="lbl" style="margin-top:12px">Does the work</div>${teamChips('does', s, ROLE_TEAMS)}
       <div class="lbl" style="margin-top:12px">Has a say</div>${teamChips('say', s, ROLE_TEAMS.filter(t => t !== 'AI agents'))}
       <div class="small muted" style="margin-top:10px">Marketing Enablement is never accountable for a journey. AI agents assist; a person approves.</div>
-      <div class="row" style="gap:6px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" data-act="jxMove" data-d="-1" ${n > 3 ? '' : 'disabled'}>← Earlier</button><button class="btn ghost sm" data-act="jxMove" data-d="1" ${x.steps.filter(y => y.ph === 'setup').indexOf(s) < x.steps.filter(y => y.ph === 'setup').length - 1 ? '' : 'disabled'}>Later →</button>
-        <button class="btn ghost sm" data-act="jxDel">${ic('trash', 12)} Delete this step</button></div></div></div>`;
+      </div></div>`;
 }
 const inSS = t => !!(t && t.closest && t.closest('.ss-body'));
 ACT.ssSel = t => { jxCur().sstep = t.dataset.k; ssRe(); };
@@ -434,7 +464,7 @@ const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''
 function runBoard(j, x){
   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
   return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
-    <div class="fl" style="grid-template-columns:repeat(${n},minmax(176px,1fr)) 96px">${x.stages.map((g, i) => {
+    <div class="fl" style="grid-template-columns:repeat(${n},minmax(var(--colmin,176px),1fr)) 96px">${x.stages.map((g, i) => {
       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
       return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
@@ -519,7 +549,7 @@ ACT.jxPick = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) retu
   jxRe();
   if (tpl) ask('Fill in this step with the details of the known step "' + t.value + '"? Its roles are replaced. Keep mine changes only the name.', 'Fill it in', fill, {title: 'Use the known step?', no: 'Keep mine', safe: true, label: 'fill in from a known step'}); };
 ACT.jxCh = t => { const s = jxStep(tgtKey(t)); if (!s) return; const a = (s.ch || '').split(/,\s*/).filter(Boolean).map(capF); const v = t.dataset.v;
-  s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); };
+  s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); msKeep(t); };
 ACT.jxStage = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return; const n = +t.value; x.steps.splice(x.steps.indexOf(s), 1); const last = x.steps.map(y => y.st).lastIndexOf(n);
   x.steps.splice(last < 0 ? x.steps.length : last + 1, 0, s); s.st = n; markEdited(s); jxRe(); };
 ACT.jxDec = t => { const s = jxStep(tgtKey(t)); if (!s) return; s.dec = s.dec === t.dataset.v ? '' : t.dataset.v; s.say = s.say.filter(y => y !== s.dec); markEdited(s); jxRe(); };
@@ -685,9 +715,9 @@ ACT.jxSaveGo = () => { jxSaveNow(); toast('Set-up saved. Now design the flow.');
 /* ---------- 3 Outputs: the journey we designed and the roles we decided ---------- */
 function rolesTable(x, ph){
   const steps = ordered(x).filter(s => s.ph === ph);
-  return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:7%">RACI</th><th style="width:9%">Status</th></tr></thead><tbody>
+  return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:9%">Status</th></tr></thead><tbody>
     ${steps.map(s => `<tr class="click" data-act="jxSel" data-k="${esc(s.key)}"><td><b style="color:#0B2E59">${esc(stepNum(x, s))} ${esc(s.t)}</b>${ph === 'run' ? `<div class="small muted">${esc((stageOf(x, s.st) || {}).t || '')}</div>` : ''}</td><td>${s.dec === DECIDES_OPEN ? '<span class="wp dz-open">Open</span>' : esc(s.dec || '—')}</td><td>${esc(s.does.join(', ') || '—')}</td><td>${esc(s.say.join(', ') || '—')}</td>
-      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${esc(s.raci.map(rowShort).join(', '))}</td><td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
+      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
 }
 function outputSection(j, x){
   const m = jSum(j.id); const sp = jspec(j.id); const c = jxCounts(x); const o = tailor(j.id);
@@ -710,7 +740,7 @@ function outputSection(j, x){
 }
 ACT.outDoc = () => {
   const j = J(S.cur); const x = jx(j.id); const m = jSum(j.id); const sp = jspec(j.id); const o = tailor(j.id);
-  const tbl = ph => `<table><tr><th>${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th>Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th>AI assist</th><th>Measure</th>' : ''}<th>RACI</th><th>Status</th></tr>${ordered(x).filter(s => s.ph === ph).map(s => `<tr><td>${esc(stepNum(x, s))} ${esc(s.t)}${ph === 'run' ? '<br><i>' + esc((stageOf(x, s.st) || {}).t || '') + '</i>' : ''}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td>${ph === 'run' ? `<td>${esc(s.ai)}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': '))}</td>` : ''}<td>${esc(s.raci.map(rowShort).join(', '))}</td><td>${ST_LBL[s.status][0]}</td></tr>`).join('')}</table>`;
+  const tbl = ph => `<table><tr><th>${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th>Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th>AI assist</th><th>Measure</th>' : ''}<th>Status</th></tr>${ordered(x).filter(s => s.ph === ph).map(s => `<tr><td>${esc(stepNum(x, s))} ${esc(s.t)}${ph === 'run' ? '<br><i>' + esc((stageOf(x, s.st) || {}).t || '') + '</i>' : ''}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td>${ph === 'run' ? `<td>${esc(s.ai)}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': '))}</td>` : ''}<td>${ST_LBL[s.status][0]}</td></tr>`).join('')}</table>`;
   let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journey on a proposed operating model. Owners are proposed, not approved.</p>
     <table>${[['Audience', m.audience], ['Type', m.type], ['Purpose', m.purpose], ['Topic', m.example], ['Starts when', m.start], ['Leaves when', m.exits.split('\n').join('; ')], ['Content we offer', o.content.join(', ')], ['Channels', m.channels], ['How Sales connects', o.sales], ['Follow-up runs', o.follow], ['Rules that matter', o.rules.join('; ')], ['Outcomes', m.tags ? m.tags.join(', ') : m.tagLines.join('; ')], ['Success measures', m.measures ? m.measures.join(', ') : '']].filter(a => a[1]).map(([l, v]) => `<tr><th style="width:22%">${l}</th><td>${esc(v)}</td></tr>`).join('')}</table>
     <h2>The always-on flow</h2><table><tr>${x.stages.map((g, i) => `<th>${i + 1} ${esc(g.t)}</th>`).join('')}</tr><tr>${x.stages.map(g => `<td>${x.steps.filter(s => s.st === g.id).map(s => `<p><b>${esc(stepNum(x, s))} ${esc(s.t)}</b>${s.ty ? ' (' + JTYPES[s.ty].n + ')' : ''}<br>${esc(s.person && s.person !== 'No visible step' ? s.person : s.work)}<br><i>Decides: ${esc(s.dec || '—')}</i>${s.br ? '<br>◆ ' + esc(s.br) : ''}</p>`).join('')}</td>`).join('')}</tr></table>
@@ -811,6 +841,8 @@ Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Arra
 function syncPanel(){
   const g = $('.jgrid'); if (!g || typeof jxCur !== 'function') return; const x = jxCur(); if (!x) return;
   const open = !!x.sel; if (g.classList.contains('open') !== open) g.classList.toggle('open', open);
+  // the panel takes about 30% of the width (the flow keeps about 70%), never narrower than 380px
+  const w = Math.max(380, Math.round(g.clientWidth * .3)) + 'px'; if (g.style.getPropertyValue('--pw') !== w) g.style.setProperty('--pw', w);
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || DRAG || MODAL || $('#drawer.on') || $('#ask.on') || !$('.jgrid.open')) return;

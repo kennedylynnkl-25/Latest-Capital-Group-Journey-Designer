@@ -876,9 +876,9 @@ button.dz-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
 .jw{padding:22px 36px 48px}
 .podpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:6px 12px}
 .jgrid{display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;margin-top:14px;align-items:start;transition:grid-template-columns .3s ease,column-gap .3s ease}
-.jgrid.open{grid-template-columns:minmax(0,1fr) 380px;column-gap:20px}
+.jgrid.open{grid-template-columns:minmax(0,1fr) var(--pw,380px);column-gap:20px}
 .jleft{min-width:0;display:flex;flex-direction:column;gap:14px}
-.jright{position:relative;top:0;width:380px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;visibility:hidden;opacity:0;transform:translateX(40px);transition:transform .3s ease,opacity .2s ease,visibility 0s linear .3s}
+.jright{position:relative;top:0;width:var(--pw,380px);max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;visibility:hidden;opacity:0;transform:translateX(40px);transition:transform .3s ease,opacity .2s ease,visibility 0s linear .3s}
 .jgrid.open .jright{visibility:visible;opacity:1;transform:none;transition:transform .3s ease,opacity .2s ease,visibility 0s}
 .jp-x{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;border:1px solid #D5DCE5;background:#fff;color:#334155;font:400 18px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
 .jp-x:hover{background:#EEF2F7}.jp-x:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
@@ -1143,7 +1143,7 @@ body.drag-run .fl-gap.drop-on{z-index:3}
 #toast button{all:unset;cursor:pointer;color:#7BD0E2;font-weight:700;padding:2px 4px;border-radius:4px}
 #toast button:hover{background:rgba(255,255,255,.12)}
 #toast button:focus-visible{outline:2px solid #7BD0E2}
-.btn.danger{background:#A3195B;border-color:#A3195B;color:#fff}.btn.danger:hover{background:#87134B}
+.btn.danger{background:#C0262D;border-color:#C0262D;color:#fff}.btn.danger:hover{background:#9E1D23;border-color:#9E1D23}
 .btn:disabled{opacity:.45;cursor:default}
 #ask{position:fixed;inset:0;z-index:300;display:grid;place-items:center}
 .ask-bd{position:absolute;inset:0;background:rgba(6,25,55,.55)}
@@ -1155,17 +1155,63 @@ body.drag-run .fl-gap.drop-on{z-index:3}
 .fl-node{position:relative}
 .fl-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:1px solid #D9DEE5;background:#fff;color:#6B7280;font:600 15px/1 Inter,system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
 .fl-node:hover .fl-x,.fl-x:focus-visible{opacity:1}
-.fl-x:hover{background:#A3195B;border-color:#A3195B;color:#fff}
+.fl-x:hover{background:#C0262D;border-color:#C0262D;color:#fff}
 .fl-shw{position:relative}
 .fl-sx{position:absolute;top:50%;left:6px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
 .fl-shw:hover .fl-sx,.fl-sx:focus-visible{opacity:1}
-.fl-sx:hover{background:#A3195B}
+.fl-sx:hover{background:#C0262D}
 .fl-shw .fl-sh{width:100%}
 .fmodal .fl-x,.fmodal .fl-sx{display:none}
 body.is-dragging .fl-x{display:none}
 
 a[data-go]{cursor:pointer}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+
+
+/* Save buttons are green and Delete buttons red, everywhere */
+.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal){background:#1D6B4F;border-color:#1D6B4F;color:#fff}
+.btn:is([data-act=jxSave],[data-act=ssSave],[data-act=chSave],[data-act=crSave],[data-act=saveSetup],[data-act=briefSave],[data-act=briefSaveBack],[data-act=qaDone],[data-act=hubSave],[data-act=cCreate],[data-act=saveVersion],[data-act=ovSave],[data-act=fSave],[data-act=rxSave],[data-act=teamSave]):not(.chal):not([disabled]):hover{background:#155239;border-color:#155239}
+.btn:is([data-act=jxDel],[data-act=stDel]){background:#C0262D;border-color:#C0262D;color:#fff}
+.btn:is([data-act=jxDel],[data-act=stDel]):not([disabled]):hover{background:#9E1D23;border-color:#9E1D23;color:#fff}
+.lnk:is([data-act=dzDel],[data-act=delCustom]){color:#C0262D !important}
+
+/* With the editor open the flow has about 70% of the width: columns may get narrower, and stage names wrap */
+.jgrid.open .fl{--colmin:138px;gap:10px}
+button.fl-sh{height:auto;min-height:34px;padding:6px 24px;line-height:16px;text-align:center}
+
+.ss-acts{gap:6px;flex-wrap:wrap}
+.ss-foot{flex-wrap:wrap;gap:10px}
+/* a summary is clicked like a link */
+summary,.fl-sum{cursor:pointer}
+.fl-sum .fl-sumc:hover{text-decoration:underline}
+
+/* multi-select dropdown */
+.tl-ms{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}
+.ms{position:relative;min-width:0}
+.ms>.lbl{display:block;margin-bottom:6px}
+.ms-btn{all:unset;box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid #C9D1DC;border-radius:10px;background:#fff;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.ms-btn:hover{border-color:#0A63B0}
+.ms-btn:focus-visible,.ms.open .ms-btn{outline:none;border-color:#0A63B0;box-shadow:0 0 0 3px rgba(10,99,176,.18)}
+.ms-toks{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px}
+.ms-tok{font-size:12px;font-weight:600;line-height:16px;color:#0B2E59;background:#E6EEF8;border:1px solid #C8D8EC;border-radius:999px;padding:3px 10px}
+.ms-ph{flex:1;font-size:14px;color:#7A8494}
+.ms-n{font-size:12px;color:#5B6472;white-space:nowrap}
+.ms-car{color:#5B6472;font-size:12px}
+.ms.open .ms-car{transform:rotate(180deg)}
+.ms-pop{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:60;background:#fff;border:1px solid #C9D1DC;border-radius:10px;box-shadow:0 14px 34px rgba(11,46,89,.18);padding:8px;min-width:280px}
+.ms-q{width:100%;margin-bottom:6px}
+.ms-list{max-height:300px;overflow-y:auto;display:flex;flex-direction:column}
+.ms-opt{display:flex;align-items:flex-start;gap:10px;padding:8px 8px;border-radius:6px;font-size:14px;line-height:19px;color:#1F2937;cursor:pointer}
+.ms-opt:hover{background:#F1F5FA}
+.ms-opt[hidden]{display:none}
+.ms-opt input{margin:2px 0 0;width:16px;height:16px;accent-color:#0B2E59;flex:none;cursor:pointer}
+.ms-opt:has(input:checked) span{font-weight:600;color:#0B2E59}
+.ms-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E5E9EF;margin-top:6px;padding:8px 4px 2px}
+.jright .ms-pop{min-width:0}
+@media (max-width:900px){.tl-ms{grid-template-columns:1fr}}
+.ms-g[hidden]{display:none}
+.ms-gh{position:sticky;top:0;background:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472;padding:8px 8px 4px;z-index:1}
+.ms-g+.ms-g{border-top:1px solid #EEF1F5;margin-top:2px}
 
 </style>
 </head>
@@ -2864,7 +2910,7 @@ function homeJourneys(){
     <div style="text-align:center;margin-top:16px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
 function homePath(){
-  return `<div class="hm-h2row"><h2>Where This Goes</h2></div>
+  return `<div class="hm-h2row"><h2>Where This Goes</h2><span>Proposed path, to agree with CG. Success measures to agree in January.</span></div>
     <div class="hm-path">${MATURITY.map((m, i) => `<div class="hm-pc ${i === 1 ? 'on' : ''}"><span class="hm-pk">${esc(m.k)}${i === 1 ? ' · what we design now' : ''}</span>${i < MATURITY.length - 1 ? '<span class="hm-parr">→</span>' : ''}
       <b>${esc(m.t)}</b><p>${esc(m.d)}</p><div class="hm-pm"><span>Measured by</span>${esc(m.m)}</div></div>`).join('')}</div>
     <div class="hm-cce">${esc(CCE_LINE)}</div>`;
@@ -4281,6 +4327,40 @@ function selBox(o){
 }
 const chipSet = (act, f, opts, on, extra) => `<div class="chips">${uniq([...opts, ...(on || [])]).map(x => `<span class="chip sm ${(on || []).includes(x) ? 'on' : ''}" data-act="${act}" data-f="${f}" data-v="${esc(x)}" ${extra || ''}>${esc(x)}</span>`).join('')}</div>`;
 
+/* ---------- multi-select dropdown ----------
+   For long "pick any" lists: closed, it shows only what is picked; open, a checklist (with a filter for long lists).
+   It stays open while you tick, even though the step re-renders on every change. */
+let MS_OPEN = null, MS_Q = '';
+function msBox(act, f, opts, on, lab, id){
+  on = on || []; const groups = Array.isArray(opts) ? null : opts; if (groups) opts = Object.values(groups).flat();
+  const all = uniq([...opts, ...on]); const open = MS_OPEN === id; const q = open ? MS_Q.toLowerCase() : '';
+  return `<div class="ms ${open ? 'open' : ''}" data-ms="${esc(id)}"><span class="lbl">${esc(lab)}</span>
+    <button type="button" class="ms-btn" data-act="msTog" data-ms="${esc(id)}" aria-haspopup="true" aria-expanded="${open}">
+      ${on.length ? `<span class="ms-toks">${on.map(v => `<span class="ms-tok">${esc(v)}</span>`).join('')}</span>` : '<span class="ms-ph">None picked</span>'}
+      <span class="ms-n">${on.length} of ${all.length}</span><span class="ms-car" aria-hidden="true">▾</span></button>
+    ${open ? `<div class="ms-pop" role="group" aria-label="${esc(lab)}">
+      ${all.length > 8 ? `<input class="in ms-q" type="search" placeholder="Filter the list" value="${esc(MS_Q)}" data-ms-q aria-label="Filter ${esc(lab)}">` : ''}
+      <div class="ms-list">${(() => { const opt = v => `<label class="ms-opt" ${q && !v.toLowerCase().includes(q) ? 'hidden' : ''}><input type="checkbox" ${on.includes(v) ? 'checked' : ''} data-act-change="${act}" data-f="${f}" data-v="${esc(v)}"><span>${esc(v)}</span></label>`;
+        if (!groups) return all.map(opt).join('');
+        const extra = on.filter(v => !opts.includes(v));
+        return Object.entries(groups).concat(extra.length ? [['Other', extra]] : []).map(([g, a]) => `<div class="ms-g" ${q && !a.some(v => v.toLowerCase().includes(q)) ? 'hidden' : ''}><div class="ms-gh">${esc(g)}</div>${a.map(opt).join('')}</div>`).join(''); })()}</div>
+      <div class="ms-foot"><span class="small muted">${on.length} picked</span><button type="button" class="btn sm" data-act="msTog" data-ms="${esc(id)}">Done</button></div></div>` : ''}
+  </div>`;
+}
+function msClose(focusBtn){ if (!MS_OPEN) return; const id = MS_OPEN; MS_OPEN = null; MS_Q = '';
+  $$('.ms.open').forEach(m => { m.classList.remove('open'); const p = $('.ms-pop', m); if (p) p.remove(); const b = $('.ms-btn', m); if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBtn && m.dataset.ms === id) b.focus(); } }); }
+ACT.msTog = t => { const id = t.dataset.ms; if (MS_OPEN === id) { msClose(true); return; } MS_OPEN = id; MS_Q = '';
+  refresh('setupboard', 'editor');
+  requestAnimationFrame(() => { const f = $(`.ms.open .ms-q`) || $(`.ms.open input[type=checkbox]`); if (f) f.focus(); }); };
+/* after a tick re-renders the step, put focus back on the same box */
+const msKeep = t => { if (t.type !== 'checkbox') return; const v = t.dataset.v;
+  requestAnimationFrame(() => { const i = $$('.ms.open input[type=checkbox]').find(x => x.dataset.v === v); if (i) i.focus(); }); };
+document.addEventListener('input', e => { if (!e.target.matches('[data-ms-q]')) return; MS_Q = e.target.value; const q = MS_Q.toLowerCase();
+  $$('.ms.open .ms-opt').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); });
+  $$('.ms.open .ms-g').forEach(g => { g.hidden = !$$('.ms-opt', g).some(l => !l.hidden); }); });
+document.addEventListener('pointerdown', e => { if (MS_OPEN && !e.target.closest('.ms.open')) msClose(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && MS_OPEN) { e.stopImmediatePropagation(); msClose(true); } }, true);
+
 /* ---------- journey state ---------- */
 const jspec = jid => { const j = J(jid); return JSPEC[jid] || JSPEC[j.from] || SKELETON; };
 const defaultStages = () => STAGE_LIST.slice(1).map(g => ({id: g.n, t: g.t, sub: g.sub, c: g.c, rows: RUN_STAGE[g.n].rows.slice(), covers: RUN_STAGE[g.n].covers, dec: RUN_STAGE[g.n].dec}));
@@ -4431,7 +4511,7 @@ function stepEditorPanel(x){
       ${stepSel(s, 'person', 'What the person experiences', KNOWN.person)}`}
       ${stepSel(s, 'work', setup ? 'What this journey needs here' : 'The work', setup ? uniq([...(KNOWN.setupWork[s.id] || []), ...Object.values(KNOWN.setupWork).flat()]) : KNOWN.work)}
       ${setup ? '' : `${stepSel(s, 'sin', 'Signal in', KNOWN.sin)}${stepSel(s, 'out', 'Output', KNOWN.out)}
-        <div class="field"><span class="lbl">Channels · pick any</span>${chipSet('jxCh', 'ch', KNOWN.ch, chs)}</div>`}
+        <div class="field">${msBox('jxCh', 'ch', KNOWN.ch, chs, 'Channels', 'st-ch')}</div>`}
       <div class="field"><span class="lbl">RACI rows</span><div class="dz-rowpick">${rowsFor.map(k => `<span class="dz-row pick ${s.raci.includes(k) ? 'on' : ''}" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
         <div class="dz-rowpick" style="margin-top:4px">${other.filter(k => s.raci.includes(k)).map(k => `<span class="dz-row pick on" data-act="jxRow" data-v="${k}" title="${esc(rowTitle(k))}">${rowShort(k)}</span>`).join('')}</div>
         ${s.raci.length ? `<div class="small muted">${s.raci.map(k => esc(rowTitle(k))).join(' · ')}</div>` : ''}</div>
@@ -4548,8 +4628,7 @@ function tailorBody(j){
   const o = tailor(j.id); const key = 'tl' + j.id;
   const sel = (f, lab, opts) => selBox({v: o[f], opts, act:'tlSel', txt:'tlTxt', f, key, lab});
   const arr = f => f === 'channels' ? o.channels.split(/,\s*/).filter(Boolean).map(capF) : f === 'exits' ? o.exits.split('\n').filter(Boolean) : o[f];
-  const chips = (f, opts) => chipSet('tlTog', f, opts, arr(f));
-  const lib = (L, f) => Object.entries(L).map(([c, a]) => `<div class="pk-g"><span class="lbl">${esc(c)}</span>${chipSet('tlTog', f, a, o[f].filter(v => a.includes(v)))}</div>`).join('');
+  const ms = (f, lab, opts) => msBox('tlTog', f, opts, arr(f), lab, 'tl-' + f);
   return `<div class="tl-grid">
       ${j.custom ? `<label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="tlName" value="${esc(j.name)}"></label>` : ''}
       ${sel('example', 'Topic or theme', uniq([...TOPICS, ...Object.values(JSPEC).map(sp => sp.example)]))}
@@ -4557,12 +4636,9 @@ function tailorBody(j){
       ${sel('follow', 'How long the follow-up runs', FOLLOW_OPTS)}
       <div class="tl-wide">${sel('start', 'What starts it', KNOWN.start)}</div>
       <div class="tl-wide">${sel('sales', 'How Sales connects', SALES_OPTS)}</div></div>
-    <div class="tl-sec"><span class="lbl">Content we offer · pick any</span>${chips('content', CONTENT_OPTS)}</div>
-    <div class="tl-sec"><span class="lbl">Channels · pick any</span>${chips('channels', KNOWN.ch)}</div>
-    <div class="tl-sec"><span class="lbl">When people leave · pick any</span>${chips('exits', KNOWN.exits)}</div>
-    <div class="tl-sec"><span class="lbl">Rules that matter most · pick any</span>${chips('rules', RULE_OPTS)}</div>
-    <details class="tl-more" ${S.tlMore ? 'open' : ''} data-act-toggle><summary data-act="tlMore">Outcomes and success measures</summary>
-      <div class="pk-two"><div class="tl-sec"><span class="lbl">Journey outcomes</span>${lib(OUTCOME_LIB, 'tags')}</div><div class="tl-sec"><span class="lbl">Success measures</span>${lib(MEASURE_LIB, 'measures')}</div></div></details>`;
+    <div class="tl-ms">${ms('content', 'Content we offer', CONTENT_OPTS)}${ms('channels', 'Channels', KNOWN.ch)}
+      ${ms('exits', 'When people leave', KNOWN.exits)}${ms('rules', 'Rules that matter most', RULE_OPTS)}
+      ${msBox('tlTog', 'tags', OUTCOME_LIB, o.tags, 'Journey outcomes', 'tl-tags')}${msBox('tlTog', 'measures', MEASURE_LIB, o.measures, 'Success measures', 'tl-measures')}</div>`;
 }
 const tlMark = () => { const x = jxCur(); x.done = x.done || {}; if (x.done.tailor) x.done.tailor = null; };
 ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl' + S.cur + '|' + f;
@@ -4570,13 +4646,12 @@ ACT.tlSel = t => { const o = tailor(S.cur); const f = t.dataset.f; const k = 'tl
   OTHER.delete(k); o[f] = t.value; tlMark(); ssRe(); };
 ACT.tlTxt = t => { tailor(S.cur)[t.dataset.f] = t.value; tlMark(); save(); };
 ACT.tlName = t => { const j = S.custom && S.custom[S.cur]; if (j && t.value.trim()) { j.name = t.value.trim(); save(); rerender(); } };
-ACT.tlMore = (t, e) => { e.preventDefault(); S.tlMore = !S.tlMore; ssRe(); };
 ACT.tlTog = t => { const o = tailor(S.cur); const f = t.dataset.f, v = t.dataset.v;
   const tog = a => a.includes(v) ? a.filter(y => y !== v) : a.concat(v);
   if (f === 'channels') o.channels = tog(o.channels.split(/,\s*/).filter(Boolean).map(capF)).join(', ');
   else if (f === 'exits') o.exits = tog(o.exits.split('\n').filter(Boolean)).join('\n');
   else o[f] = tog(o[f]);
-  tlMark(); ssRe(); };
+  tlMark(); ssRe(); msKeep(t); };
 
 /* the set-up steps */
 function ssList(x){
@@ -4597,7 +4672,9 @@ function setupSection(j, x){
         <span class="sx-dot">${s.st === 'agreed' ? '✓' : i + 1}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${esc(s.d)}</span>${SS_LBL[s.st] ? `<span class="sx-st">${SS_LBL[s.st]}</span>` : ''}</button>`).join('')}
       <button class="sx-step sx-addb" data-act="jxAdd" data-st="0" data-after="${cur.s ? esc(cur.k) : ''}" title="${cur.s ? 'Adds a step after ' + esc(cur.t) : 'Adds a step at the end'}"><span class="sx-dot">+</span><span class="sx-t">Add a step</span><span class="sx-d">${cur.s ? 'after this one' : 'at the end'}</span></button></div>
     <div class="card ss-body">${ssBody(j, x, cur, ix + 1)}
-      <div class="row between ss-foot"><span>${ix ? `<button class="btn ghost" data-act="ssSel" data-k="${esc(L[ix - 1].k)}">← ${esc(L[ix - 1].t)}</button>` : ''}</span>
+      <div class="row between ss-foot"><span class="row ss-acts">${cur.s ? (() => { const sp = x.steps.filter(y => y.ph === 'setup'); const k = sp.indexOf(cur.s);
+          return `<button class="btn sm" data-act="jxDel">${ic('trash', 12)} Delete this step</button><button class="btn ghost sm" data-act="jxMove" data-d="-1" ${k > 0 ? '' : 'disabled'} title="Move this step one place earlier">← Move earlier</button><button class="btn ghost sm" data-act="jxMove" data-d="1" ${k < sp.length - 1 ? '' : 'disabled'} title="Move this step one place later">Move later →</button>`; })()
+          : ix ? `<button class="btn ghost" data-act="ssSel" data-k="${esc(L[ix - 1].k)}">← ${esc(L[ix - 1].t)}</button>` : ''}</span>
         <div class="row" style="gap:8px">${cancelBtn(true)}${cur.s && cur.s.dec === DECIDES_OPEN ? `<button class="btn chal ${cur.s.status === 'forum' ? 'on' : ''}" data-act="ssSave">${cur.s.status === 'forum' ? '✓ Sent to the forum' : 'Send who decides to the forum'}</button>`
           : `<button class="btn lg ${cur.st === 'agreed' ? 'agree on' : ''}" data-act="ssSave" ${cur.s && !cur.s.dec ? 'disabled' : ''}>${cur.st === 'agreed' ? '✓ Saved' : 'Save this step'}</button>`}
           ${L[ix + 1] ? `<button class="btn ghost lg" data-act="ssSel" data-k="${esc(L[ix + 1].k)}">Next: ${esc(L[ix + 1].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>`;
@@ -4630,8 +4707,7 @@ function ssBody(j, x, cur, n){
       <div class="lbl" style="margin-top:12px">Does the work</div>${teamChips('does', s, ROLE_TEAMS)}
       <div class="lbl" style="margin-top:12px">Has a say</div>${teamChips('say', s, ROLE_TEAMS.filter(t => t !== 'AI agents'))}
       <div class="small muted" style="margin-top:10px">Marketing Enablement is never accountable for a journey. AI agents assist; a person approves.</div>
-      <div class="row" style="gap:6px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" data-act="jxMove" data-d="-1" ${n > 3 ? '' : 'disabled'}>← Earlier</button><button class="btn ghost sm" data-act="jxMove" data-d="1" ${x.steps.filter(y => y.ph === 'setup').indexOf(s) < x.steps.filter(y => y.ph === 'setup').length - 1 ? '' : 'disabled'}>Later →</button>
-        <button class="btn ghost sm" data-act="jxDel">${ic('trash', 12)} Delete this step</button></div></div></div>`;
+      </div></div>`;
 }
 const inSS = t => !!(t && t.closest && t.closest('.ss-body'));
 ACT.ssSel = t => { jxCur().sstep = t.dataset.k; ssRe(); };
@@ -4673,7 +4749,7 @@ const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''
 function runBoard(j, x){
   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
   return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
-    <div class="fl" style="grid-template-columns:repeat(${n},minmax(176px,1fr)) 96px">${x.stages.map((g, i) => {
+    <div class="fl" style="grid-template-columns:repeat(${n},minmax(var(--colmin,176px),1fr)) 96px">${x.stages.map((g, i) => {
       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
       return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
@@ -4758,7 +4834,7 @@ ACT.jxPick = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) retu
   jxRe();
   if (tpl) ask('Fill in this step with the details of the known step "' + t.value + '"? Its roles are replaced. Keep mine changes only the name.', 'Fill it in', fill, {title: 'Use the known step?', no: 'Keep mine', safe: true, label: 'fill in from a known step'}); };
 ACT.jxCh = t => { const s = jxStep(tgtKey(t)); if (!s) return; const a = (s.ch || '').split(/,\s*/).filter(Boolean).map(capF); const v = t.dataset.v;
-  s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); };
+  s.ch = (a.includes(v) ? a.filter(y => y !== v) : a.concat(v)).join(', '); markEdited(s); jxRe(); msKeep(t); };
 ACT.jxStage = t => { const x = jxCur(); const s = jxStep(tgtKey(t)); if (!s) return; const n = +t.value; x.steps.splice(x.steps.indexOf(s), 1); const last = x.steps.map(y => y.st).lastIndexOf(n);
   x.steps.splice(last < 0 ? x.steps.length : last + 1, 0, s); s.st = n; markEdited(s); jxRe(); };
 ACT.jxDec = t => { const s = jxStep(tgtKey(t)); if (!s) return; s.dec = s.dec === t.dataset.v ? '' : t.dataset.v; s.say = s.say.filter(y => y !== s.dec); markEdited(s); jxRe(); };
@@ -4924,9 +5000,9 @@ ACT.jxSaveGo = () => { jxSaveNow(); toast('Set-up saved. Now design the flow.');
 /* ---------- 3 Outputs: the journey we designed and the roles we decided ---------- */
 function rolesTable(x, ph){
   const steps = ordered(x).filter(s => s.ph === ph);
-  return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:7%">RACI</th><th style="width:9%">Status</th></tr></thead><tbody>
+  return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:9%">Status</th></tr></thead><tbody>
     ${steps.map(s => `<tr class="click" data-act="jxSel" data-k="${esc(s.key)}"><td><b style="color:#0B2E59">${esc(stepNum(x, s))} ${esc(s.t)}</b>${ph === 'run' ? `<div class="small muted">${esc((stageOf(x, s.st) || {}).t || '')}</div>` : ''}</td><td>${s.dec === DECIDES_OPEN ? '<span class="wp dz-open">Open</span>' : esc(s.dec || '—')}</td><td>${esc(s.does.join(', ') || '—')}</td><td>${esc(s.say.join(', ') || '—')}</td>
-      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${esc(s.raci.map(rowShort).join(', '))}</td><td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
+      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
 }
 function outputSection(j, x){
   const m = jSum(j.id); const sp = jspec(j.id); const c = jxCounts(x); const o = tailor(j.id);
@@ -4949,7 +5025,7 @@ function outputSection(j, x){
 }
 ACT.outDoc = () => {
   const j = J(S.cur); const x = jx(j.id); const m = jSum(j.id); const sp = jspec(j.id); const o = tailor(j.id);
-  const tbl = ph => `<table><tr><th>${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th>Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th>AI assist</th><th>Measure</th>' : ''}<th>RACI</th><th>Status</th></tr>${ordered(x).filter(s => s.ph === ph).map(s => `<tr><td>${esc(stepNum(x, s))} ${esc(s.t)}${ph === 'run' ? '<br><i>' + esc((stageOf(x, s.st) || {}).t || '') + '</i>' : ''}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td>${ph === 'run' ? `<td>${esc(s.ai)}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': '))}</td>` : ''}<td>${esc(s.raci.map(rowShort).join(', '))}</td><td>${ST_LBL[s.status][0]}</td></tr>`).join('')}</table>`;
+  const tbl = ph => `<table><tr><th>${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th>Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th>AI assist</th><th>Measure</th>' : ''}<th>Status</th></tr>${ordered(x).filter(s => s.ph === ph).map(s => `<tr><td>${esc(stepNum(x, s))} ${esc(s.t)}${ph === 'run' ? '<br><i>' + esc((stageOf(x, s.st) || {}).t || '') + '</i>' : ''}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td>${ph === 'run' ? `<td>${esc(s.ai)}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': '))}</td>` : ''}<td>${ST_LBL[s.status][0]}</td></tr>`).join('')}</table>`;
   let b = `<h1>${esc(j.name)}</h1><p>${esc(teamName(audOfJ(j.id)))} · exported ${esc(now())}. Illustrative journey on a proposed operating model. Owners are proposed, not approved.</p>
     <table>${[['Audience', m.audience], ['Type', m.type], ['Purpose', m.purpose], ['Topic', m.example], ['Starts when', m.start], ['Leaves when', m.exits.split('\n').join('; ')], ['Content we offer', o.content.join(', ')], ['Channels', m.channels], ['How Sales connects', o.sales], ['Follow-up runs', o.follow], ['Rules that matter', o.rules.join('; ')], ['Outcomes', m.tags ? m.tags.join(', ') : m.tagLines.join('; ')], ['Success measures', m.measures ? m.measures.join(', ') : '']].filter(a => a[1]).map(([l, v]) => `<tr><th style="width:22%">${l}</th><td>${esc(v)}</td></tr>`).join('')}</table>
     <h2>The always-on flow</h2><table><tr>${x.stages.map((g, i) => `<th>${i + 1} ${esc(g.t)}</th>`).join('')}</tr><tr>${x.stages.map(g => `<td>${x.steps.filter(s => s.st === g.id).map(s => `<p><b>${esc(stepNum(x, s))} ${esc(s.t)}</b>${s.ty ? ' (' + JTYPES[s.ty].n + ')' : ''}<br>${esc(s.person && s.person !== 'No visible step' ? s.person : s.work)}<br><i>Decides: ${esc(s.dec || '—')}</i>${s.br ? '<br>◆ ' + esc(s.br) : ''}</p>`).join('')}</td>`).join('')}</tr></table>
@@ -5050,6 +5126,8 @@ Object.values(S.jx || {}).forEach(x => { if (x && Array.isArray(x.steps) && Arra
 function syncPanel(){
   const g = $('.jgrid'); if (!g || typeof jxCur !== 'function') return; const x = jxCur(); if (!x) return;
   const open = !!x.sel; if (g.classList.contains('open') !== open) g.classList.toggle('open', open);
+  // the panel takes about 30% of the width (the flow keeps about 70%), never narrower than 380px
+  const w = Math.max(380, Math.round(g.clientWidth * .3)) + 'px'; if (g.style.getPropertyValue('--pw') !== w) g.style.setProperty('--pw', w);
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || DRAG || MODAL || $('#drawer.on') || $('#ask.on') || !$('.jgrid.open')) return;
@@ -5141,15 +5219,15 @@ function fullReadoutHtml(title){
 
 /* ---------- Markdown for agents ---------- */
 /* One journey's section of the Markdown readout (also the journey page's own Markdown export). */
-function journeyMd(J0){
+function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the RACI row column
   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' '); let m = '';
     const t = J0.tailor;
     m += `## ${J0.j.name} · ${J0.pod}\n\n- Audiences: ${J0.audience || 'none picked'}\n- Topic: ${t.example || ''}\n- Type: ${t.type || ''}\n- Starts when: ${t.start || ''}\n- Leaves when: ${(t.exits || '').split('\n').filter(Boolean).join('; ')}\n- Content: ${(t.content || []).join(', ')}\n- Channels: ${t.channels || ''}\n- How Sales connects: ${t.sales || ''}\n- Follow-up: ${t.follow || ''}\n- Rules: ${(t.rules || []).join('; ')}\n- Outcomes: ${(t.tags || []).join('; ')}\n- Measures: ${(t.measures || []).join('; ')}\n- Saved: ${J0.saved || 'not yet'}\n\n`;
     const br = brief(J0.j.id, J0.a);
     m += `### Brief (${br.status})\n\n` + BRIEF_SECTIONS.map(x => br.sec[x.k] && br.sec[x.k].text ? `- **${x.t || x.k}:** ${c(br.sec[x.k].text)}` : '').filter(Boolean).join('\n') + '\n\n';
     m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${g.t}**${g.kpi ? ' · measure: ' + g.kpi : ''}${g.dec ? ' · decides: ' + g.dec : ''}`).join('\n') + '\n\n';
-    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | RACI | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
-    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${c(s.raci)} | ${c(s.status)} |`).join('\n') + '\n\n';
+    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Has a say | AI | Measure | ${noRaci ? '' : 'RACI | '}Status |\n|---|---|---|---|---|---|---|---|---|${noRaci ? '' : '---|'}---|\n`;
+    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${noRaci ? '' : c(s.raci) + ' | '}${c(s.status)} |`).join('\n') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
     m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
@@ -5177,7 +5255,7 @@ ACT.expWord = () => download('MAP session readout.doc', wordDoc('MAP session rea
 ACT.roWord = () => download('MAP Day 2 leadership readout.doc', wordDoc('Day 2 leadership readout', fullReadoutHtml('Day 2 leadership readout')), 'application/msword');
 ACT.expMd = () => download('MAP session readout for agents.md', fullReadoutMd(), 'text/markdown');
 ACT.outMd = () => { const D = sessionData(); const J0 = D.journeys.find(o => o.j.id === S.cur); if (!J0) { toast('Nothing to export yet'); return; }
-  download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n` + journeyMd(J0), 'text/markdown'); };
+  download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n` + journeyMd(J0, true), 'text/markdown'); };
 
 /* MAP Journey Designer · undo, redo and in-app confirmations (Dec 9 v2, patch 6).
    Undo: every save() made by a person's action (a click, a change, typing, a drop) keeps the state from before it,
