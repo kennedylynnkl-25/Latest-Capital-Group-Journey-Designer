@@ -414,10 +414,6 @@ function challengeHTML(){
       <div style="font-size:13px;line-height:19px"><b style="color:#0B2E59">Can't agree at the table?</b> Send it to the leadership forum for the compare block.</div>
     </div>
     <div class="row" style="margin-top:16px"><button class="btn lg" style="flex:1" data-act="chSave" ${ok ? '' : 'disabled'}>Save challenge as a decision</button><button class="btn ghost lg" data-act="closeDrawer">Cancel</button></div>
-    ${CH.screen === 'Set it up' ? '' : `    <div class="hr" style="margin-top:28px"></div>
-    <div class="lbl">How it lands in the roles table (output only)</div>
-    <div style="font-size:13px;line-height:20px;margin-top:6px">${rowLabel(CH.row)} · ${esc(def.t)}<br>Proposed A: ${esc(orig)} → ${AL(S.aud)}: ${esc(CH.decides || '—')}<br>Reason: ${esc((CH.reason || '—').toLowerCase())} · Status: <b style="color:#7A4F00">${CH.forum ? 'Sent to the forum' : 'Challenged'}</b></div>
-    <div class="small muted" style="margin-top:6px">Plain words in the room. Alpha converts to A, R and C in the output.</div>`}
    </div></div>`;
 }
 const chRe = () => { const sc = $('#drawer').scrollTop; $('#drawer').innerHTML = challengeHTML(); $('#drawer').scrollTop = sc; };

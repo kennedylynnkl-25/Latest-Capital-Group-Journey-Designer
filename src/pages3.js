@@ -10,15 +10,6 @@ function kpis(){
   Object.keys(S.forum).forEach(k => { if (/^ov/.test(k) && /park|data/.test(S.forum[k].mode)) parked++; });
   return {saved: S.dec.length, agreedAll, forum, parked, notyet};
 }
-function raciTable(tk, aud){
-  const T = RACI[tk];
-  return `<table class="tbl raci" style="margin-top:10px"><thead><tr><th style="width:290px">${T.title}</th>${TEAMS.map(t => `<th>${esc(t)}</th>`).join('')}<th class="aicol" style="background:#0F4A43">✦ AI agents</th><th style="width:150px">Across tables</th></tr></thead><tbody>
-    ${T.rows.map((r, i) => { const k = tk + '-' + (i + 1); const {L, was, by, dec8} = letters(k, aud === 'All' ? null : aud); const st = rowStatus(k); const mine = aud !== 'All' ? (S.raci[aud] || {})[k] : null;
-      return `<tr class="${Object.keys(was).length ? '' : ''}"><td>${r.ai ? '✦ ' : ''}${i + 1}. ${esc(r.t)}${r.st ? ` <span class="small muted">${esc(r.st)}</span>` : ''}${mine ? `<div class="small" style="font-weight:600;color:${mine.state === 'agreed' ? '#1D6B4F' : '#7A4F00'}">${esc(AL(aud))}: ${mine.state === 'agreed' ? 'agreed' : 'challenged → ' + esc(mine.decides)}</div>` : ''}</td>
-        ${L.map((x, ci) => { const isAI = ci === TEAMS.length; const cls = x === 'A/R' ? 'AR' : x; const w = was[ci]; const d8 = dec8[ci];
-          return `<td class="${isAI ? 'aicol' : ''} ${w ? 'cellhl' : ''}">${x ? `<span class="rc ${cls} ${d8 ? 'dec8' : ''} ${w ? 'room' : ''}">${x}</span>` : ''}${w ? `<span class="was">was ${w}${by[ci] === 'aud' ? ' · table' : ''}</span>` : d8 ? `<span class="was">was ${d8}</span>` : ''}</td>`; }).join('')}
-        <td style="text-align:left"><span class="badge ${st.c}" style="white-space:normal">${st.t}</span></td></tr>`; }).join('')}</tbody></table>`;
-}
 PAGES.decided = {
   w: 1440, title: 'What we decided',
   render(){
@@ -34,7 +25,7 @@ PAGES.decided = {
     return header('decided') + `<div class="rp-wrap"><div class="rp-sheet">
       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer · Session Readout</div><h1 class="rp-h1">What We Decided</h1>
           <div class="rp-meta">${esc(now())}<span>·</span>${tables.length ? tables.map(a => esc(AL(a))).join(', ') : 'No tables have saved yet'}<span>·</span>Draft for discussion</div></div>
-        <div class="rp-actions"><button class="rp-btn primary" data-modal="Raci">View Full Roles Table</button><button class="rp-btn" data-go="readout">Day 2 Readout</button></div></div>
+        <div class="rp-actions"><button class="rp-btn primary" data-go="readout">Day 2 Readout</button></div></div>
 
       <div class="rp-kpis" style="grid-template-columns:repeat(3,1fr)">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'roles settled'], [S.parking.length + ro.lead.length, 'Parked and open questions']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 
@@ -52,10 +43,10 @@ PAGES.decided = {
       <div class="rp-raci"><div style="flex:1">
           <div class="rp-bar">${[[k.agreedAll, '#0B2E59'], [k.forum, '#3B6EA8'], [inDisc, '#8FB0D4'], [k.parked, '#C9A35B'], [k.notyet, '#E3E7ED']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
           <div class="rp-legend">${[['#0B2E59', 'Agreed by every table', k.agreedAll], ['#3B6EA8', 'Changed or ruled by the forum', k.forum], ['#8FB0D4', 'In discussion', inDisc], ['#C9A35B', 'Parked', k.parked], ['#E3E7ED', 'Not yet discussed', k.notyet]].map(([c, l, n]) => `<span><i style="background:${c}"></i>${l} <b>${n}</b></span>`).join('')}</div>
-          <div class="rp-sub" style="margin-top:8px">${total} activities across both roles tables. Owners stay proposed until CG validates them.</div></div>
-        <div class="rp-links"><button class="rp-btn primary" data-modal="Raci">View Full Roles Table</button><button class="rp-btn" data-modal="Versions">Compare Audience Versions</button></div></div>
+          <div class="rp-sub" style="margin-top:8px">${total} activities across setting up and running a journey. Owners stay proposed until CG validates them.</div></div>
+        <div class="rp-links"><button class="rp-btn primary" data-modal="Versions">Compare Audience Versions</button></div></div>
 
-      <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expRaci">Roles (.csv)</button><button class="rp-link" data-act="expMd">Markdown for agents</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up (file)</button><button class="rp-link" data-act="restore">Restore from backup</button>
+      <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expMd">Markdown for agents</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up (file)</button><button class="rp-link" data-act="restore">Restore from backup</button>
         <button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button></div>
     </div></div>`;
   }
@@ -81,21 +72,6 @@ function heardGroups(){
 }
 ACT.openLog = t => openModal('Log', {type: t.dataset.type || ''});
 
-MODALS.Raci = {
-  w: 1360,
-  render(){
-    const f = F();
-    return `<div style="padding:28px 30px"><div class="eyebrow">The roles table</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Full Roles Table</div>
-      <div class="small muted" style="font-size:14px">Proposed owners, with every table's challenges and the forum's rulings applied. Nothing here is CG-validated yet.</div>
-      <div class="row between" style="margin-top:14px;flex-wrap:wrap;gap:10px"><span class="row" style="gap:6px"><b style="font-size:13px;color:#0B2E59;margin-right:4px">Show</b>${['All', ...AUDS].map(x => `<span class="chip sm round ${f.a === x ? 'on' : ''}" data-act="filt" data-k="a" data-v="${x}">${esc(x === 'All' ? 'The room' : AL(x) + ' table')}</span>`).join('')}</span>
-        <span class="row small" style="gap:8px"><span class="rc AR">A/R</span><span class="rc A">A</span><span class="rc R">R</span><span class="rc C">C</span><span class="rc">I</span><span class="rc dec8" style="margin:0 4px">Upd</span>recently updated <span class="rc room" style="margin:0 4px">X</span>changed by ${f.a !== 'All' ? 'the table or ' : ''}the forum</span></div>
-      <details class="ro2-det"><summary>What changed in the starting roles table</summary>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;font-size:13px;line-height:19px;margin-top:8px"><div>• Confirm data readiness and consent: EDO moves from R to C on data readiness and consent.</div><div>• Roles table 2: data quality, consent and delivery health become one activity. Marketing Enablement holds it.</div><div>• EDO in the run phase drops to I, except C on reusing a journey for a new audience.</div><div>• I&amp;A in the run phase drops from R to C until CG decides whether I&amp;A sits in the run team.</div></div></details>
-      ${raciTable('r1', f.a)}${raciTable('r2', f.a)}
-      <div class="small muted" style="margin-top:6px">Exactly one A per activity. ${f.a === 'All' ? 'Pick a table above to see its challenges applied.' : 'Forum rulings apply to every table and override a table\'s challenge.'}</div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn ghost" data-act="expRaci">${ic('download')} Download (.csv)</button><button class="btn" data-act="closeModal">Done</button></div></div>`;
-  }
-};
 MODALS.Versions = {
   w: 1240,
   render(){
@@ -135,17 +111,9 @@ const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).re
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
 ACT.decClear = () => ask('role answers, briefs and overlaps stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
 ACT.resetBlank = () => ask(SYNC.active() ? 'This clears every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '.' : 'This clears every answer, brief and decision saved in this browser. You can undo it while this page stays open.', 'Clear everything', () => { const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; save(); rerender(); toast('All answers cleared', {undo: true}); }, {title: 'Clear all answers?', label: 'clear all answers'});
-ACT.expRaci = () => {
-  const out = [['Table', 'Activity', ...TEAMS, 'AI agents', 'Across tables', ...AUDS.map(a => AL(a) + ' table'), 'Forum']];
-  ['r1', 'r2'].forEach(tk => RACI[tk].rows.forEach((r, i) => { const k = tk + '-' + (i + 1); const {L} = letters(k, null); const f = S.forum[k];
-    out.push([RACI[tk].title, r.t, ...L, rowStatus(k).t, ...AUDS.map(a => { const e = (S.raci[a] || {})[k]; return !e ? '' : e.state === 'agreed' ? 'Agree' : 'Challenge: ' + e.decides + (e.reason ? ' (' + e.reason + ')' : ''); }), f ? (f.mode === 'rule' ? 'Ruled' + (f.decides ? ': ' + f.decides : '') : f.mode === 'park' ? 'Parked' : f.mode === 'data' ? 'Needs data' : 'Sent') + (f.text ? ' · ' + f.text : '') : '']); }));
-  download('MAP roles with the room changes.csv', '﻿' + csv(out), 'text/csv');
-};
 function mdExport(){
   let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
   allJourneys().forEach(j => { m += `## ${j.name} · ${teamName(audOfJ(j.id))}\n\n`; stepsExport(j.id).forEach(s => { m += `- **${s.n} ${s.t}**${s.ty ? ' (' + s.ty + ')' : ''} · ${s.status}. ${s.roles}\n`; }); m += '\n'; });
-  m += `## Roles (room view)\n\n| Activity | Decides | Does | Status |\n|---|---|---|---|\n`;
-  allRows().forEach(k => { const w = who(k, null); m += `| ${rowDef(k).t} | ${w.decides} | ${w.does.join(', ')} | ${rowStatus(k).t} |\n`; });
   m += `\n## Decisions log\n\n` + S.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**`).join('\n') + `\n\n## Parking lot and open questions\n\n` + S.parking.map(p => `- ${p.t} (${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') + '\n';
   return m;
 }
@@ -155,8 +123,6 @@ ACT.expWord = () => {
   let b = `<h1>MAP Journey Designer · what we decided</h1><p>Exported ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p>`;
   allJourneys().forEach(j => { const TA = [audOfJ(j.id)]; b += `<h2>${esc(j.name)} · ${esc(teamName(TA[0]))}</h2><table><tr><th>Step</th><th>Type</th><th>Roles</th><th>Status</th></tr>${stepsExport(j.id).map(s => `<tr><td>${s.ph === 'setup' ? 'Set it up · ' : ''}${esc(s.n)} ${esc(s.t)}</td><td>${esc(s.ty)}</td><td>${esc(s.roles)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
     TA.forEach(a => { b += briefHtml(j, a); }); });
-  b += `<h2>Roles as the room left it</h2>`;
-  ['r1', 'r2'].forEach(tk => { b += `<h3>${RACI[tk].title}</h3><table><tr><th>Activity</th>${TEAMS.map(t => `<th>${esc(t)}</th>`).join('')}<th>AI</th><th>Status</th></tr>${RACI[tk].rows.map((r, i) => { const k = tk + '-' + (i + 1); const {L, was} = letters(k, null); return `<tr><td>${i + 1}. ${esc(r.t)}</td>${L.map((x, ci) => `<td>${x}${was[ci] ? ' (was ' + was[ci] + ')' : ''}</td>`).join('')}<td>${rowStatus(k).t}</td></tr>`; }).join('')}</table>`; });
   b += `<h2>Decisions</h2><table><tr><th>When</th><th>Audience</th><th>Journey</th><th>About</th><th>Decision</th></tr>${S.dec.map(d => `<tr><td>${esc(d.at)}</td><td>${esc(d.aud)}</td><td>${esc(d.j)}</td><td>${esc(d.what)}</td><td>${esc(d.choice)}</td></tr>`).join('')}</table>`;
   b += `<h2>Parking lot and open questions</h2><ul>${S.parking.map(p => `<li>${esc(p.t)} (${esc(p.aud)}, ${esc(p.j)}, raise at ${esc(p.at)})</li>`).join('')}</ul>`;
   download('MAP what we decided.doc', wordDoc('MAP what we decided', b), 'application/msword');

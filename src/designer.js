@@ -188,9 +188,9 @@ function stepEditorPanel(x){
   if (!s) return `<div class="card dz-ed"><div class="h3">Pick a step or a stage</div><div class="sub" style="margin-top:6px">Click any box in the journey to change it with the drop-downs and confirm who decides, who does the work and who has a say. Click a stage heading to rename, move or delete it. Use <b>+ Add a step</b> or <b>+ Add a stage</b> to grow the journey.</div>
     <div class="dz-key"><div class="lbl" style="margin-bottom:6px">How roles read</div>
     <div><span class="wp dec">Decides</span> One team is accountable. Or <span class="wp dz-open">Open</span> while the room settles it.</div>
-    <div><span class="wp does">Does the work</span> Responsible (R). A team that is A/R both decides and does the work.</div>
-    <div><span class="wp say">Has a say</span> Consulted (C). Kept informed (I) is not shown on step cards.</div>
-    <div class="small muted" style="margin-top:6px">AI agents are assistive only. A person approves. IT sits in Roles table 3, not in journey set-up or running.</div></div></div>`;
+    <div><span class="wp does">Does the work</span> The teams that do it. A team can both decide and do the work.</div>
+    <div><span class="wp say">Has a say</span> Asked before it is decided. Teams that are only kept informed are not shown on step cards.</div>
+    <div class="small muted" style="margin-top:6px">AI agents are assistive only. A person approves. IT is not part of setting up or running a journey.</div></div></div>`;
   const setup = s.ph === 'setup';
   const proposed = proposedSteps(S.cur).find(p => p.key === s.key);
   const decList = [...ROLE_TEAMS.filter(t => t !== 'AI agents' && !(setup && t === 'Marketing Enablement')), DECIDES_OPEN];
@@ -657,7 +657,7 @@ MODALS.Libs = {
       measures: () => groups(MEASURE_LIB),
       teams: () => `<div class="lib-teams"><div><div class="lib-gh">Marketing</div><div class="lib-chips">${ROLE_TEAMS.filter(t => TEAM_GROUP[t]).map(t => `<span>${esc(t)}</span>`).join('')}</div></div>
           <div><div class="lib-gh">Outside Marketing</div><dl class="lib-out">${ROLE_TEAMS.filter(t => !TEAM_GROUP[t]).map(t => `<dt>${esc(t)}</dt><dd>${TEAM_NOTE[t] ? esc(TEAM_NOTE[t]) : '<span class="muted">—</span>'}</dd>`).join('')}</dl></div></div>
-        <div class="lib-key"><span class="wp dec">Decides = A</span><span class="wp does">Does the work = R</span><span class="wp say">Has a say = C</span><span>I is not shown on step cards. A/R counts as both Decides and Does the work. IT appears only in Roles table 3 (platform support), not in journey set-up or running.</span></div>`
+        <div class="lib-key"><span class="wp dec">Decides</span><span class="wp does">Does the work</span><span class="wp say">Has a say</span><span>Teams that are only kept informed are not shown on step cards. A team can both decide and do the work. IT supports the platform and is not part of setting up or running a journey.</span></div>`
     }[tab]();
     return `<div class="lib"><div class="lib-hd"><div class="eyebrow">The shared frame</div><h2>Libraries</h2></div>
       <div class="lib-tabs" role="tablist">${LIB_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="libTab" data-v="${k}">${l}</button>`).join('')}</div>
