@@ -84,17 +84,16 @@ function aiForActivity(s){
 const stageAiSteps = (x, g) => x.steps.filter(s => s.st === g.id && s.ai && !/^none/i.test(s.ai));
 const stageAi = g => g.ai || {can:'', who:''};
 
-/* ---------- thin pills inside each step box, and one toggle above the journey ---------- */
+/* ---------- thin pills inside each step box, with one switch each above the journey ---------- */
 /* Technology (light orange), Data (light gray) and AI (seafoam, with a sparkle) show as thin pills inside the step boxes of
-   the pre-filled stages. One toggle above the journey shows or hides them (on to start; kept on each laptop). A pill opens a
-   frame with the detail and who is responsible, where people can Agree or Challenge this (x.indAgree, x.indChal). Steps
-   and stages a team adds stay blank. */
+   the pre-filled stages. Three switches above the journey show or hide each kind (all on to start; kept on each laptop in
+   S.indHide). A pill opens a frame with the proposed use cases for that step. People can add an idea as a comment
+   (x.indIdea). Steps and stages a team adds stay blank. */
 const IND_KINDS = [['tech', 'Technology'], ['data', 'Data'], ['ai', 'AI']];
 const indKindLabel = k => IND_KINDS.find(x => x[0] === k)[1];
-const indShown = () => S.indView !== false;
+const indShown = k => !((S.indHide || {})[k]);
 const indJid = x => Object.keys(S.jx || {}).find(k => S.jx[k] === x) || S.cur;
-const indChals = (x, k, kind) => (x.indChal || []).filter(c => (k == null || c.k === k) && (!kind || c.kind === kind));
-const indAgreed = (x, k, kind) => ((x.indAgree || {})[k + ':' + kind]);
+const indIdeas = (x, k, kind) => (x.indIdea || []).filter(c => (k == null || c.k === k) && (!kind || c.kind === kind));
 const stepAi = s => !!(s.ai && !/^none/i.test(s.ai));
 /* What each pill shows for a step, or null when the step has none */
 function indStepInfo(jid, x, s){
@@ -103,115 +102,101 @@ function indStepInfo(jid, x, s){
   return {g, tech: tools.length ? tools : null, data: stageLayers(jid, g).length ? stageLayers(jid, g) : null, ai: stepAi(s) ? s.ai : null};
 }
 function indPills(x, s){
-  if (!indShown()) return '';
   const jid = indJid(x); const I = indStepInfo(jid, x, s); if (!I) return '';
-  const mark = k => { const c = indChals(x, s.key, k).length; return c ? `<span class="ind-pm ind-pc" title="${c} challenged">!</span>` : indAgreed(x, s.key, k) ? '<span class="ind-pm ind-pa" title="Agreed">✓</span>' : ''; };
+  const mark = k => { const c = indIdeas(x, s.key, k).length; return c ? `<span class="ind-pm ind-pi" title="${c} idea${c > 1 ? 's' : ''} added">${c}</span>` : ''; };
   const pill = (k, txt, title) => `<span class="ind-pill ind-p-${k}" role="button" tabindex="0" data-act="indOpen" data-k="${esc(s.key)}" data-kind="${k}" title="${esc(title)}">${txt}${mark(k)}</span>`;
   const P = [];
-  if (I.tech) P.push(pill('tech', `Tech · ${esc(I.tech.slice(0, 2).join(', '))}${I.tech.length > 2 ? ' +' + (I.tech.length - 2) : ''}`, 'Technology: ' + I.tech.join(', ')));
-  if (I.data) P.push(pill('data', `Data · ${I.data.length}`, 'Data: ' + I.data.join(', ')));
-  if (I.ai) P.push(pill('ai', `${ic('sparkle', 10)} AI`, 'AI: ' + I.ai));
+  if (I.tech && indShown('tech')) P.push(pill('tech', `Tech · ${esc(I.tech.slice(0, 2).join(', '))}${I.tech.length > 2 ? ' +' + (I.tech.length - 2) : ''}`, 'Proposed technology: ' + I.tech.join(', ')));
+  if (I.data && indShown('data')) P.push(pill('data', `Data · ${I.data.length}`, 'Proposed data: ' + I.data.join(', ')));
+  if (I.ai && indShown('ai')) P.push(pill('ai', `${ic('sparkle', 10)} AI`, 'Proposed AI use: ' + I.ai));
   return P.length ? `<div class="ind-pills">${P.join('')}</div>` : '';
 }
 function indToggle(){
-  return `<div class="ind-bar"><button type="button" class="ind-sw ${indShown() ? 'on' : ''}" role="switch" aria-checked="${indShown()}" data-act="indView"><span class="ind-swt" aria-hidden="true"><i></i></span>Show technology, data and AI</button>
-    <span class="ind-leg"><span class="ind-pill ind-p-tech">Tech</span><span class="ind-pill ind-p-data">Data</span><span class="ind-pill ind-p-ai">${ic('sparkle', 10)} AI</span></span>
-    <span class="ind-barh">On each step. Select a pill for the detail and who is responsible, then agree or challenge it.</span></div>`;
+  const sw = (k, lbl) => `<button type="button" class="ind-sw ind-sw-${k} ${indShown(k) ? 'on' : ''}" role="switch" aria-checked="${indShown(k)}" data-act="indView" data-kind="${k}"><span class="ind-swt" aria-hidden="true"><i></i></span>${k === 'ai' ? ic('sparkle', 11) + ' ' : ''}${lbl}</button>`;
+  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology')}${sw('data', 'Data')}${sw('ai', 'AI')}
+    <span class="ind-barh">Proposed. Select a pill to see how it could be used, and add an idea.</span></div>`;
 }
-ACT.indView = () => { S.indView = !indShown(); save(); refresh('board'); };
+ACT.indView = t => { const k = t.dataset.kind; S.indHide = Object.assign({}, S.indHide || {}, {[k]: indShown(k)}); save(); refresh('board'); };
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('ind-pill') && t.dataset.act) { e.preventDefault(); e.stopPropagation(); t.click(); } }, true);
 
-/* ---------- the frame: detail, who is responsible, Agree or Challenge this ---------- */
-const IND_PARTS = {tech:['The tools', 'Which team uses them'], data:['The data layers', 'A status or note', 'Who is responsible'], ai:['What AI can do', 'Who checks it', 'The guardrail']};
-const IND_DATA_ROLES = {d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['EDO', 'Compliance & Legal']};   // confirm data readiness and consent
-let IND_CHAL = false;
-const indWho = rows => `<div class="lbl" style="margin-top:18px">Who is responsible</div><div class="ind-who">${rows.filter(r => r[1]).map(([l, v]) => `<span>${esc(l)}</span><div>${esc(v)}</div>`).join('')}</div>`;
+/* ---------- the frame: the proposed use cases, and a comment to add another idea ---------- */
+const TOOL_USE = {AEP:'Brings data together into one profile per person and builds the audiences.', AJO:'Runs the journey: decides who gets what, and when, and sends it.',
+  CJA:'Measures how the journey is doing, step by step.', AEM:'Holds the pages, forms and content people see.', Workfront:'Tracks the content work, reviews and approvals.',
+  Salesforce:'Passes people to Sales and brings back what Sales did.', SFMC:'Sends email while the move to the new tools is under way.', 'Paid social':'Runs the ads that bring people in.',
+  'Event platform':'Handles registration and attendance.', Email:'Sends the emails in this step.', 'Manual / offline':'Done by people, outside the tools.'};
+const LAYER_USE = {'Signal / trigger':'What tells us the person did something, so the journey can respond.', 'Identity & profile':'Knowing who the person is, and joining what they did before they were known.',
+  'Consent & preferences':'What the person agreed to receive, and how they like to hear from us.', 'Audience & decisions':'Who qualifies for this step, and which message or offer they get.',
+  'Content & activation':'Getting the right content out through the right channel.', 'Sales return':'What Sales sends back, so the journey knows what happened.',
+  'Measurement':'Tracking results, so the team can see what worked.', 'Cross-cutting':'Applies to every stage.'};
+const indProp = txt => `<span class="ind-prop-tag">Proposed</span>${txt ? ' ' + txt : ''}`;
 function indBody(jid, x, s, kind){
   const I = indStepInfo(jid, x, s) || {};
-  if (kind === 'tech') {
-    const by = (s.does || []).map(t => [t, stepTools(s, t, jid)]).filter(r => r[1].length);
-    return `<div class="lbl">Tools for this step</div><div class="ind-chips">${(I.tech || []).map(t => `<span class="ind-chip ind-c-tech">${esc(t)}</span>`).join('') || '<span class="muted small">None set.</span>'}</div>
-      ${indWho([['Decides the step', s.dec || 'No one yet'], ...by.map(([t, a]) => [t + ' uses', a.join(', ')])])}`;
-  }
+  if (kind === 'tech') return `<div class="lbl">How technology could be used in this step</div>
+    <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
   if (kind === 'data') {
     const g = stageOf(x, s.st); const L = I.data || []; const notes = g ? stageNotes(jid, g) : [];
-    return `<div class="lbl">Data layers this step depends on</div>
-      <div class="ind-chips">${L.map(l => `<span class="ind-chip ind-layer">${esc(l)}${layerStatuses(l).map(statusBadge).join('')}</span>`).join('') || '<span class="muted small">None set.</span>'}</div>
-      ${indWho([['Decides', IND_DATA_ROLES.d.join(', ')], ['Does the work', IND_DATA_ROLES.w.join(', ')], ['Has a say', IND_DATA_ROLES.s.join(', ')]])}
-      <div class="small muted" style="margin-top:4px">From "Confirm data readiness and consent" in the proposed roles for setting up a journey.</div>
+    return `<div class="lbl">How data could be used in this step</div>
+      <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')} ${layerStatuses(l).map(statusBadge).join(' ')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>
       <details class="ind-more"><summary>Data status notes (${notes.length})</summary>
         ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
         <div class="ind-key">${Object.values(ARCH_STATUS).map(v => `<span><b>${esc(v.label)}</b> ${esc(v.hint.charAt(0).toLowerCase() + v.hint.slice(1))}</span>`).join(' · ')}</div></details>`;
   }
   const a = aiForActivity(s);
-  return `<div class="lbl">What AI can do in this step</div><div class="ind-prop">${esc(a.task)}</div>
-    ${indWho([['Checks what AI produces', a.human], ['Decides the step', s.dec || 'No one yet']])}
+  return `<div class="lbl">How AI could be used in this step</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
+    <div class="lbl" style="margin-top:14px">In every step</div><div class="ind-prop">${esc(AI_PROPOSAL)}</div>
     <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
 }
-function indActions(x, s, kind){
-  const ch = indChals(x, s.key, kind); const ag = indAgreed(x, s.key, kind); const parts = IND_PARTS[kind].concat('Something else');
-  return `<div class="ind-chw">
-    ${ag ? `<div class="ind-agreed">✓ Agreed${ag.by ? ' by ' + esc(ag.by) : ''} <button class="lnk" data-act="indAgree">Undo</button></div>` : ''}
-    ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(c.part)}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="indChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
-    ${IND_CHAL ? `<div class="jb-chf">
-      <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${parts.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
-      <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
-      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="${kind === 'tech' ? 'For example: Marketing Operations builds this in the email tool, not the journey tool.' : kind === 'data' ? 'For example: consent is already in place for this audience.' : 'For example: Compliance & Legal should check what AI drafts here.'}"></textarea></label>
-      <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="indChalX">Cancel</button><button class="btn sm" data-act="indChalAdd">Save the challenge</button></div></div>`
-      : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ag ? '' : '<button class="btn sm agree" data-act="indAgree">✓ Agree</button>'}<button class="btn ghost sm" data-act="indChal">Challenge this</button></div>`}</div>`;
+function indIdeasHtml(x, s, kind){
+  const L = indIdeas(x, s.key, kind);
+  return `<div class="ind-chw"><div class="lbl" style="margin-top:12px">Add another idea <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></div>
+    ${L.map(c => `<div class="ind-idea"><div>${esc(c.text)}</div><button class="lnk" data-act="indIdeaDel" data-id="${c.id}" aria-label="Remove this idea">Remove</button></div>`).join('')}
+    <textarea class="ta ind-ta" data-idea="text" rows="2" placeholder="${kind === 'tech' ? 'For example: use the event platform to send the reminder too.' : kind === 'data' ? 'For example: use past webinar attendance to pick the next topic.' : 'For example: AI could suggest the best time to follow up.'}"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-act="indIdeaAdd">Save idea</button></div></div>`;
 }
 MODALS.ind = {w: 640, render(o){
   const x = jxCur(); const s = jxStep(o.k); const g = s && stageOf(x, s.st); if (!s || !g) return '<div class="ind-fb muted">This step is no longer in the journey.</div>';
   const k = o.kind;
   return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
       <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
-    <div class="ind-fb"><div class="small muted" style="margin-bottom:14px">A proposal, for reference. Agree with it, or challenge anything that doesn't match how your team works.</div>
-    ${indBody(S.cur, x, s, k)}${indActions(x, s, k)}</div>`;
+    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference. Nothing here is decided, and there is nothing to fill in.')}</div>
+    ${indBody(S.cur, x, s, k)}${indIdeasHtml(x, s, k)}</div>`;
 }};
 
 /* ---------- actions ---------- */
 const indRe = () => { save(); refresh('board'); rerenderModal(); };
-ACT.indOpen = t => { IND_CHAL = false; openModal('ind', {k: t.dataset.k, kind: t.dataset.kind}); };
-ACT.indAgree = () => { const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return; const key = o.k + ':' + o.kind;
-  x.indAgree = Object.assign({}, x.indAgree || {}); const was = x.indAgree[key];
-  if (was) delete x.indAgree[key]; else { x.indAgree[key] = {at: now()};
-    record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Agreed', type:'Agreed'}); toast('Agreement saved to What we decided'); }
-  indRe(); };
-ACT.indChal = () => { IND_CHAL = true; rerenderModal(); requestAnimationFrame(() => { const a = $('#modal [data-chal="text"]'); if (a) a.focus(); }); };
-ACT.indChalX = () => { IND_CHAL = false; rerenderModal(); };
-ACT.indChalAdd = () => { const v = n => ($(`#modal [data-chal="${n}"]`) || {}).value || ''; const text = v('text').trim();
-  if (!text) { const a = $('#modal [data-chal="text"]'); if (a) a.focus(); toast('Say what should change first'); return; }
-  const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return; const part = v('part'); const by = v('by');
-  x.indChal = (x.indChal || []).concat({id: uid(), k: s.key, st: s.st, kind: o.kind, part, text, by, at: now()});
-  record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Challenged (' + part + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
-  IND_CHAL = false; indRe(); toast('Challenge saved to What we decided'); };
-ACT.indChalDel = t => { const x = jxCur(); x.indChal = (x.indChal || []).filter(c => c.id !== t.dataset.id); indRe(); };
+ACT.indOpen = t => openModal('ind', {k: t.dataset.k, kind: t.dataset.kind});
+ACT.indIdeaAdd = () => { const a = $('#modal [data-idea="text"]'); const text = ((a || {}).value || '').trim();
+  if (!text) { if (a) a.focus(); toast('Type your idea first'); return; }
+  const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return;
+  x.indIdea = (x.indIdea || []).concat({id: uid(), k: s.key, st: s.st, kind: o.kind, text, at: now()});
+  record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Idea added: ' + text, type:'Idea'});
+  indRe(); toast('Idea saved'); };
+ACT.indIdeaDel = t => { const x = jxCur(); x.indIdea = (x.indIdea || []).filter(c => c.id !== t.dataset.id); indRe(); };
 
 /* ---------- exports ---------- */
 function indRows(jid){
   const x = jx(jid);
   return x.stages.map((g, i) => { const tools = stageTools(x, g, jid); const ai = stageAi(g);
     return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g).map(l => ({l, st: layerStatuses(l).map(s => ARCH_STATUS[s].label)})),
-      ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task + ' · checked by ' + aiForActivity(s).human})), ...(ai.can ? [{what: 'Stage: ' + ai.can + ' · checked by ' + (ai.who || 'Team to agree')}] : [])]}; });
+      ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task + ''})), ...(ai.can ? [{what: 'Stage: ' + ai.can}] : [])]}; });
 }
 function indHtml(jid){
   const R = indRows(jid);
-  return `<h3>Technology, data and AI by stage</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it can do · who checks it</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
-    <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Challenged</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${indAgreeList(jid).length ? `<p><b>Agreed</b></p><ul>${indAgreeList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
+  return `<h3>Technology, data and AI by stage (proposed)</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it could do (proposed)</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
+    <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Ideas added</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
 }
 function indMd(jid){
   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-  return `### Technology, data and AI by stage\n\n| Stage | Technology | Data layers (status) | AI: what it can do · who checks it |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Challenged:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '') + (indAgreeList(jid).length ? 'Agreed:\n\n' + indAgreeList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
+  return `### Technology, data and AI by stage (proposed)\n\n| Stage | Technology | Data layers (status) | AI: what it could do (proposed) |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Ideas added:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
 }
 const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
 const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
 const toolsStepLine = (s, jid) => (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
 
-/* Challenges and agreements on technology, data and AI, as lines for the exports */
+/* Ideas added on technology, data and AI (and challenges saved by earlier versions), as lines for the exports */
 function indChalList(jid){ const x = jx(jid);
-  return (x.indChal || []).map(c => { const st = c.k ? jxStepIn(x, c.k) : null; const g = stageOf(x, st ? st.st : c.st);
-    const where = st ? `Step ${stepNum(x, st)} ${st.t}` : `Stage ${g ? x.stages.indexOf(g) + 1 + ' ' + g.t : '(deleted)'}`;
-    return `${where} · ${indKindLabel(c.kind)} · ${c.part}: ${c.text}${c.by ? ' (raised by ' + c.by + ')' : ''}`; }); }
-function indAgreeList(jid){ const x = jx(jid);
-  return Object.keys(x.indAgree || {}).map(key => { const i = key.lastIndexOf(':'); const st = jxStepIn(x, key.slice(0, i)); return st ? `Step ${stepNum(x, st)} ${st.t} · ${indKindLabel(key.slice(i + 1))}` : ''; }).filter(Boolean); }
+  const where = c => { const st = c.k ? jxStepIn(x, c.k) : null; const g = stageOf(x, st ? st.st : c.st);
+    return st ? `Step ${stepNum(x, st)} ${st.t}` : `Stage ${g ? x.stages.indexOf(g) + 1 + ' ' + g.t : '(deleted)'}`; };
+  return [...(x.indIdea || []).map(c => `${where(c)} · ${indKindLabel(c.kind)} · idea: ${c.text}`),
+    ...(x.indChal || []).map(c => `${where(c)} · ${indKindLabel(c.kind)} · ${c.part}: ${c.text}${c.by ? ' (raised by ' + c.by + ')' : ''}`)]; }
 const jxStepIn = (x, k) => x.steps.find(y => y.key === k);

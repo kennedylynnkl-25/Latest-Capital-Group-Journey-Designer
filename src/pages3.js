@@ -211,8 +211,8 @@ PAGES.readout = {
         return rows.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(rows.length, 3)},1fr);gap:14px">${rows.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div>${r.g.map(g => `<div class="lbl" style="margin-top:10px">${g.s.n}. ${esc(g.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`
           : '<div class="card muted small">No Marketing Enablement answers of Partly, No or Not sure yet. Answer them in each journey\'s brief.</div>'; })()}
       <h2 class="h3" style="font-size:18px;margin:26px 0 4px">Challenges to Who Does What</h2>
-      <div class="sub" style="margin-bottom:12px">What the teams challenged in each brief (See how this gets completed) and in the technology, data and AI views on the journey.</div>
-      ${(() => { const R0 = allJourneys().map(j => ({j, l: jbChals(jbState(j.id)).map(c => `<b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}`).concat(indChalList(j.id).map(esc))})).filter(r => r.l.length);
+      <div class="sub" style="margin-bottom:12px">What the teams challenged in each brief (See how this gets completed).</div>
+      ${(() => { const R0 = allJourneys().map(j => ({j, l: jbChals(jbState(j.id)).map(c => `<b>${esc(jbHowRow(c.row).t)}.</b> ${esc(jbChalLine(c))}`)})).filter(r => r.l.length);
         return R0.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(R0.length, 3)},1fr);gap:14px">${R0.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:8px 0 0">${r.l.map(l => `<li>${l}</li>`).join('')}</ul></div>`).join('')}</div>`
         : '<div class="card muted small">No challenges raised yet.</div>'; })()}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">

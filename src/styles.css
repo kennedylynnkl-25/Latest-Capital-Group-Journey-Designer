@@ -1324,3 +1324,20 @@ summary,.fl-sum{cursor:pointer}
 .ind-srow{display:grid;grid-template-columns:200px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid #EEF1F5;font-size:13px;line-height:19px}
 .ind-srow b{color:#0B2E59;font-weight:600}
 .ind-chw{margin-top:16px;border-top:1px solid #E5E9EF;padding-top:4px}
+
+/* patch 22: one switch per kind, proposed use cases, ideas */
+.ind-barl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B6472}
+.ind-sw svg{width:11px;height:11px}
+.ind-sw-tech.on{border-color:#F6C9A0;background:#FDE7D2;color:#8A4B12}.ind-sw-tech.on .ind-swt{background:#C9772E}
+.ind-sw-data.on{border-color:#D3D8DF;background:#ECEEF1;color:#3B4452}.ind-sw-data.on .ind-swt{background:#5B6472}
+.ind-sw-ai.on{border-color:#A8E0CF;background:#D5F2E9;color:#14634E}.ind-sw-ai.on .ind-swt{background:#1F8A6B}
+.ind-pi{background:#0B2E59;width:auto;min-width:11px;padding:0 3px;border-radius:999px}
+.ind-propnote{margin-bottom:14px;font-size:13px;line-height:19px;color:#5B6472}
+.ind-prop-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#E6EEF8;color:#0B4F8A;border-radius:999px;padding:1px 8px;margin-right:4px}
+.ind-uses{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ind-use{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;font-size:13px;line-height:19px;color:#1F2937;padding:8px 10px;border:1px solid #EEF1F5;border-radius:10px;background:#FBFCFD}
+.ind-use .ind-chip{justify-self:start}
+.ind-use-ai{grid-template-columns:32px 1fr;background:#F1FBF7;border-color:#D5F2E9}
+.ind-fi.sm{width:28px;height:28px;border-radius:6px;background:#D5F2E9;color:#14634E}
+.ind-idea{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;font-size:13px;line-height:19px;padding:8px 10px;margin-top:8px;background:#F4F8FD;border-radius:8px}
+.ind-ta{width:100%;margin-top:8px;box-sizing:border-box}
