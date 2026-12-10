@@ -10,7 +10,7 @@ Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`:
 
 ## Dec 10 update: technology, data and AI pills
 
-Each pre-filled step box has thin pills: Technology (light orange), Data (light gray) and AI (seafoam, with a sparkle). Above the journey, each one has its own switch. Selecting a pill opens a frame with the proposed use cases for that step, marked Proposed, plus a box for adding another idea. Added steps and stages stay blank. Details: `CHANGELOG-2026-12-10-indicator-use-cases.md` (patch 22) and `CHANGELOG-2026-12-10-indicator-pills.md` (patch 21).
+Each pre-filled step box has thin pills: Tech & data (light orange) and AI (seafoam, with a sparkle). Above the journey, each one has its own switch (Technology and Data were combined in patch 25). Selecting a pill opens a frame with the proposed use cases for that step, marked Proposed, plus a box for adding another idea. Added steps and stages stay blank. Details: `CHANGELOG-2026-12-10-indicator-use-cases.md` (patch 22) and `CHANGELOG-2026-12-10-indicator-pills.md` (patch 21).
 
 ## Dec 10 update: see how this gets completed
 

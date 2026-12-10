@@ -1351,6 +1351,7 @@ summary,.fl-sum{cursor:pointer}
 .ind-fi.sm{width:28px;height:28px;border-radius:6px;background:#D5F2E9;color:#14634E}
 .ind-idea{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;font-size:13px;line-height:19px;padding:8px 10px;margin-top:8px;background:#F4F8FD;border-radius:8px}
 .ind-ta{width:100%;margin-top:8px;box-sizing:border-box}
+.ind-sub{margin-top:14px;font-size:10px;color:#8A4B12}
 
 </style>
 </head>
@@ -5260,15 +5261,16 @@ const stageAiSteps = (x, g) => x.steps.filter(s => s.st === g.id && s.ai && !/^n
 const stageAi = g => g.ai || {can:'', who:''};
 
 /* ---------- thin pills inside each step box, with one switch each above the journey ---------- */
-/* Technology (light orange), Data (light gray) and AI (seafoam, with a sparkle) show as thin pills inside the step boxes of
-   the pre-filled stages. Three switches above the journey show or hide each kind (all on to start; kept on each laptop in
-   S.indHide). A pill opens a frame with the proposed use cases for that step. People can add an idea as a comment
+/* Technology & data (light orange) and AI (seafoam, with a sparkle) show as thin pills inside the step boxes of the
+   pre-filled stages. Two switches above the journey show or hide each kind (both on to start; kept on each laptop in
+   S.indHide). Ideas saved as 'data' by patch 22 count as technology & data. A pill opens a frame with the proposed use cases for that step. People can add an idea as a comment
    (x.indIdea). Steps and stages a team adds stay blank. */
-const IND_KINDS = [['tech', 'Technology'], ['data', 'Data'], ['ai', 'AI']];
-const indKindLabel = k => IND_KINDS.find(x => x[0] === k)[1];
+const IND_KINDS = [['tech', 'Technology & data'], ['ai', 'AI']];
+const indKind = k => k === 'data' ? 'tech' : k;
+const indKindLabel = k => IND_KINDS.find(x => x[0] === indKind(k))[1];
 const indShown = k => !((S.indHide || {})[k]);
 const indJid = x => Object.keys(S.jx || {}).find(k => S.jx[k] === x) || S.cur;
-const indIdeas = (x, k, kind) => (x.indIdea || []).filter(c => (k == null || c.k === k) && (!kind || c.kind === kind));
+const indIdeas = (x, k, kind) => (x.indIdea || []).filter(c => (k == null || c.k === k) && (!kind || indKind(c.kind) === indKind(kind)));
 const stepAi = s => !!(s.ai && !/^none/i.test(s.ai));
 /* What each pill shows for a step, or null when the step has none */
 function indStepInfo(jid, x, s){
@@ -5281,14 +5283,14 @@ function indPills(x, s){
   const mark = k => { const c = indIdeas(x, s.key, k).length; return c ? `<span class="ind-pm ind-pi" title="${c} idea${c > 1 ? 's' : ''} added">${c}</span>` : ''; };
   const pill = (k, txt, title) => `<span class="ind-pill ind-p-${k}" role="button" tabindex="0" data-act="indOpen" data-k="${esc(s.key)}" data-kind="${k}" title="${esc(title)}">${txt}${mark(k)}</span>`;
   const P = [];
-  if (I.tech && indShown('tech')) P.push(pill('tech', `Tech · ${esc(I.tech.slice(0, 2).join(', '))}${I.tech.length > 2 ? ' +' + (I.tech.length - 2) : ''}`, 'Proposed technology: ' + I.tech.join(', ')));
-  if (I.data && indShown('data')) P.push(pill('data', `Data · ${I.data.length}`, 'Proposed data: ' + I.data.join(', ')));
+  if ((I.tech || I.data) && indShown('tech')) { const T = I.tech || [];
+    P.push(pill('tech', `Tech &amp; data${T.length ? ' · ' + esc(T.slice(0, 2).join(', ')) + (T.length > 2 ? ' +' + (T.length - 2) : '') : ''}`, 'Proposed technology & data: ' + [...T, ...(I.data || [])].join(', '))); }
   if (I.ai && indShown('ai')) P.push(pill('ai', `${ic('sparkle', 10)} AI`, 'Proposed AI use: ' + I.ai));
   return P.length ? `<div class="ind-pills">${P.join('')}</div>` : '';
 }
 function indToggle(){
   const sw = (k, lbl) => `<button type="button" class="ind-sw ind-sw-${k} ${indShown(k) ? 'on' : ''}" role="switch" aria-checked="${indShown(k)}" data-act="indView" data-kind="${k}"><span class="ind-swt" aria-hidden="true"><i></i></span>${k === 'ai' ? ic('sparkle', 11) + ' ' : ''}${lbl}</button>`;
-  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology')}${sw('data', 'Data')}${sw('ai', 'AI')}
+  return `<div class="ind-bar"><span class="ind-barl">Show on each step</span>${sw('tech', 'Technology &amp; data')}${sw('ai', 'AI')}
     <span class="ind-barh">Proposed. Select a pill to see how it could be used, and add an idea.</span></div>`;
 }
 ACT.indView = t => { const k = t.dataset.kind; S.indHide = Object.assign({}, S.indHide || {}, {[k]: indShown(k)}); save(); refresh('board'); };
@@ -5306,13 +5308,11 @@ const LAYER_USE = {'Signal / trigger':'What tells us the person did something, s
 const indProp = txt => `<span class="ind-prop-tag">Proposed</span>${txt ? ' ' + txt : ''}`;
 function indBody(jid, x, s, kind){
   const I = indStepInfo(jid, x, s) || {};
-  if (kind === 'tech') return `<div class="lbl">How technology &amp; data power each step</div>
-    <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
-  if (kind === 'data') {
-    const L = I.data || [];
-    return `<div class="lbl">How data could be used in this step</div>
-      <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
-  }
+  if (indKind(kind) === 'tech') return `<div class="lbl">How technology &amp; data power each step</div>
+    <div class="lbl ind-sub">Technology</div>
+    <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>
+    <div class="lbl ind-sub">Data</div>
+    <div class="ind-uses">${(I.data || []).map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
   const a = aiForActivity(s);
   return `<div class="lbl">How AI could assist</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
     <div class="lbl" style="margin-top:14px">In every step</div><div class="ind-prop">${esc(AI_PROPOSAL)}</div>
@@ -5322,12 +5322,12 @@ function indIdeasHtml(x, s, kind){
   const L = indIdeas(x, s.key, kind);
   return `<div class="ind-chw"><div class="lbl" style="margin-top:12px">Add another idea <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></div>
     ${L.map(c => `<div class="ind-idea"><div>${esc(c.text)}</div><button class="lnk" data-act="indIdeaDel" data-id="${c.id}" aria-label="Remove this idea">Remove</button></div>`).join('')}
-    <textarea class="ta ind-ta" data-idea="text" rows="2" placeholder="${kind === 'tech' ? 'For example: use the event platform to send the reminder too.' : kind === 'data' ? 'For example: use past webinar attendance to pick the next topic.' : 'For example: AI could suggest the best time to follow up.'}"></textarea>
+    <textarea class="ta ind-ta" data-idea="text" rows="2" placeholder="${indKind(kind) === 'tech' ? 'For example: use past webinar attendance to pick the next topic.' : 'For example: AI could suggest the best time to follow up.'}"></textarea>
     <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-act="indIdeaAdd">Save idea</button></div></div>`;
 }
 MODALS.ind = {w: 640, render(o){
   const x = jxCur(); const s = jxStep(o.k); const g = s && stageOf(x, s.st); if (!s || !g) return '<div class="ind-fb muted">This step is no longer in the journey.</div>';
-  const k = o.kind;
+  const k = indKind(o.kind);
   return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
       <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
     <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference. Nothing here is decided, and there is nothing to fill in.')}</div>
