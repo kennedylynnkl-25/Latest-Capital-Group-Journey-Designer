@@ -1,0 +1,741 @@
+From 0bf84a47aef8af52a120f85c2c1e03bfa0b40cd4 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Thu, 10 Dec 2026 23:15:00 +0000
+Subject: [PATCH] Technology, data and AI pills on each step
+
+Thin pills inside each step box, a switch to show or hide them, and a
+frame with who is responsible plus Agree and Challenge this.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG-2026-12-10-indicator-pills.md |  35 ++++
+ CHANGELOG.md                            |   2 +
+ README.md                               |   4 +-
+ dist/index.html                         | 212 ++++++++++++++----------
+ docs/guide.html                         |  13 +-
+ src/designer.js                         |   6 +-
+ src/indicators.js                       | 161 ++++++++++--------
+ src/styles.css                          |  35 ++--
+ src/undo.js                             |   4 +-
+ 9 files changed, 300 insertions(+), 172 deletions(-)
+ create mode 100644 CHANGELOG-2026-12-10-indicator-pills.md
+
+diff --git a/CHANGELOG-2026-12-10-indicator-pills.md b/CHANGELOG-2026-12-10-indicator-pills.md
+new file mode 100644
+index 0000000..b7e8815
+--- /dev/null
++++ b/CHANGELOG-2026-12-10-indicator-pills.md
+@@ -0,0 +1,35 @@
++# Change log: technology, data and AI pills on each step (Dec 10, 2026)
++
++Patch 21: `patches/0021-Technology-data-and-AI-pills-on-each-step.patch`. It replaces the tiles from patch 20.
++To undo it: `git apply -R --exclude='dist/*' patches/0021-Technology-data-and-AI-pills-on-each-step.patch`, then `python3 build.py`.
++
++## What changed
++
++### Thin pills inside each step box
++- Each pre-filled step box shows up to three thin pills under "Decides":
++  - **Tech** (light orange), with the tools for that step, for example "Tech · AEM, Workfront +2".
++  - **Data** (light gray), with the number of data layers for the step's stage.
++  - **AI** (seafoam, with a sparkle), when AI can help with the step.
++- A pill shows ✓ when the room agreed with it and ! when someone challenged it.
++- The tiles under each stage measure are gone.
++
++### The switch is back
++- "Show technology, data and AI" sits above the journey, with a small legend. It turns the pills on or off and is on to start.
++- The switch is a view setting: it is not part of undo and does not sync.
++
++### The frame: who is responsible, then agree or challenge
++- Selecting a pill (or pressing Enter or Space on it) opens a frame in the pill's colour. It does not open the step editor.
++- **Technology:** the tools for the step, who decides the step, and which team uses which tools.
++- **Data:** the data layers for the stage with their status, and who is responsible for data readiness and consent (decides, does the work, has a say). The data status notes can be expanded.
++- **AI:** what AI can do on the step, who checks what AI produces, who decides the step, and the guardrail.
++- **Agree** marks it agreed (with Undo). **Challenge this** records which part, who raised it and what should change. Challenges can be removed.
++- Agreements and challenges are saved per step and appear in What we decided, the readout, the Day 2 view and the exports ("Agreed" lists and "Challenges to technology, data and AI").
++
++### Added steps and stages
++- Stay blank: no pills.
++
++## Files
++- `src/indicators.js`: pills, switch, frame, agree and challenge actions, export lists.
++- `src/designer.js`: switch above the journey, pills in each step box.
++- `src/undo.js`: the switch is ignored by undo; "agree" label.
++- `src/styles.css`: pill, switch, frame and agree styles.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f0ac5ed..41ae01b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 21 (Dec 10: technology, data and AI pills on each step) has its own change log: `CHANGELOG-2026-12-10-indicator-pills.md`.
++
+ Patch 20 (Dec 10: technology, data and AI tiles in each stage) has its own change log: `CHANGELOG-2026-12-10-indicator-tiles.md`.
+ 
+ ## Dec 9, 2026 (evening): actions from the internal walkthrough
+diff --git a/README.md b/README.md
+index fc45c3d..85833c6 100644
+--- a/README.md
++++ b/README.md
+@@ -8,9 +8,9 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ 
+ Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
+ 
+-## Dec 10 update: technology, data and AI tiles
++## Dec 10 update: technology, data and AI pills
+ 
+-Each pre-filled stage box has three tiles: Technology (light orange), Data (light gray) and AI (seafoam square with a sparkle). Each opens its own frame, read only, with an optional Challenge this. Added stages stay blank. Details: `CHANGELOG-2026-12-10-indicator-tiles.md` (and patch 19 before it).
++Each pre-filled step box has thin pills: Technology (light orange), Data (light gray) and AI (seafoam, with a sparkle). A switch above the journey turns them on or off. Selecting a pill opens a frame with who is responsible, plus Agree and Challenge this. Added steps and stages stay blank. Details: `CHANGELOG-2026-12-10-indicator-pills.md` (patch 21, which replaces the tiles from patch 20).
+ 
+ ## Dec 10 update: see how this gets completed
+ 
+diff --git a/dist/index.html b/dist/index.html
+index 6fc0629..4bf442c 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1302,18 +1302,29 @@ summary,.fl-sum{cursor:pointer}
+ .jb-chf .field{margin:0}.jb-chtx,.jb-chf>.row{grid-column:1 / -1}
+ .jb-chf textarea{min-height:56px}
+ 
+-/* technology, data and AI: three tiles in each pre-filled stage box, each opening its own frame */
+-.ind-tiles{display:flex;gap:5px;margin-top:6px;align-items:stretch}
+-.ind-tile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 8px;border-radius:8px;border:1px solid transparent;font-family:Inter,system-ui,sans-serif;min-height:46px}
+-.ind-tile:hover,.ind-tile:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(11,46,89,.35)}
+-.ind-tl{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:14px}
+-.ind-tn{font-size:11px;line-height:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+-.ind-t-tech{background:#FDE7D2;border-color:#F6C9A0;color:#8A4B12}
+-.ind-t-data{background:#ECEEF1;border-color:#D3D8DF;color:#3B4452}
+-.ind-t-ai{background:#D5F2E9;border-color:#A8E0CF;color:#14634E}
+-.ind-sq{flex:0 0 46px;width:46px;height:46px;padding:0;align-items:center;gap:0}
+-.ind-sq svg{width:16px;height:16px}
+-.ind-tc{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:999px;background:#C98A00;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
++/* technology, data and AI: thin pills inside each step box, one toggle above the journey, a frame for the detail */
++.ind-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
++.ind-pill{display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 7px;border-radius:999px;border:1px solid transparent;font:600 10px/15px Inter,system-ui,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box;position:relative}
++.ind-pill svg{width:10px;height:10px;flex:none}
++.ind-pill:hover,.ind-pill:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(11,46,89,.3)}
++.ind-p-tech{background:#FDE7D2;border-color:#F6C9A0;color:#8A4B12}
++.ind-p-data{background:#ECEEF1;border-color:#D3D8DF;color:#3B4452}
++.ind-p-ai{background:#D5F2E9;border-color:#A8E0CF;color:#14634E}
++.ind-pm{display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;border-radius:50%;font-size:8px;font-weight:800;margin-left:2px;color:#fff;flex:none}
++.ind-pc{background:#C98A00}.ind-pa{background:#1D6B4F}
++.ind-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;background:#F4F7FB;border:1px solid #E1E7EF;border-radius:10px}
++.ind-leg{display:inline-flex;gap:4px}.ind-leg .ind-pill{cursor:default}.ind-leg .ind-pill:hover{box-shadow:none}
++.ind-barh{font-size:12px;color:#5B6472;margin-left:auto}
++.ind-sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,system-ui,sans-serif;color:#334155;padding:4px 10px 4px 6px;border-radius:999px;border:1px solid #C9D1DC;background:#fff}
++.ind-sw:focus-visible{box-shadow:0 0 0 3px rgba(10,99,176,.25)}
++.ind-swt{width:26px;height:15px;border-radius:999px;background:#C9D1DC;position:relative;transition:background .15s}
++.ind-swt i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:left .15s}
++.ind-sw.on{border-color:#0B2E59;color:#0B2E59}.ind-sw.on .ind-swt{background:#0B2E59}.ind-sw.on .ind-swt i{left:13px}
++.ind-who{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;margin-top:8px;font-size:13px;line-height:19px;background:#F7FAFD;border:1px solid #E1E7EF;border-radius:10px;padding:10px 14px}
++.ind-who span{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#5B6472;padding-top:1px}
++.ind-more{margin-top:14px}.ind-more summary{cursor:pointer;font-size:13px;font-weight:600;color:#0A63B0}
++.ind-agreed{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 10px;background:#E3F4EE;color:#1D6B4F;border-radius:8px;font-size:13px;font-weight:600}
++.btn.agree{background:#1D6B4F;border-color:#1D6B4F;color:#fff}
+ .ind-fh{display:flex;gap:12px;align-items:center;padding:18px 64px 18px 24px;border-radius:16px 16px 0 0}
+ .ind-fb{padding:16px 24px 22px}
+ .ind-f-tech{background:#FDE7D2;color:#8A4B12}.ind-f-data{background:#ECEEF1;color:#3B4452}.ind-f-ai{background:#D5F2E9;color:#14634E}
+@@ -4541,7 +4552,7 @@ function nodeBox(x, s){
+     <button class="fl-x" data-act="jxDelK" data-k="${esc(s.key)}" title="Delete this step" aria-label="Delete this step">×</button>
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${typeBadge(s.ty)}${s.status !== 'proposed' ? stBadge(s.status) : ''}</div>
+     <b>${esc(s.t || 'New step')}</b>${line ? `<div class="fl-p">${esc(line)}</div>` : ''}
+-    <div class="fl-dec">Decides: ${dec}</div></div>`;
++    <div class="fl-dec">Decides: ${dec}</div>${indPills(x, s)}</div>`;
+ }
+ const stepCard = nodeBox;
+ function parseBranch(br){
+@@ -4758,12 +4769,12 @@ function flowSection(j, x){
+ const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''} ${end ? 'short end' : ''}" data-st="${st}" data-at="${at}">${end ? '' : `<button class="fl-ins" data-act="jxAdd" data-st="${st}" data-at="${at}" title="Insert a step here" aria-label="Insert a step here">+</button>`}</span>`;
+ function runBoard(j, x){
+   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
+-  return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
++  return `${indToggle()}<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
+     <div class="fl" style="grid-template-columns:repeat(${n},minmax(var(--colmin,176px),1fr)) 96px">${x.stages.map((g, i) => {
+       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+       return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
+-        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>${indTiles(j.id, x, g)}
++        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>
+         <div class="fl-steps" data-st="${g.id}">${i ? '<span class="fl-carr">→</span>' : ''}${steps.length ? flGap(g.id, 0, true) : ''}${steps.map((s, k) => { const b = branchOf(s);
+           return `${k ? flGap(g.id, k) : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
+           ${steps.length ? flGap(g.id, steps.length, false, true) : flGap(g.id, 0, false, true)}<div class="fl-adds"><button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button><button class="node fl-add fl-adddz" data-act="dzAdd" data-st="${g.id}" title="Add a Yes/No fork to this stage">◆ Add a decision</button></div></div></div>`; }).join('')}
+@@ -5153,9 +5164,9 @@ document.addEventListener('keydown', e => {
+    - Data: ArchLayer, ARCH_STATUS and ARCH_NOTES from the Dec 8 build, with the stage-to-layer mapping and the
+      plain-language notes in docs/data-indicators.md. Cross-cutting notes show on every stage.
+    - AI: aiForActivity() and AI_PROPOSAL from the Dec 8 build: what AI can do, who checks it, and the guardrail.
+-   Each pre-filled stage box (stages 1 to 5 of the three example journeys) has three tiles: Technology (light orange),
+-   Data (light gray) and AI (seafoam, square, with a sparkle). Each opens its own frame, read only, as a proposal for
+-   reference, with an optional Challenge this. Stages a team adds, and journeys a team creates, stay blank. */
++   Thin pills inside the step boxes of the pre-filled stages (stages 1 to 5 of the three example journeys), shown or hidden
++   with one toggle. Each pill opens a frame with the detail and who is responsible, to agree or challenge. Steps and stages
++   a team adds, and journeys a team creates, stay blank. */
+ 'use strict';
+ 
+ /* ---------- Technology ---------- */
+@@ -5231,81 +5242,106 @@ function aiForActivity(s){
+ const stageAiSteps = (x, g) => x.steps.filter(s => s.st === g.id && s.ai && !/^none/i.test(s.ai));
+ const stageAi = g => g.ai || {can:'', who:''};
+ 
+-/* ---------- three tiles in each pre-filled stage box: Technology, Data, AI ---------- */
+-/* A proposal for reference: nobody has to fill them in, and anyone can challenge them (x.indChal). Each tile opens its own
+-   frame in the middle of the screen. Stages a team adds, and journeys a team creates, show no tiles. */
++/* ---------- thin pills inside each step box, and one toggle above the journey ---------- */
++/* Technology (light orange), Data (light gray) and AI (seafoam, with a sparkle) show as thin pills inside the step boxes of
++   the pre-filled stages. One toggle above the journey shows or hides them (on to start; kept on each laptop). A pill opens a
++   frame with the detail and who is responsible, where people can Agree or Challenge this (x.indAgree, x.indChal). Steps
++   and stages a team adds stay blank. */
+ const IND_KINDS = [['tech', 'Technology'], ['data', 'Data'], ['ai', 'AI']];
+ const indKindLabel = k => IND_KINDS.find(x => x[0] === k)[1];
+-const indChals = (x, st, kind) => (x.indChal || []).filter(c => (st == null || c.st === st) && (!kind || c.kind === kind));
+-function indTiles(jid, x, g){
+-  if (!prefilled(jid, g)) return '';
+-  const n = {tech: Object.keys(stageTools(x, g, jid)).length, data: stageLayers(jid, g).length, ai: stageAiSteps(x, g).length + (stageAi(g).can ? 1 : 0)};
+-  const cb = k => { const c = indChals(x, g.id, k).length; return c ? `<span class="ind-tc" title="${c} challenged">${c}</span>` : ''; };
+-  const t = (k, inner, extra) => `<button type="button" class="ind-tile ind-t-${k} ${extra || ''}" data-act="indOpen" data-st="${g.id}" data-kind="${k}" title="${indKindLabel(k)} in this stage: see the detail, or challenge it" aria-label="${indKindLabel(k)} in stage ${esc(g.t)}">${inner}${cb(k)}</button>`;
+-  return `<div class="ind-tiles">
+-    ${t('tech', `<span class="ind-tl">Technology</span><span class="ind-tn">${n.tech} tool${n.tech === 1 ? '' : 's'}</span>`)}
+-    ${t('data', `<span class="ind-tl">Data</span><span class="ind-tn">${n.data} layer${n.data === 1 ? '' : 's'}</span>`)}
+-    ${t('ai', `${ic('sparkle', 16)}<span class="ind-tl">AI</span>`, 'ind-sq')}</div>`;
+-}
+-
+-/* ---------- the frame for one tile: read only, with Challenge this ---------- */
+-const IND_PARTS = {tech:['Tools'], data:['Data layers', 'A status or note'], ai:['What AI can do', 'The guardrail']};
+-let IND_CHAL = false;   // the challenge form is open in the frame
+-function indChalBlock(x, g, kind){
+-  const ch = indChals(x, g.id, kind); const parts = IND_PARTS[kind].concat('Something else');
+-  return `<div class="ind-chw">
+-    ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(c.part)}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="indChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
+-    ${IND_CHAL ? `<div class="jb-chf">
+-      <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${parts.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
+-      <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+-      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="${kind === 'tech' ? 'For example: this stage also needs the event platform.' : kind === 'data' ? 'For example: consent is already in place for this audience.' : 'For example: AI could also suggest the next best content here.'}"></textarea></label>
+-      <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="indChalX">Cancel</button><button class="btn sm" data-act="indChalAdd">Save the challenge</button></div></div>`
+-      : `<div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><span class="small muted">Doesn't match how your team works? Challenging is optional.</span><button class="btn ghost sm" data-act="indChal">Challenge this</button></div>`}</div>`;
+-}
+-function indBody(jid, x, g, kind){
+-  const steps = x.steps.filter(s => s.st === g.id);
++const indShown = () => S.indView !== false;
++const indJid = x => Object.keys(S.jx || {}).find(k => S.jx[k] === x) || S.cur;
++const indChals = (x, k, kind) => (x.indChal || []).filter(c => (k == null || c.k === k) && (!kind || c.kind === kind));
++const indAgreed = (x, k, kind) => ((x.indAgree || {})[k + ':' + kind]);
++const stepAi = s => !!(s.ai && !/^none/i.test(s.ai));
++/* What each pill shows for a step, or null when the step has none */
++function indStepInfo(jid, x, s){
++  const g = stageOf(x, s.st); if (!g || s.added || !prefilled(jid, g)) return null;
++  const tools = uniq((s.does || []).flatMap(t => stepTools(s, t, jid)));
++  return {g, tech: tools.length ? tools : null, data: stageLayers(jid, g).length ? stageLayers(jid, g) : null, ai: stepAi(s) ? s.ai : null};
++}
++function indPills(x, s){
++  if (!indShown()) return '';
++  const jid = indJid(x); const I = indStepInfo(jid, x, s); if (!I) return '';
++  const mark = k => { const c = indChals(x, s.key, k).length; return c ? `<span class="ind-pm ind-pc" title="${c} challenged">!</span>` : indAgreed(x, s.key, k) ? '<span class="ind-pm ind-pa" title="Agreed">✓</span>' : ''; };
++  const pill = (k, txt, title) => `<span class="ind-pill ind-p-${k}" role="button" tabindex="0" data-act="indOpen" data-k="${esc(s.key)}" data-kind="${k}" title="${esc(title)}">${txt}${mark(k)}</span>`;
++  const P = [];
++  if (I.tech) P.push(pill('tech', `Tech · ${esc(I.tech.slice(0, 2).join(', '))}${I.tech.length > 2 ? ' +' + (I.tech.length - 2) : ''}`, 'Technology: ' + I.tech.join(', ')));
++  if (I.data) P.push(pill('data', `Data · ${I.data.length}`, 'Data: ' + I.data.join(', ')));
++  if (I.ai) P.push(pill('ai', `${ic('sparkle', 10)} AI`, 'AI: ' + I.ai));
++  return P.length ? `<div class="ind-pills">${P.join('')}</div>` : '';
++}
++function indToggle(){
++  return `<div class="ind-bar"><button type="button" class="ind-sw ${indShown() ? 'on' : ''}" role="switch" aria-checked="${indShown()}" data-act="indView"><span class="ind-swt" aria-hidden="true"><i></i></span>Show technology, data and AI</button>
++    <span class="ind-leg"><span class="ind-pill ind-p-tech">Tech</span><span class="ind-pill ind-p-data">Data</span><span class="ind-pill ind-p-ai">${ic('sparkle', 10)} AI</span></span>
++    <span class="ind-barh">On each step. Select a pill for the detail and who is responsible, then agree or challenge it.</span></div>`;
++}
++ACT.indView = () => { S.indView = !indShown(); save(); refresh('board'); };
++document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('ind-pill') && t.dataset.act) { e.preventDefault(); e.stopPropagation(); t.click(); } }, true);
++
++/* ---------- the frame: detail, who is responsible, Agree or Challenge this ---------- */
++const IND_PARTS = {tech:['The tools', 'Which team uses them'], data:['The data layers', 'A status or note', 'Who is responsible'], ai:['What AI can do', 'Who checks it', 'The guardrail']};
++const IND_DATA_ROLES = {d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['EDO', 'Compliance & Legal']};   // confirm data readiness and consent
++let IND_CHAL = false;
++const indWho = rows => `<div class="lbl" style="margin-top:18px">Who is responsible</div><div class="ind-who">${rows.filter(r => r[1]).map(([l, v]) => `<span>${esc(l)}</span><div>${esc(v)}</div>`).join('')}</div>`;
++function indBody(jid, x, s, kind){
++  const I = indStepInfo(jid, x, s) || {};
+   if (kind === 'tech') {
+-    const roll = stageTools(x, g, jid);
+-    const S0 = steps.map(s => ({s, t: uniq((s.does || []).flatMap(t => stepTools(s, t, jid)))})).filter(r => r.t.length);
+-    return `<div class="lbl">Tools in this stage</div>
+-      <div class="ind-chips">${Object.keys(roll).length ? Object.keys(roll).map(t => `<span class="ind-chip ind-c-tech">${esc(t)}</span>`).join('') : '<span class="muted small">None set for this stage.</span>'}</div>
+-      ${S0.length ? `<div class="lbl" style="margin-top:16px">By step</div>${S0.map(r => `<div class="ind-srow"><b>${esc(stepNum(x, r.s))} ${esc(r.s.t || 'New step')}</b><span>${esc(r.t.join(', '))}</span></div>`).join('')}` : ''}`;
++    const by = (s.does || []).map(t => [t, stepTools(s, t, jid)]).filter(r => r[1].length);
++    return `<div class="lbl">Tools for this step</div><div class="ind-chips">${(I.tech || []).map(t => `<span class="ind-chip ind-c-tech">${esc(t)}</span>`).join('') || '<span class="muted small">None set.</span>'}</div>
++      ${indWho([['Decides the step', s.dec || 'No one yet'], ...by.map(([t, a]) => [t + ' uses', a.join(', ')])])}`;
+   }
+   if (kind === 'data') {
+-    const L = stageLayers(jid, g); const notes = stageNotes(jid, g);
+-    return `<div class="lbl">Data layers this stage depends on</div>
+-      <div class="ind-chips">${L.length ? L.map(l => `<span class="ind-chip ind-layer">${esc(l)}${layerStatuses(l).map(statusBadge).join('')}</span>`).join('') : '<span class="muted small">None set for this stage.</span>'}</div>
+-      <div class="lbl" style="margin-top:16px">Data status notes</div>
+-      ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
+-      <div class="ind-key">${Object.values(ARCH_STATUS).map(s => `<span><b>${esc(s.label)}</b> ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}</span>`).join(' · ')}</div>
+-      <div class="small muted" style="margin-top:6px">Cross-cutting notes show on every stage.</div>`;
++    const g = stageOf(x, s.st); const L = I.data || []; const notes = g ? stageNotes(jid, g) : [];
++    return `<div class="lbl">Data layers this step depends on</div>
++      <div class="ind-chips">${L.map(l => `<span class="ind-chip ind-layer">${esc(l)}${layerStatuses(l).map(statusBadge).join('')}</span>`).join('') || '<span class="muted small">None set.</span>'}</div>
++      ${indWho([['Decides', IND_DATA_ROLES.d.join(', ')], ['Does the work', IND_DATA_ROLES.w.join(', ')], ['Has a say', IND_DATA_ROLES.s.join(', ')]])}
++      <div class="small muted" style="margin-top:4px">From "Confirm data readiness and consent" in the proposed roles for setting up a journey.</div>
++      <details class="ind-more"><summary>Data status notes (${notes.length})</summary>
++        ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
++        <div class="ind-key">${Object.values(ARCH_STATUS).map(v => `<span><b>${esc(v.label)}</b> ${esc(v.hint.charAt(0).toLowerCase() + v.hint.slice(1))}</span>`).join(' · ')}</div></details>`;
+   }
+-  const ai = stageAi(g); const A = stageAiSteps(x, g);
+-  return `<div class="ind-prop">${esc(AI_PROPOSAL)}</div>
+-    ${A.length || ai.can ? `<div class="lbl" style="margin-top:16px">What AI can do in this stage</div>
+-      ${A.map(s => `<div class="ind-srow"><b>${esc(stepNum(x, s))} ${esc(s.t)}</b><span>${esc(aiForActivity(s).task)}</span></div>`).join('')}
+-      ${ai.can ? `<div class="ind-srow"><b>The whole stage</b><span>${esc(ai.can)}</span></div>` : ''}` : '<div class="small muted" style="margin-top:10px">No AI help set for this stage.</div>'}
++  const a = aiForActivity(s);
++  return `<div class="lbl">What AI can do in this step</div><div class="ind-prop">${esc(a.task)}</div>
++    ${indWho([['Checks what AI produces', a.human], ['Decides the step', s.dec || 'No one yet']])}
+     <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
+ }
+-MODALS.ind = {w: 680, render(o){
+-  const x = jxCur(); const g = stageOf(x, o.st); if (!g) return '<div class="muted">This stage is no longer in the journey.</div>';
+-  const i = x.stages.indexOf(g); const k = o.kind;
+-  return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${i + 1} · ${esc(g.t)}</div>
+-      <div class="h3" style="font-size:22px;margin-top:2px">${indKindLabel(k)}</div></div></div>
+-    <div class="ind-fb"><div class="small muted" style="margin-bottom:14px">A proposal, for reference. Nothing to fill in.</div>
+-    ${indBody(S.cur, x, g, k)}${indChalBlock(x, g, k)}</div>`;
++function indActions(x, s, kind){
++  const ch = indChals(x, s.key, kind); const ag = indAgreed(x, s.key, kind); const parts = IND_PARTS[kind].concat('Something else');
++  return `<div class="ind-chw">
++    ${ag ? `<div class="ind-agreed">✓ Agreed${ag.by ? ' by ' + esc(ag.by) : ''} <button class="lnk" data-act="indAgree">Undo</button></div>` : ''}
++    ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(c.part)}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="indChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
++    ${IND_CHAL ? `<div class="jb-chf">
++      <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${parts.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
++      <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
++      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="${kind === 'tech' ? 'For example: Marketing Operations builds this in the email tool, not the journey tool.' : kind === 'data' ? 'For example: consent is already in place for this audience.' : 'For example: Compliance & Legal should check what AI drafts here.'}"></textarea></label>
++      <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="indChalX">Cancel</button><button class="btn sm" data-act="indChalAdd">Save the challenge</button></div></div>`
++      : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ag ? '' : '<button class="btn sm agree" data-act="indAgree">✓ Agree</button>'}<button class="btn ghost sm" data-act="indChal">Challenge this</button></div>`}</div>`;
++}
++MODALS.ind = {w: 640, render(o){
++  const x = jxCur(); const s = jxStep(o.k); const g = s && stageOf(x, s.st); if (!s || !g) return '<div class="ind-fb muted">This step is no longer in the journey.</div>';
++  const k = o.kind;
++  return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
++      <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
++    <div class="ind-fb"><div class="small muted" style="margin-bottom:14px">A proposal, for reference. Agree with it, or challenge anything that doesn't match how your team works.</div>
++    ${indBody(S.cur, x, s, k)}${indActions(x, s, k)}</div>`;
+ }};
+ 
+ /* ---------- actions ---------- */
+ const indRe = () => { save(); refresh('board'); rerenderModal(); };
+-ACT.indOpen = t => { IND_CHAL = false; openModal('ind', {st: +t.dataset.st, kind: t.dataset.kind}); };
++ACT.indOpen = t => { IND_CHAL = false; openModal('ind', {k: t.dataset.k, kind: t.dataset.kind}); };
++ACT.indAgree = () => { const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return; const key = o.k + ':' + o.kind;
++  x.indAgree = Object.assign({}, x.indAgree || {}); const was = x.indAgree[key];
++  if (was) delete x.indAgree[key]; else { x.indAgree[key] = {at: now()};
++    record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Agreed', type:'Agreed'}); toast('Agreement saved to What we decided'); }
++  indRe(); };
+ ACT.indChal = () => { IND_CHAL = true; rerenderModal(); requestAnimationFrame(() => { const a = $('#modal [data-chal="text"]'); if (a) a.focus(); }); };
+ ACT.indChalX = () => { IND_CHAL = false; rerenderModal(); };
+ ACT.indChalAdd = () => { const v = n => ($(`#modal [data-chal="${n}"]`) || {}).value || ''; const text = v('text').trim();
+   if (!text) { const a = $('#modal [data-chal="text"]'); if (a) a.focus(); toast('Say what should change first'); return; }
+-  const x = jxCur(); const o = MODAL.opts; const g = stageOf(x, o.st); if (!g) return; const part = v('part'); const by = v('by');
+-  x.indChal = (x.indChal || []).concat({id: uid(), st: g.id, kind: o.kind, part, text, by, at: now()});
+-  record({screen:'Journey', what: J(S.cur).name + ' · stage ' + (x.stages.indexOf(g) + 1) + ' ' + g.t + ' · ' + indKindLabel(o.kind), choice: 'Challenged (' + part + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
++  const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return; const part = v('part'); const by = v('by');
++  x.indChal = (x.indChal || []).concat({id: uid(), k: s.key, st: s.st, kind: o.kind, part, text, by, at: now()});
++  record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Challenged (' + part + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
+   IND_CHAL = false; indRe(); toast('Challenge saved to What we decided'); };
+ ACT.indChalDel = t => { const x = jxCur(); x.indChal = (x.indChal || []).filter(c => c.id !== t.dataset.id); indRe(); };
+ 
+@@ -5314,25 +5350,29 @@ function indRows(jid){
+   const x = jx(jid);
+   return x.stages.map((g, i) => { const tools = stageTools(x, g, jid); const ai = stageAi(g);
+     return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g).map(l => ({l, st: layerStatuses(l).map(s => ARCH_STATUS[s].label)})),
+-      ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task})), ...(ai.can ? [{what: 'Stage: ' + ai.can}] : [])]}; });
++      ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task + ' · checked by ' + aiForActivity(s).human})), ...(ai.can ? [{what: 'Stage: ' + ai.can + ' · checked by ' + (ai.who || 'Team to agree')}] : [])]}; });
+ }
+ function indHtml(jid){
+   const R = indRows(jid);
+-  return `<h3>Technology, data and AI by stage</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it can do</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
+-    <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Challenged</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
++  return `<h3>Technology, data and AI by stage</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it can do · who checks it</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
++    <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Challenged</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${indAgreeList(jid).length ? `<p><b>Agreed</b></p><ul>${indAgreeList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
+ }
+ function indMd(jid){
+   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+-  return `### Technology, data and AI by stage\n\n| Stage | Technology | Data layers (status) | AI: what it can do |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Challenged:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
++  return `### Technology, data and AI by stage\n\n| Stage | Technology | Data layers (status) | AI: what it can do · who checks it |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Challenged:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '') + (indAgreeList(jid).length ? 'Agreed:\n\n' + indAgreeList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
+ }
+ const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
+ const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
+ const toolsStepLine = (s, jid) => (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
+ 
+-/* Challenges to technology, data and AI, as lines for the exports */
++/* Challenges and agreements on technology, data and AI, as lines for the exports */
+ function indChalList(jid){ const x = jx(jid);
+-  return (x.indChal || []).map(c => { const g = stageOf(x, c.st); const i = g ? x.stages.indexOf(g) + 1 : '';
+-    return `Stage ${i} ${g ? g.t : '(deleted)'} · ${indKindLabel(c.kind)} · ${c.part}: ${c.text}${c.by ? ' (raised by ' + c.by + ')' : ''}`; }); }
++  return (x.indChal || []).map(c => { const st = c.k ? jxStepIn(x, c.k) : null; const g = stageOf(x, st ? st.st : c.st);
++    const where = st ? `Step ${stepNum(x, st)} ${st.t}` : `Stage ${g ? x.stages.indexOf(g) + 1 + ' ' + g.t : '(deleted)'}`;
++    return `${where} · ${indKindLabel(c.kind)} · ${c.part}: ${c.text}${c.by ? ' (raised by ' + c.by + ')' : ''}`; }); }
++function indAgreeList(jid){ const x = jx(jid);
++  return Object.keys(x.indAgree || {}).map(key => { const i = key.lastIndexOf(':'); const st = jxStepIn(x, key.slice(0, i)); return st ? `Step ${stepNum(x, st)} ${st.t} · ${indKindLabel(key.slice(i + 1))}` : ''; }).filter(Boolean); }
++const jxStepIn = (x, k) => x.steps.find(y => y.key === k);
+ 
+ /* MAP Journey Designer · the joint brief (spec v3, Dec 10; docs/Simulator_Brief_Spec_2026-12-10.md).
+    Set It Up is the brief: header fields, then five sections shown one at a time. Every field is a question answered
+@@ -5871,7 +5911,7 @@ ACT.outMd = () => { const D = sessionData(); const J0 = D.journeys.find(o => o.j
+ 'use strict';
+ 
+ const UNDO = {past: [], future: [], last: null, user: null, t: 0, src: '', labels: [], flabels: []};
+-const UI_TOP = new Set(['secs', 'homeTab', 'libTab', 'flSum', 'edMore', 'tlMore', 'hideWhy', 'jump', 'cur', 'aud']);
++const UI_TOP = new Set(['indView', 'secs', 'homeTab', 'libTab', 'flSum', 'edMore', 'tlMore', 'hideWhy', 'jump', 'cur', 'aud']);
+ function undoContent(){
+   const o = {}; Object.keys(S).forEach(k => { if (!UI_TOP.has(k)) o[k] = S[k]; });
+   return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' || k === 'jbSec' || k === 'rev' ? undefined : v);   // rev: the shared-session edit stamp, not content
+@@ -5879,7 +5919,7 @@ function undoContent(){
+ const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+-  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indChalDel:'remove challenge'};
++  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indAgree:'agree', indChalDel:'remove challenge'};
+ let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
+ ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
+   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
+diff --git a/docs/guide.html b/docs/guide.html
+index cf6f604..ae39ed0 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -172,7 +172,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ <h3>Stages</h3>
+ <ul>
+ <li>Select a stage heading to rename it, set its measure, or move it left or right.</li>
+-<li>Each stage box has three tiles under its measure: <b>Technology</b> (light orange), <b>Data</b> (light gray) and <b>AI</b> (seafoam square with a sparkle). Select one to open it in its own frame: the tools, the data layers with their status and notes, or what AI can do. It is a proposal for reference, with nothing to fill in. Select <b>Challenge this</b> if it doesn't match how your team works. Stages you add have no tiles.</li>
++<li>Each step box shows thin pills for <b>Technology</b> (light orange, with its tools), <b>Data</b> (light gray, with the number of data layers) and <b>AI</b> (seafoam, with a sparkle). Use the <b>Show technology, data and AI</b> switch above the journey to turn them on or off. Select a pill to open a frame with who is responsible, then select <b>Agree</b> or <b>Challenge this</b>. Steps and stages you add have no pills.</li>
+ <li>Add a stage sits at the right of the flow, and in the stage editor.</li>
+ <li>To delete a stage, hover its heading and select ×. If it has steps, choose to delete them with it or keep them.</li>
+ </ul>
+@@ -297,6 +297,17 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>21. Technology, Data and AI Pills on Each Step</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0021 · replaces the tiles from patch 20</p>
++<ul>
++<li><b>Thin pills inside each step box</b>: Technology (light orange, with the tools for that step), Data (light gray, with the number of data layers for its stage) and AI (seafoam, with a sparkle). The tiles under each stage measure are gone.</li>
++<li><b>The switch is back</b> above the journey: Show technology, data and AI turns the pills on or off. It is on to start.</li>
++<li><b>Selecting a pill opens a frame</b> with the detail and who is responsible: who decides the step and which team uses which tools; who decides, does the work and has a say on data readiness; and who checks what AI produces.</li>
++<li><b>Agree or challenge:</b> the frame has an Agree button and Challenge this. A pill shows ✓ when agreed and ! when challenged. Both go to What we decided and the exports, and both can be undone.</li>
++<li><b>Steps and stages a team adds stay blank:</b> no pills.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>20. Technology, Data and AI Tiles in Each Stage</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0020 · replaces the switches from patch 19</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index 2521827..a06886c 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -140,7 +140,7 @@ function nodeBox(x, s){
+     <button class="fl-x" data-act="jxDelK" data-k="${esc(s.key)}" title="Delete this step" aria-label="Delete this step">×</button>
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${typeBadge(s.ty)}${s.status !== 'proposed' ? stBadge(s.status) : ''}</div>
+     <b>${esc(s.t || 'New step')}</b>${line ? `<div class="fl-p">${esc(line)}</div>` : ''}
+-    <div class="fl-dec">Decides: ${dec}</div></div>`;
++    <div class="fl-dec">Decides: ${dec}</div>${indPills(x, s)}</div>`;
+ }
+ const stepCard = nodeBox;
+ function parseBranch(br){
+@@ -357,12 +357,12 @@ function flowSection(j, x){
+ const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''} ${end ? 'short end' : ''}" data-st="${st}" data-at="${at}">${end ? '' : `<button class="fl-ins" data-act="jxAdd" data-st="${st}" data-at="${at}" title="Insert a step here" aria-label="Insert a step here">+</button>`}</span>`;
+ function runBoard(j, x){
+   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
+-  return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
++  return `${indToggle()}<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
+     <div class="fl" style="grid-template-columns:repeat(${n},minmax(var(--colmin,176px),1fr)) 96px">${x.stages.map((g, i) => {
+       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
+       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
+       return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
+-        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>${indTiles(j.id, x, g)}
++        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>
+         <div class="fl-steps" data-st="${g.id}">${i ? '<span class="fl-carr">→</span>' : ''}${steps.length ? flGap(g.id, 0, true) : ''}${steps.map((s, k) => { const b = branchOf(s);
+           return `${k ? flGap(g.id, k) : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
+           ${steps.length ? flGap(g.id, steps.length, false, true) : flGap(g.id, 0, false, true)}<div class="fl-adds"><button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button><button class="node fl-add fl-adddz" data-act="dzAdd" data-st="${g.id}" title="Add a Yes/No fork to this stage">◆ Add a decision</button></div></div></div>`; }).join('')}
+diff --git a/src/indicators.js b/src/indicators.js
+index 3995325..6b36d54 100644
+--- a/src/indicators.js
++++ b/src/indicators.js
+@@ -6,9 +6,9 @@
+    - Data: ArchLayer, ARCH_STATUS and ARCH_NOTES from the Dec 8 build, with the stage-to-layer mapping and the
+      plain-language notes in docs/data-indicators.md. Cross-cutting notes show on every stage.
+    - AI: aiForActivity() and AI_PROPOSAL from the Dec 8 build: what AI can do, who checks it, and the guardrail.
+-   Each pre-filled stage box (stages 1 to 5 of the three example journeys) has three tiles: Technology (light orange),
+-   Data (light gray) and AI (seafoam, square, with a sparkle). Each opens its own frame, read only, as a proposal for
+-   reference, with an optional Challenge this. Stages a team adds, and journeys a team creates, stay blank. */
++   Thin pills inside the step boxes of the pre-filled stages (stages 1 to 5 of the three example journeys), shown or hidden
++   with one toggle. Each pill opens a frame with the detail and who is responsible, to agree or challenge. Steps and stages
++   a team adds, and journeys a team creates, stay blank. */
+ 'use strict';
+ 
+ /* ---------- Technology ---------- */
+@@ -84,81 +84,106 @@ function aiForActivity(s){
+ const stageAiSteps = (x, g) => x.steps.filter(s => s.st === g.id && s.ai && !/^none/i.test(s.ai));
+ const stageAi = g => g.ai || {can:'', who:''};
+ 
+-/* ---------- three tiles in each pre-filled stage box: Technology, Data, AI ---------- */
+-/* A proposal for reference: nobody has to fill them in, and anyone can challenge them (x.indChal). Each tile opens its own
+-   frame in the middle of the screen. Stages a team adds, and journeys a team creates, show no tiles. */
++/* ---------- thin pills inside each step box, and one toggle above the journey ---------- */
++/* Technology (light orange), Data (light gray) and AI (seafoam, with a sparkle) show as thin pills inside the step boxes of
++   the pre-filled stages. One toggle above the journey shows or hides them (on to start; kept on each laptop). A pill opens a
++   frame with the detail and who is responsible, where people can Agree or Challenge this (x.indAgree, x.indChal). Steps
++   and stages a team adds stay blank. */
+ const IND_KINDS = [['tech', 'Technology'], ['data', 'Data'], ['ai', 'AI']];
+ const indKindLabel = k => IND_KINDS.find(x => x[0] === k)[1];
+-const indChals = (x, st, kind) => (x.indChal || []).filter(c => (st == null || c.st === st) && (!kind || c.kind === kind));
+-function indTiles(jid, x, g){
+-  if (!prefilled(jid, g)) return '';
+-  const n = {tech: Object.keys(stageTools(x, g, jid)).length, data: stageLayers(jid, g).length, ai: stageAiSteps(x, g).length + (stageAi(g).can ? 1 : 0)};
+-  const cb = k => { const c = indChals(x, g.id, k).length; return c ? `<span class="ind-tc" title="${c} challenged">${c}</span>` : ''; };
+-  const t = (k, inner, extra) => `<button type="button" class="ind-tile ind-t-${k} ${extra || ''}" data-act="indOpen" data-st="${g.id}" data-kind="${k}" title="${indKindLabel(k)} in this stage: see the detail, or challenge it" aria-label="${indKindLabel(k)} in stage ${esc(g.t)}">${inner}${cb(k)}</button>`;
+-  return `<div class="ind-tiles">
+-    ${t('tech', `<span class="ind-tl">Technology</span><span class="ind-tn">${n.tech} tool${n.tech === 1 ? '' : 's'}</span>`)}
+-    ${t('data', `<span class="ind-tl">Data</span><span class="ind-tn">${n.data} layer${n.data === 1 ? '' : 's'}</span>`)}
+-    ${t('ai', `${ic('sparkle', 16)}<span class="ind-tl">AI</span>`, 'ind-sq')}</div>`;
++const indShown = () => S.indView !== false;
++const indJid = x => Object.keys(S.jx || {}).find(k => S.jx[k] === x) || S.cur;
++const indChals = (x, k, kind) => (x.indChal || []).filter(c => (k == null || c.k === k) && (!kind || c.kind === kind));
++const indAgreed = (x, k, kind) => ((x.indAgree || {})[k + ':' + kind]);
++const stepAi = s => !!(s.ai && !/^none/i.test(s.ai));
++/* What each pill shows for a step, or null when the step has none */
++function indStepInfo(jid, x, s){
++  const g = stageOf(x, s.st); if (!g || s.added || !prefilled(jid, g)) return null;
++  const tools = uniq((s.does || []).flatMap(t => stepTools(s, t, jid)));
++  return {g, tech: tools.length ? tools : null, data: stageLayers(jid, g).length ? stageLayers(jid, g) : null, ai: stepAi(s) ? s.ai : null};
+ }
++function indPills(x, s){
++  if (!indShown()) return '';
++  const jid = indJid(x); const I = indStepInfo(jid, x, s); if (!I) return '';
++  const mark = k => { const c = indChals(x, s.key, k).length; return c ? `<span class="ind-pm ind-pc" title="${c} challenged">!</span>` : indAgreed(x, s.key, k) ? '<span class="ind-pm ind-pa" title="Agreed">✓</span>' : ''; };
++  const pill = (k, txt, title) => `<span class="ind-pill ind-p-${k}" role="button" tabindex="0" data-act="indOpen" data-k="${esc(s.key)}" data-kind="${k}" title="${esc(title)}">${txt}${mark(k)}</span>`;
++  const P = [];
++  if (I.tech) P.push(pill('tech', `Tech · ${esc(I.tech.slice(0, 2).join(', '))}${I.tech.length > 2 ? ' +' + (I.tech.length - 2) : ''}`, 'Technology: ' + I.tech.join(', ')));
++  if (I.data) P.push(pill('data', `Data · ${I.data.length}`, 'Data: ' + I.data.join(', ')));
++  if (I.ai) P.push(pill('ai', `${ic('sparkle', 10)} AI`, 'AI: ' + I.ai));
++  return P.length ? `<div class="ind-pills">${P.join('')}</div>` : '';
++}
++function indToggle(){
++  return `<div class="ind-bar"><button type="button" class="ind-sw ${indShown() ? 'on' : ''}" role="switch" aria-checked="${indShown()}" data-act="indView"><span class="ind-swt" aria-hidden="true"><i></i></span>Show technology, data and AI</button>
++    <span class="ind-leg"><span class="ind-pill ind-p-tech">Tech</span><span class="ind-pill ind-p-data">Data</span><span class="ind-pill ind-p-ai">${ic('sparkle', 10)} AI</span></span>
++    <span class="ind-barh">On each step. Select a pill for the detail and who is responsible, then agree or challenge it.</span></div>`;
++}
++ACT.indView = () => { S.indView = !indShown(); save(); refresh('board'); };
++document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('ind-pill') && t.dataset.act) { e.preventDefault(); e.stopPropagation(); t.click(); } }, true);
+ 
+-/* ---------- the frame for one tile: read only, with Challenge this ---------- */
+-const IND_PARTS = {tech:['Tools'], data:['Data layers', 'A status or note'], ai:['What AI can do', 'The guardrail']};
+-let IND_CHAL = false;   // the challenge form is open in the frame
+-function indChalBlock(x, g, kind){
+-  const ch = indChals(x, g.id, kind); const parts = IND_PARTS[kind].concat('Something else');
++/* ---------- the frame: detail, who is responsible, Agree or Challenge this ---------- */
++const IND_PARTS = {tech:['The tools', 'Which team uses them'], data:['The data layers', 'A status or note', 'Who is responsible'], ai:['What AI can do', 'Who checks it', 'The guardrail']};
++const IND_DATA_ROLES = {d:['Audience team'], w:['TMT / MarTech', 'Marketing Enablement', 'I&A'], s:['EDO', 'Compliance & Legal']};   // confirm data readiness and consent
++let IND_CHAL = false;
++const indWho = rows => `<div class="lbl" style="margin-top:18px">Who is responsible</div><div class="ind-who">${rows.filter(r => r[1]).map(([l, v]) => `<span>${esc(l)}</span><div>${esc(v)}</div>`).join('')}</div>`;
++function indBody(jid, x, s, kind){
++  const I = indStepInfo(jid, x, s) || {};
++  if (kind === 'tech') {
++    const by = (s.does || []).map(t => [t, stepTools(s, t, jid)]).filter(r => r[1].length);
++    return `<div class="lbl">Tools for this step</div><div class="ind-chips">${(I.tech || []).map(t => `<span class="ind-chip ind-c-tech">${esc(t)}</span>`).join('') || '<span class="muted small">None set.</span>'}</div>
++      ${indWho([['Decides the step', s.dec || 'No one yet'], ...by.map(([t, a]) => [t + ' uses', a.join(', ')])])}`;
++  }
++  if (kind === 'data') {
++    const g = stageOf(x, s.st); const L = I.data || []; const notes = g ? stageNotes(jid, g) : [];
++    return `<div class="lbl">Data layers this step depends on</div>
++      <div class="ind-chips">${L.map(l => `<span class="ind-chip ind-layer">${esc(l)}${layerStatuses(l).map(statusBadge).join('')}</span>`).join('') || '<span class="muted small">None set.</span>'}</div>
++      ${indWho([['Decides', IND_DATA_ROLES.d.join(', ')], ['Does the work', IND_DATA_ROLES.w.join(', ')], ['Has a say', IND_DATA_ROLES.s.join(', ')]])}
++      <div class="small muted" style="margin-top:4px">From "Confirm data readiness and consent" in the proposed roles for setting up a journey.</div>
++      <details class="ind-more"><summary>Data status notes (${notes.length})</summary>
++        ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
++        <div class="ind-key">${Object.values(ARCH_STATUS).map(v => `<span><b>${esc(v.label)}</b> ${esc(v.hint.charAt(0).toLowerCase() + v.hint.slice(1))}</span>`).join(' · ')}</div></details>`;
++  }
++  const a = aiForActivity(s);
++  return `<div class="lbl">What AI can do in this step</div><div class="ind-prop">${esc(a.task)}</div>
++    ${indWho([['Checks what AI produces', a.human], ['Decides the step', s.dec || 'No one yet']])}
++    <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
++}
++function indActions(x, s, kind){
++  const ch = indChals(x, s.key, kind); const ag = indAgreed(x, s.key, kind); const parts = IND_PARTS[kind].concat('Something else');
+   return `<div class="ind-chw">
++    ${ag ? `<div class="ind-agreed">✓ Agreed${ag.by ? ' by ' + esc(ag.by) : ''} <button class="lnk" data-act="indAgree">Undo</button></div>` : ''}
+     ${ch.map(c => `<div class="jb-chal"><span class="jb-chtag">Challenged</span><div><b>${esc(c.part)}:</b> ${esc(c.text)}${c.by ? ` <span class="muted">· raised by ${esc(c.by)}</span>` : ''}</div><button class="lnk" data-act="indChalDel" data-id="${c.id}" aria-label="Remove this challenge">Remove</button></div>`).join('')}
+     ${IND_CHAL ? `<div class="jb-chf">
+       <label class="field"><span class="lbl">What would you change?</span><select class="sel" data-chal="part">${parts.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
+       <label class="field"><span class="lbl">Raised by</span><select class="sel" data-chal="by"><option value="">Choose…</option>${ROLE_TEAMS.filter(t => t !== 'AI agents').map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+-      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="${kind === 'tech' ? 'For example: this stage also needs the event platform.' : kind === 'data' ? 'For example: consent is already in place for this audience.' : 'For example: AI could also suggest the next best content here.'}"></textarea></label>
++      <label class="field jb-chtx"><span class="lbl">What should it be, and why?</span><textarea class="ta" data-chal="text" placeholder="${kind === 'tech' ? 'For example: Marketing Operations builds this in the email tool, not the journey tool.' : kind === 'data' ? 'For example: consent is already in place for this audience.' : 'For example: Compliance & Legal should check what AI drafts here.'}"></textarea></label>
+       <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost sm" data-act="indChalX">Cancel</button><button class="btn sm" data-act="indChalAdd">Save the challenge</button></div></div>`
+-      : `<div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><span class="small muted">Doesn't match how your team works? Challenging is optional.</span><button class="btn ghost sm" data-act="indChal">Challenge this</button></div>`}</div>`;
+-}
+-function indBody(jid, x, g, kind){
+-  const steps = x.steps.filter(s => s.st === g.id);
+-  if (kind === 'tech') {
+-    const roll = stageTools(x, g, jid);
+-    const S0 = steps.map(s => ({s, t: uniq((s.does || []).flatMap(t => stepTools(s, t, jid)))})).filter(r => r.t.length);
+-    return `<div class="lbl">Tools in this stage</div>
+-      <div class="ind-chips">${Object.keys(roll).length ? Object.keys(roll).map(t => `<span class="ind-chip ind-c-tech">${esc(t)}</span>`).join('') : '<span class="muted small">None set for this stage.</span>'}</div>
+-      ${S0.length ? `<div class="lbl" style="margin-top:16px">By step</div>${S0.map(r => `<div class="ind-srow"><b>${esc(stepNum(x, r.s))} ${esc(r.s.t || 'New step')}</b><span>${esc(r.t.join(', '))}</span></div>`).join('')}` : ''}`;
+-  }
+-  if (kind === 'data') {
+-    const L = stageLayers(jid, g); const notes = stageNotes(jid, g);
+-    return `<div class="lbl">Data layers this stage depends on</div>
+-      <div class="ind-chips">${L.length ? L.map(l => `<span class="ind-chip ind-layer">${esc(l)}${layerStatuses(l).map(statusBadge).join('')}</span>`).join('') : '<span class="muted small">None set for this stage.</span>'}</div>
+-      <div class="lbl" style="margin-top:16px">Data status notes</div>
+-      ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
+-      <div class="ind-key">${Object.values(ARCH_STATUS).map(s => `<span><b>${esc(s.label)}</b> ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}</span>`).join(' · ')}</div>
+-      <div class="small muted" style="margin-top:6px">Cross-cutting notes show on every stage.</div>`;
+-  }
+-  const ai = stageAi(g); const A = stageAiSteps(x, g);
+-  return `<div class="ind-prop">${esc(AI_PROPOSAL)}</div>
+-    ${A.length || ai.can ? `<div class="lbl" style="margin-top:16px">What AI can do in this stage</div>
+-      ${A.map(s => `<div class="ind-srow"><b>${esc(stepNum(x, s))} ${esc(s.t)}</b><span>${esc(aiForActivity(s).task)}</span></div>`).join('')}
+-      ${ai.can ? `<div class="ind-srow"><b>The whole stage</b><span>${esc(ai.can)}</span></div>` : ''}` : '<div class="small muted" style="margin-top:10px">No AI help set for this stage.</div>'}
+-    <div class="ind-guard">${ic('shield', 12)} ${esc(AI_GUARDRAIL)}</div>`;
++      : `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${ag ? '' : '<button class="btn sm agree" data-act="indAgree">✓ Agree</button>'}<button class="btn ghost sm" data-act="indChal">Challenge this</button></div>`}</div>`;
+ }
+-MODALS.ind = {w: 680, render(o){
+-  const x = jxCur(); const g = stageOf(x, o.st); if (!g) return '<div class="muted">This stage is no longer in the journey.</div>';
+-  const i = x.stages.indexOf(g); const k = o.kind;
+-  return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${i + 1} · ${esc(g.t)}</div>
+-      <div class="h3" style="font-size:22px;margin-top:2px">${indKindLabel(k)}</div></div></div>
+-    <div class="ind-fb"><div class="small muted" style="margin-bottom:14px">A proposal, for reference. Nothing to fill in.</div>
+-    ${indBody(S.cur, x, g, k)}${indChalBlock(x, g, k)}</div>`;
++MODALS.ind = {w: 640, render(o){
++  const x = jxCur(); const s = jxStep(o.k); const g = s && stageOf(x, s.st); if (!s || !g) return '<div class="ind-fb muted">This step is no longer in the journey.</div>';
++  const k = o.kind;
++  return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
++      <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
++    <div class="ind-fb"><div class="small muted" style="margin-bottom:14px">A proposal, for reference. Agree with it, or challenge anything that doesn't match how your team works.</div>
++    ${indBody(S.cur, x, s, k)}${indActions(x, s, k)}</div>`;
+ }};
+ 
+ /* ---------- actions ---------- */
+ const indRe = () => { save(); refresh('board'); rerenderModal(); };
+-ACT.indOpen = t => { IND_CHAL = false; openModal('ind', {st: +t.dataset.st, kind: t.dataset.kind}); };
++ACT.indOpen = t => { IND_CHAL = false; openModal('ind', {k: t.dataset.k, kind: t.dataset.kind}); };
++ACT.indAgree = () => { const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return; const key = o.k + ':' + o.kind;
++  x.indAgree = Object.assign({}, x.indAgree || {}); const was = x.indAgree[key];
++  if (was) delete x.indAgree[key]; else { x.indAgree[key] = {at: now()};
++    record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Agreed', type:'Agreed'}); toast('Agreement saved to What we decided'); }
++  indRe(); };
+ ACT.indChal = () => { IND_CHAL = true; rerenderModal(); requestAnimationFrame(() => { const a = $('#modal [data-chal="text"]'); if (a) a.focus(); }); };
+ ACT.indChalX = () => { IND_CHAL = false; rerenderModal(); };
+ ACT.indChalAdd = () => { const v = n => ($(`#modal [data-chal="${n}"]`) || {}).value || ''; const text = v('text').trim();
+   if (!text) { const a = $('#modal [data-chal="text"]'); if (a) a.focus(); toast('Say what should change first'); return; }
+-  const x = jxCur(); const o = MODAL.opts; const g = stageOf(x, o.st); if (!g) return; const part = v('part'); const by = v('by');
+-  x.indChal = (x.indChal || []).concat({id: uid(), st: g.id, kind: o.kind, part, text, by, at: now()});
+-  record({screen:'Journey', what: J(S.cur).name + ' · stage ' + (x.stages.indexOf(g) + 1) + ' ' + g.t + ' · ' + indKindLabel(o.kind), choice: 'Challenged (' + part + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
++  const x = jxCur(); const o = MODAL.opts; const s = jxStep(o.k); if (!s) return; const part = v('part'); const by = v('by');
++  x.indChal = (x.indChal || []).concat({id: uid(), k: s.key, st: s.st, kind: o.kind, part, text, by, at: now()});
++  record({screen:'Journey', what: J(S.cur).name + ' · step ' + stepNum(x, s) + ' ' + s.t + ' · ' + indKindLabel(o.kind), choice: 'Challenged (' + part + '): ' + text + (by ? ' · raised by ' + by : ''), type:'Challenge'});
+   IND_CHAL = false; indRe(); toast('Challenge saved to What we decided'); };
+ ACT.indChalDel = t => { const x = jxCur(); x.indChal = (x.indChal || []).filter(c => c.id !== t.dataset.id); indRe(); };
+ 
+@@ -167,22 +192,26 @@ function indRows(jid){
+   const x = jx(jid);
+   return x.stages.map((g, i) => { const tools = stageTools(x, g, jid); const ai = stageAi(g);
+     return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g).map(l => ({l, st: layerStatuses(l).map(s => ARCH_STATUS[s].label)})),
+-      ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task})), ...(ai.can ? [{what: 'Stage: ' + ai.can}] : [])]}; });
++      ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task + ' · checked by ' + aiForActivity(s).human})), ...(ai.can ? [{what: 'Stage: ' + ai.can + ' · checked by ' + (ai.who || 'Team to agree')}] : [])]}; });
+ }
+ function indHtml(jid){
+   const R = indRows(jid);
+-  return `<h3>Technology, data and AI by stage</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it can do</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
+-    <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Challenged</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
++  return `<h3>Technology, data and AI by stage</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it can do · who checks it</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
++    <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Challenged</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${indAgreeList(jid).length ? `<p><b>Agreed</b></p><ul>${indAgreeList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
+ }
+ function indMd(jid){
+   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+-  return `### Technology, data and AI by stage\n\n| Stage | Technology | Data layers (status) | AI: what it can do |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Challenged:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
++  return `### Technology, data and AI by stage\n\n| Stage | Technology | Data layers (status) | AI: what it can do · who checks it |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Challenged:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '') + (indAgreeList(jid).length ? 'Agreed:\n\n' + indAgreeList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
+ }
+ const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
+ const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
+ const toolsStepLine = (s, jid) => (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
+ 
+-/* Challenges to technology, data and AI, as lines for the exports */
++/* Challenges and agreements on technology, data and AI, as lines for the exports */
+ function indChalList(jid){ const x = jx(jid);
+-  return (x.indChal || []).map(c => { const g = stageOf(x, c.st); const i = g ? x.stages.indexOf(g) + 1 : '';
+-    return `Stage ${i} ${g ? g.t : '(deleted)'} · ${indKindLabel(c.kind)} · ${c.part}: ${c.text}${c.by ? ' (raised by ' + c.by + ')' : ''}`; }); }
++  return (x.indChal || []).map(c => { const st = c.k ? jxStepIn(x, c.k) : null; const g = stageOf(x, st ? st.st : c.st);
++    const where = st ? `Step ${stepNum(x, st)} ${st.t}` : `Stage ${g ? x.stages.indexOf(g) + 1 + ' ' + g.t : '(deleted)'}`;
++    return `${where} · ${indKindLabel(c.kind)} · ${c.part}: ${c.text}${c.by ? ' (raised by ' + c.by + ')' : ''}`; }); }
++function indAgreeList(jid){ const x = jx(jid);
++  return Object.keys(x.indAgree || {}).map(key => { const i = key.lastIndexOf(':'); const st = jxStepIn(x, key.slice(0, i)); return st ? `Step ${stepNum(x, st)} ${st.t} · ${indKindLabel(key.slice(i + 1))}` : ''; }).filter(Boolean); }
++const jxStepIn = (x, k) => x.steps.find(y => y.key === k);
+diff --git a/src/styles.css b/src/styles.css
+index 36bf6ca..bfb3f8c 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1292,18 +1292,29 @@ summary,.fl-sum{cursor:pointer}
+ .jb-chf .field{margin:0}.jb-chtx,.jb-chf>.row{grid-column:1 / -1}
+ .jb-chf textarea{min-height:56px}
+ 
+-/* technology, data and AI: three tiles in each pre-filled stage box, each opening its own frame */
+-.ind-tiles{display:flex;gap:5px;margin-top:6px;align-items:stretch}
+-.ind-tile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 8px;border-radius:8px;border:1px solid transparent;font-family:Inter,system-ui,sans-serif;min-height:46px}
+-.ind-tile:hover,.ind-tile:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(11,46,89,.35)}
+-.ind-tl{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:14px}
+-.ind-tn{font-size:11px;line-height:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+-.ind-t-tech{background:#FDE7D2;border-color:#F6C9A0;color:#8A4B12}
+-.ind-t-data{background:#ECEEF1;border-color:#D3D8DF;color:#3B4452}
+-.ind-t-ai{background:#D5F2E9;border-color:#A8E0CF;color:#14634E}
+-.ind-sq{flex:0 0 46px;width:46px;height:46px;padding:0;align-items:center;gap:0}
+-.ind-sq svg{width:16px;height:16px}
+-.ind-tc{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:999px;background:#C98A00;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
++/* technology, data and AI: thin pills inside each step box, one toggle above the journey, a frame for the detail */
++.ind-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
++.ind-pill{display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 7px;border-radius:999px;border:1px solid transparent;font:600 10px/15px Inter,system-ui,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box;position:relative}
++.ind-pill svg{width:10px;height:10px;flex:none}
++.ind-pill:hover,.ind-pill:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(11,46,89,.3)}
++.ind-p-tech{background:#FDE7D2;border-color:#F6C9A0;color:#8A4B12}
++.ind-p-data{background:#ECEEF1;border-color:#D3D8DF;color:#3B4452}
++.ind-p-ai{background:#D5F2E9;border-color:#A8E0CF;color:#14634E}
++.ind-pm{display:inline-flex;align-items:center;justify-content:center;width:11px;height:11px;border-radius:50%;font-size:8px;font-weight:800;margin-left:2px;color:#fff;flex:none}
++.ind-pc{background:#C98A00}.ind-pa{background:#1D6B4F}
++.ind-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;background:#F4F7FB;border:1px solid #E1E7EF;border-radius:10px}
++.ind-leg{display:inline-flex;gap:4px}.ind-leg .ind-pill{cursor:default}.ind-leg .ind-pill:hover{box-shadow:none}
++.ind-barh{font-size:12px;color:#5B6472;margin-left:auto}
++.ind-sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,system-ui,sans-serif;color:#334155;padding:4px 10px 4px 6px;border-radius:999px;border:1px solid #C9D1DC;background:#fff}
++.ind-sw:focus-visible{box-shadow:0 0 0 3px rgba(10,99,176,.25)}
++.ind-swt{width:26px;height:15px;border-radius:999px;background:#C9D1DC;position:relative;transition:background .15s}
++.ind-swt i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:left .15s}
++.ind-sw.on{border-color:#0B2E59;color:#0B2E59}.ind-sw.on .ind-swt{background:#0B2E59}.ind-sw.on .ind-swt i{left:13px}
++.ind-who{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;margin-top:8px;font-size:13px;line-height:19px;background:#F7FAFD;border:1px solid #E1E7EF;border-radius:10px;padding:10px 14px}
++.ind-who span{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#5B6472;padding-top:1px}
++.ind-more{margin-top:14px}.ind-more summary{cursor:pointer;font-size:13px;font-weight:600;color:#0A63B0}
++.ind-agreed{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 10px;background:#E3F4EE;color:#1D6B4F;border-radius:8px;font-size:13px;font-weight:600}
++.btn.agree{background:#1D6B4F;border-color:#1D6B4F;color:#fff}
+ .ind-fh{display:flex;gap:12px;align-items:center;padding:18px 64px 18px 24px;border-radius:16px 16px 0 0}
+ .ind-fb{padding:16px 24px 22px}
+ .ind-f-tech{background:#FDE7D2;color:#8A4B12}.ind-f-data{background:#ECEEF1;color:#3B4452}.ind-f-ai{background:#D5F2E9;color:#14634E}
+diff --git a/src/undo.js b/src/undo.js
+index cbc1aa1..fdcf728 100644
+--- a/src/undo.js
++++ b/src/undo.js
+@@ -7,7 +7,7 @@
+ 'use strict';
+ 
+ const UNDO = {past: [], future: [], last: null, user: null, t: 0, src: '', labels: [], flabels: []};
+-const UI_TOP = new Set(['secs', 'homeTab', 'libTab', 'flSum', 'edMore', 'tlMore', 'hideWhy', 'jump', 'cur', 'aud']);
++const UI_TOP = new Set(['indView', 'secs', 'homeTab', 'libTab', 'flSum', 'edMore', 'tlMore', 'hideWhy', 'jump', 'cur', 'aud']);
+ function undoContent(){
+   const o = {}; Object.keys(S).forEach(k => { if (!UI_TOP.has(k)) o[k] = S[k]; });
+   return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' || k === 'jbSec' || k === 'rev' ? undefined : v);   // rev: the shared-session edit stamp, not content
+@@ -15,7 +15,7 @@ function undoContent(){
+ const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+-  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indChalDel:'remove challenge'};
++  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indAgree:'agree', indChalDel:'remove challenge'};
+ let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
+ ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
+   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
+-- 
+2.43.0
+
