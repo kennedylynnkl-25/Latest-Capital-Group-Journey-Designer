@@ -2910,7 +2910,7 @@ function homeJourneys(){
     <div style="text-align:center;margin-top:16px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
 function homePath(){
-  return `<div class="hm-h2row"><h2>Where This Goes</h2><span>Proposed path, to agree with CG. Success measures to agree in January.</span></div>
+  return `<div class="hm-h2row"><h2>Where This Goes</h2></div>
     <div class="hm-path">${MATURITY.map((m, i) => `<div class="hm-pc ${i === 1 ? 'on' : ''}"><span class="hm-pk">${esc(m.k)}${i === 1 ? ' · what we design now' : ''}</span>${i < MATURITY.length - 1 ? '<span class="hm-parr">→</span>' : ''}
       <b>${esc(m.t)}</b><p>${esc(m.d)}</p><div class="hm-pm"><span>Measured by</span>${esc(m.m)}</div></div>`).join('')}</div>
     <div class="hm-cce">${esc(CCE_LINE)}</div>`;
