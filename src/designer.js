@@ -214,7 +214,6 @@ function stepEditorPanel(x){
         ${setup ? '<div class="small muted" style="margin-top:4px">Marketing Enablement is never accountable for a journey.</div>' : ''}
         ${note ? `<div class="dz-note" style="margin-top:8px">${esc(note)}</div>` : ''}
         <div class="lbl" style="margin-top:12px">Does the work <span class="dz-h">R</span></div>${teamChips('does', s, ROLE_TEAMS)}
-        ${setup || !(s.does || []).length ? '' : `<div class="lbl" style="margin-top:12px">Tools <span class="dz-h">for each team doing the work</span></div>${s.does.map(t => `<div class="ind-team"><span>${esc(t)}</span>${toolMs('tl-' + s.key + '-' + t, stepTools(s, t), `data-k="${esc(s.key)}" data-team="${esc(t)}"`)}</div>`).join('')}`}
         <div class="lbl" style="margin-top:12px">Has a say <span class="dz-h">C</span></div>${teamChips('say', s, ROLE_TEAMS.filter(t => t !== 'AI agents'))}
         <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
           ${s.dec === DECIDES_OPEN ? `<button class="btn chal ${s.status === 'forum' ? 'on' : ''}" data-act="jxForum">${s.status === 'forum' ? '✓ Sent to the forum' : 'Send to the leadership forum'}</button>`
@@ -358,12 +357,12 @@ function flowSection(j, x){
 const flGap = (st, at, top, end) => `<span class="fl-v fl-gap ${top ? 'top' : ''} ${end ? 'short end' : ''}" data-st="${st}" data-at="${at}">${end ? '' : `<button class="fl-ins" data-act="jxAdd" data-st="${st}" data-at="${at}" title="Insert a step here" aria-label="Insert a step here">+</button>`}</span>`;
 function runBoard(j, x){
   const m = jSum(j.id); const n = x.stages.length; const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
-  return `<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
+  return `${indToggles()}<div class="fl-in"><span>${ic('arrow', 13)} Starts when</span>${esc(m.start || 'Set the starting signal')}</div>
     <div class="fl" style="grid-template-columns:repeat(${n},minmax(var(--colmin,176px),1fr)) 96px">${x.stages.map((g, i) => {
       const steps = x.steps.filter(s => s.st === g.id); const sel = x.sel === 'stage:' + g.id;
       const kpi = g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : '');
       return `<div class="fl-col"><div class="fl-shw">${n > 1 ? `<button class="fl-sx" data-act="stDelK" data-id="${g.id}" title="Delete this stage" aria-label="Delete stage ${esc(g.t)}">×</button>` : ''}<button class="stagehd fl-sh ${sel ? 'on' : ''}" style="background:${g.c}" data-act="jxSel" data-k="stage:${g.id}" title="Click to rename, move or delete this stage">${i + 1} ${esc(tc(g.t))}<span class="fl-ed">${ic('edit', 11)}</span></button></div>
-        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>${indFlags(j.id, x, g)}
+        <div class="kpi fl-kpi">${esc(kpi || 'Add a measure for this stage')}</div>${indStrip(j.id, x, g)}
         <div class="fl-steps" data-st="${g.id}">${i ? '<span class="fl-carr">→</span>' : ''}${steps.length ? flGap(g.id, 0, true) : ''}${steps.map((s, k) => { const b = branchOf(s);
           return `${k ? flGap(g.id, k) : ''}${nodeBox(x, s)}${b ? `<span class="fl-v"></span><div class="diamond fl-dia ${b.q ? '' : 'fl-dia-new'}" data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" title="Edit this decision">${esc(b.q || 'New decision: write the question')}</div>${b.yes ? `<div class="fl-yes">Yes · ${esc(b.yes)}</div>` : ''}${b.no ? `<div class="fl-no"><span>→ NO</span>${esc(b.no)}</div>` : ''}` : ''}`; }).join('')}
           ${steps.length ? flGap(g.id, steps.length, false, true) : flGap(g.id, 0, false, true)}<div class="fl-adds"><button class="node fl-add" data-act="jxAdd" data-st="${g.id}">${ic('plus', 13)} Add a step</button><button class="node fl-add fl-adddz" data-act="dzAdd" data-st="${g.id}" title="Add a Yes/No fork to this stage">◆ Add a decision</button></div></div></div>`; }).join('')}

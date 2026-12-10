@@ -9,6 +9,7 @@ Patch 15 (Dec 10: Set It Up is the joint brief, and the wording changes) has its
 Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own change log: `CHANGELOG-2026-12-10-indicators.md`.
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
 
 ## Dec 9, 2026 (evening): actions from the internal walkthrough
 
