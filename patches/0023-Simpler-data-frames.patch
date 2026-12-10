@@ -1,0 +1,197 @@
+From bb8b6364f5c338374e291d679365bfd0b6328ed8 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Thu, 10 Dec 2026 23:27:02 +0000
+Subject: [PATCH] Simpler data frames
+
+Remove data status labels and status notes from the frames and exports.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG-2026-12-10-data-simpler.md | 13 +++++++++++++
+ CHANGELOG.md                         |  2 ++
+ dist/index.html                      | 15 +++++----------
+ docs/guide.html                      | 11 ++++++++++-
+ src/indicators.js                    | 13 +++++--------
+ src/readout.js                       |  2 --
+ 6 files changed, 35 insertions(+), 21 deletions(-)
+ create mode 100644 CHANGELOG-2026-12-10-data-simpler.md
+
+diff --git a/CHANGELOG-2026-12-10-data-simpler.md b/CHANGELOG-2026-12-10-data-simpler.md
+new file mode 100644
+index 0000000..710e4f2
+--- /dev/null
++++ b/CHANGELOG-2026-12-10-data-simpler.md
+@@ -0,0 +1,13 @@
++# Change log: simpler data frames (Dec 10, 2026)
++
++Patch 23: `patches/0023-Simpler-data-frames.patch`.
++To undo it: `git apply -R --exclude='dist/*' patches/0023-Simpler-data-frames.patch`, then `python3 build.py`.
++
++## What changed
++- The data frame no longer shows status labels (Proposed, Planned, Current gap, Open) or the data status notes. It lists each data layer for the step and what it is for.
++- The readout and exports drop the status labels in the "Technology, data and AI by stage" table, along with the "Data status notes" section.
++- The "Proposed" note at the top of each frame stays.
++- The notes and statuses are still in `src/indicators.js` (ARCH_NOTES, ARCH_STATUS) in case they're wanted again. They just aren't shown.
++
++## Files
++- `src/indicators.js`, `src/readout.js`.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 0136ba1..9c4178b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 23 (Dec 10: simpler data frames) has its own change log: `CHANGELOG-2026-12-10-data-simpler.md`.
++
+ Patch 22 (Dec 10: proposed use cases and a switch for each of technology, data and AI) has its own change log: `CHANGELOG-2026-12-10-indicator-use-cases.md`.
+ 
+ Patch 21 (Dec 10: technology, data and AI pills on each step) has its own change log: `CHANGELOG-2026-12-10-indicator-pills.md`.
+diff --git a/dist/index.html b/dist/index.html
+index a785523..72bcc53 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5309,12 +5309,9 @@ function indBody(jid, x, s, kind){
+   if (kind === 'tech') return `<div class="lbl">How technology could be used in this step</div>
+     <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   if (kind === 'data') {
+-    const g = stageOf(x, s.st); const L = I.data || []; const notes = g ? stageNotes(jid, g) : [];
++    const L = I.data || [];
+     return `<div class="lbl">How data could be used in this step</div>
+-      <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')} ${layerStatuses(l).map(statusBadge).join(' ')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>
+-      <details class="ind-more"><summary>Data status notes (${notes.length})</summary>
+-        ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
+-        <div class="ind-key">${Object.values(ARCH_STATUS).map(v => `<span><b>${esc(v.label)}</b> ${esc(v.hint.charAt(0).toLowerCase() + v.hint.slice(1))}</span>`).join(' · ')}</div></details>`;
++      <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   }
+   const a = aiForActivity(s);
+   return `<div class="lbl">How AI could be used in this step</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
+@@ -5352,17 +5349,17 @@ ACT.indIdeaDel = t => { const x = jxCur(); x.indIdea = (x.indIdea || []).filter(
+ function indRows(jid){
+   const x = jx(jid);
+   return x.stages.map((g, i) => { const tools = stageTools(x, g, jid); const ai = stageAi(g);
+-    return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g).map(l => ({l, st: layerStatuses(l).map(s => ARCH_STATUS[s].label)})),
++    return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g),
+       ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task + ''})), ...(ai.can ? [{what: 'Stage: ' + ai.can}] : [])]}; });
+ }
+ function indHtml(jid){
+   const R = indRows(jid);
+-  return `<h3>Technology, data and AI by stage (proposed)</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it could do (proposed)</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
++  return `<h3>Technology, data and AI by stage (proposed)</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers</th><th>AI: what it could do (proposed)</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(esc).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
+     <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Ideas added</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
+ }
+ function indMd(jid){
+   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+-  return `### Technology, data and AI by stage (proposed)\n\n| Stage | Technology | Data layers (status) | AI: what it could do (proposed) |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Ideas added:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
++  return `### Technology, data and AI by stage (proposed)\n\n| Stage | Technology | Data layers | AI: what it could do (proposed) |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Ideas added:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
+ }
+ const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
+ const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
+@@ -5848,7 +5845,6 @@ function fullReadoutHtml(title){
+   });
+ 
+   { const ad = jbAddedAll(); b += `<h2>Brief options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
+-  b += notesHtml();
+   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); b += `<h2>Ideas added for technology, data and AI</h2>` + (L.length ? L.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('') : '<p><i>No ideas added.</i></p>'); }
+   b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
+   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
+@@ -5885,7 +5881,6 @@ function fullReadoutMd(){
+   m += `## Challenges to who does what\n\n` + jbChalMd();
+   D.journeys.forEach(J0 => { m += journeyMd(J0); });
+   { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
+-  m += notesMd();
+   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); m += `## Ideas added for technology, data and AI\n\n` + (L.length ? L.map(r => `### ${r.j.name}\n\n` + r.l.map(t => '- ' + t).join('\n')).join('\n\n') + '\n\n' : 'No ideas added.\n\n'); }
+   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
+   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
+diff --git a/docs/guide.html b/docs/guide.html
+index 1066fba..84493b3 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,12 +297,21 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>23. Simpler Data Frames</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0023</p>
++<ul>
++<li><b>No status labels</b> (Proposed, Planned, Current gap, Open) on the data layers, and <b>no data status notes</b>. The data frame now lists each data layer and what it is for.</li>
++<li>The readout and exports drop the status labels and the Data status notes section to match.</li>
++<li>The Proposed note at the top of each frame stays.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>22. Proposed Use Cases and a Switch for Each</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0022 · builds on the pills from patch 21</p>
+ <ul>
+ <li><b>One switch each</b> for Technology, Data and AI above the journey, in each one's colour. All are on to start.</li>
+ <li><b>No one is named as responsible</b> in the frames any more.</li>
+-<li><b>The frame shows the proposed use cases</b>, marked Proposed. Technology shows what each tool would do in the step. Data shows what each data layer is for, with its status. AI shows how AI could help in that step, what it can do in every step, and the guardrail.</li>
++<li><b>The frame shows the proposed use cases</b>, marked Proposed. Technology shows what each tool would do in the step. Data shows what each data layer is for. AI shows how AI could help in that step, what it can do in every step, and the guardrail.</li>
+ <li><b>Add another idea:</b> type a comment and select Save idea. A pill shows how many ideas it has. Ideas go to What we decided and the exports, and can be removed or undone.</li>
+ <li>Agree and Challenge this are no longer in these frames. Challenges saved earlier still appear in the exports.</li>
+ </ul>
+diff --git a/src/indicators.js b/src/indicators.js
+index eaa6aed..913cfec 100644
+--- a/src/indicators.js
++++ b/src/indicators.js
+@@ -134,12 +134,9 @@ function indBody(jid, x, s, kind){
+   if (kind === 'tech') return `<div class="lbl">How technology could be used in this step</div>
+     <div class="ind-uses">${(I.tech || []).map(t => `<div class="ind-use"><span class="ind-chip ind-c-tech">${esc(t)}</span><div>${esc(TOOL_USE[t] || 'Added in the session.')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   if (kind === 'data') {
+-    const g = stageOf(x, s.st); const L = I.data || []; const notes = g ? stageNotes(jid, g) : [];
++    const L = I.data || [];
+     return `<div class="lbl">How data could be used in this step</div>
+-      <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')} ${layerStatuses(l).map(statusBadge).join(' ')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>
+-      <details class="ind-more"><summary>Data status notes (${notes.length})</summary>
+-        ${notes.map(n => `<div class="ind-note"><div class="ind-nh"><b>${esc(n.layer)}</b>${statusBadge(n.status)}</div><div>${esc(n.text)}</div></div>`).join('')}
+-        <div class="ind-key">${Object.values(ARCH_STATUS).map(v => `<span><b>${esc(v.label)}</b> ${esc(v.hint.charAt(0).toLowerCase() + v.hint.slice(1))}</span>`).join(' · ')}</div></details>`;
++      <div class="ind-uses">${L.map(l => `<div class="ind-use"><span class="ind-chip ind-layer">${esc(l)}</span><div>${esc(LAYER_USE[l] || '')}</div></div>`).join('') || '<div class="muted small">None proposed.</div>'}</div>`;
+   }
+   const a = aiForActivity(s);
+   return `<div class="lbl">How AI could be used in this step</div><div class="ind-uses"><div class="ind-use ind-use-ai"><span class="ind-fi sm">${ic('sparkle', 14)}</span><div>${esc(a.task)}</div></div></div>
+@@ -177,17 +174,17 @@ ACT.indIdeaDel = t => { const x = jxCur(); x.indIdea = (x.indIdea || []).filter(
+ function indRows(jid){
+   const x = jx(jid);
+   return x.stages.map((g, i) => { const tools = stageTools(x, g, jid); const ai = stageAi(g);
+-    return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g).map(l => ({l, st: layerStatuses(l).map(s => ARCH_STATUS[s].label)})),
++    return {n: i + 1, t: g.t, added: !prefilled(jid, g), tools: Object.keys(tools), layers: stageLayers(jid, g),
+       ai: [...stageAiSteps(x, g).map(s => ({what: stepNum(x, s) + ' ' + s.t + ': ' + aiForActivity(s).task + ''})), ...(ai.can ? [{what: 'Stage: ' + ai.can}] : [])]}; });
+ }
+ function indHtml(jid){
+   const R = indRows(jid);
+-  return `<h3>Technology, data and AI by stage (proposed)</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers (status)</th><th>AI: what it could do (proposed)</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(l => esc(l.l + ' (' + l.st.join(', ') + ')')).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
++  return `<h3>Technology, data and AI by stage (proposed)</h3><table><tr><th style="width:16%">Stage</th><th style="width:20%">Technology</th><th style="width:26%">Data layers</th><th>AI: what it could do (proposed)</th></tr>${R.map(r => `<tr><td>${r.n}. ${esc(r.t)}${r.added ? ' <i>(added)</i>' : ''}</td><td>${esc(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '<i>None</i>'}</td><td>${r.layers.map(esc).join('<br>') || '<i>None</i>'}</td><td>${r.ai.map(a => esc(a.what)).join('<br>') || '<i>None</i>'}</td></tr>`).join('')}</table>
+     <p><i>AI guardrail: ${esc(AI_GUARDRAIL)}</i></p>${indChalList(jid).length ? `<p><b>Ideas added</b></p><ul>${indChalList(jid).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`;
+ }
+ function indMd(jid){
+   const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+-  return `### Technology, data and AI by stage (proposed)\n\n| Stage | Technology | Data layers (status) | AI: what it could do (proposed) |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.map(l => l.l + ' (' + l.st.join(', ') + ')').join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Ideas added:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
++  return `### Technology, data and AI by stage (proposed)\n\n| Stage | Technology | Data layers | AI: what it could do (proposed) |\n|---|---|---|---|\n` + indRows(jid).map(r => `| ${c(r.n + '. ' + r.t + (r.added ? ' (added)' : ''))} | ${c(r.tools.map(t => t + (TOOL_LIST.includes(t) ? '' : ' (added in session)')).join(', ')) || '_None_'} | ${c(r.layers.join('; ')) || '_None_'} | ${c(r.ai.map(a => a.what).join('; ')) || '_None_'} |`).join('\n') + `\n\nAI guardrail: ${AI_GUARDRAIL}\n\n` + (indChalList(jid).length ? 'Ideas added:\n\n' + indChalList(jid).map(l => '- ' + l).join('\n') + '\n\n' : '');
+ }
+ const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
+ const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
+diff --git a/src/readout.js b/src/readout.js
+index 2e60009..29a02c8 100644
+--- a/src/readout.js
++++ b/src/readout.js
+@@ -70,7 +70,6 @@ function fullReadoutHtml(title){
+   });
+ 
+   { const ad = jbAddedAll(); b += `<h2>Brief options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
+-  b += notesHtml();
+   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); b += `<h2>Ideas added for technology, data and AI</h2>` + (L.length ? L.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('') : '<p><i>No ideas added.</i></p>'); }
+   b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
+   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
+@@ -107,7 +106,6 @@ function fullReadoutMd(){
+   m += `## Challenges to who does what\n\n` + jbChalMd();
+   D.journeys.forEach(J0 => { m += journeyMd(J0); });
+   { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
+-  m += notesMd();
+   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); m += `## Ideas added for technology, data and AI\n\n` + (L.length ? L.map(r => `### ${r.j.name}\n\n` + r.l.map(t => '- ' + t).join('\n')).join('\n\n') + '\n\n' : 'No ideas added.\n\n'); }
+   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
+   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
+-- 
+2.43.0
+

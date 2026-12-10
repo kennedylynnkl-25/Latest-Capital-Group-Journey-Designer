@@ -70,7 +70,6 @@ function fullReadoutHtml(title){
   });
 
   { const ad = jbAddedAll(); b += `<h2>Brief options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
-  b += notesHtml();
   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); b += `<h2>Ideas added for technology, data and AI</h2>` + (L.length ? L.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('') : '<p><i>No ideas added.</i></p>'); }
   b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
@@ -107,7 +106,6 @@ function fullReadoutMd(){
   m += `## Challenges to who does what\n\n` + jbChalMd();
   D.journeys.forEach(J0 => { m += journeyMd(J0); });
   { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
-  m += notesMd();
   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); m += `## Ideas added for technology, data and AI\n\n` + (L.length ? L.map(r => `### ${r.j.name}\n\n` + r.l.map(t => '- ' + t).join('\n')).join('\n\n') + '\n\n' : 'No ideas added.\n\n'); }
   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
