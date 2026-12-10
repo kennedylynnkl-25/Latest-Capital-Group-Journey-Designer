@@ -8,9 +8,9 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 
 Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
 
-## Dec 10 update: technology, data and AI as switches
+## Dec 10 update: technology, data and AI tiles
 
-Three switches above the journey show how technology, data and AI play a role on each stage, read only, with Challenge this in the detail. They replace the per-stage flags. Details: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Each pre-filled stage box has three tiles: Technology (light orange), Data (light gray) and AI (seafoam square with a sparkle). Each opens its own frame, read only, with an optional Challenge this. Added stages stay blank. Details: `CHANGELOG-2026-12-10-indicator-tiles.md` (and patch 19 before it).
 
 ## Dec 10 update: see how this gets completed
 

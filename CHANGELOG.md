@@ -10,6 +10,7 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
 Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Patch 20 (Dec 10: technology, data and AI tiles in each stage) has its own change log: `CHANGELOG-2026-12-10-indicator-tiles.md`.
 
 ## Dec 9, 2026 (evening): actions from the internal walkthrough
 
