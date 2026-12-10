@@ -204,3 +204,44 @@ Rebuild the setup step of the Journey Designer as the joint brief, following thi
 
 **Housekeeping**
 - Create a change log separately.
+
+
+---
+
+## Addendum (Dec 10, later): better brief questions
+
+Drawn from the client's 2026 brief template, a sales-led project brief, their journey template, and the Dec 10 leadership working session.
+These are proposals for the Dec 14 onsite, to test in the room. Every question still shows for every journey; there is no full or light brief.
+
+**Header**
+- How big is this journey? Small (reuses approved content, one or two channels, few teams) · Standard (some new content, several channels or teams) · Large (mostly new content, paid media or many teams involved).
+- Analytics review date · Audience list link · Project link · Other experts to involve.
+- The size suggests the review rounds in section 5 (Small: one round; Standard: up to three; Large: four to six). On a small journey, "What do we want to test?" and "What's the key message at each stage?" are optional.
+
+**1. Goals and success**
+- Why now: add Support a Sales priority or account plan · Deepen existing relationships · Win new firms or teams.
+- New: In one sentence, what problem does this solve for them? (typed answer; Audience team)
+- How will we know it worked: add Results for engaged vs. not engaged · Test beats control.
+- New: What do we already know, and what don't we know yet? What we know: Past results from similar journeys · Research or survey data · Sales feedback. What we don't know yet: Nothing yet, this is new · Need data from I&A · Need input from Sales. (Audience team, with I&A)
+- New: What do we want to test? Message or subject line · Offer · Timing · Channel mix · Content version · Hold back a control group. (Audience team, with I&A)
+
+**2. Audience and triggers**
+- Which people: add Operations, technology or marketing lead at the firm.
+- "Do we know them yet?" is merged into "What puts someone into the journey?", now grouped as Unknown visitors (Visits key web pages · Clicks a paid ad) and Known contacts (Downloads content · Registers for an event · Attends or misses an event · Opens or clicks an email · Sales logs a meeting or request · Becomes a client).
+
+**3. Content and channels**
+- "Who supplies the content?" is merged into "What content does this journey need, and who supplies it?" (grouped: Content · Supplied by).
+- New: Does new content set the launch date? No, approved content is ready · Yes, a few new pieces · Yes, most of it is new. (Content teams)
+- New: What's the key message at each stage? One typed line per stage. (Content teams, with the Audience team)
+- Channels, grouped by tactic: Experience (Events · Webinars · Website) · Owned (Email · Social (organic) · Video · Direct mail · Sales alert) · Paid (Paid media · Paid social) · Re-market / re-target (Re-marketing · Re-targeting ads) · Search (SEO · Paid search (SEM)).
+
+**4. Rules and partners**
+- What should come back from Sales: add Next step agreed · Meeting notes.
+- New: What happens when someone becomes a client or is being serviced? Keep them in · Move to a servicing journey · Pause the journey · Coordinate with the servicing team first. (Audience team, with Sales)
+
+**5. Approvals and AI**
+- New: How many review rounds does it need? One round · Up to three rounds · Four to six rounds. (Marketing Operations; suggested from the size)
+- New: Who runs it after launch? Watches the results · Keeps the content current · Decides to change or stop it (each a team), and How often results are reviewed (Weekly · Every two weeks · Monthly · Quarterly).
+
+**Open**
+- Whether project sizing (tiers) should apply across all marketing work, with the brief as one output of a tier, is for the client to decide. The session leaned towards one consistent brief per journey.

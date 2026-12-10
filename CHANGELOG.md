@@ -7,6 +7,7 @@ Undo patches newest first: each patch builds on the ones before it, so to undo o
 
 Patch 15 (Dec 10: Set It Up is the joint brief, and the wording changes) has its own change log: `CHANGELOG-2026-12-10-joint-brief.md`.
 Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own change log: `CHANGELOG-2026-12-10-indicators.md`.
+Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 
 ## Dec 9, 2026 (evening): actions from the internal walkthrough
 

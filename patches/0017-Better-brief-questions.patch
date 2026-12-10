@@ -1,0 +1,863 @@
+From 758f365495d12a0596db2cd55f8901015946be33 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Thu, 10 Dec 2026 22:42:25 +0000
+Subject: [PATCH] Better brief questions
+
+Adds a journey size, review dates and links, and new questions: the problem it solves, what we know, what to test, whether new content sets the launch date, key messages by stage, clients and servicing, review rounds and who runs it after launch. Merges content supply and known/unknown into other questions. Saved briefs are converted on load.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG-2026-12-10-brief-questions.md |  55 ++++++++
+ CHANGELOG.md                            |   1 +
+ README.md                               |   4 +
+ dist/index.html                         | 170 +++++++++++++++++-------
+ docs/Simulator_Brief_Spec_2026-12-10.md |  41 ++++++
+ docs/guide.html                         |  15 ++-
+ src/brief.js                            | 157 ++++++++++++++++------
+ src/styles.css                          |  11 ++
+ src/undo.js                             |   2 +-
+ 9 files changed, 364 insertions(+), 92 deletions(-)
+ create mode 100644 CHANGELOG-2026-12-10-brief-questions.md
+
+diff --git a/CHANGELOG-2026-12-10-brief-questions.md b/CHANGELOG-2026-12-10-brief-questions.md
+new file mode 100644
+index 0000000..e6ac3dc
+--- /dev/null
++++ b/CHANGELOG-2026-12-10-brief-questions.md
+@@ -0,0 +1,55 @@
++# Change log: better brief questions (Dec 10, 2026)
++
++Patch 17: `patches/0017-Better-brief-questions.patch`.
++To undo it: `git apply -R --exclude='dist/*' patches/0017-Better-brief-questions.patch`, then `python3 build.py`.
++
++Drawn from the client's 2026 brief template, a sales-led project brief, their journey template (stages with a metric each, tactics tagged by type, a key message on every tactic) and the Dec 10 leadership working session. The full question list is in the addendum to `docs/Simulator_Brief_Spec_2026-12-10.md`. All of it is a proposal to test at the Dec 14 onsite.
++
++## What changed
++
++### Header
++- **How big is this journey?** Small, Standard or Large, each with a one-line description.
++  - The size suggests the number of review rounds in section 5.
++  - On a small journey, the testing and stage-message questions are marked "Optional for a small journey". They don't count towards the section's total until answered.
++  - Every question still shows for every journey: there is no full or light brief.
++- New fields from the brief template: analytics review date, audience list link, project link, other experts to involve.
++
++### New questions
++- **1. In one sentence: what problem does this solve for them?** A typed answer. The brief template's communication objective asks for a single insight, which a pick-list can't hold.
++- **1. What do we already know, and what don't we know yet?** Grouped options, from the template's prior learnings section.
++- **1. What do we want to test?** From the template's journey and test design section.
++- **3. Does new content set the launch date?** Reusing approved content is fast, while new content decides when the journey can launch.
++- **3. What's the key message at each stage?** One typed line per stage, as on the journey template.
++- **4. What happens when someone becomes a client or is being serviced?** Raised in the session: who may contact someone once they are a client.
++- **5. How many review rounds does it need?** Suggested from the size.
++- **5. Who runs it after launch?** Who watches the results, keeps the content current and decides to change or stop it, and how often results are reviewed.
++
++### Richer answer lists
++- Why now: Support a Sales priority or account plan, Deepen existing relationships, Win new firms or teams.
++- How we'll know it worked: Results for engaged vs. not engaged, Test beats control.
++- Which people: Operations, technology or marketing lead at the firm.
++- What comes back from Sales: Next step agreed, Meeting notes.
++- Channels are grouped by tactic type: Experience, Owned, Paid, Re-market / re-target, Search. Video and Webinars are separate options.
++
++### Merged, to keep it light
++- "Who supplies the content?" is now part of "What content does this journey need, and who supplies it?".
++- "Do we know them yet?" is now part of "What puts someone into the journey?", grouped as Unknown visitors and Known contacts.
++- Net change: 25 questions become 31.
++
++### Saved answers
++- Briefs saved before this change are converted when the app opens:
++  - Supply answers move into the content question.
++  - "Events and webinars" becomes Events and Webinars; "Social" becomes Social (organic).
++  - The known/unknown answer is dropped; the trigger question now carries it.
++  - New questions start with the example answers on the three example journeys, and empty on journeys a team created.
++- The example journeys start with a size (Unknown to Known and Event follow-up: Standard; Sales-led follow-up: Small) and generic answers to the new pick-list questions. The typed questions start empty.
++
++### Exports
++- Word, Markdown, the journey's Outputs, the brief summary on the flow and What we decided include the new header fields and every new answer, including the stage messages and who runs it after launch.
++
++## Wording
++- Generic options only. No RACI, below the line, pod or push/pull.
++
++## Files
++- Changed: `src/brief.js`, `src/undo.js`, `src/styles.css`, `docs/Simulator_Brief_Spec_2026-12-10.md`, `docs/guide.html`, `CHANGELOG.md`, `README.md`, `dist/`.
++- New: this file.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 6fd5aff..5600d45 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,6 +7,7 @@ Undo patches newest first: each patch builds on the ones before it, so to undo o
+ 
+ Patch 15 (Dec 10: Set It Up is the joint brief, and the wording changes) has its own change log: `CHANGELOG-2026-12-10-joint-brief.md`.
+ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own change log: `CHANGELOG-2026-12-10-indicators.md`.
++Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ 
+ ## Dec 9, 2026 (evening): actions from the internal walkthrough
+ 
+diff --git a/README.md b/README.md
+index f8194e4..730fdea 100644
+--- a/README.md
++++ b/README.md
+@@ -8,6 +8,10 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ 
+ Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
+ 
++## Dec 10 update: better brief questions
++
++The brief adds a journey size, review dates and links, and new questions: the problem it solves, what we know, what to test, key messages by stage, clients and servicing, review rounds and who runs it after launch. What changed and how to undo it: `CHANGELOG-2026-12-10-brief-questions.md`.
++
+ ## Dec 10 update: technology, data and AI flags
+ 
+ Each stage on the journey has three flags (Tech, Data, AI) that open their detail in the right-hand panel: tools per team (with Other), data layers with status badges and notes (`docs/data-indicators.md`), and what AI can do and who checks it. Stages a team adds start empty. All three are in the readouts. What changed and how to undo it: `CHANGELOG-2026-12-10-indicators.md`.
+diff --git a/dist/index.html b/dist/index.html
+index ab8b9ac..5982405 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1275,6 +1275,17 @@ summary,.fl-sum{cursor:pointer}
+ .ind-guard{margin-top:12px;font-size:12px;line-height:17px;color:#8A5A00;display:flex;gap:6px;align-items:flex-start}
+ .ind-guard svg{flex:none;margin-top:2px}
+ 
++/* brief question changes (Dec 10): size, second header row, typed answers, rows per stage */
++.jb-hgrid2{margin-top:14px;grid-template-columns:1fr 1.3fr 1.3fr 1.3fr}
++.jb-sizes{grid-template-columns:repeat(3,1fr)}
++.jb-ta{width:100%;min-height:62px;box-sizing:border-box}
++.jb-wide{grid-column:1 / -1}
++.jb-rows{display:grid;gap:8px}
++.jb-row{display:grid;grid-template-columns:minmax(160px,24%) 1fr;gap:12px;align-items:center}
++.jb-row>span{font-size:13px;font-weight:600;color:#334155}
++.jb-opt{opacity:.75}
++.jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
++
+ </style>
+ </head>
+ <body>
+@@ -5303,6 +5314,14 @@ const JB_TYPES = [
+   {v:'Nurture', d:'Builds the relationship over time. It shares useful content at a steady pace until the person is ready for a next step.'}];
+ const JB_ACCT = ['Advisor audience team', 'Institutional audience team', 'SRG audience team'];
+ const JB_STATUS = ['Draft', 'In review', 'Approved'];
++/* How big the journey is. It sets the suggested review rounds and makes the testing and stage-message questions optional for a
++   small journey. Every question still shows for every journey. */
++const JB_SIZES = [
++  {v:'Small', d:'Reuses approved content, one or two channels, few teams.', rounds:'One round'},
++  {v:'Standard', d:'Some new content, several channels or teams.', rounds:'Up to three rounds'},
++  {v:'Large', d:'Mostly new content, paid media or many teams involved.', rounds:'Four to six rounds'}];
++const JB_RUN_ROWS = [{k:'watch', l:'Watches the results'}, {k:'content', l:'Keeps the content current'}, {k:'stop', l:'Decides to change or stop it'},
++  {k:'often', l:'How often results are reviewed', o:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly']}];
+ const JB_READY = ['Yes, ready', 'Partly, needs work'];
+ const JB_NOTREADY = /^(Partly|No|Not sure)/;
+ 
+@@ -5310,31 +5329,39 @@ const JB_NOTREADY = /^(Partly|No|Not sure)/;
+ const JB_SECS = [
+   {n:1, t:'Goals and success', fields:[
+     {id:'why', q:'Why are we building this journey now?', by:['Audience team', 'Content teams'], byNote:'Audience team, with Content teams',
+-     opts:['New audience or segment', 'Product or strategy launch', 'Event or webinar', 'Gap in current results', 'Sales request', 'Replacing an existing campaign']},
++     opts:['New audience or segment', 'Product or strategy launch', 'Event or webinar', 'Gap in current results', 'Sales request', 'Support a Sales priority or account plan', 'Deepen existing relationships', 'Win new firms or teams', 'Replacing an existing campaign']},
++    {id:'problem', kind:'text', q:'In one sentence: what problem does this solve for them?', by:['Audience team'],
++     ph:'For example: advisors want ideas they can use with clients, but most of what we send is about products.'},
+     {id:'act', q:'What do we want people to do?', by:['Audience team'],
+      opts:['Register for an event', 'Read or download content', 'Create a login or sign up', 'Book a meeting', 'Talk to Sales', 'Request research or a DDQ', 'Subscribe to updates']},
+     {id:'worked', q:'How will we know it worked?', by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
+-     opts:['People reach the goal', 'Unknown visitors become known', 'Meetings booked', 'Sales follow-ups completed', 'Engagement (opens, clicks, time on page)', 'Event attendance', 'Flows or pipeline influenced', 'Opt-outs stay low']}]},
++     opts:['People reach the goal', 'Unknown visitors become known', 'Meetings booked', 'Sales follow-ups completed', 'Engagement (opens, clicks, time on page)', 'Event attendance', 'Flows or pipeline influenced', 'Results for engaged vs. not engaged', 'Test beats control', 'Opt-outs stay low']},
++    {id:'learn', q:"What do we already know, and what don't we know yet?", by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
++     opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback'], "What we don't know yet":['Nothing yet, this is new', 'Need data from I&A', 'Need input from Sales']}},
++    {id:'test', small:true, q:'What do we want to test?', by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
++     opts:['Message or subject line', 'Offer', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}]},
+   {n:2, t:'Audience and triggers', fields:[
+     {id:'aud', q:'Who is this journey for?', by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
+      opts:{'Advisor (intermediary)':['RIA', 'Wirehouse', 'IBD / regional BD', 'Retirement plan advisor (RPA)', 'Home office / gatekeeper'],
+        'Institutional':['Corporate pension (DB)', 'Public pension', 'DC plan sponsor', 'Endowments and foundations', 'Insurers', 'Sovereign wealth / official institutions', 'Investment consultants and OCIOs']}},
+     {id:'people', q:'Which people within those audiences?', by:['Audience team'],
+-     opts:['Advisor or lead advisor', 'Team members and associates', 'Decision maker for the practice or firm', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member']},
+-    {id:'known', q:'Do we know them yet?', by:['Audience team'], opts:['Known visitor', 'Unknown visitor']},
+-    {id:'in', q:'What puts someone into the journey?', by:['Audience team'],
+-     opts:['Visits key web pages', 'Downloads content', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
++     opts:['Advisor or lead advisor', 'Team members and associates', 'Decision maker for the practice or firm', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member', 'Operations, technology or marketing lead at the firm']},
++    {id:'in', q:'What puts someone into the journey? (Unknown visitors, known contacts or both)', by:['Audience team'],
++     opts:{'Unknown visitors':['Visits key web pages', 'Clicks a paid ad'], 'Known contacts':['Downloads content', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Sales logs a meeting or request', 'Becomes a client']}},
+     {id:'out', q:'What takes someone out?', by:['Audience team'], opts:['Reaches the goal', 'Sales takes over', 'Stops responding', 'Opts out', 'Enters a higher-priority journey']},
+     {id:'also', q:'What other journeys could they be in at the same time?', by:['Audience team', 'Marketing Operations'], byNote:'Audience team, flagged by Marketing Operations',
+      opts:['None known', 'Onboarding', 'Event', 'Product launch', 'Servicing']},
+     {id:'meAud', me:true, q:'Can we recognize these people and build this audience today?', by:['Marketing Enablement'],
+      opts:['Yes, ready', 'Partly, needs work', 'No, needs new data', 'Not sure yet']}]},
+   {n:3, t:'Content and channels', fields:[
+-    {id:'content', q:'What content does this journey need?', by:['Content teams'],
+-     opts:['Existing approved content', 'Content that needs updating', 'New content', 'Insights and research', 'Product and fund information', 'Practice management', 'Event materials']},
+-    {id:'supply', q:'Who supplies the content?', by:['Content teams'], opts:['Content teams', 'Product marketing', 'Audience team', 'Sales']},
++    {id:'content', q:'What content does this journey need, and who supplies it?', by:['Content teams'],
++     opts:{'Content':['Existing approved content', 'Content that needs updating', 'New content', 'Insights and research', 'Product and fund information', 'Practice management', 'Event materials'],
++       'Supplied by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
++    {id:'launch', q:'Does new content set the launch date?', by:['Content teams'], opts:['No, approved content is ready', 'Yes, a few new pieces', 'Yes, most of it is new']},
++    {id:'msg', kind:'stages', small:true, q:"What's the key message at each stage?", by:['Content teams', 'Audience team'], byNote:'Content teams, with the Audience team'},
+     {id:'vary', q:'Does the content change for different people?', by:['Content teams'], opts:['Same for everyone', 'By audience', 'By role', 'By firm type', 'By where they are in the journey']},
+-    {id:'ch', q:'Which channels should we use?', by:['Audience team'], opts:['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail']},
++    {id:'ch', q:'Which channels should we use?', by:['Audience team'], opts:{'Experience':['Events', 'Webinars', 'Website'], 'Owned':['Email', 'Social (organic)', 'Video', 'Direct mail', 'Sales alert'],
++       'Paid':['Paid media', 'Paid social'], 'Re-market / re-target':['Re-marketing', 'Re-targeting ads'], 'Search':['SEO', 'Paid search (SEM)']}},
+     {id:'freq', q:'How often should people hear from us?', by:['Audience team'], opts:['Only when they act', 'Up to once a week', 'Every two weeks', 'Monthly']},
+     {id:'meCh', me:true, q:'Are these channels ready to use, and can the decision points be built?', by:['Marketing Enablement'],
+      opts:['Yes, ready', 'Partly, needs work', 'No, new capability needed', 'Not sure yet']}]},
+@@ -5343,7 +5370,9 @@ const JB_SECS = [
+      opts:['Contact limits', 'Priority over other journeys', 'Who should never get it', 'Quiet periods', 'Regional rules', 'Pause when content is on hold']},
+     {id:'sales', q:'When should Sales step in?', by:['Audience team', 'Sales'], byNote:'Audience team, with Sales',
+      opts:['Meeting booked', 'High engagement', 'Asks to talk', 'Key firm or account', "Sales doesn't step in"]},
+-    {id:'back', q:'What should come back from Sales?', by:['Sales'], opts:['Followed up', 'Meeting held', 'Won', 'Lost', 'Not a fit']},
++    {id:'back', q:'What should come back from Sales?', by:['Sales'], opts:['Followed up', 'Meeting held', 'Next step agreed', 'Meeting notes', 'Won', 'Lost', 'Not a fit']},
++    {id:'client', q:'What happens when someone becomes a client or is being serviced?', by:['Audience team', 'Sales'], byNote:'Audience team, with Sales',
++     opts:['Keep them in', 'Move to a servicing journey', 'Pause the journey', 'Coordinate with the servicing team first']},
+     {id:'meConsent', me:true, q:'Do we have consent, and will the rules apply automatically?', by:['Marketing Enablement'],
+      opts:['Yes, ready', 'Partly, needs work', 'No, needs work before launch', 'Not sure yet'], note:'Consent points: confirm with CG Legal/Compliance.'},
+     {id:'meTrack', me:true, q:'Can we track the success measures from section 1?', by:['Marketing Enablement', 'I&A'], byNote:'Marketing Enablement, with I&A',
+@@ -5351,10 +5380,12 @@ const JB_SECS = [
+   {n:5, t:'Approvals and AI', fields:[
+     {id:'approve', q:'What approvals does this journey need?', by:['Marketing Operations'], byNote:'Marketing Operations, gathering from Compliance (to confirm)',
+      opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead sign-off', 'Marketing leadership sign-off'], note:'Confirm with CG Legal/Compliance.'},
++    {id:'rounds', q:'How many review rounds does it need?', by:['Marketing Operations'], opts:JB_SIZES.map(z => z.rounds), sizeNote:true},
+     {id:'aiHelp', q:'Where could AI help?', by:['Audience team'],
+      opts:['Draft content versions', 'Suggest audiences', 'Pre-fill the brief', 'Spot where people drop off', 'Suggest the next best content', 'Tag content']},
+     {id:'aiApprove', q:'Who approves what AI produces?', by:['Audience team'], opts:['Audience team', 'Content teams', 'Compliance', 'Marketing Operations']},
+-    {id:'signoff', q:'Who signs off on the brief?', by:['Audience team'], opts:['Audience team lead', 'Content lead', 'Sales lead', 'Marketing Operations']}]}
++    {id:'signoff', q:'Who signs off on the brief?', by:['Audience team'], opts:['Audience team lead', 'Content lead', 'Sales lead', 'Marketing Operations']},
++    {id:'run', kind:'grid', q:'Who runs it after launch?', by:['Audience team'], byNote:'Audience team, agreed with the teams named'}]}
+ ];
+ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
+ const JB_F = Object.fromEntries(JB_FIELDS.map(f => [f.id, f]));
+@@ -5362,36 +5393,49 @@ const jbBase = f => Array.isArray(f.opts) ? f.opts : Object.values(f.opts).flat(
+ 
+ /* Generic starting answers for the three example journeys. Marketing Enablement questions start blank: the room answers them. */
+ const JB_START = {
+-  u2k:{type:'Nurture', f:{why:['New audience or segment', 'Gap in current results'], act:['Create a login or sign up', 'Subscribe to updates'],
++  u2k:{type:'Nurture', size:'Standard', f:{learn:['Past results from similar journeys', 'Need data from I&A'], test:['Message or subject line', 'Hold back a control group'], client:['Move to a servicing journey'], rounds:['Up to three rounds'], why:['New audience or segment', 'Gap in current results'], act:['Create a login or sign up', 'Subscribe to updates'],
+     worked:['Unknown visitors become known', 'Engagement (opens, clicks, time on page)', 'Sales follow-ups completed'],
+-    aud:['RIA', 'Wirehouse', 'IBD / regional BD'], people:['Advisor or lead advisor', 'Team members and associates'], known:['Known visitor', 'Unknown visitor'],
++    aud:['RIA', 'Wirehouse', 'IBD / regional BD'], people:['Advisor or lead advisor', 'Team members and associates'], 
+     in:['Visits key web pages', 'Downloads content', 'Clicks a paid ad'], out:['Reaches the goal', 'Sales takes over', 'Stops responding', 'Opts out'], also:['None known'],
+-    content:['Insights and research', 'Existing approved content'], supply:['Content teams'], vary:['By audience'], ch:['Email', 'Website', 'Paid media', 'Sales alert'], freq:['Up to once a week'],
++    content:['Insights and research', 'Existing approved content', 'Content teams'], launch:['No, approved content is ready'], vary:['By audience'], ch:['Email', 'Website', 'Paid media', 'Sales alert'], freq:['Up to once a week'],
+     rules:['Contact limits', 'Priority over other journeys'], sales:['High engagement', 'Asks to talk'], back:['Followed up', 'Meeting held'],
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Suggest audiences'], aiApprove:['Audience team', 'Compliance'], signoff:['Audience team lead']}},
+-  event:{type:'Transactional', f:{why:['Event or webinar'], act:['Register for an event', 'Book a meeting'], worked:['Event attendance', 'Meetings booked'],
+-    aud:['Corporate pension (DB)', 'DC plan sponsor', 'Endowments and foundations', 'Investment consultants and OCIOs'], people:['CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'], known:['Known visitor'],
++  event:{type:'Transactional', size:'Standard', f:{learn:['Past results from similar journeys', 'Sales feedback'], test:['Timing'], client:['Keep them in'], rounds:['Up to three rounds'], why:['Event or webinar'], act:['Register for an event', 'Book a meeting'], worked:['Event attendance', 'Meetings booked'],
++    aud:['Corporate pension (DB)', 'DC plan sponsor', 'Endowments and foundations', 'Investment consultants and OCIOs'], people:['CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
+     in:['Registers for an event', 'Attends or misses an event'], out:['Reaches the goal', 'Sales takes over', 'Opts out'], also:['None known'],
+-    content:['Event materials', 'Insights and research'], supply:['Content teams'], vary:['By where they are in the journey'], ch:['Email', 'Events and webinars', 'Sales alert'], freq:['Every two weeks'],
++    content:['Event materials', 'Insights and research', 'Content teams'], launch:['Yes, a few new pieces'], vary:['By where they are in the journey'], ch:['Email', 'Events', 'Webinars', 'Sales alert'], freq:['Every two weeks'],
+     rules:['Contact limits', 'Who should never get it'], sales:['Key firm or account', 'Meeting booked'], back:['Followed up', 'Meeting held'],
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Spot where people drop off'], aiApprove:['Audience team', 'Compliance'], signoff:['Audience team lead']}},
+-  sales:{type:'Nurture', f:{why:['Sales request'], act:['Book a meeting', 'Read or download content'], worked:['Sales follow-ups completed', 'Meetings booked', 'Flows or pipeline influenced'],
+-    aud:['Wirehouse', 'IBD / regional BD', 'Home office / gatekeeper'], people:['Advisor or lead advisor', 'Decision maker for the practice or firm'], known:['Known visitor'],
++  sales:{type:'Nurture', size:'Small', f:{learn:['Sales feedback', 'Need input from Sales'], client:['Coordinate with the servicing team first'], rounds:['One round'], why:['Sales request'], act:['Book a meeting', 'Read or download content'], worked:['Sales follow-ups completed', 'Meetings booked', 'Flows or pipeline influenced'],
++    aud:['Wirehouse', 'IBD / regional BD', 'Home office / gatekeeper'], people:['Advisor or lead advisor', 'Decision maker for the practice or firm'],
+     in:['Sales logs a meeting or request'], out:['Reaches the goal', 'Stops responding', 'Opts out'], also:['None known'],
+-    content:['Existing approved content', 'Product and fund information'], supply:['Content teams', 'Sales'], vary:['By role'], ch:['Email', 'Sales alert'], freq:['Only when they act'],
++    content:['Existing approved content', 'Product and fund information', 'Content teams', 'Sales'], launch:['No, approved content is ready'], vary:['By role'], ch:['Email', 'Sales alert'], freq:['Only when they act'],
+     rules:['Contact limits', 'Priority over other journeys'], sales:['Asks to talk', 'Meeting booked'], back:['Followed up', 'Won', 'Lost'],
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions'], aiApprove:['Audience team', 'Compliance'], signoff:['Audience team lead']}}
+ };
+ 
+ /* ---------- state: S.jx[jid].jb, and options added in the session in S.jbAdd[fieldId] ---------- */
++const jbBlank = f => Object.assign({v:[], by: f.by.slice(), ai:false}, f.kind === 'text' ? {t:''} : f.kind ? {m:{}} : {});
+ function jbState(jid){
+-  const x = jx(jid); if (x.jb && x.jb.v === 1) return x.jb;
++  const x = jx(jid); if (x.jb && x.jb.v === 2) return x.jb;
+   const j = J(jid); const st = JB_START[JSPEC[jid] ? jid : j.from] || {f:{}};
++  if (x.jb && x.jb.v === 1) return jbUpgrade(x.jb, st);
+   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
+-  x.jb = {v:1, name:'', type: st.type || '', team: acct, date:'', status:'Draft', done:{},
+-    f: Object.fromEntries(JB_FIELDS.map(f => [f.id, {v: (st.f[f.id] || []).slice(), by: f.by.slice(), ai:false}]))};
++  x.jb = {v:2, name:'', type: st.type || '', size: st.size || '', team: acct, date:'', status:'Draft', review:'', audLink:'', projLink:'', experts:'', done:{},
++    f: Object.fromEntries(JB_FIELDS.map(f => [f.id, Object.assign(jbBlank(f), {v: (st.f[f.id] || []).slice()})]))};
+   return x.jb;
+ }
++/* Briefs saved before the Dec 10 question changes: "Who supplies the content?" joins the content question, "Do we know them yet?"
++   is now part of what puts someone in, the channel names follow the tactic groups, and the new questions start with the example answers. */
++function jbUpgrade(jb, st){
++  const F = jb.f || (jb.f = {});
++  if (F.supply) { F.content = F.content || jbBlank(JB_F.content); F.content.v = uniq(F.content.v.concat(F.supply.v || [])); delete F.supply; }
++  delete F.known;
++  if (F.ch) F.ch.v = uniq(F.ch.v.flatMap(v => v === 'Events and webinars' ? ['Events', 'Webinars'] : v === 'Social' ? ['Social (organic)'] : [v]));
++  JB_FIELDS.forEach(f => { if (!F[f.id]) F[f.id] = Object.assign(jbBlank(f), {v: (st.f[f.id] || []).slice()}); });
++  Object.assign(jb, {v:2, size: jb.size || st.size || '', review: jb.review || '', audLink: jb.audLink || '', projLink: jb.projLink || '', experts: jb.experts || ''});
++  return jb;
++}
+ const jbAdded = fid => ((S.jbAdd || {})[fid] || []);
+ const jbOpts = f => uniq([...jbBase(f), ...jbAdded(f.id)]);
+ const jbIsAdded = (f, v) => !jbBase(f).includes(v);
+@@ -5399,8 +5443,11 @@ const jbIsAdded = (f, v) => !jbBase(f).includes(v);
+ function jbNames(){
+   Object.keys(JOURNEYS).forEach(id => { const J0 = JOURNEYS[id]; if (J0.name0 == null) J0.name0 = J0.name; const x = (S.jx || {})[id]; const n = x && x.jb && x.jb.name; J0.name = n && n.trim() ? n.trim() : J0.name0; });
+ }
+-function jbAnswered(jb, f){ return (jb.f[f.id] || {v:[]}).v.length > 0; }
+-function jbSecCount(jb, sec){ const fs = sec.fields; return {n: fs.length, a: fs.filter(f => jbAnswered(jb, f)).length}; }
++function jbAnswered(jb, f){ const a = jb.f[f.id] || {v:[]};
++  return f.kind === 'text' ? !!(a.t || '').trim() : f.kind ? Object.values(a.m || {}).some(v => String(v || '').trim()) : a.v.length > 0; }
++/* On a small journey the testing and stage-message questions are optional: they don't count until answered */
++const jbOptional = (jb, f) => !!f.small && jb.size === 'Small';
++function jbSecCount(jb, sec){ const fs = sec.fields.filter(f => !(jbOptional(jb, f) && !jbAnswered(jb, f))); return {n: fs.length, a: fs.filter(f => jbAnswered(jb, f)).length}; }
+ /* Day 2: every Marketing Enablement answer of Partly, No or Not sure yet, grouped by section */
+ function jbMustBeTrue(jid){
+   const jb = jbState(jid);
+@@ -5432,13 +5479,24 @@ function jbMs(jid, f, a){
+   </div>`;
+ }
+ 
++/* The three other kinds of question: a short text answer, one line per stage, and the who-runs-it grid */
++function jbInput(jid, jb, f, a){
++  if (f.kind === 'text') return `<textarea class="ta jb-ta" data-act-change="jbText" data-f="${f.id}" placeholder="${esc(f.ph || '')}" aria-label="${esc(f.q)}">${esc(a.t || '')}</textarea>`;
++  if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(g.t)}</span>
++    <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
++  if (f.kind === 'grid') return `<div class="jb-rows">${JB_RUN_ROWS.map(r => { const v = (a.m || {})[r.k] || ''; const o = r.o || JB_TEAMS;
++    return `<label class="jb-row"><span>${esc(r.l)}</span><select class="sel" data-act-change="jbRow" data-f="${f.id}" data-k="${r.k}"><option value="">Choose…</option>${uniq(o.concat(v ? [v] : [])).map(t => `<option ${v === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`; }).join('')}</div>`;
++  return jbMs(jid, f, a);
++}
+ function jbField(jid, jb, f){
+-  const a = jb.f[f.id] = jb.f[f.id] || {v:[], by: f.by.slice(), ai:false};
+-  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort());
+-  return `<div class="jb-f ${f.me ? 'jb-me' : ''}">
+-    <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}</div>
+-    ${jbMs(jid, f, a)}
++  const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
++  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort()); const opt = jbOptional(jb, f);
++  const sz = f.sizeNote && jb.size ? JB_SIZES.find(z => z.v === jb.size) : null;
++  return `<div class="jb-f ${f.me ? 'jb-me' : ''} ${f.kind && f.kind !== 'text' ? 'jb-wide' : ''} ${opt ? 'jb-opt' : ''}">
++    <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}${opt ? '<span class="jb-otag">Optional for a small journey</span>' : ''}</div>
++    ${jbInput(jid, jb, f, a)}
+     ${f.note ? `<div class="jb-note">${ic('shield', 12)} ${esc(f.note)}</div>` : ''}
++    ${f.sizeNote ? `<div class="small muted" style="margin-top:6px">${sz ? `Suggested for a ${sz.v.toLowerCase()} journey: ${esc(sz.rounds.toLowerCase())}.` : 'Pick the journey size at the top and a number of rounds is suggested.'}</div>` : ''}
+     <div class="jb-fb"><div class="jb-by"><span class="jb-byl">Answered by</span>${JB_TEAMS.map(t => `<span class="chip xs round ${a.by.includes(t) ? 'on' : ''}" data-act="jbBy" data-f="${f.id}" data-v="${esc(t)}" role="checkbox" aria-checked="${a.by.includes(t)}" tabindex="0">${esc(t)}</span>`).join('')}
+         ${sameBy && f.byNote ? `<span class="jb-byn">${esc(f.byNote)}</span>` : ''}</div>
+       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+@@ -5452,8 +5510,16 @@ function jbHead(j, jb){
+       <label class="field"><span class="lbl">Accountable team</span><select class="sel" data-act-change="jbH" data-f="team"><option value="">Choose…</option>${JB_ACCT.map(t => `<option ${jb.team === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+       <label class="field"><span class="lbl">Go-live date</span><input class="in" type="date" data-act-change="jbH" data-f="date" value="${esc(jb.date || '')}"></label>
+       <label class="field"><span class="lbl">Status</span><select class="sel" data-act-change="jbH" data-f="status">${JB_STATUS.map(t => `<option ${jb.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
++    <div class="jb-hgrid jb-hgrid2">
++      <label class="field"><span class="lbl">Analytics review date</span><input class="in" type="date" data-act-change="jbH" data-f="review" value="${esc(jb.review || '')}"></label>
++      <label class="field"><span class="lbl">Audience list link</span><input class="in" data-act-change="jbH" data-f="audLink" value="${esc(jb.audLink || '')}" placeholder="Paste a link"></label>
++      <label class="field"><span class="lbl">Project link</span><input class="in" data-act-change="jbH" data-f="projLink" value="${esc(jb.projLink || '')}" placeholder="Paste a link"></label>
++      <label class="field"><span class="lbl">Other experts to involve</span><input class="in" data-act-change="jbH" data-f="experts" value="${esc(jb.experts || '')}" placeholder="Names or teams"></label></div>
+     <div class="lbl" style="margin-top:14px">Journey type</div>
+     <div class="jb-types" role="radiogroup" aria-label="Journey type">${JB_TYPES.map(t => `<button type="button" class="jb-type ${jb.type === t.v ? 'on' : ''}" role="radio" aria-checked="${jb.type === t.v}" data-act="jbType" data-v="${esc(t.v)}"><span class="jb-rad"></span><span><b>${esc(t.v)}</b><span>${esc(t.d)}</span></span></button>`).join('')}</div>
++    <div class="lbl" style="margin-top:14px">How big is this journey?</div>
++    <div class="jb-types jb-sizes" role="radiogroup" aria-label="Journey size">${JB_SIZES.map(t => `<button type="button" class="jb-type ${jb.size === t.v ? 'on' : ''}" role="radio" aria-checked="${jb.size === t.v}" data-act="jbSize" data-v="${esc(t.v)}"><span class="jb-rad"></span><span><b>${esc(t.v)}</b><span>${esc(t.d)}</span></span></button>`).join('')}</div>
++    <div class="small muted" style="margin-top:6px">The size suggests how many review rounds the journey needs. On a small journey, testing and stage messages are optional. Every question still shows.</div>
+   </div>`;
+ }
+ 
+@@ -5468,7 +5534,7 @@ function jbSection(j, x){
+         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
+     <div class="card ss-body">
+       <div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:6px"><div><div class="lbl" style="color:#0A63B0">Section ${sec.n} of 5</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(sec.t)}</div>
+-        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies. Choose Other to add your own.</div></div></div>
++        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div></div>
+       <div class="jb-grid">${sec.fields.map(f => jbField(j.id, jb, f)).join('')}</div>
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+@@ -5479,12 +5545,17 @@ function jbSection(j, x){
+ /* ---------- actions ---------- */
+ const jbRe = () => { save(); refresh('setupboard'); };
+ const jbCur = () => jbState(S.cur);
+-const jbA = fid => { const jb = jbCur(); const f = JB_F[fid]; return jb.f[fid] = jb.f[fid] || {v:[], by: f.by.slice(), ai:false}; };
++const jbA = fid => { const jb = jbCur(); const f = JB_F[fid]; return jb.f[fid] = jb.f[fid] || jbBlank(f); };
+ ACT.jbSec = t => { jxCur().jbSec = +t.dataset.n; MS_OPEN = null; JB_OTHER = null; save(); refresh('setupboard'); };
+ ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' : t.dataset.v; jbRe(); };
+ ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
+   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
+   jbRe(); };
++ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v;
++  const z = JB_SIZES.find(s => s.v === jb.size); const r = jbA('rounds'); if (z && (!r.v.length || (r.v.length === 1 && JB_SIZES.some(s => s.rounds === r.v[0])))) r.v = [z.rounds];
++  jbRe(); };
++ACT.jbText = t => { jbA(t.dataset.f).t = t.value; jbRe(); };
++ACT.jbRow = t => { const a = jbA(t.dataset.f); a.m = Object.assign({}, a.m || {}, {[t.dataset.k]: t.value}); jbRe(); };
+ ACT.jbTog = t => { const a = jbA(t.dataset.f); const v = t.dataset.v; a.v = a.v.includes(v) ? a.v.filter(y => y !== v) : a.v.concat(v); jbRe(); msKeep(t); };
+ ACT.jbBy = t => { const a = jbA(t.dataset.f); const v = t.dataset.v; a.by = a.by.includes(v) ? a.by.filter(y => y !== v) : a.by.concat(v); jbRe(); };
+ ACT.jbAi = t => { jbA(t.dataset.f).ai = t.checked; jbRe(); };
+@@ -5504,28 +5575,35 @@ document.addEventListener('keydown', e => { const t = e.target; if (!t.dataset |
+ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.dataset && t.dataset.act === 'jbBy') { e.preventDefault(); t.click(); } });
+ ACT.jbSave = () => { const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
+   jb.done = jb.done || {}; jb.done[n] = jb.done[n] ? null : now();
+-  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: sec.fields.map(f => f.q + ' ' + ((jb.f[f.id] || {v:[]}).v.join(', ') || 'not answered')).join(' · '), type:'Brief section'});
++  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: sec.fields.map(f => f.q + ' ' + (jbVal(f, jb.f[f.id] || jbBlank(f), S.cur) || 'not answered')).join(' · '), type:'Brief section'});
+     editMark(); if (n < 5) { x.jbSec = n + 1; MS_OPEN = null; } toast('Section saved to What we decided'); }
+   jbRe(); };
+ 
+ /* ---------- exports ---------- */
+-const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jb.status]];
+-const jbVal = (f, a) => a.v.map(v => v + (jbIsAdded(f, v) ? ' (added in session)' : '')).join('; ');
++const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Journey size', jb.size], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jb.status],
++  ['Analytics review date', jb.review], ['Audience list', jb.audLink], ['Project link', jb.projLink], ['Other experts to involve', jb.experts]];
++function jbVal(f, a, jid){
++  a = a || jbBlank(f);
++  if (f.kind === 'text') return (a.t || '').trim();
++  if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${g.t}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
++  if (f.kind === 'grid') return JB_RUN_ROWS.map(r => (a.m || {})[r.k] ? `${r.l}: ${a.m[r.k]}` : '').filter(Boolean).join('; ');
++  return a.v.map(v => v + (jbIsAdded(f, v) ? ' (added in session)' : '')).join('; ');
++}
+ function jbHtml(jid){
+   const j = J(jid); const jb = jbState(jid);
+   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;
+-  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || {v:[], by:[], ai:false};
+-    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
++  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
++    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
+   return b;
+ }
+ function jbMd(jid){
+   const j = J(jid); const jb = jbState(jid); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+   let m = `### Joint brief (${jb.status || 'Draft'})\n\n` + jbHeadRows(j, jb).map(([l, v]) => `- ${l}: ${v || ''}`).join('\n') + '\n\n';
+-  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || {v:[], by:[], ai:false}; return `| ${c(f.q)} | ${c(jbVal(f, a)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
++  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
+   return m;
+ }
+ /* Options people added in the session, across all fields */
+-const jbAddedAll = () => JB_FIELDS.map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
++const jbAddedAll = () => JB_FIELDS.filter(f => !f.kind).map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
+ function jbMustHtml(){
+   const rows = allJourneys().map(j => ({j, g: jbMustBeTrue(j.id)})).filter(r => r.g.length);
+   return rows.length ? rows.map(r => `<h3>${esc(r.j.name)}</h3>` + r.g.map(g => `<h4>${g.s.n}. ${esc(g.s.t)}</h4><ul>${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')).join('')
+@@ -5542,10 +5620,12 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
+ 
+ /* A short summary of the brief, for the flow's one-line strip and the Outputs section */
+ function jbSumRows(jid){
+-  const jb = jbState(jid); const v = id => ((jb.f[id] || {}).v || []).join(', ');
+-  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Go-live', jb.date], ['Brief status', jb.status], ['Why now', v('why')], ['What we want people to do', v('act')], ['How we will know it worked', v('worked')],
+-    ['Who it is for', v('aud')], ['People', v('people')], ['Known or unknown', v('known')], ['Starts when', v('in')], ['Leaves when', v('out')],
+-    ['Content', v('content')], ['Channels', v('ch')], ['How often', v('freq')], ['Rules', v('rules')], ['Sales steps in', v('sales')], ['Approvals', v('approve')]].filter(a => a[1]);
++  const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
++  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Journey size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status], ['Why now', v('why')], ['The problem it solves', v('problem')],
++    ['What we want people to do', v('act')], ['How we will know it worked', v('worked')], ['What we want to test', v('test')],
++    ['Who it is for', v('aud')], ['People', v('people')], ['Starts when', v('in')], ['Leaves when', v('out')],
++    ['Content', v('content')], ['Key messages', v('msg')], ['Channels', v('ch')], ['How often', v('freq')], ['Rules', v('rules')], ['Sales steps in', v('sales')], ['Clients and servicing', v('client')],
++    ['Approvals', v('approve')], ['Review rounds', v('rounds')], ['Runs it after launch', v('run')]].filter(a => a[1]);
+ }
+ 
+ /* MAP Journey Designer · full session readout (Dec 9 update).
+@@ -5691,7 +5771,7 @@ function undoContent(){
+ const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+-  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
++  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
+ let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
+ ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
+   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
+diff --git a/docs/Simulator_Brief_Spec_2026-12-10.md b/docs/Simulator_Brief_Spec_2026-12-10.md
+index 158ac46..3452b64 100644
+--- a/docs/Simulator_Brief_Spec_2026-12-10.md
++++ b/docs/Simulator_Brief_Spec_2026-12-10.md
+@@ -204,3 +204,44 @@ Rebuild the setup step of the Journey Designer as the joint brief, following thi
+ 
+ **Housekeeping**
+ - Create a change log separately.
++
++
++---
++
++## Addendum (Dec 10, later): better brief questions
++
++Drawn from the client's 2026 brief template, a sales-led project brief, their journey template, and the Dec 10 leadership working session.
++These are proposals for the Dec 14 onsite, to test in the room. Every question still shows for every journey; there is no full or light brief.
++
++**Header**
++- How big is this journey? Small (reuses approved content, one or two channels, few teams) · Standard (some new content, several channels or teams) · Large (mostly new content, paid media or many teams involved).
++- Analytics review date · Audience list link · Project link · Other experts to involve.
++- The size suggests the review rounds in section 5 (Small: one round; Standard: up to three; Large: four to six). On a small journey, "What do we want to test?" and "What's the key message at each stage?" are optional.
++
++**1. Goals and success**
++- Why now: add Support a Sales priority or account plan · Deepen existing relationships · Win new firms or teams.
++- New: In one sentence, what problem does this solve for them? (typed answer; Audience team)
++- How will we know it worked: add Results for engaged vs. not engaged · Test beats control.
++- New: What do we already know, and what don't we know yet? What we know: Past results from similar journeys · Research or survey data · Sales feedback. What we don't know yet: Nothing yet, this is new · Need data from I&A · Need input from Sales. (Audience team, with I&A)
++- New: What do we want to test? Message or subject line · Offer · Timing · Channel mix · Content version · Hold back a control group. (Audience team, with I&A)
++
++**2. Audience and triggers**
++- Which people: add Operations, technology or marketing lead at the firm.
++- "Do we know them yet?" is merged into "What puts someone into the journey?", now grouped as Unknown visitors (Visits key web pages · Clicks a paid ad) and Known contacts (Downloads content · Registers for an event · Attends or misses an event · Opens or clicks an email · Sales logs a meeting or request · Becomes a client).
++
++**3. Content and channels**
++- "Who supplies the content?" is merged into "What content does this journey need, and who supplies it?" (grouped: Content · Supplied by).
++- New: Does new content set the launch date? No, approved content is ready · Yes, a few new pieces · Yes, most of it is new. (Content teams)
++- New: What's the key message at each stage? One typed line per stage. (Content teams, with the Audience team)
++- Channels, grouped by tactic: Experience (Events · Webinars · Website) · Owned (Email · Social (organic) · Video · Direct mail · Sales alert) · Paid (Paid media · Paid social) · Re-market / re-target (Re-marketing · Re-targeting ads) · Search (SEO · Paid search (SEM)).
++
++**4. Rules and partners**
++- What should come back from Sales: add Next step agreed · Meeting notes.
++- New: What happens when someone becomes a client or is being serviced? Keep them in · Move to a servicing journey · Pause the journey · Coordinate with the servicing team first. (Audience team, with Sales)
++
++**5. Approvals and AI**
++- New: How many review rounds does it need? One round · Up to three rounds · Four to six rounds. (Marketing Operations; suggested from the size)
++- New: Who runs it after launch? Watches the results · Keeps the content current · Decides to change or stop it (each a team), and How often results are reviewed (Weekly · Every two weeks · Monthly · Quarterly).
++
++**Open**
++- Whether project sizing (tiers) should apply across all marketing work, with the brief as one output of a tier, is for the client to decide. The session leaned towards one consistent brief per journey.
+diff --git a/docs/guide.html b/docs/guide.html
+index 3f78963..b4f2952 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -139,9 +139,10 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ 
+ <section class="gd-card"><h2>Set It Up: the Joint Brief</h2>
+ <ol>
+-<li>Set It Up is the brief. Fill in the header first: journey name, journey type (Transactional or Nurture), accountable team, go-live date and status.</li>
++<li>Set It Up is the brief. Fill in the header first: journey name, accountable team, go-live date, status, analytics review date, links to the audience list and project, other experts to involve, journey type (Transactional or Nurture) and journey size (Small, Standard or Large).</li>
++<li>The size suggests how many review rounds the journey needs (section 5). On a small journey, "What do we want to test?" and "What's the key message at each stage?" are marked optional and only count once answered. Every question still shows.</li>
+ <li>Work through the five sections on the bar, one at a time: Goals and success, Audience and triggers, Content and channels, Rules and partners, Approvals and AI. Each shows how many of its questions are answered.</li>
+-<li>Every question is a dropdown: select it, tick every answer that applies, then select Done, press Esc or click elsewhere. Long lists have a filter.</li>
++<li>Most questions are dropdowns: select one, tick every answer that applies, then select Done, press Esc or click elsewhere. Long lists have a filter. Three take a typed or picked answer instead: the one-sentence problem (section 1), a key message for each stage (section 3) and who runs the journey after launch (section 5).</li>
+ <li>Missing an answer? Choose <b>+ Other…</b> at the bottom of the list, type it and press Enter or Add. It is added to that dropdown for the rest of the session (on every journey and every laptop in a shared session), selected straight away, marked "added in session", and included in the exports.</li>
+ <li><b>Answered by</b> under each question shows who answers it. Select a team to add or remove it.</li>
+ <li>Tick <b>AI could pre-fill this</b> on any question AI could draft.</li>
+@@ -296,6 +297,16 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>17. Better Brief Questions</h2>
++<p class="gd-meta">Dec 10, 2026 · Patch 0017 · drawn from the client's brief templates, their journey template and the Dec 10 leadership working session</p>
++<ul>
++<li><b>Header:</b> journey size (Small, Standard, Large), analytics review date, audience list link, project link and other experts to involve.</li>
++<li><b>New questions:</b> the problem it solves (one sentence), what we know and don't know yet, what to test, whether new content sets the launch date, a key message for each stage, what happens when someone becomes a client or is being serviced, how many review rounds it needs, and who runs it after launch.</li>
++<li><b>Richer answer lists</b> for why now, how we'll know it worked, which people, what comes back from Sales, and channels, which are now grouped as Experience, Owned, Paid, Re-market / re-target and Search.</li>
++<li><b>Merged:</b> "Who supplies the content?" is part of the content question, and "Do we know them yet?" is part of what puts someone into the journey. Saved briefs are converted when the app opens.</li>
++</ul>
++</section>
++
+ <section class="gd-card"><h2>16. Technology, Data and AI Flags on Each Stage</h2>
+ <p class="gd-meta">Dec 10, 2026 · Patch 0016 · data mapping and notes: <code>docs/data-indicators.md</code></p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 5096638..f5d4e52 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -12,6 +12,14 @@ const JB_TYPES = [
+   {v:'Nurture', d:'Builds the relationship over time. It shares useful content at a steady pace until the person is ready for a next step.'}];
+ const JB_ACCT = ['Advisor audience team', 'Institutional audience team', 'SRG audience team'];
+ const JB_STATUS = ['Draft', 'In review', 'Approved'];
++/* How big the journey is. It sets the suggested review rounds and makes the testing and stage-message questions optional for a
++   small journey. Every question still shows for every journey. */
++const JB_SIZES = [
++  {v:'Small', d:'Reuses approved content, one or two channels, few teams.', rounds:'One round'},
++  {v:'Standard', d:'Some new content, several channels or teams.', rounds:'Up to three rounds'},
++  {v:'Large', d:'Mostly new content, paid media or many teams involved.', rounds:'Four to six rounds'}];
++const JB_RUN_ROWS = [{k:'watch', l:'Watches the results'}, {k:'content', l:'Keeps the content current'}, {k:'stop', l:'Decides to change or stop it'},
++  {k:'often', l:'How often results are reviewed', o:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly']}];
+ const JB_READY = ['Yes, ready', 'Partly, needs work'];
+ const JB_NOTREADY = /^(Partly|No|Not sure)/;
+ 
+@@ -19,31 +27,39 @@ const JB_NOTREADY = /^(Partly|No|Not sure)/;
+ const JB_SECS = [
+   {n:1, t:'Goals and success', fields:[
+     {id:'why', q:'Why are we building this journey now?', by:['Audience team', 'Content teams'], byNote:'Audience team, with Content teams',
+-     opts:['New audience or segment', 'Product or strategy launch', 'Event or webinar', 'Gap in current results', 'Sales request', 'Replacing an existing campaign']},
++     opts:['New audience or segment', 'Product or strategy launch', 'Event or webinar', 'Gap in current results', 'Sales request', 'Support a Sales priority or account plan', 'Deepen existing relationships', 'Win new firms or teams', 'Replacing an existing campaign']},
++    {id:'problem', kind:'text', q:'In one sentence: what problem does this solve for them?', by:['Audience team'],
++     ph:'For example: advisors want ideas they can use with clients, but most of what we send is about products.'},
+     {id:'act', q:'What do we want people to do?', by:['Audience team'],
+      opts:['Register for an event', 'Read or download content', 'Create a login or sign up', 'Book a meeting', 'Talk to Sales', 'Request research or a DDQ', 'Subscribe to updates']},
+     {id:'worked', q:'How will we know it worked?', by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
+-     opts:['People reach the goal', 'Unknown visitors become known', 'Meetings booked', 'Sales follow-ups completed', 'Engagement (opens, clicks, time on page)', 'Event attendance', 'Flows or pipeline influenced', 'Opt-outs stay low']}]},
++     opts:['People reach the goal', 'Unknown visitors become known', 'Meetings booked', 'Sales follow-ups completed', 'Engagement (opens, clicks, time on page)', 'Event attendance', 'Flows or pipeline influenced', 'Results for engaged vs. not engaged', 'Test beats control', 'Opt-outs stay low']},
++    {id:'learn', q:"What do we already know, and what don't we know yet?", by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
++     opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback'], "What we don't know yet":['Nothing yet, this is new', 'Need data from I&A', 'Need input from Sales']}},
++    {id:'test', small:true, q:'What do we want to test?', by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
++     opts:['Message or subject line', 'Offer', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}]},
+   {n:2, t:'Audience and triggers', fields:[
+     {id:'aud', q:'Who is this journey for?', by:['Audience team', 'I&A'], byNote:'Audience team, with I&A',
+      opts:{'Advisor (intermediary)':['RIA', 'Wirehouse', 'IBD / regional BD', 'Retirement plan advisor (RPA)', 'Home office / gatekeeper'],
+        'Institutional':['Corporate pension (DB)', 'Public pension', 'DC plan sponsor', 'Endowments and foundations', 'Insurers', 'Sovereign wealth / official institutions', 'Investment consultants and OCIOs']}},
+     {id:'people', q:'Which people within those audiences?', by:['Audience team'],
+-     opts:['Advisor or lead advisor', 'Team members and associates', 'Decision maker for the practice or firm', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member']},
+-    {id:'known', q:'Do we know them yet?', by:['Audience team'], opts:['Known visitor', 'Unknown visitor']},
+-    {id:'in', q:'What puts someone into the journey?', by:['Audience team'],
+-     opts:['Visits key web pages', 'Downloads content', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
++     opts:['Advisor or lead advisor', 'Team members and associates', 'Decision maker for the practice or firm', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member', 'Operations, technology or marketing lead at the firm']},
++    {id:'in', q:'What puts someone into the journey? (Unknown visitors, known contacts or both)', by:['Audience team'],
++     opts:{'Unknown visitors':['Visits key web pages', 'Clicks a paid ad'], 'Known contacts':['Downloads content', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Sales logs a meeting or request', 'Becomes a client']}},
+     {id:'out', q:'What takes someone out?', by:['Audience team'], opts:['Reaches the goal', 'Sales takes over', 'Stops responding', 'Opts out', 'Enters a higher-priority journey']},
+     {id:'also', q:'What other journeys could they be in at the same time?', by:['Audience team', 'Marketing Operations'], byNote:'Audience team, flagged by Marketing Operations',
+      opts:['None known', 'Onboarding', 'Event', 'Product launch', 'Servicing']},
+     {id:'meAud', me:true, q:'Can we recognize these people and build this audience today?', by:['Marketing Enablement'],
+      opts:['Yes, ready', 'Partly, needs work', 'No, needs new data', 'Not sure yet']}]},
+   {n:3, t:'Content and channels', fields:[
+-    {id:'content', q:'What content does this journey need?', by:['Content teams'],
+-     opts:['Existing approved content', 'Content that needs updating', 'New content', 'Insights and research', 'Product and fund information', 'Practice management', 'Event materials']},
+-    {id:'supply', q:'Who supplies the content?', by:['Content teams'], opts:['Content teams', 'Product marketing', 'Audience team', 'Sales']},
++    {id:'content', q:'What content does this journey need, and who supplies it?', by:['Content teams'],
++     opts:{'Content':['Existing approved content', 'Content that needs updating', 'New content', 'Insights and research', 'Product and fund information', 'Practice management', 'Event materials'],
++       'Supplied by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
++    {id:'launch', q:'Does new content set the launch date?', by:['Content teams'], opts:['No, approved content is ready', 'Yes, a few new pieces', 'Yes, most of it is new']},
++    {id:'msg', kind:'stages', small:true, q:"What's the key message at each stage?", by:['Content teams', 'Audience team'], byNote:'Content teams, with the Audience team'},
+     {id:'vary', q:'Does the content change for different people?', by:['Content teams'], opts:['Same for everyone', 'By audience', 'By role', 'By firm type', 'By where they are in the journey']},
+-    {id:'ch', q:'Which channels should we use?', by:['Audience team'], opts:['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail']},
++    {id:'ch', q:'Which channels should we use?', by:['Audience team'], opts:{'Experience':['Events', 'Webinars', 'Website'], 'Owned':['Email', 'Social (organic)', 'Video', 'Direct mail', 'Sales alert'],
++       'Paid':['Paid media', 'Paid social'], 'Re-market / re-target':['Re-marketing', 'Re-targeting ads'], 'Search':['SEO', 'Paid search (SEM)']}},
+     {id:'freq', q:'How often should people hear from us?', by:['Audience team'], opts:['Only when they act', 'Up to once a week', 'Every two weeks', 'Monthly']},
+     {id:'meCh', me:true, q:'Are these channels ready to use, and can the decision points be built?', by:['Marketing Enablement'],
+      opts:['Yes, ready', 'Partly, needs work', 'No, new capability needed', 'Not sure yet']}]},
+@@ -52,7 +68,9 @@ const JB_SECS = [
+      opts:['Contact limits', 'Priority over other journeys', 'Who should never get it', 'Quiet periods', 'Regional rules', 'Pause when content is on hold']},
+     {id:'sales', q:'When should Sales step in?', by:['Audience team', 'Sales'], byNote:'Audience team, with Sales',
+      opts:['Meeting booked', 'High engagement', 'Asks to talk', 'Key firm or account', "Sales doesn't step in"]},
+-    {id:'back', q:'What should come back from Sales?', by:['Sales'], opts:['Followed up', 'Meeting held', 'Won', 'Lost', 'Not a fit']},
++    {id:'back', q:'What should come back from Sales?', by:['Sales'], opts:['Followed up', 'Meeting held', 'Next step agreed', 'Meeting notes', 'Won', 'Lost', 'Not a fit']},
++    {id:'client', q:'What happens when someone becomes a client or is being serviced?', by:['Audience team', 'Sales'], byNote:'Audience team, with Sales',
++     opts:['Keep them in', 'Move to a servicing journey', 'Pause the journey', 'Coordinate with the servicing team first']},
+     {id:'meConsent', me:true, q:'Do we have consent, and will the rules apply automatically?', by:['Marketing Enablement'],
+      opts:['Yes, ready', 'Partly, needs work', 'No, needs work before launch', 'Not sure yet'], note:'Consent points: confirm with CG Legal/Compliance.'},
+     {id:'meTrack', me:true, q:'Can we track the success measures from section 1?', by:['Marketing Enablement', 'I&A'], byNote:'Marketing Enablement, with I&A',
+@@ -60,10 +78,12 @@ const JB_SECS = [
+   {n:5, t:'Approvals and AI', fields:[
+     {id:'approve', q:'What approvals does this journey need?', by:['Marketing Operations'], byNote:'Marketing Operations, gathering from Compliance (to confirm)',
+      opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead sign-off', 'Marketing leadership sign-off'], note:'Confirm with CG Legal/Compliance.'},
++    {id:'rounds', q:'How many review rounds does it need?', by:['Marketing Operations'], opts:JB_SIZES.map(z => z.rounds), sizeNote:true},
+     {id:'aiHelp', q:'Where could AI help?', by:['Audience team'],
+      opts:['Draft content versions', 'Suggest audiences', 'Pre-fill the brief', 'Spot where people drop off', 'Suggest the next best content', 'Tag content']},
+     {id:'aiApprove', q:'Who approves what AI produces?', by:['Audience team'], opts:['Audience team', 'Content teams', 'Compliance', 'Marketing Operations']},
+-    {id:'signoff', q:'Who signs off on the brief?', by:['Audience team'], opts:['Audience team lead', 'Content lead', 'Sales lead', 'Marketing Operations']}]}
++    {id:'signoff', q:'Who signs off on the brief?', by:['Audience team'], opts:['Audience team lead', 'Content lead', 'Sales lead', 'Marketing Operations']},
++    {id:'run', kind:'grid', q:'Who runs it after launch?', by:['Audience team'], byNote:'Audience team, agreed with the teams named'}]}
+ ];
+ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
+ const JB_F = Object.fromEntries(JB_FIELDS.map(f => [f.id, f]));
+@@ -71,36 +91,49 @@ const jbBase = f => Array.isArray(f.opts) ? f.opts : Object.values(f.opts).flat(
+ 
+ /* Generic starting answers for the three example journeys. Marketing Enablement questions start blank: the room answers them. */
+ const JB_START = {
+-  u2k:{type:'Nurture', f:{why:['New audience or segment', 'Gap in current results'], act:['Create a login or sign up', 'Subscribe to updates'],
++  u2k:{type:'Nurture', size:'Standard', f:{learn:['Past results from similar journeys', 'Need data from I&A'], test:['Message or subject line', 'Hold back a control group'], client:['Move to a servicing journey'], rounds:['Up to three rounds'], why:['New audience or segment', 'Gap in current results'], act:['Create a login or sign up', 'Subscribe to updates'],
+     worked:['Unknown visitors become known', 'Engagement (opens, clicks, time on page)', 'Sales follow-ups completed'],
+-    aud:['RIA', 'Wirehouse', 'IBD / regional BD'], people:['Advisor or lead advisor', 'Team members and associates'], known:['Known visitor', 'Unknown visitor'],
++    aud:['RIA', 'Wirehouse', 'IBD / regional BD'], people:['Advisor or lead advisor', 'Team members and associates'], 
+     in:['Visits key web pages', 'Downloads content', 'Clicks a paid ad'], out:['Reaches the goal', 'Sales takes over', 'Stops responding', 'Opts out'], also:['None known'],
+-    content:['Insights and research', 'Existing approved content'], supply:['Content teams'], vary:['By audience'], ch:['Email', 'Website', 'Paid media', 'Sales alert'], freq:['Up to once a week'],
++    content:['Insights and research', 'Existing approved content', 'Content teams'], launch:['No, approved content is ready'], vary:['By audience'], ch:['Email', 'Website', 'Paid media', 'Sales alert'], freq:['Up to once a week'],
+     rules:['Contact limits', 'Priority over other journeys'], sales:['High engagement', 'Asks to talk'], back:['Followed up', 'Meeting held'],
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Suggest audiences'], aiApprove:['Audience team', 'Compliance'], signoff:['Audience team lead']}},
+-  event:{type:'Transactional', f:{why:['Event or webinar'], act:['Register for an event', 'Book a meeting'], worked:['Event attendance', 'Meetings booked'],
+-    aud:['Corporate pension (DB)', 'DC plan sponsor', 'Endowments and foundations', 'Investment consultants and OCIOs'], people:['CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'], known:['Known visitor'],
++  event:{type:'Transactional', size:'Standard', f:{learn:['Past results from similar journeys', 'Sales feedback'], test:['Timing'], client:['Keep them in'], rounds:['Up to three rounds'], why:['Event or webinar'], act:['Register for an event', 'Book a meeting'], worked:['Event attendance', 'Meetings booked'],
++    aud:['Corporate pension (DB)', 'DC plan sponsor', 'Endowments and foundations', 'Investment consultants and OCIOs'], people:['CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
+     in:['Registers for an event', 'Attends or misses an event'], out:['Reaches the goal', 'Sales takes over', 'Opts out'], also:['None known'],
+-    content:['Event materials', 'Insights and research'], supply:['Content teams'], vary:['By where they are in the journey'], ch:['Email', 'Events and webinars', 'Sales alert'], freq:['Every two weeks'],
++    content:['Event materials', 'Insights and research', 'Content teams'], launch:['Yes, a few new pieces'], vary:['By where they are in the journey'], ch:['Email', 'Events', 'Webinars', 'Sales alert'], freq:['Every two weeks'],
+     rules:['Contact limits', 'Who should never get it'], sales:['Key firm or account', 'Meeting booked'], back:['Followed up', 'Meeting held'],
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Spot where people drop off'], aiApprove:['Audience team', 'Compliance'], signoff:['Audience team lead']}},
+-  sales:{type:'Nurture', f:{why:['Sales request'], act:['Book a meeting', 'Read or download content'], worked:['Sales follow-ups completed', 'Meetings booked', 'Flows or pipeline influenced'],
+-    aud:['Wirehouse', 'IBD / regional BD', 'Home office / gatekeeper'], people:['Advisor or lead advisor', 'Decision maker for the practice or firm'], known:['Known visitor'],
++  sales:{type:'Nurture', size:'Small', f:{learn:['Sales feedback', 'Need input from Sales'], client:['Coordinate with the servicing team first'], rounds:['One round'], why:['Sales request'], act:['Book a meeting', 'Read or download content'], worked:['Sales follow-ups completed', 'Meetings booked', 'Flows or pipeline influenced'],
++    aud:['Wirehouse', 'IBD / regional BD', 'Home office / gatekeeper'], people:['Advisor or lead advisor', 'Decision maker for the practice or firm'],
+     in:['Sales logs a meeting or request'], out:['Reaches the goal', 'Stops responding', 'Opts out'], also:['None known'],
+-    content:['Existing approved content', 'Product and fund information'], supply:['Content teams', 'Sales'], vary:['By role'], ch:['Email', 'Sales alert'], freq:['Only when they act'],
++    content:['Existing approved content', 'Product and fund information', 'Content teams', 'Sales'], launch:['No, approved content is ready'], vary:['By role'], ch:['Email', 'Sales alert'], freq:['Only when they act'],
+     rules:['Contact limits', 'Priority over other journeys'], sales:['Asks to talk', 'Meeting booked'], back:['Followed up', 'Won', 'Lost'],
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions'], aiApprove:['Audience team', 'Compliance'], signoff:['Audience team lead']}}
+ };
+ 
+ /* ---------- state: S.jx[jid].jb, and options added in the session in S.jbAdd[fieldId] ---------- */
++const jbBlank = f => Object.assign({v:[], by: f.by.slice(), ai:false}, f.kind === 'text' ? {t:''} : f.kind ? {m:{}} : {});
+ function jbState(jid){
+-  const x = jx(jid); if (x.jb && x.jb.v === 1) return x.jb;
++  const x = jx(jid); if (x.jb && x.jb.v === 2) return x.jb;
+   const j = J(jid); const st = JB_START[JSPEC[jid] ? jid : j.from] || {f:{}};
++  if (x.jb && x.jb.v === 1) return jbUpgrade(x.jb, st);
+   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
+-  x.jb = {v:1, name:'', type: st.type || '', team: acct, date:'', status:'Draft', done:{},
+-    f: Object.fromEntries(JB_FIELDS.map(f => [f.id, {v: (st.f[f.id] || []).slice(), by: f.by.slice(), ai:false}]))};
++  x.jb = {v:2, name:'', type: st.type || '', size: st.size || '', team: acct, date:'', status:'Draft', review:'', audLink:'', projLink:'', experts:'', done:{},
++    f: Object.fromEntries(JB_FIELDS.map(f => [f.id, Object.assign(jbBlank(f), {v: (st.f[f.id] || []).slice()})]))};
+   return x.jb;
+ }
++/* Briefs saved before the Dec 10 question changes: "Who supplies the content?" joins the content question, "Do we know them yet?"
++   is now part of what puts someone in, the channel names follow the tactic groups, and the new questions start with the example answers. */
++function jbUpgrade(jb, st){
++  const F = jb.f || (jb.f = {});
++  if (F.supply) { F.content = F.content || jbBlank(JB_F.content); F.content.v = uniq(F.content.v.concat(F.supply.v || [])); delete F.supply; }
++  delete F.known;
++  if (F.ch) F.ch.v = uniq(F.ch.v.flatMap(v => v === 'Events and webinars' ? ['Events', 'Webinars'] : v === 'Social' ? ['Social (organic)'] : [v]));
++  JB_FIELDS.forEach(f => { if (!F[f.id]) F[f.id] = Object.assign(jbBlank(f), {v: (st.f[f.id] || []).slice()}); });
++  Object.assign(jb, {v:2, size: jb.size || st.size || '', review: jb.review || '', audLink: jb.audLink || '', projLink: jb.projLink || '', experts: jb.experts || ''});
++  return jb;
++}
+ const jbAdded = fid => ((S.jbAdd || {})[fid] || []);
+ const jbOpts = f => uniq([...jbBase(f), ...jbAdded(f.id)]);
+ const jbIsAdded = (f, v) => !jbBase(f).includes(v);
+@@ -108,8 +141,11 @@ const jbIsAdded = (f, v) => !jbBase(f).includes(v);
+ function jbNames(){
+   Object.keys(JOURNEYS).forEach(id => { const J0 = JOURNEYS[id]; if (J0.name0 == null) J0.name0 = J0.name; const x = (S.jx || {})[id]; const n = x && x.jb && x.jb.name; J0.name = n && n.trim() ? n.trim() : J0.name0; });
+ }
+-function jbAnswered(jb, f){ return (jb.f[f.id] || {v:[]}).v.length > 0; }
+-function jbSecCount(jb, sec){ const fs = sec.fields; return {n: fs.length, a: fs.filter(f => jbAnswered(jb, f)).length}; }
++function jbAnswered(jb, f){ const a = jb.f[f.id] || {v:[]};
++  return f.kind === 'text' ? !!(a.t || '').trim() : f.kind ? Object.values(a.m || {}).some(v => String(v || '').trim()) : a.v.length > 0; }
++/* On a small journey the testing and stage-message questions are optional: they don't count until answered */
++const jbOptional = (jb, f) => !!f.small && jb.size === 'Small';
++function jbSecCount(jb, sec){ const fs = sec.fields.filter(f => !(jbOptional(jb, f) && !jbAnswered(jb, f))); return {n: fs.length, a: fs.filter(f => jbAnswered(jb, f)).length}; }
+ /* Day 2: every Marketing Enablement answer of Partly, No or Not sure yet, grouped by section */
+ function jbMustBeTrue(jid){
+   const jb = jbState(jid);
+@@ -141,13 +177,24 @@ function jbMs(jid, f, a){
+   </div>`;
+ }
+ 
++/* The three other kinds of question: a short text answer, one line per stage, and the who-runs-it grid */
++function jbInput(jid, jb, f, a){
++  if (f.kind === 'text') return `<textarea class="ta jb-ta" data-act-change="jbText" data-f="${f.id}" placeholder="${esc(f.ph || '')}" aria-label="${esc(f.q)}">${esc(a.t || '')}</textarea>`;
++  if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(g.t)}</span>
++    <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
++  if (f.kind === 'grid') return `<div class="jb-rows">${JB_RUN_ROWS.map(r => { const v = (a.m || {})[r.k] || ''; const o = r.o || JB_TEAMS;
++    return `<label class="jb-row"><span>${esc(r.l)}</span><select class="sel" data-act-change="jbRow" data-f="${f.id}" data-k="${r.k}"><option value="">Choose…</option>${uniq(o.concat(v ? [v] : [])).map(t => `<option ${v === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`; }).join('')}</div>`;
++  return jbMs(jid, f, a);
++}
+ function jbField(jid, jb, f){
+-  const a = jb.f[f.id] = jb.f[f.id] || {v:[], by: f.by.slice(), ai:false};
+-  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort());
+-  return `<div class="jb-f ${f.me ? 'jb-me' : ''}">
+-    <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}</div>
+-    ${jbMs(jid, f, a)}
++  const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
++  const sameBy = JSON.stringify([...a.by].sort()) === JSON.stringify([...f.by].sort()); const opt = jbOptional(jb, f);
++  const sz = f.sizeNote && jb.size ? JB_SIZES.find(z => z.v === jb.size) : null;
++  return `<div class="jb-f ${f.me ? 'jb-me' : ''} ${f.kind && f.kind !== 'text' ? 'jb-wide' : ''} ${opt ? 'jb-opt' : ''}">
++    <div class="jb-fq"><span>${esc(f.q)}</span>${f.me ? '<span class="jb-mtag">Marketing Enablement</span>' : ''}${opt ? '<span class="jb-otag">Optional for a small journey</span>' : ''}</div>
++    ${jbInput(jid, jb, f, a)}
+     ${f.note ? `<div class="jb-note">${ic('shield', 12)} ${esc(f.note)}</div>` : ''}
++    ${f.sizeNote ? `<div class="small muted" style="margin-top:6px">${sz ? `Suggested for a ${sz.v.toLowerCase()} journey: ${esc(sz.rounds.toLowerCase())}.` : 'Pick the journey size at the top and a number of rounds is suggested.'}</div>` : ''}
+     <div class="jb-fb"><div class="jb-by"><span class="jb-byl">Answered by</span>${JB_TEAMS.map(t => `<span class="chip xs round ${a.by.includes(t) ? 'on' : ''}" data-act="jbBy" data-f="${f.id}" data-v="${esc(t)}" role="checkbox" aria-checked="${a.by.includes(t)}" tabindex="0">${esc(t)}</span>`).join('')}
+         ${sameBy && f.byNote ? `<span class="jb-byn">${esc(f.byNote)}</span>` : ''}</div>
+       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+@@ -161,8 +208,16 @@ function jbHead(j, jb){
+       <label class="field"><span class="lbl">Accountable team</span><select class="sel" data-act-change="jbH" data-f="team"><option value="">Choose…</option>${JB_ACCT.map(t => `<option ${jb.team === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+       <label class="field"><span class="lbl">Go-live date</span><input class="in" type="date" data-act-change="jbH" data-f="date" value="${esc(jb.date || '')}"></label>
+       <label class="field"><span class="lbl">Status</span><select class="sel" data-act-change="jbH" data-f="status">${JB_STATUS.map(t => `<option ${jb.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
++    <div class="jb-hgrid jb-hgrid2">
++      <label class="field"><span class="lbl">Analytics review date</span><input class="in" type="date" data-act-change="jbH" data-f="review" value="${esc(jb.review || '')}"></label>
++      <label class="field"><span class="lbl">Audience list link</span><input class="in" data-act-change="jbH" data-f="audLink" value="${esc(jb.audLink || '')}" placeholder="Paste a link"></label>
++      <label class="field"><span class="lbl">Project link</span><input class="in" data-act-change="jbH" data-f="projLink" value="${esc(jb.projLink || '')}" placeholder="Paste a link"></label>
++      <label class="field"><span class="lbl">Other experts to involve</span><input class="in" data-act-change="jbH" data-f="experts" value="${esc(jb.experts || '')}" placeholder="Names or teams"></label></div>
+     <div class="lbl" style="margin-top:14px">Journey type</div>
+     <div class="jb-types" role="radiogroup" aria-label="Journey type">${JB_TYPES.map(t => `<button type="button" class="jb-type ${jb.type === t.v ? 'on' : ''}" role="radio" aria-checked="${jb.type === t.v}" data-act="jbType" data-v="${esc(t.v)}"><span class="jb-rad"></span><span><b>${esc(t.v)}</b><span>${esc(t.d)}</span></span></button>`).join('')}</div>
++    <div class="lbl" style="margin-top:14px">How big is this journey?</div>
++    <div class="jb-types jb-sizes" role="radiogroup" aria-label="Journey size">${JB_SIZES.map(t => `<button type="button" class="jb-type ${jb.size === t.v ? 'on' : ''}" role="radio" aria-checked="${jb.size === t.v}" data-act="jbSize" data-v="${esc(t.v)}"><span class="jb-rad"></span><span><b>${esc(t.v)}</b><span>${esc(t.d)}</span></span></button>`).join('')}</div>
++    <div class="small muted" style="margin-top:6px">The size suggests how many review rounds the journey needs. On a small journey, testing and stage messages are optional. Every question still shows.</div>
+   </div>`;
+ }
+ 
+@@ -177,7 +232,7 @@ function jbSection(j, x){
+         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
+     <div class="card ss-body">
+       <div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:6px"><div><div class="lbl" style="color:#0A63B0">Section ${sec.n} of 5</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(sec.t)}</div>
+-        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies. Choose Other to add your own.</div></div></div>
++        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own. A few questions take a short typed answer.</div></div></div>
+       <div class="jb-grid">${sec.fields.map(f => jbField(j.id, jb, f)).join('')}</div>
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+@@ -188,12 +243,17 @@ function jbSection(j, x){
+ /* ---------- actions ---------- */
+ const jbRe = () => { save(); refresh('setupboard'); };
+ const jbCur = () => jbState(S.cur);
+-const jbA = fid => { const jb = jbCur(); const f = JB_F[fid]; return jb.f[fid] = jb.f[fid] || {v:[], by: f.by.slice(), ai:false}; };
++const jbA = fid => { const jb = jbCur(); const f = JB_F[fid]; return jb.f[fid] = jb.f[fid] || jbBlank(f); };
+ ACT.jbSec = t => { jxCur().jbSec = +t.dataset.n; MS_OPEN = null; JB_OTHER = null; save(); refresh('setupboard'); };
+ ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' : t.dataset.v; jbRe(); };
+ ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
+   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
+   jbRe(); };
++ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v;
++  const z = JB_SIZES.find(s => s.v === jb.size); const r = jbA('rounds'); if (z && (!r.v.length || (r.v.length === 1 && JB_SIZES.some(s => s.rounds === r.v[0])))) r.v = [z.rounds];
++  jbRe(); };
++ACT.jbText = t => { jbA(t.dataset.f).t = t.value; jbRe(); };
++ACT.jbRow = t => { const a = jbA(t.dataset.f); a.m = Object.assign({}, a.m || {}, {[t.dataset.k]: t.value}); jbRe(); };
+ ACT.jbTog = t => { const a = jbA(t.dataset.f); const v = t.dataset.v; a.v = a.v.includes(v) ? a.v.filter(y => y !== v) : a.v.concat(v); jbRe(); msKeep(t); };
+ ACT.jbBy = t => { const a = jbA(t.dataset.f); const v = t.dataset.v; a.by = a.by.includes(v) ? a.by.filter(y => y !== v) : a.by.concat(v); jbRe(); };
+ ACT.jbAi = t => { jbA(t.dataset.f).ai = t.checked; jbRe(); };
+@@ -213,28 +273,35 @@ document.addEventListener('keydown', e => { const t = e.target; if (!t.dataset |
+ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.dataset && t.dataset.act === 'jbBy') { e.preventDefault(); t.click(); } });
+ ACT.jbSave = () => { const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
+   jb.done = jb.done || {}; jb.done[n] = jb.done[n] ? null : now();
+-  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: sec.fields.map(f => f.q + ' ' + ((jb.f[f.id] || {v:[]}).v.join(', ') || 'not answered')).join(' · '), type:'Brief section'});
++  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: sec.fields.map(f => f.q + ' ' + (jbVal(f, jb.f[f.id] || jbBlank(f), S.cur) || 'not answered')).join(' · '), type:'Brief section'});
+     editMark(); if (n < 5) { x.jbSec = n + 1; MS_OPEN = null; } toast('Section saved to What we decided'); }
+   jbRe(); };
+ 
+ /* ---------- exports ---------- */
+-const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jb.status]];
+-const jbVal = (f, a) => a.v.map(v => v + (jbIsAdded(f, v) ? ' (added in session)' : '')).join('; ');
++const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Journey size', jb.size], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jb.status],
++  ['Analytics review date', jb.review], ['Audience list', jb.audLink], ['Project link', jb.projLink], ['Other experts to involve', jb.experts]];
++function jbVal(f, a, jid){
++  a = a || jbBlank(f);
++  if (f.kind === 'text') return (a.t || '').trim();
++  if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${g.t}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
++  if (f.kind === 'grid') return JB_RUN_ROWS.map(r => (a.m || {})[r.k] ? `${r.l}: ${a.m[r.k]}` : '').filter(Boolean).join('; ');
++  return a.v.map(v => v + (jbIsAdded(f, v) ? ' (added in session)' : '')).join('; ');
++}
+ function jbHtml(jid){
+   const j = J(jid); const jb = jbState(jid);
+   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;
+-  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || {v:[], by:[], ai:false};
+-    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
++  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:34%">Question</th><th>Answer</th><th style="width:20%">Answered by</th><th style="width:10%">AI could pre-fill</th></tr>${s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f);
++    return `<tr><td>${esc(f.q)}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${esc(a.by.join(', '))}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
+   return b;
+ }
+ function jbMd(jid){
+   const j = J(jid); const jb = jbState(jid); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+   let m = `### Joint brief (${jb.status || 'Draft'})\n\n` + jbHeadRows(j, jb).map(([l, v]) => `- ${l}: ${v || ''}`).join('\n') + '\n\n';
+-  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || {v:[], by:[], ai:false}; return `| ${c(f.q)} | ${c(jbVal(f, a)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
++  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | Answered by | AI could pre-fill |\n|---|---|---|---|\n` + s.fields.map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${c(a.by.join(', '))} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
+   return m;
+ }
+ /* Options people added in the session, across all fields */
+-const jbAddedAll = () => JB_FIELDS.map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
++const jbAddedAll = () => JB_FIELDS.filter(f => !f.kind).map(f => ({f, v: jbAdded(f.id).filter(v => !jbBase(f).includes(v))})).filter(r => r.v.length);
+ function jbMustHtml(){
+   const rows = allJourneys().map(j => ({j, g: jbMustBeTrue(j.id)})).filter(r => r.g.length);
+   return rows.length ? rows.map(r => `<h3>${esc(r.j.name)}</h3>` + r.g.map(g => `<h4>${g.s.n}. ${esc(g.s.t)}</h4><ul>${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')).join('')
+@@ -251,8 +318,10 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
+ 
+ /* A short summary of the brief, for the flow's one-line strip and the Outputs section */
+ function jbSumRows(jid){
+-  const jb = jbState(jid); const v = id => ((jb.f[id] || {}).v || []).join(', ');
+-  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Go-live', jb.date], ['Brief status', jb.status], ['Why now', v('why')], ['What we want people to do', v('act')], ['How we will know it worked', v('worked')],
+-    ['Who it is for', v('aud')], ['People', v('people')], ['Known or unknown', v('known')], ['Starts when', v('in')], ['Leaves when', v('out')],
+-    ['Content', v('content')], ['Channels', v('ch')], ['How often', v('freq')], ['Rules', v('rules')], ['Sales steps in', v('sales')], ['Approvals', v('approve')]].filter(a => a[1]);
++  const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
++  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Journey size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status], ['Why now', v('why')], ['The problem it solves', v('problem')],
++    ['What we want people to do', v('act')], ['How we will know it worked', v('worked')], ['What we want to test', v('test')],
++    ['Who it is for', v('aud')], ['People', v('people')], ['Starts when', v('in')], ['Leaves when', v('out')],
++    ['Content', v('content')], ['Key messages', v('msg')], ['Channels', v('ch')], ['How often', v('freq')], ['Rules', v('rules')], ['Sales steps in', v('sales')], ['Clients and servicing', v('client')],
++    ['Approvals', v('approve')], ['Review rounds', v('rounds')], ['Runs it after launch', v('run')]].filter(a => a[1]);
+ }
+diff --git a/src/styles.css b/src/styles.css
+index 76f66e2..e8b341b 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1264,3 +1264,14 @@ summary,.fl-sum{cursor:pointer}
+ .ind-kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13px;line-height:18px}.ind-kv span{font-size:11px;font-weight:700;color:#5B6472;text-transform:uppercase;letter-spacing:.04em}
+ .ind-guard{margin-top:12px;font-size:12px;line-height:17px;color:#8A5A00;display:flex;gap:6px;align-items:flex-start}
+ .ind-guard svg{flex:none;margin-top:2px}
++
++/* brief question changes (Dec 10): size, second header row, typed answers, rows per stage */
++.jb-hgrid2{margin-top:14px;grid-template-columns:1fr 1.3fr 1.3fr 1.3fr}
++.jb-sizes{grid-template-columns:repeat(3,1fr)}
++.jb-ta{width:100%;min-height:62px;box-sizing:border-box}
++.jb-wide{grid-column:1 / -1}
++.jb-rows{display:grid;gap:8px}
++.jb-row{display:grid;grid-template-columns:minmax(160px,24%) 1fr;gap:12px;align-items:center}
++.jb-row>span{font-size:13px;font-weight:600;color:#334155}
++.jb-opt{opacity:.75}
++.jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
+diff --git a/src/undo.js b/src/undo.js
+index a3fab09..cc843eb 100644
+--- a/src/undo.js
++++ b/src/undo.js
+@@ -15,7 +15,7 @@ function undoContent(){
+ const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+-  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
++  jbTog:'brief answer', jbBy:'answered by', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indTool:'tool change', indOtherAdd:'add tool', indLayer:'data layer change', indAi:'AI change'};
+ let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
+ ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
+   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
+-- 
+2.43.0
+

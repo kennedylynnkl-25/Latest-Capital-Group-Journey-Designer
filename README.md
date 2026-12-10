@@ -8,6 +8,10 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 
 Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
 
+## Dec 10 update: better brief questions
+
+The brief adds a journey size, review dates and links, and new questions: the problem it solves, what we know, what to test, key messages by stage, clients and servicing, review rounds and who runs it after launch. What changed and how to undo it: `CHANGELOG-2026-12-10-brief-questions.md`.
+
 ## Dec 10 update: technology, data and AI flags
 
 Each stage on the journey has three flags (Tech, Data, AI) that open their detail in the right-hand panel: tools per team (with Other), data layers with status badges and notes (`docs/data-indicators.md`), and what AI can do and who checks it. Stages a team adds start empty. All three are in the readouts. What changed and how to undo it: `CHANGELOG-2026-12-10-indicators.md`.
