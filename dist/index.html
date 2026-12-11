@@ -4349,7 +4349,7 @@ function fromTo(j){
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
-    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); const c = JB_SECS.map(q => jbSecCount(jb, q)); const n = c.reduce((t, q) => t + q.a, 0), N = c.reduce((t, q) => t + q.n, 0); return esc([jb.type, n + ' of ' + N + ' questions answered', jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
+    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
 }
 function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
@@ -5759,13 +5759,9 @@ const JB_SECS = [
        'Known or unknown':['Known visitor', 'Unknown visitor']}},
     {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
      opts:['Visits key web pages', 'Subscribes or downloads', 'Gets an event invite', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
-    {id:'out', q:'What is the exit point, and can they come back?', illus:true,
-     opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
-       'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
-    {id:'move', q:"What moves people forward, and what if they don't respond?", illus:true,
-     opts:{'Moves forward when':['Subscribes', 'Registers', 'Attends or not', 'Meeting held', 'Asks for a call or reads 3+', 'Asks to talk', 'Engages with an update', 'Monthly outcome from Sales'],
-       'Watch for':['7 days', '14 days', 'A month'],
-       "If they don't respond":['A follow-up ad', 'One reminder', 'Back to their usual nurture', 'Check again in 6 months']}},
+    {id:'out', kind:'exit', q:'What is the exit point, and can they come back?', illus:true,
+     opts:['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'Goes quiet for a set time', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey']},
+    {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
     {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
   {n:2, t:'Goals and success', fields:[
     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
@@ -5780,7 +5776,7 @@ const JB_SECS = [
     {id:'ch', q:'Which channels will we use, and how often?', illus:true,
      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
     {id:'msg', kind:'stages', opt:true, q:"Optional: What's the key message at each stage?"},
-    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches plug in?', opts:['Seasonal content campaign', 'Product launch', 'Each event (webinar, conference or roadshow)', 'Market update', 'None planned']},
+    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']},
     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
   {n:4, t:'Rules and partners', fields:[
     {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
@@ -5796,15 +5792,23 @@ const JB_SECS = [
     {id:'signoff', q:'Who signs off on this brief?', opts:['Advisor audience team lead', 'Institutional audience team lead', 'SRG audience team lead', 'Content lead', 'Sales lead', 'Marketing leadership']}]}
 ];
 const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
-const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r))).map(f => [f.id, f]));
+/* The exit question's second picker */
+const JB_BACK = {id:'back', l:'Can come back', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
+const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 1, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
+const JB_REQ = JB_FIELDS.filter(f => !f.opt), JB_OPT = JB_FIELDS.filter(f => f.opt);
+/* "x of 19 questions answered", plus the optional ones when they are shown */
+function jbProgress(jb){
+  const a = JB_REQ.filter(f => jbAnswered(jb, f)).length, o = JB_OPT.filter(f => jbAnswered(jb, f)).length;
+  return `${a} of ${JB_REQ.length} questions answered` + (jb.size === 'Small' ? '' : ` · ${o} of ${JB_OPT.length} optional`);
+}
 const jbBase = f => !f.opts ? [] : Array.isArray(f.opts) ? f.opts : Object.values(f.opts).flat();
 
 /* The three example briefs, as filled in on the deck (Dec 11 v2; fictional, generic; answers are illustrative) */
 const JB_START = {
   u2k:{type:'Nurture', size:'Standard', team:'Advisor audience team', f:{
     aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates', 'Unknown visitor', 'Known visitor'],
-    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out', 'Back in if they re-engage'],
-    move:['Subscribes', 'Asks for a call or reads 3+', '14 days', 'A follow-up ad'],
+    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out'], back:['Yes, if they re-engage'],
+    move:'Subscribes in 14 days, or a follow-up ad · Asks for a call or reads 3+ on a topic',
     meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
     act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
@@ -5816,8 +5820,8 @@ const JB_START = {
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
-    in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
-    move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
+    in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out'], back:['Yes, at the next event or meeting'],
+    move:'Registers in 7 days, or one reminder · Attends or not · Asks to talk in 14 days',
     meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
     act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
@@ -5829,8 +5833,8 @@ const JB_START = {
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates', 'Known visitor'],
-    in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months', 'Back in with a new meeting'],
-    move:['Meeting held', 'Engages with an update', 'Monthly outcome from Sales'],
+    in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months'], back:['Yes, at the next event or meeting'],
+    move:'Meeting held · Engages with an update · Monthly outcome from Sales',
     meAud:{st:'Partly, needs work', t:'CRM contacts and meeting status; outcome not recorded yet'},
     why:'Follow-up depends on who remembers to send it. Contacts should get the right materials before and after every meeting.',
     act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
@@ -5843,18 +5847,19 @@ const JB_START = {
 };
 /* Dec 11 v2: options renamed to the deck's wording, so a brief written before keeps its answers */
 const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight subscribers', 'Event attendance':'Attendance', 'Sales follow-ups completed':'Follow-ups sent on time',
-  'Clients get the client version':'Clients get the client invite', 'Priority over other journeys':'Goes first over other journeys', 'Goes quiet for a set time':'No opens in 6 months'};
+  'Clients get the client version':'Clients get the client invite', 'Priority over other journeys':'Goes first over other journeys', 'Back in if they re-engage':'Yes, if they re-engage', 'Back for the next event':'Yes, at the next event or meeting', 'Back in with a new meeting':'Yes, at the next event or meeting', 'No, they stay out':'No'};
 
 /* ---------- state: S.jx[jid].jb (v3), and options added in the session in S.jbAdd[fieldId] ---------- */
-const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
-const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
+const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind && f.kind !== 'exit' ? {m:{}, ai:false} : {v:[], ai:false};
+const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind || f.kind === 'exit') a.v = v.slice(); return a; };
 function jbState(jid){
-  const x = jx(jid); if (x.jb && x.jb.v === 4) { jbInvite(jid, x.jb); return x.jb; }
+  const x = jx(jid); if (x.jb && x.jb.v === 5) { jbInvite(jid, x.jb); return x.jb; }
+  if (x.jb && x.jb.v === 4) { jbUp5(jid, x.jb); jbInvite(jid, x.jb); return x.jb; }
   if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
   const old = x.jb;
   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
-  x.jb = {v:4, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
+  x.jb = {v:5, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
     date: old ? old.date || '' : '', status: old ? old.status || 'Draft' : 'Draft', done:{}, teams: old && old.teams || {},
     f: Object.fromEntries(Object.values(JB_F).map(f => [f.id, jbSeed(f, st.f[f.id])]))};
   if (old && !st.type) jbCarry(x.jb, old);
@@ -5867,6 +5872,20 @@ function jbInvite(jid, jb){
   if (jb.inv || (S.custom || {})[jid] || (JB_START[jid] ? jid : J(jid).from) !== 'event') return;
   jb.inv = 1; const a = jb.f.in = jb.f.in || {v:[], ai:false}; if (!a.v.includes('Gets an event invite')) a.v = ['Gets an event invite', ...a.v];
 }
+/* Patch 44: the exit question gets a "Can come back" picker and "What moves people forward" becomes a typed answer.
+   Answers saved in between move across: come-back picks go to the new picker, the old picks become typed text. */
+function jbUp5(jid, jb){
+  const F = jb.f; const out = (F.out && F.out.v) || []; const BK = JB_F.back.opts;
+  const isBack = v => BK.includes(JB_RENAME[v] || v);
+  F.back = F.back && F.back.v ? F.back : {v:[], ai:false};
+  F.back.v = uniq(F.back.v.concat(out.filter(isBack).map(v => JB_RENAME[v] || v)));
+  if (F.out) F.out.v = out.filter(v => !isBack(v));
+  const mv = F.move; if (!mv || mv.t == null) F.move = {t: mv && mv.v ? mv.v.join(' · ') : '', ai: !!(mv && mv.ai)};
+  const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
+  if (ex) { if (!F.move.t) F.move.t = ex.f.move; if (!F.back.v.length) F.back.v = ex.f.back.slice(); }
+  if (F.bursts && F.bursts.v) F.bursts.v = F.bursts.v.filter(v => jbBase(JB_F.bursts).includes(v) || jbAdded('bursts').includes(v));
+  jb.v = 5;
+}
 function jbUp4(jid, x){
   const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
   const f = {};
@@ -5874,7 +5893,7 @@ function jbUp4(jid, x){
     if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
     else if (!a) f[F.id] = jbBlank(F);
     else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
-  jb.f = f; jb.v = 4; jb.inv = 1; if (ex) { jb.type = ex.type; jb.size = ex.size; }
+  jb.f = f; jb.v = 5; jb.inv = 1; if (ex) { jb.type = ex.type; jb.size = ex.size; }
   return jb;
 }
 /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
@@ -5888,6 +5907,8 @@ function jbCarry(jb, old){
   const m = (O.run || {}).m || {}; [['runWatch', 'watch'], ['runContent', 'content'], ['runStop', 'stop'], ['runOften', 'often']].forEach(([n, k]) => { if (m[k]) F[n].v = [m[k]]; });
   if (O.msg && O.msg.m) F.msg.m = Object.assign({}, O.msg.m);
 }
+/* Options typed under Other: "added in session" in the facilitator view, "added by the team" otherwise (patch for section 8) */
+const addedTag = () => (typeof facOn === 'function' && facOn()) ? 'added in session' : 'added in session';
 const jbAdded = fid => ((S.jbAdd || {})[fid] || []);
 const jbOpts = f => uniq([...jbBase(f), ...jbAdded(f.id)]);
 const jbIsAdded = (f, v) => !jbBase(f).includes(v);
@@ -5899,6 +5920,7 @@ function jbAnswered(jb, f){ const a = jb.f[f.id] || jbBlank(f);
   if (f.kind === 'text') return !!(a.t || '').trim();
   if (f.kind === 'me') return !!a.st;
   if (f.kind === 'grid') return JB_RUN.some(r => ((jb.f[r.id] || {}).v || []).length);
+  if (f.kind === 'exit') return (a.v || []).length > 0 || ((jb.f.back || {}).v || []).length > 0;
   if (f.kind) return Object.values(a.m || {}).some(v => String(v || '').trim());
   return (a.v || []).length > 0; }
 /* On a Small journey the optional questions are hidden */
@@ -5944,6 +5966,7 @@ function jbInput(jid, jb, f, a){
     <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`;
   if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(tc(g.t))}</span>
     <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
+  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
   return jbMs(jid, f, a);
 }
@@ -5986,7 +6009,7 @@ function jbSection(j, x){
   const tot = JB_SECS.map(s => jbSecCount(jb, s)); const answered = tot.reduce((n, c) => n + c.a, 0), all = tot.reduce((n, c) => n + c.n, 0);
   const hid = sec.fields.filter(f => jbHidden(jb, f)).length;
   return `<div class="jb">${jbHead(j, jb)}
-    <div class="sx-sum"><span>${answered} of ${all} questions answered</span><span>${Object.keys(jb.done || {}).filter(k => jb.done[k]).length} of 5 sections saved</span></div>
+    <div class="sx-sum"><span>${jbProgress(jb)}</span><span>${Object.keys(jb.done || {}).filter(k => jb.done[k]).length} of 5 sections saved</span></div>
     <div class="sx" role="tablist" style="grid-template-columns:repeat(5,1fr)"><div class="sx-line" style="left:10%;right:10%">${JB_SECS.slice(1).map((s, i) => `<i class="${jb.done[i + 1] && jb.done[i + 2] ? 'on' : ''}"></i>`).join('')}</div>
       ${JB_SECS.map((s, i) => { const c = tot[i]; const d = jb.done[s.n]; return `<button class="sx-step ${s.n === cur ? 'on' : ''} ${d ? 'done agreed' : ''}" role="tab" aria-selected="${s.n === cur}" data-act="jbSec" data-n="${s.n}">
         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
@@ -6042,8 +6065,10 @@ function jbVal(f, a, jid){
   if (f.kind === 'text') return (a.t || '').trim();
   if (f.kind === 'me') return a.st ? a.st + (a.t ? ' · ' + a.t.trim() : '') : '';
   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${tc(g.t)}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
+  if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
+    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
   if (f.kind === 'grid') { const jb = jbState(jid || S.cur); return JB_RUN.map(r => { const v = jbVal(JB_F[r.id], jb.f[r.id], jid); return v ? `${r.l}: ${v}` : ''; }).filter(Boolean).join(' · '); }
-  return (a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (added in session)' : '')).join('; ');
+  return (a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; ');
 }
 const jbFNote = f => [f.kind === 'me' ? f.me : '', f.legal ? LEGAL_NOTE : '', f.illus ? 'Illustrative' : ''].filter(Boolean).join(' · ');
 function jbHtml(jid){
@@ -6136,9 +6161,10 @@ function jbDraft(jid){
   const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
   const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
   const ins = V('in'), acts = V('act'), worked = V('worked');
-  const outs = grp('out', 'Leaves when').concat(V('out').filter(v => !jbBase(F('out')).includes(v))), back = grp('out', 'Can they come back?');
-  const watchFor = grp('move', 'Watch for')[0] || '14 days', noResp = grp('move', "If they don't respond");
-  const bursts = V('bursts').filter(v => v !== 'None planned');
+  const outs = V('out'), back = V('back').filter(v => v !== 'No');
+  const mvT = ((jb.f.move || {}).t || ''); const wm = mvT.match(/(\d+)\s*days?/i);
+  const watchFor = wm ? wm[1] + ' days' : /month/i.test(mvT) ? 'A month' : '14 days', noResp = [/follow-up ad/i.test(mvT) ? 'A follow-up ad' : '', /reminder/i.test(mvT) ? 'One reminder' : ''].filter(Boolean);
+  const bursts = V('bursts');
   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
   const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
   const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
@@ -6205,7 +6231,7 @@ function jbDraft(jid){
   // stage goals, only where empty
   const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
     sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
-  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.' + (back.length && !back.includes('No, they stay out') ? ' ' + back.join('; ') + '.' : '');
+  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.' + (back.length ? ' Can come back: ' + back.map(jdLow).join('; ') + '.' : '');
   return {nodes: N, stages: st, goals, loop, missing, main};
 }
 function jbDraftApply(jid){

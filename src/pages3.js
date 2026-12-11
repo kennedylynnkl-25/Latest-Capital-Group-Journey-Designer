@@ -139,7 +139,7 @@ function fromTo(j){
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
-    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); const c = JB_SECS.map(q => jbSecCount(jb, q)); const n = c.reduce((t, q) => t + q.a, 0), N = c.reduce((t, q) => t + q.n, 0); return esc([jb.type, n + ' of ' + N + ' questions answered', jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
+    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
 }
 function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
