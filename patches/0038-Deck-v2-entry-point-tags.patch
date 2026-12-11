@@ -1,0 +1,1419 @@
+From 404354533e0ce9ca83fa5135de333c94d1f81d4c Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 01:20:04 +0000
+Subject: [PATCH] Updated always-on journeys deck: entry point tags from the
+ brief
+
+Any step can be tagged as an entry point, picked from the entry points in the brief. Journeys,
+the brief (19 questions, 3 optional) and the home page Activation Stages follow the updated deck.
+Cards say Signal instead of Trigger. Example journeys and briefs reseed once; teams' own keep theirs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |   2 +
+ README.md       |   4 +-
+ dist/index.html | 307 ++++++++++++++++++++++++++++++++----------------
+ docs/guide.html |   9 ++
+ src/brief.js    | 156 +++++++++++++++---------
+ src/designer.js |  47 ++++++--
+ src/journeys.js |  58 ++++-----
+ src/model.js    |   4 +-
+ src/pages1.js   |  22 +++-
+ src/styles.css  |  20 ++++
+ 10 files changed, 420 insertions(+), 209 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 31cb1c2..df3b51e 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 38 (Dec 11: second always-on journeys deck, entry point tags): the three journeys, the brief and the home page Activation Stages follow the updated deck. Cards say Signal instead of Trigger. Meeting Follow-Up has a new map (Match the topic, pre-meeting pack two days out, reschedule nudge, exits in stage 5) and new goals for stages 2 and 3; Content-to-Known and Event Follow-Up have the deck's new signals, with the long-term exits in stage 5. Any step card can be tagged as an entry point: open it and pick one of the entry points chosen in the brief (section 1). The card shows the tag and the brief's wording; if that entry point is later removed from the brief, the card is flagged. The brief shows how many cards carry each entry point. "+ Entry point" is no longer a separate add button. The brief has 19 questions and 3 optional: section 1 is now Audience and signals, with "What moves people forward, and what if they don't respond?" and "can they come back?" on the exit question; section 3 adds the optional "Which campaigns or launches plug in?". Options and the three example briefs use the deck's wording; drafting uses the new answers (wait time, follow-up ad or reminder, coming back, campaign bursts). The example journeys and briefs are reseeded once from the deck (team roles and saved sections are kept); a team's own journey and brief keep their answers. The Activation Stages tab shows what teams do, touchpoints and where each stage shows up in the journeys, plus the validation note. Rollback: `git apply -R --exclude='dist/*' patches/0038-Deck-v2-entry-point-tags.patch`
++
+ Patch 37 (Dec 11: draft the journey from the brief, outcomes and home page): a new "Draft the journey from the brief" button sits at the end of brief section 5 and above the journey map. It turns the brief's answers into cards across the five stages: entry points, the ask with a decision and one reminder, a welcome or first follow-up, an ongoing series at the agreed frequency, a "Ready to talk?" decision and Sales alert (or "Outcome from Sales?" when Sales leads), exits, and the stage 5 team review. Channels pick the tools, AI answers fill the AI help, optional key messages go into the actions, and empty stage goals and the always-on note are filled in. If the map already has cards, it asks first; Undo brings them back. Missing answers are named in the message. A journey you create now starts empty instead of five blank "New step" cards. The outcomes, home page cards, "What it tests", stage measures and journey summaries now match Content-to-Known, Event Follow-Up and Meeting Follow-Up. Rollback: `git apply -R --exclude='dist/*' patches/0037-Draft-journey-from-brief.patch`
+ 
+ Patch 36 (Dec 11: no entry point marker): entry-point cards no longer show the yellow "Entry point" tag, the "Start ▶" marker or the yellow edge; they look like any other step. Exports no longer start their line with "Entry point." The card type is still kept (the editor's Kind picker, the "+ Entry point" button, the journey check for at least one entry point, and the Type column in downloads). Patch file: `patches/0036-Remove-entry-point-marker.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0036-Remove-entry-point-marker.patch`, then `python3 build.py`.
+diff --git a/README.md b/README.md
+index 7568bbc..1c28fc7 100644
+--- a/README.md
++++ b/README.md
+@@ -9,12 +9,14 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
+ The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
+ 
+ - **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
+-- **Joint brief** (`src/brief.js`): six header fields, five sections, 18 questions and 2 optional ones; Marketing Enablement status and note; Partly and No answers feed What must be true.
++- **Joint brief** (`src/brief.js`): six header fields, five sections, 19 questions and 3 optional ones (patch 38); Marketing Enablement status and note; Partly and No answers feed What must be true.
+ - **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
+ - Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
+ 
+ - **Draft the journey from the brief** (patch 37, `src/brief.js`): one button builds the map from the brief's answers; a new journey starts empty. Outcomes and the home page cards match the three journeys.
+ 
++- **Entry point tags** (patch 38, `src/designer.js`): any step can be tagged with one of the entry points picked in the brief. The journeys, brief and Activation Stages follow the updated deck.
++
+ Details and rollback notes: `CHANGELOG-2026-12-11-always-on-journeys.md`, `CHANGELOG-2026-12-11-joint-brief-18.md`, `CHANGELOG-2026-12-11-teams-work-together.md` and `CHANGELOG.md`.
+ 
+ ## Dec 10 update: Set It Up is the joint brief
+diff --git a/dist/index.html b/dist/index.html
+index d54386d..6be4fe2 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1471,6 +1471,26 @@ summary,.fl-sum{cursor:pointer}
+ .jd-bar.empty b{font-size:16px}
+ .jd-btn{white-space:nowrap}
+ .hm-co{display:block;font-size:15px;line-height:1.4;font-weight:600;color:#0A63B0;margin-top:6px}
++/* Dec 11 v2: entry point tag on a card, from the brief */
++.nd-ep{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 6px}
++.nd-eptag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#FFE9A8;color:#6B4E00;border-radius:4px;padding:2px 6px}
++.nd-epv{font-size:11.5px;color:#6B4E00;background:#FFF7DC;border:1px solid #F0D98A;border-radius:10px;padding:1px 8px}
++.nd-epv.off{color:#A3195B;background:#FDEFF4;border-color:#F3C1D3;text-decoration:line-through}
++.jb-epn{margin-top:8px}
++.jb-eps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
++.jb-ep{font-size:12px;border-radius:10px;padding:2px 8px;background:#F1F3F6;color:#5B6472}
++.jb-ep.on{background:#FFF7DC;color:#6B4E00;border:1px solid #F0D98A}
++/* Dec 11 v2: activation stages on the home page */
++.hm-am{display:grid;grid-template-columns:150px repeat(5,1fr);gap:8px;margin-top:14px}
++.hm-am .hm-amh{color:#fff;border-radius:8px;padding:10px 12px}
++.hm-am .hm-amh b{display:block;font-size:14px}
++.hm-am .hm-amh span{font-size:12.5px;opacity:.9}
++.hm-am .hm-aml{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0A63B0;padding:10px 4px}
++.hm-am .hm-amc{background:#fff;border:1px solid #E3E8EF;border-radius:8px;padding:10px 12px;font-size:13px;line-height:19px;color:#1F2937}
++.hm-am .hm-amc ul{margin:0;padding-left:16px}
++.hm-val{margin-top:16px;background:#F3F7FC;border:1px solid #D6E2F0;border-radius:10px;padding:12px 16px;font-size:14px;line-height:21px;color:#1F2937}
++.hm-val b{color:#0B2E59}
++.hm-src{font-size:12px;color:#6B7280;margin-top:8px}
+ 
+ </style>
+ </head>
+@@ -2434,8 +2454,8 @@ const STAGE_LIST = [
+   {n:0, ph:'setup', t:'Set it up', sub:'Once per journey', c:'#5B6472'},
+   {n:1, ph:'run', t:'Identify and segment', sub:'Who matters, and why', c:'#0B2E59'},
+   {n:2, ph:'run', t:'Qualify and classify', sub:'Intent and the right journey', c:'#0A63B0'},
+-  {n:3, ph:'run', t:'Activate and execute', sub:'Launch the journey', c:'#0F7D8C'},
+-  {n:4, ph:'run', t:'Engage and deepen', sub:'Personalize, hand off to Sales', c:'#0D7F6B'},
++  {n:3, ph:'run', t:'Activate and execute', sub:'Launch the play', c:'#0F7D8C'},
++  {n:4, ph:'run', t:'Engage and deepen', sub:'Personalize; hand off to Sales', c:'#0D7F6B'},
+   {n:5, ph:'run', t:'Measure and learn', sub:'Feed outcomes back', c:'#6D1F5F'}
+ ];
+ /* A4. What each run stage covers, and the Roles table 2 rows in it */
+@@ -2658,8 +2678,8 @@ const AUD_DEFAULT = {
+ 
+ /* MAP Journey Designer · the three always-on example journeys (Dec 10 spec, from the always-on journeys deck).
+    Every journey runs across the five activation stages. Each stage has a one-line goal. Nodes are one of six kinds:
+-     step     a card with a Trigger (what the person did, or how long since they last did something) and an Action
+-     entry    a step with a yellow "Entry point" tag and a Start arrow
++     step     a card with a Signal (what the person did, or how long since they last did something) and an Action
++     entry    a step tagged as an entry point; the tag names one of the entry points picked in the brief (ep)
+      decision a gray diamond: a question, a "signal or wait" line and at least two labelled paths
+      exit     a navy pill: "Exit: <where they go>"
+      burst    a dashed plum card: a time-bound campaign burst that plugs into the journey
+@@ -2669,13 +2689,13 @@ const AUD_DEFAULT = {
+ 'use strict';
+ 
+ const NODE_KINDS = {
+-  step:{l:'Step', d:'A card with a trigger and an action'},
+-  entry:{l:'Entry point', d:'Where people come into the journey'},
++  step:{l:'Step', d:'A card with a signal and an action'},
++  entry:{l:'Entry point', d:'A step tagged as an entry point from the brief'},
+   decision:{l:'Decision', d:'A question, a signal or wait, and two or more paths'},
+   exit:{l:'Exit', d:'Where people go when they leave'},
+   burst:{l:'Campaign burst', d:'A time-bound burst that plugs into the journey'},
+   review:{l:'Team review', d:'Stage 5 only: how often the team reviews it, and what it looks at'}};
+-const TRIGGER_HELP = 'The trigger is what happened; the action is what the journey does next. Nothing waits for a send date.';
++const TRIGGER_HELP = 'The signal is what the person did, or how long since they last did something; the action is what the journey does next. Nothing waits for a send date.';
+ const LEGAL_NOTE = 'Confirm with Legal/Compliance';
+ 
+ /* The overlaps slide: one person can be in several journeys at once, so shared rules decide which message goes first. */
+@@ -2684,27 +2704,27 @@ const OV_ALL = {
+   4:'Firm × individual', 5:'Prospect × existing client', 6:'Campaign burst × live journey'};
+ 
+ /* [key, stage, kind, title, a, b, go, extra]
+-   step / entry: a = trigger, b = action · decision: a = question, b = signal or wait · exit: a = where they go
++   step / entry: a = signal, b = action · decision: a = question, b = signal or wait · exit: a = where they go
+    burst: a = what it is · review: a = how often, b = what it looks at
+-   extra: tools and AI help, for the Technology & data and AI pills; legal: true shows the Legal/Compliance note */
++   extra: ep (entry point from the brief), tools and AI help, for the Technology & data and AI pills; legal: true shows the Legal/Compliance note */
+ const AO = {
+   u2k:{
+     name:'Content-to-Known', sub:'Unknown to known', summary:"Insights bring people in, subscribing makes them known, and the series runs until they're ready.",
+     loop:'Runs every day for anyone. Content refreshes over time, and results reshape audience and rules.',
+     goals:['Reach people interested in our topics', 'Get them to subscribe to insights', 'Welcome them and learn their interests', "Build interest until they're ready to talk", 'Learn what works and improve it'],
+     nodes:[
+-      ['a1', 1, 'entry', 'Paid social ads', 'In a target audience', 'Promote our content', [['', 'a4']], {tools:['Paid social', 'AEP'], ai:'Suggests lookalike audiences and placements'}],
+-      ['a2', 1, 'entry', 'Search', 'Searches our topics', 'Our content ranks', [['', 'a4']], {tools:['AEM'], ai:'Suggests the topics people search for'}],
++      ['a1', 1, 'entry', 'Paid social ads', 'Matches target audience', 'Promote our content', [['', 'a4']], {ep:'Clicks a paid ad', tools:['Paid social', 'AEP'], ai:'Suggests lookalike audiences and placements'}],
++      ['a2', 1, 'entry', 'Search', 'Searches our topics', 'Our content ranks', [['', 'a4']], {ep:'Visits key web pages', tools:['AEM'], ai:'Suggests the topics people search for'}],
+       ['a3', 1, 'step', 'Follow-up ad', "Read, didn't subscribe", 'Ad back to insights', [], {tools:['Paid social', 'AEP']}],
+       ['a4', 2, 'step', 'Insights page', 'Browses insights', 'Invite them to subscribe', [['', 'a5']], {tools:['AEM', 'CJA'], ai:'Picks the next insight to show'}],
+       ['a5', 2, 'decision', 'Subscribes to insights?', 'watch for 14 days', '', [['Yes', 'a6'], ['No', 'a3']]],
+       ['a6', 2, 'step', 'Becomes known', 'Subscribes', 'Profile + consent', [['', 'a7']], {tools:['AEP', 'AEM'], legal:true}],
+       ['a7', 3, 'step', 'Welcome email', 'Just subscribed', 'Pick insight topics', [['', 'a9']], {tools:['AJO', 'Email'], ai:'Drafts welcome versions for the team to check'}],
+       ['a8', 3, 'burst', 'Campaign burst', 'A seasonal content campaign drops into the series, then out'],
+-      ['a9', 4, 'step', 'Ongoing content series', '2 weeks since last email', "Next piece they'd like", [['', 'a10'], ['', 'a12']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
++      ['a9', 4, 'step', 'Ongoing content series', '2 weeks since last piece', "Next piece they'd like", [['', 'a10'], ['', 'a12']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
+       ['a10', 4, 'decision', 'Ready to talk?', 'asks for a call or reads 3+ on a topic', '', [['Yes', 'a11'], ['Not yet', 'a9']]],
+       ['a11', 4, 'exit', 'Sales follows up on their topics'],
+-      ['a12', 4, 'exit', 'No opens in 6 months → monthly newsletter'],
++      ['a12', 5, 'exit', 'No opens in 6 months: monthly newsletter'],
+       ['a13', 5, 'review', 'Journey readout', 'Monthly', 'What worked, what to change', [], {tools:['CJA']}]],
+     overlaps:[
+       [1, 'Event Follow-Up', 'Someone in this series registers for an event.', 'The event goes first; the series pauses, then resumes.', ['a9']],
+@@ -2715,8 +2735,8 @@ const AO = {
+     loop:"Runs after every event. Each event's results shape the next invite list and follow-up.",
+     goals:['Invite the right people to the next event', 'Get them registered', 'Get them there, or send what they missed', 'Turn interest into a conversation', 'Improve follow-up for the next event'],
+     nodes:[
+-      ['b1', 1, 'entry', 'Event invite', 'In segment, new event', 'Send the invite', [['', 'b4']], {tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
+-      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {tools:['AEM', 'Paid social']}],
++      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Registers for an event', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
++      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Registers for an event', tools:['AEM', 'Paid social']}],
+       ['b3', 1, 'burst', 'Campaign burst', "Each event's topic plugs in (webinar, conference or roadshow)"],
+       ['b4', 2, 'decision', 'Registered?', 'wait 7 days', '', [['Yes', 'b7'], ['No', 'b5']]],
+       ['b5', 2, 'step', 'Last-chance invite', '3 days out, not registered', 'One reminder', [['', 'b6']], {tools:['AJO', 'Email']}],
+@@ -2726,8 +2746,8 @@ const AO = {
+       ['b9', 3, 'step', 'Recording + recap', 'Registered, missed it', 'Send within 24 hours', [['', 'b11']], {tools:['AEM', 'AJO'], ai:'Drafts the recap for the team to check'}],
+       ['b10', 4, 'step', 'Same-day thank-you', 'Attended', 'Materials + a resource', [['', 'b11']], {tools:['AJO', 'Email'], ai:'Suggests the resource that fits the session'}],
+       ['b11', 4, 'decision', 'Asked a question or for a meeting?', 'within 14 days', '', [['Yes', 'b12'], ['No', 'b13']]],
+-      ['b12', 4, 'exit', 'Relationship manager follows up in 2 days'],
+-      ['b13', 4, 'exit', 'Back to their usual nurture'],
++      ['b12', 5, 'exit', 'Relationship manager follows up in 2 days'],
++      ['b13', 5, 'exit', 'Back to their usual nurture'],
+       ['b14', 5, 'review', 'Event readout', 'After each event', 'What worked, what to change', [], {tools:['CJA']}]],
+     overlaps:[
+       [1, 'Content-to-Known', 'Someone in that series registers.', 'This journey goes first; the series pauses.', ['b7']],
+@@ -2736,20 +2756,20 @@ const AO = {
+   sales:{
+     name:'Meeting Follow-Up', sub:'Sales-led', summary:"Sales logs a meeting; the journey handles prep, follow-up and content until there's an outcome.",
+     loop:'Runs for every Sales meeting. Sales feedback reshapes content, timing and prep.',
+-    goals:['Start when Sales books a meeting', 'Prepare the contact for the meeting', 'Follow up while the meeting is fresh', 'Keep the conversation going to an outcome', 'Learn from what Sales hears back'],
++    goals:['Start when Sales books a meeting', 'Match the meeting to the right content', 'Prepare, meet and follow up', 'Keep the conversation going to an outcome', 'Learn from what Sales hears back'],
+     nodes:[
+-      ['c1', 1, 'entry', 'Meeting set', 'Sales logs it in CRM', 'Start the journey', [['', 'c2']], {tools:['Salesforce', 'AEP']}],
+-      ['c2', 2, 'step', 'Pre-meeting pack', 'Meeting booked', 'Send what Sales chose', [['', 'c3']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
+-      ['c3', 2, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c5'], ['No', 'c4']]],
+-      ['c4', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [], {tools:['Salesforce', 'Email']}],
+-      ['c5', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Summarizes the Q&A for Sales to check'}],
+-      ['c6', 3, 'step', 'Related web content', 'Back on the site', 'Meeting topics', [], {tools:['AEM', 'AEP']}],
+-      ['c7', 3, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
+-      ['c8', 4, 'step', 'Ongoing updates', 'A month, no outcome', 'Content for their needs', [['', 'c9']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
+-      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c10'], ['No', 'c11'], ['Still open', 'c12']]],
+-      ['c10', 4, 'exit', 'Next step agreed, moves to onboarding'],
+-      ['c11', 4, 'exit', 'Not now, nurture, check in 6 months'],
+-      ['c12', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
++      ['c1', 1, 'entry', 'Meeting set', 'Sales logs it in CRM', 'Start the journey', [['', 'c2']], {ep:'Sales logs a meeting or request', tools:['Salesforce', 'AEP']}],
++      ['c2', 2, 'step', 'Match the topic', 'Sales tags the topic', 'Pick the content track', [['', 'c4']], {tools:['Salesforce', 'AEM'], ai:'Suggests the content track for the topic'}],
++      ['c3', 2, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
++      ['c6', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [['', 'c4']], {tools:['Salesforce', 'Email']}],
++      ['c4', 3, 'step', 'Pre-meeting pack', 'Meeting is 2 days away', 'Send what Sales chose', [['', 'c5']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
++      ['c5', 3, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c7'], ['No', 'c6']]],
++      ['c7', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Drafts answers to follow-up questions for Sales to check'}],
++      ['c8', 4, 'step', 'Ongoing updates', 'No outcome after a month', 'Content for their needs', [['', 'c9']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
++      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c11'], ['No', 'c12'], ['Still open', 'c10']]],
++      ['c10', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
++      ['c11', 5, 'exit', 'Next step agreed: moves to onboarding'],
++      ['c12', 5, 'exit', 'Not now: nurture, check in 6 months'],
+       ['c13', 5, 'review', 'Journey readout', 'Monthly', 'Sales feedback, what to change', [], {tools:['CJA', 'Salesforce']}]],
+     overlaps:[
+       [2, 'All other journeys', 'The contact is in other journeys too.', 'This journey goes first; others send only Sales-agreed content.', ['c1']],
+@@ -2761,7 +2781,7 @@ const AO = {
+ function aoNode(a){
+   const [key, st, kind, t, p, q, go, ex] = a; const e = ex || {};
+   const n = {key, id: key, ph:'run', st, kind, t, trg:'', act:'', q:'', wait:'', where:'', often:'', look:'', go: (go || []).map(([l, to]) => ({l, to})),
+-    tools: e.tools || [], ai: e.ai || '', legal: !!e.legal, ty:'', person:'', work:'', sin:'', out:'', ch:'', dec:'Audience team', does:[], say:[], raci:[], mc:'', mm:'', tag:'', br:'', status:'proposed'};
++    tools: e.tools || [], ai: e.ai || '', legal: !!e.legal, ep: e.ep || '', ty:'', person:'', work:'', sin:'', out:'', ch:'', dec:'Audience team', does:[], say:[], raci:[], mc:'', mm:'', tag:'', br:'', status:'proposed'};
+   if (kind === 'step' || kind === 'entry') { n.trg = p; n.act = q; }
+   else if (kind === 'decision') { n.q = t; n.wait = p; }
+   else if (kind === 'exit') { n.where = t; n.t = 'Exit'; }
+@@ -3261,7 +3281,13 @@ const HOME_HOW = [
+   ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
+   ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
+ ];
+-const HOME_STAGES = [['1. Identify and segment', 'Who matters, and why', '#0B2E59'], ['2. Qualify and classify', 'Intent and the right journey', '#0A63B0'], ['3. Activate and execute', 'Launch the journey', '#0F7D8C'], ['4. Engage and deepen', 'Personalize, Sales gets the lead', '#0D7F6B'], ['5. Measure and learn', 'Feed outcomes back', '#6D1F5F']];
++/* Dec 11 v2 deck, orientation slide: what teams do, the touchpoints and where each stage shows up in the three journeys */
++const HOME_STAGES = [
++  {t:'1. Identify and segment', d:'Who matters, and why', c:'#0B2E59', does:['Plan segment priorities and journey goals', 'Define and refresh audiences', 'Surface priority clients, prospects and signals'], tp:'CRM and prospect data; paid social and web', inj:'Paid ads, search, an event audience, a meeting logged in CRM'},
++  {t:'2. Qualify and classify', d:'Intent and the right journey', c:'#0A63B0', does:['Score intent and readiness', 'Apply qualification rules with Sales', 'Choose the journey for each person'], tp:'Engagement signals; registrations and preferences', inj:'Subscribes? Registered? Match the topic'},
++  {t:'3. Activate and execute', d:'Launch the play', c:'#0F7D8C', does:['Design the journey and play', 'Create, review and approve content', 'Build, test and launch'], tp:'Email; events and webinars; web pages', inj:'Welcome email, confirm + remind, pre-meeting pack'},
++  {t:'4. Engage and deepen', d:'Personalize; hand off to Sales', c:'#0D7F6B', does:['Personalize the next step', 'Hand qualified leads to Sales', 'Capture Sales feedback in CRM'], tp:'Wholesaler and relationship manager outreach; gated content', inj:'Ready to talk? Sales alert, relationship manager follow-up'},
++  {t:'5. Measure and learn', d:'Feed outcomes back', c:'#6D1F5F', does:['Report journey performance', 'Run tests and read results', 'Feed learning back into segments and plays'], tp:'Engagement data; journey health; Sales feedback', inj:'Journey and event readouts'}];
+ const HOME_WHY = [
+   ['Why it matters', ['Agreeing the stages first describes the work before deciding who does it, and makes the points where work moves to Sales and other teams visible.', 'Decisions on the stages will shape the teams, decision rights and KPIs.']],
+   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
+@@ -3298,10 +3324,16 @@ function homePath(){
+     <div class="hm-cce">${esc(CCE_LINE)}</div>`;
+ }
+ function homeStages(){
+-  return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Every journey follows these five stages.</span></div>
+-    <p class="hm-lead">Agreeing the stages first keeps the conversation on the work and the alignment between teams, not on roles.</p>
+-    <div class="hm-stages">${HOME_STAGES.map(([t, d, c]) => `<div style="background:${c}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+-    <div class="hm-why">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
++  const row = (l, f) => `<div class="hm-aml">${l}</div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
++  return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Five stages, every journey.</span></div>
++    <p class="hm-lead">The stages describe the team's work; the journeys show what a person experiences at each one.</p>
++    <div class="hm-am"><span></span>${HOME_STAGES.map(g => `<div class="hm-amh" style="background:${g.c}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div>`).join('')}
++      ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
++      ${row('Touchpoints', g => esc(g.tp))}
++      ${row('In the journeys', g => esc(g.inj))}</div>
++    <div class="hm-val"><b>On Monday, for validation.</b> We test this model on three journeys. At each step, tables agree or challenge who decides, who does the work and who gives input, and note any step that doesn't fit a stage or any team work that's missing. That tells us whether the stages and activities hold.</div>
++    <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
++    <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+ }
+ PAGES.home = {
+   w: 1100, maxW: Infinity, title: 'Home',
+@@ -4735,11 +4767,19 @@ function jxUpgrade(jid, old){
+   });
+   return Object.assign({v:2, steps, stages: (old.stages || defaultStages()).map(g => Object.assign({goal:''}, g)), ov: []}, keep);
+ }
++/* Dec 11 v2 deck: the three example maps are reseeded (new signals, the Meeting Follow-Up map, exits in stage 5, entry
++   points tagged from the brief). A team's own journey keeps its cards; its entry points are tagged when the brief has one. */
++function jxUp3(jid, x){
++  if (aoSpec(jid) && !(S.custom || {})[jid]) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
++  else { const ins = ((((x.jb || {}).f || {}).in || {}).v || []); x.steps.forEach(s => { if (kindOf(s) === 'entry' && !s.ep && ins.length === 1) s.ep = ins[0]; }); }
++  x.v = 3;
++}
+ function jx(jid){
+   S.jx = S.jx || {};
+   const old = S.jx[jid];
+-  if (!old || (old.v !== 1 && old.v !== 2)) S.jx[jid] = {v:2, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
++  if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
++  if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
+   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
+   if (x.steps.some(s => s.ph === 'setup')) x.steps = x.steps.filter(s => s.ph !== 'setup');   // set-up steps from before the joint brief
+@@ -4797,7 +4837,8 @@ const isCalDate = v => CAL_RE.test(String(v || ''));
+ /* What is missing before a node can be saved */
+ function nodeProblems(x, s){
+   const k = kindOf(s); const p = [];
+-  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a trigger'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a trigger that is not a calendar date'); }
++  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a signal'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a signal that is not a calendar date'); }
++  if (k === 'entry') { const ins = jbEntryList(x); if (!s.ep) p.push('an entry point from the brief'); else if (!ins.includes(s.ep)) p.push('an entry point that is in the brief'); }
+   if (k === 'decision') { if (!String(s.q || '').trim()) p.push('a question'); if ((s.go || []).filter(l => l.to || (l.txt || '').trim()).length < 2) p.push('at least two paths'); }
+   if (k === 'exit' && !String(s.where || '').trim()) p.push('where they go');
+   if (k === 'burst' && !String(s.what || '').trim()) p.push('what the burst is');
+@@ -4814,13 +4855,23 @@ function nodeLinks(x, s){
+ /* One line per node, for exports */
+ function nodeLine(x, s){
+   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
+-  if (hasTA(s)) return `Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
++  if (hasTA(s)) return `${k === 'entry' ? 'Entry point' + (s.ep ? ' (from the brief: ' + s.ep + ')' : '') + '. ' : ''}Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
+   if (k === 'exit') return 'Exit: ' + (s.where || '');
+   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
+   if (k === 'review') return `Team review: ${s.often || ''}. Look at: ${s.look || ''}.`;
+   return '';
+ }
++/* Entry points: a step is tagged with one of the entry points picked in the brief (section 1) */
++const jbEntryList = x => { const jid = (x && Object.keys(S.jx || {}).find(k => S.jx[k] === x)) || S.cur; return ((jbState(jid).f.in || {}).v) || []; };
++function epField(s){
++  const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
++  const opts = uniq([...ins, ...(cur && !ins.includes(cur) ? [cur] : [])]);
++  return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
++    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${opts.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}${ins.includes(v) ? '' : ' (not in the brief)'}</option>`).join('')}${kindOf(s) === 'entry' && !cur ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
++    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
++}
++ACT.ndEp = t => { const s = ndCur(); if (!s) return; s.ep = t.value; s.kind = t.value ? 'entry' : 'step'; markEdited(s); ndRe(); };
+ function nodeBox(x, s){
+   const on = x.sel === s.key; const k = kindOf(s); const bad = nodeProblems(x, s);
+   const base = `data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" data-drag="run" title="Click to edit. Drag to move it."`;
+@@ -4833,10 +4884,11 @@ function nodeBox(x, s){
+   const review = k === 'review';
+   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}
++    ${k === 'entry' ? `<div class="nd-ep"><span class="nd-eptag">Entry point</span>${s.ep ? `<span class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'From the brief' : 'No longer in the brief'}">${esc(s.ep)}</span>` : ''}</div>` : ''}
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+-      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
++      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
+ }
+ const stepCard = nodeBox;
+@@ -4898,16 +4950,17 @@ function stepEditorPanel(x){
+   if (x.sel && x.sel.startsWith('ind:')) x.sel = null;
+   const s = x.steps.find(y => y.key === x.sel);
+   if (s) editBase(s.key);
+-  if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, an entry point, a decision, an exit or a campaign burst, and a team review in stage 5. Drag a card to move it within or across stages.</div>
++  if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, a decision, an exit or a campaign burst, and a team review in stage 5. To make a step an entry point, open it and pick one of the brief's entry points. Drag a card to move it within or across stages.</div>
+     <div class="dz-key" style="margin-top:12px"><div class="small">${esc(TRIGGER_HELP)}</div></div></div>`;
+   const k = kindOf(s); const st = stageOf(x, s.st); const si = stageIx(x, s.st); const bad = nodeProblems(x, s);
+-  const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'review' || si === 5 || k === 'review');
++  const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'entry' && (v !== 'review' || si === 5 || k === 'review'));   // an entry point is a step with the entry tag
+   const chs = (s.tools || []);
+   let body = '';
+   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
++      ${epField(s)}
+       <div class="nd-help">${ic('info', 12)} ${esc(TRIGGER_HELP)}</div>
+-      <label class="field"><span class="lbl">Trigger <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+-      ${isCalDate(s.trg) ? '<div class="nd-err">A trigger is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
++      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
++      ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
+       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
+       <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
+       ${linkRows(x, s, false)}
+@@ -4916,7 +4969,7 @@ function stepEditorPanel(x){
+       ${ndIn(s, 'wait', 'Signal or wait', 'e.g., watch for 14 days')}${s.wait && isIllus(s.wait) ? `<div class="small">${illus()} Timings are placeholders.</div>` : ''}
+       ${linkRows(x, s, true)}`;
+   else if (k === 'exit') body = ndIn(s, 'where', 'Exit: where they go', 'e.g., Back to their usual nurture');
+-  else if (k === 'burst') body = `${ndIn(s, 'what', 'What the burst is', 'A time-bound push that plugs into the journey, then out', true)}<div class="small muted">A campaign burst needs no trigger or action.</div>`;
++  else if (k === 'burst') body = `${ndIn(s, 'what', 'What the burst is', 'A time-bound campaign that plugs into the journey, then out', true)}<div class="small muted">A campaign burst needs no signal or action.</div>`;
+   else if (k === 'review') body = `${ndIn(s, 't', 'Title', 'e.g., Journey readout')}<div class="small muted" style="margin-bottom:8px">The team's step, not the person's.</div>
+       <div class="field">${msBox('ndMs', 'often', REVIEW_OFTEN, s.often ? s.often.split(/;\s*/) : [], 'Team review (how often)', 'nd-often')}</div>
+       ${ndIn(s, 'look', 'Look at (what to review)', 'e.g., What worked, what to change')}`;
+@@ -4925,7 +4978,7 @@ function stepEditorPanel(x){
+     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
+       <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <div class="dz-form">
+-      <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === k ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
++      <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === (k === 'entry' ? 'step' : k) ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
+       ${body}
+       ${pills}
+       ${bad.length ? `<div class="nd-err" role="alert">Can't be saved yet. It needs ${esc(bad.join(', '))}.</div>` : ''}
+@@ -4960,7 +5013,7 @@ function stageEditorPanel(x, id){
+ /* Journey checks: at least one entry point and one exit, no "END", a team review in stage 5, every step complete */
+ function journeyChecks(x){
+   const N = x.steps; const out = [];
+-  if (!N.some(s => kindOf(s) === 'entry')) out.push('Add at least one entry point.');
++  if (!N.some(s => kindOf(s) === 'entry')) out.push('Tag at least one card as an entry point (pick it from the brief).');
+   if (!N.some(s => kindOf(s) === 'exit')) out.push('Add at least one exit.');
+   if (N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))) out.push('Replace "END" with an exit that says where people go.');
+   const last = x.stages[x.stages.length - 1];
+@@ -4970,9 +5023,9 @@ function journeyChecks(x){
+ }
+ function progressLine(x){
+   const c = journeyChecks(x);
+-  return `<div class="dz-prog ${c.length ? 'warn' : 'ok'}">${c.length ? `<span class="dz-o"><b>Journey checks</b></span>${c.map(t => `<span>${esc(t)}</span>`).join('')}` : `<span><b>✓ Journey checks pass</b> · entry point, exit, team review in stage 5, and every step has a trigger and an action</span>`}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
++  return `<div class="dz-prog ${c.length ? 'warn' : 'ok'}">${c.length ? `<span class="dz-o"><b>Journey checks</b></span>${c.map(t => `<span>${esc(t)}</span>`).join('')}` : `<span><b>✓ Journey checks pass</b> · entry point, exit, team review in stage 5, and every step has a signal and an action</span>`}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
+ }
+-const ADD_KINDS = [['step', 'Step'], ['entry', 'Entry point'], ['decision', 'Decision'], ['exit', 'Exit'], ['burst', 'Campaign burst']];
++const ADD_KINDS = [['step', 'Step'], ['decision', 'Decision'], ['exit', 'Exit'], ['burst', 'Campaign burst']];
+ function runBoard(j, x){
+   const n = x.stages.length; const sp = aoSpec(j.id) || {};
+   return `${indToggle()}
+@@ -5650,7 +5703,7 @@ function indChalList(jid){ const x = jx(jid);
+ const jxStepIn = (x, k) => x.steps.find(y => y.key === k);
+ 
+ /* MAP Journey Designer · the joint brief (Dec 11, always-on journeys deck).
+-   Set It Up is the brief: a short header, then five sections shown one at a time, 18 questions and 2 optional ones.
++   Set It Up is the brief: a short header, then five sections shown one at a time, 19 questions and 3 optional ones.
+    Pick-many questions use a multi-select dropdown that ends with "Other": what a person types becomes a new option for
+    the rest of the session (S.jbAdd), is selected, is marked "added in session" and is exported. Marketing Enablement
+    questions take a status (Yes, ready · Partly, needs work · No, needs work) and a short note. Every question has an
+@@ -5664,9 +5717,9 @@ const JB_TYPES = [
+ const JB_ACCT = ['Advisor audience team', 'Institutional audience team', 'SRG audience team'];
+ const JB_STATUS = ['Draft', 'In review', 'Approved'];
+ const JB_SIZES = [
+-  {v:'Small', d:'Reuses approved content in one or two channels. Hides the optional questions; lighter review.'},
+-  {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions shown.'},
+-  {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions shown.'}];
++  {v:'Small', d:'Reuses approved content in one or two channels. Lighter review; optional questions skipped.'},
++  {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions in.'},
++  {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions in.'}];
+ const JB_ME = [{v:'Yes, ready', c:'ok'}, {v:'Partly, needs work', c:'part'}, {v:'No, needs work', c:'no'}];
+ const JB_NOTREADY = /^(Partly|No)/;
+ /* Who runs it after launch: four small pickers, each its own multi-select */
+@@ -5676,42 +5729,50 @@ const JB_RUN = [
+   {id:'runStop', l:'Who decides to change or stop it', opts:['Audience team lead', 'Audience team', 'Marketing leadership', 'Sales lead']},
+   {id:'runOften', l:'How often it is reviewed', opts:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly', 'After each event'], illus:true}];
+ 
+-/* The five sections and their questions, in this order. me: answered by Marketing Enablement. opt: optional, hidden on a Small journey.
+-   legal: shows "Confirm with Legal/Compliance". illus: options include timings, which are illustrative. */
++/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional). me: answered by Marketing
++   Enablement. opt: optional, hidden on a Small journey. legal: shows "Confirm with Legal/Compliance". illus: options include timings. */
+ const JB_SECS = [
+-  {n:1, t:'Audience and triggers', fields:[
++  {n:1, t:'Audience and signals', fields:[
+     {id:'aud', q:'Who is this journey for?',
+      opts:{'Advisor':['RIA', 'Wirehouse', 'IBD / regional BD', 'RPA', 'Home office / gatekeeper'],
+        'Institutional':['Corporate pension (DB)', 'Public pension', 'DC plan sponsor', 'Endowments and foundations', 'Insurers', 'Sovereign wealth / official', 'Investment consultants and OCIOs'],
+        'People within them':['Advisor or lead advisor', 'Team members and associates', 'Decision maker', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
+        'Known or unknown':['Known visitor', 'Unknown visitor']}},
+-    {id:'in', q:'What is the entry point?', opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
+-    {id:'out', q:'What is the exit point?', opts:['Reaches the goal', 'Sales takes over', 'Goes quiet for a set time', 'Opts out', 'Moves to another journey'], illus:true},
+-    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and build this audience today?'}]},
++    {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
++     opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
++    {id:'out', q:'What is the exit point, and can they come back?', illus:true,
++     opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
++       'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
++    {id:'move', q:"What moves people forward, and what if they don't respond?", illus:true,
++     opts:{'Moves forward when':['Subscribes', 'Registers', 'Attends or not', 'Meeting held', 'Asks for a call or reads 3+', 'Asks to talk', 'Engages with an update', 'Monthly outcome from Sales'],
++       'Watch for':['7 days', '14 days', 'A month'],
++       "If they don't respond":['A follow-up ad', 'One reminder', 'Back to their usual nurture', 'Check again in 6 months']}},
++    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
+   {n:2, t:'Goals and success', fields:[
+     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
+-    {id:'act', q:'What do we want people to do?', opts:['Subscribe', 'Read or download content', 'Register for an event', 'Book a meeting', 'Talk to Sales', 'Request research']},
+-    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Subscribers', 'Meetings booked', 'Event attendance', 'Sales follow-ups completed', 'Opt-outs stay low']},
++    {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
++    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Insight subscribers', 'Attendance', 'Meetings requested', 'Meetings booked', 'Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low']},
+     {id:'learn', opt:true, q:'Optional: What do we already know, and what do we want to test?',
+      opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback', 'Nothing yet, this is new'], 'What we want to test':['Message or subject line', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}}]},
+   {n:3, t:'Content and channels', fields:[
+     {id:'content', q:'What content does it need, and who provides it?',
+-     opts:{'Content':['Existing approved content', 'Content that needs updating', 'New content (sets the launch date)', 'Insights and research', 'Product and fund information', 'Event materials'],
++     opts:{'Content':['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'No new content needed to launch', 'Product and fund information'],
+        'Provided by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
+     {id:'ch', q:'Which channels will we use, and how often?', illus:true,
+      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
+     {id:'msg', kind:'stages', opt:true, q:"Optional: What's the key message at each stage?"},
++    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches plug in?', opts:['Seasonal content campaign', 'Product launch', 'Each event (webinar, conference or roadshow)', 'Market update', 'None planned']},
+     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
+   {n:4, t:'Rules and partners', fields:[
+-    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Priority over other journeys', 'Who should never get it', 'Quiet periods', 'Clients get the client version', 'Pause when content is on hold']},
++    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
+     {id:'sales', q:'When does Sales get involved, and what do they send back?', illus:true,
+-     opts:{'Sales gets involved when':['Asks to talk', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
++     opts:{'Sales gets involved when':['Asks to talk', 'Asks for a call or reads 3+ pieces on a topic', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
+     {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
+     {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
+   {n:5, t:'Approvals and AI', fields:[
+     {id:'approve', q:'Who needs to approve it?', legal:true, opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead', 'Marketing leadership']},
+     {id:'aiHelp', q:'Where can AI help, and who checks the work?',
+-     opts:{'AI could':['Draft content versions', 'Suggest the next best content', 'Spot where people drop off', 'Summarize Q&A or feedback', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
++     opts:{'AI could':['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
+     {id:'run', kind:'grid', q:'Who runs it after launch?'},
+     {id:'signoff', q:'Who signs off on this brief?', opts:['Advisor audience team lead', 'Institutional audience team lead', 'SRG audience team lead', 'Content lead', 'Sales lead', 'Marketing leadership']}]}
+ ];
+@@ -5719,63 +5780,82 @@ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n
+ const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r))).map(f => [f.id, f]));
+ const jbBase = f => !f.opts ? [] : Array.isArray(f.opts) ? f.opts : Object.values(f.opts).flat();
+ 
+-/* The three example briefs, as filled in on the deck (fictional, generic; answers are illustrative) */
++/* The three example briefs, as filled in on the deck (Dec 11 v2; fictional, generic; answers are illustrative) */
+ const JB_START = {
+   u2k:{type:'Nurture', size:'Standard', team:'Advisor audience team', f:{
+     aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates', 'Unknown visitor', 'Known visitor'],
+-    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'Goes quiet for a set time', 'Opts out'],
+-    meAud:{st:'Partly, needs work', t:'Anonymous visits join the profile once they subscribe'},
++    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out', 'Back in if they re-engage'],
++    move:['Subscribes', 'Asks for a call or reads 3+', '14 days', 'A follow-up ad'],
++    meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
+     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
+-    act:['Subscribe', 'Talk to Sales'], worked:['Subscribers', 'Meetings booked', 'Opt-outs stay low'],
+-    content:['Existing approved content', 'Insights and research', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
++    act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
++    content:['Existing insights library', 'Subscribe page and welcome email', 'No new content needed to launch', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
+     meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
+-    rules:['Contact limits', 'Priority over other journeys', 'Who should never get it'], sales:['Asks to talk', 'High engagement', 'Followed up', 'Meeting held', 'Not a fit'],
++    rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
+     meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions', 'Content teams', 'Compliance'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
+   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
+-    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Consultant or OCIO contact', 'Known visitor'],
+-    in:['Registers for an event', 'Attends or misses an event'], out:['Sales takes over', 'Goes quiet for a set time', 'Opts out'],
+-    meAud:{st:'Partly, needs work', t:'Known contacts ready; event platform IDs need matching'},
++    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
++    in:['Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
++    move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
++    meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
+     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
+-    act:['Register for an event', 'Talk to Sales'], worked:['Event attendance', 'Meetings booked', 'Opt-outs stay low'],
+-    content:['Event materials', 'New content (sets the launch date)', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
+-    meCh:{st:'Partly, needs work', t:"Attendance doesn't reach the profile yet"},
+-    rules:['Priority over other journeys', 'Contact limits', 'Clients get the client version'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
++    act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
++    content:['Event materials', 'A new recap per event', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
++    meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
++    rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
+     meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
+   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
+     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates', 'Known visitor'],
+-    in:['Sales logs a meeting or request'], out:['Reaches the goal', 'Moves to another journey'],
+-    meAud:{st:'Yes, ready', t:'Contacts come from CRM'},
++    in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months', 'Back in with a new meeting'],
++    move:['Meeting held', 'Engages with an update', 'Monthly outcome from Sales'],
++    meAud:{st:'Partly, needs work', t:'CRM contacts and meeting status; outcome not recorded yet'},
+     why:'Follow-up depends on who remembers to send it. Contacts should get the right materials before and after every meeting.',
+-    act:['Book a meeting', 'Talk to Sales'], worked:['Sales follow-ups completed', 'Meetings booked', 'Opt-outs stay low'],
+-    content:['Existing approved content', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
++    act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
++    content:['Existing approved content', 'Answers to open questions', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
+     meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
+-    rules:['Priority over other journeys'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
++    rules:['Goes first over other journeys', 'Sales approves every send'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
+     meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Sales', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions', 'Sales', 'Compliance'],
+     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
+ };
++/* Dec 11 v2: options renamed to the deck's wording, so a brief written before keeps its answers */
++const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight subscribers', 'Event attendance':'Attendance', 'Sales follow-ups completed':'Follow-ups sent on time',
++  'Clients get the client version':'Clients get the client invite', 'Priority over other journeys':'Goes first over other journeys', 'Goes quiet for a set time':'No opens in 6 months'};
+ 
+ /* ---------- state: S.jx[jid].jb (v3), and options added in the session in S.jbAdd[fieldId] ---------- */
+ const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
+ const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
+ function jbState(jid){
+-  const x = jx(jid); if (x.jb && x.jb.v === 3) return x.jb;
++  const x = jx(jid); if (x.jb && x.jb.v === 4) return x.jb;
++  if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
+   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
+   const old = x.jb;
+   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
+-  x.jb = {v:3, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
++  x.jb = {v:4, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
+     date: old ? old.date || '' : '', status: old ? old.status || 'Draft' : 'Draft', done:{}, teams: old && old.teams || {},
+     f: Object.fromEntries(Object.values(JB_F).map(f => [f.id, jbSeed(f, st.f[f.id])]))};
+   if (old && !st.type) jbCarry(x.jb, old);
+   return x.jb;
+ }
++/* Dec 11 v2: the example briefs take the deck's new answers (header, saved sections and team roles are kept);
++   a team's own brief keeps its answers, with renamed options carried over and the two new questions blank. */
++function jbUp4(jid, x){
++  const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
++  const f = {};
++  Object.values(JB_F).forEach(F => { const a = jb.f[F.id];
++    if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
++    else if (!a) f[F.id] = jbBlank(F);
++    else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
++  jb.f = f; jb.v = 4; if (ex) { jb.type = ex.type; jb.size = ex.size; }
++  return jb;
++}
+ /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
+ function jbCarry(jb, old){
+-  const O = old.f || {}; const V = id => (O[id] && O[id].v) || []; const F = jb.f;
++  const O = old.f || {}; const V = id => ((O[id] && O[id].v) || []).map(v => JB_RENAME[v] || v); const F = jb.f;
+   const keep = (id, ...from) => { const f = JB_F[id]; const ok = jbBase(f); F[id].v = uniq(from.flatMap(V).filter(v => ok.includes(v) || jbAdded(id).includes(v))); };
+   keep('aud', 'aud', 'people'); keep('in', 'in'); keep('out', 'out'); keep('act', 'act'); keep('worked', 'worked'); keep('learn', 'learn', 'test');
+   keep('content', 'content'); keep('ch', 'ch', 'freq'); keep('rules', 'rules'); keep('sales', 'sales', 'back'); keep('approve', 'approve'); keep('aiHelp', 'aiHelp', 'aiApprove'); keep('signoff', 'signoff');
+@@ -5843,12 +5923,19 @@ function jbInput(jid, jb, f, a){
+   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
+   return jbMs(jid, f, a);
+ }
++/* Under "What is the entry point?": which cards on the map carry each entry point */
++function jbEntryNote(jid, a){
++  const x = jx(jid); const tagged = x.steps.filter(s => kindOf(s) === 'entry');
++  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
++  return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
++}
+ function jbField(jid, jb, f){
+   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
+   return `<div class="jb-f ${f.kind === 'me' ? 'jb-me' : ''} ${f.kind && !['text', 'me'].includes(f.kind) ? 'jb-wide' : ''} ${f.opt ? 'jb-opt' : ''}">
+     <div class="jb-fq"><span>${esc(f.q)}</span>${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}</div>
+     ${jbInput(jid, jb, f, a)}
+     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
++    ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
+     <div class="jb-fb"><span></span>
+       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+   </div>`;
+@@ -5969,8 +6056,8 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
+ function jbSumRows(jid){
+   const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
+   return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status],
+-    ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point', v('out')], ['Why, and the problem it solves', v('why')],
+-    ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')],
++    ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
++    ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
+     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
+ }
+ 
+@@ -5992,21 +6079,28 @@ const JD_IN = {
+   'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
+ /* what we ask them to do: [step title, action, decision question, trigger once they do it] */
+ const JD_ACT = {
++  'Subscribe to insights':['Invite to subscribe', 'Invite them to subscribe to insights', 'Subscribes to insights?', 'Subscribes'],
+   'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],
+   'Read or download content':['Offer the content', 'Offer the full piece to read or download', 'Reads or downloads?', 'Reads or downloads'],
+   'Register for an event':['Event invite', 'Invite them to register', 'Registers?', 'Registers'],
+   'Book a meeting':['Invite to book a meeting', 'Offer a meeting time', 'Books a meeting?', 'Books a meeting'],
+   'Talk to Sales':['Offer a conversation', 'Invite them to talk to Sales', 'Asks to talk?', 'Asks to talk'],
+-  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research']};
++  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research'],
++  'Agree a next step':['Offer a next step', 'Suggest a next step with Sales', 'Next step agreed?', 'Agrees a next step']};
+ const JD_EXIT = {
++  'An outcome from Sales':'Outcome from Sales: next step agreed, or not now', 'Asks to meet':'Asks to meet: relationship manager follows up',
++  'No opens in 6 months':'No opens in 6 months: monthly newsletter', 'No reply in 14 days':'No reply in 14 days: back to their usual nurture',
++  'Not now: check again in 6 months':'Not now: nurture, check in 6 months',
+   'Reaches the goal':'Reaches the goal, moves to their usual nurture', 'Sales takes over':'Sales takes over and follows up',
+   'Goes quiet for a set time':'No response in 6 months → monthly newsletter', 'Opts out':'Opts out, all sends stop', 'Moves to another journey':'Moves to a higher-priority journey'};
+ const JD_TOOLS = {'Email':['AJO', 'Email'], 'Website':['AEM'], 'Paid media':['Paid media'], 'Social':['Paid social'], 'Events and webinars':['Event platform'], 'Sales alert':['Salesforce'], 'Direct mail':['Direct mail']};
+ const JD_OFTEN = {'Up to weekly':'A week since the last message', 'Every two weeks':'2 weeks since the last message', 'Monthly':'A month since the last message', 'Only when they act':'Engages with the last message'};
+ const JD_AI = {'Draft content versions':'Drafts versions for the team to check', 'Suggest the next best content':'Suggests the next best content',
+   'Spot where people drop off':'Spots where people drop off', 'Summarize Q&A or feedback':'Summarizes what they asked, for Sales to check'};
+-const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
+-  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales']};
++const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Subscribe to insights', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
++  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales', 'Meet with Sales']};
++const JD_LEAVE = ['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey', 'Goes quiet for a set time'];
++const JD_QUIET = ['No opens in 6 months', 'No reply in 14 days', 'Goes quiet for a set time', 'Not now: check again in 6 months'];
+ const jdLow = v => v ? v.charAt(0).toLowerCase() + v.slice(1) : v;
+ 
+ /* A card that is still the starting blank (or the old "New step" placeholder) can be replaced without asking */
+@@ -6016,7 +6110,10 @@ function jbDraft(jid){
+   const jb = jbState(jid); const x = jx(jid);
+   const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
+   const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
+-  const ins = V('in'), outs = V('out'), acts = V('act'), worked = V('worked');
++  const ins = V('in'), acts = V('act'), worked = V('worked');
++  const outs = grp('out', 'Leaves when').concat(V('out').filter(v => !jbBase(F('out')).includes(v))), back = grp('out', 'Can they come back?');
++  const watchFor = grp('move', 'Watch for')[0] || '14 days', noResp = grp('move', "If they don't respond");
++  const bursts = V('bursts').filter(v => v !== 'None planned');
+   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
+   const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
+   const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
+@@ -6035,11 +6132,11 @@ function jbDraft(jid){
+   const withMsg = (a, g) => (msg[g] || '').trim() ? a + '. Message: ' + msg[g].trim() : a;
+   const N = []; const add = (key, stg, kind, t, p, q, go, ex) => { N.push([key, stg, kind, t, p, q, go || [], ex]); return key; };
+   // what we ask them to do: the first answer that is not a Sales conversation, which stage 4 handles
+-  const salesActs = ['Talk to Sales', 'Book a meeting'];
++  const salesActs = ['Talk to Sales', 'Book a meeting', 'Meet with Sales', 'Talk to a relationship manager', 'Agree a next step'];
+   const done = uniq(ins.flatMap(v => JD_DONE[v] || []));   // what the entry point already means they did
+   const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
+   const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
+-  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over');
++  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over') || outs.includes('An outcome from Sales');
+   const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
+   // exits
+   const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
+@@ -6047,12 +6144,13 @@ function jbDraft(jid){
+   const askK = 'k1', wel = 'k4', series = 'k5';
+   (ins.length ? ins : ['']).forEach((v, i) => { const d = JD_IN[v] || [v || 'Entry point', v, 'Start the journey'];
+     const tl = v === 'Clicks a paid ad' ? tools('Paid media', 'Social') : v === 'Visits key web pages' ? tools('Website') : /event/i.test(v) ? uniq(['Event platform', ...tools('Email')]) : /Sales/.test(v) ? ['Salesforce'] : tools('Email', 'Website');
+-    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl}); });
+-  const quiet = exitKey['Goes quiet for a set time'];
++    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl, ep: v}); });
++  const quiet = exitKey[JD_QUIET.find(q => exitKey[q])];
++  const fuAd = noResp.includes('A follow-up ad');
+   if (A) {   // stage 2: ask them to act; people who don't act get one reminder, then go quiet
+     add(askK, S2, 'step', A[0], 'Engages with the first message', withMsg(A[1], S2), [['', 'k2']], {tools: tools('Email', 'Website'), ai: ai('Draft content versions')});
+-    add('k2', S2, 'decision', A[2], 'watch for 14 days', '', [['Yes', wel], ['No', 'k3']]);
+-    add('k3', S2, 'step', 'Reminder', "Didn't act in 14 days", 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: tools('Email', 'Paid media', 'Social')});
++    add('k2', S2, 'decision', A[2], 'watch for ' + watchFor, '', [['Yes', wel], ['No', 'k3']]);
++    add('k3', fuAd ? S1 : S2, 'step', fuAd ? 'Follow-up ad' : 'Reminder', "Didn't act in " + watchFor, fuAd ? 'Ad back to the content' : 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: fuAd ? tools('Paid media', 'Social') : tools('Email', 'Paid media', 'Social')});
+   } else     // the entry point already did what we ask: stage 2 confirms and notes their interests
+     add(askK, S2, 'step', 'Confirm and tailor', 'Enters the journey', withMsg('Confirm what happens next, note their interests', S2), [['', wel]], {tools: salesLed ? ['Salesforce', ...tools('Email')] : tools('Email', 'Website'), ai: ai('Draft content versions')});
+   // stage 3: welcome, or the first follow-up
+@@ -6065,15 +6163,16 @@ function jbDraft(jid){
+     withMsg("Next piece they'd like" + (content.length ? ', from ' + content.map(jdLow).join(', ') : ''), S4), seriesGo, {tools: tools('Email', 'Website'), ai: ai('Suggest the next best content')});
+   if (sales && salesLed) {   // Sales leads: wait for the outcome Sales records, and tell Sales when someone engages
+     const back = salesBack.length ? salesBack.map(jdLow).join(', ') : 'next step agreed, not now';
+-    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ['Not yet', series]]);
++    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['An outcome from Sales'] || exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ...(exitKey['Not now: check again in 6 months'] ? [['Not now', exitKey['Not now: check again in 6 months']]] : []), ['Still open', series]]);
+     add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+   } else if (sales) {
+     const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
+     add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
+     add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
+-      exitKey['Sales takes over'] ? [['', exitKey['Sales takes over']]] : exitKey['Reaches the goal'] ? [['', exitKey['Reaches the goal']]] : [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
++      (k => k ? [['', k]] : [])(exitKey['Sales takes over'] || exitKey['Asks to meet'] || exitKey['An outcome from Sales'] || exitKey['Reaches the goal']), {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+   }
+-  Object.entries(exitKey).forEach(([o, k]) => add(k, S4, 'exit', JD_EXIT[o] || o));
++  Object.entries(exitKey).forEach(([o, k]) => add(k, JD_QUIET.includes(o) ? S5 : S4, 'exit', JD_EXIT[o] || o));
++  bursts.forEach((v, i) => add('b' + (i + 1), S3, 'burst', 'Campaign burst', v + (sales && salesLed ? ', added only if Sales agrees' : ', plugs into the series, then out')));
+   // stage 5: the team review
+   const runOften = V('runOften')[0] || (/event/i.test(ins.join(' ')) ? 'After each event' : 'Monthly');
+   const watch = V('runWatch'); const look = 'What worked, what to change' + (worked.length ? ': ' + worked.map(jdLow).join(', ') : '');
+@@ -6081,7 +6180,7 @@ function jbDraft(jid){
+   // stage goals, only where empty
+   const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
+     sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
+-  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.';
++  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.' + (back.length && !back.includes('No, they stay out') ? ' ' + back.join('; ') + '.' : '');
+   return {nodes: N, stages: st, goals, loop, missing, main};
+ }
+ function jbDraftApply(jid){
+diff --git a/docs/guide.html b/docs/guide.html
+index 1503d5d..5573d10 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,15 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>38. Entry Point Tags and the Updated Deck</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0038</p>
++<ul>
++<li>Tag any step as an entry point: open the card and pick one of the brief's entry points. Remove it from the brief and the card is flagged.</li>
++<li>Cards say Signal and Action. Meeting Follow-Up has the deck's new map; the other two have the deck's new signals.</li>
++<li>The brief has 19 questions and 3 optional, with section 1 renamed Audience and signals.</li>
++<li>Home page, Activation Stages: what teams do, touchpoints and where each stage shows up in the journeys.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0038-Deck-v2-entry-point-tags.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>37. Draft the Journey From the Brief</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0037</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 5e6cc72..084d215 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -1,5 +1,5 @@
+ /* MAP Journey Designer · the joint brief (Dec 11, always-on journeys deck).
+-   Set It Up is the brief: a short header, then five sections shown one at a time, 18 questions and 2 optional ones.
++   Set It Up is the brief: a short header, then five sections shown one at a time, 19 questions and 3 optional ones.
+    Pick-many questions use a multi-select dropdown that ends with "Other": what a person types becomes a new option for
+    the rest of the session (S.jbAdd), is selected, is marked "added in session" and is exported. Marketing Enablement
+    questions take a status (Yes, ready · Partly, needs work · No, needs work) and a short note. Every question has an
+@@ -13,9 +13,9 @@ const JB_TYPES = [
+ const JB_ACCT = ['Advisor audience team', 'Institutional audience team', 'SRG audience team'];
+ const JB_STATUS = ['Draft', 'In review', 'Approved'];
+ const JB_SIZES = [
+-  {v:'Small', d:'Reuses approved content in one or two channels. Hides the optional questions; lighter review.'},
+-  {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions shown.'},
+-  {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions shown.'}];
++  {v:'Small', d:'Reuses approved content in one or two channels. Lighter review; optional questions skipped.'},
++  {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions in.'},
++  {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions in.'}];
+ const JB_ME = [{v:'Yes, ready', c:'ok'}, {v:'Partly, needs work', c:'part'}, {v:'No, needs work', c:'no'}];
+ const JB_NOTREADY = /^(Partly|No)/;
+ /* Who runs it after launch: four small pickers, each its own multi-select */
+@@ -25,42 +25,50 @@ const JB_RUN = [
+   {id:'runStop', l:'Who decides to change or stop it', opts:['Audience team lead', 'Audience team', 'Marketing leadership', 'Sales lead']},
+   {id:'runOften', l:'How often it is reviewed', opts:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly', 'After each event'], illus:true}];
+ 
+-/* The five sections and their questions, in this order. me: answered by Marketing Enablement. opt: optional, hidden on a Small journey.
+-   legal: shows "Confirm with Legal/Compliance". illus: options include timings, which are illustrative. */
++/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional). me: answered by Marketing
++   Enablement. opt: optional, hidden on a Small journey. legal: shows "Confirm with Legal/Compliance". illus: options include timings. */
+ const JB_SECS = [
+-  {n:1, t:'Audience and triggers', fields:[
++  {n:1, t:'Audience and signals', fields:[
+     {id:'aud', q:'Who is this journey for?',
+      opts:{'Advisor':['RIA', 'Wirehouse', 'IBD / regional BD', 'RPA', 'Home office / gatekeeper'],
+        'Institutional':['Corporate pension (DB)', 'Public pension', 'DC plan sponsor', 'Endowments and foundations', 'Insurers', 'Sovereign wealth / official', 'Investment consultants and OCIOs'],
+        'People within them':['Advisor or lead advisor', 'Team members and associates', 'Decision maker', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
+        'Known or unknown':['Known visitor', 'Unknown visitor']}},
+-    {id:'in', q:'What is the entry point?', opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
+-    {id:'out', q:'What is the exit point?', opts:['Reaches the goal', 'Sales takes over', 'Goes quiet for a set time', 'Opts out', 'Moves to another journey'], illus:true},
+-    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and build this audience today?'}]},
++    {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
++     opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
++    {id:'out', q:'What is the exit point, and can they come back?', illus:true,
++     opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
++       'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
++    {id:'move', q:"What moves people forward, and what if they don't respond?", illus:true,
++     opts:{'Moves forward when':['Subscribes', 'Registers', 'Attends or not', 'Meeting held', 'Asks for a call or reads 3+', 'Asks to talk', 'Engages with an update', 'Monthly outcome from Sales'],
++       'Watch for':['7 days', '14 days', 'A month'],
++       "If they don't respond":['A follow-up ad', 'One reminder', 'Back to their usual nurture', 'Check again in 6 months']}},
++    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
+   {n:2, t:'Goals and success', fields:[
+     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
+-    {id:'act', q:'What do we want people to do?', opts:['Subscribe', 'Read or download content', 'Register for an event', 'Book a meeting', 'Talk to Sales', 'Request research']},
+-    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Subscribers', 'Meetings booked', 'Event attendance', 'Sales follow-ups completed', 'Opt-outs stay low']},
++    {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
++    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Insight subscribers', 'Attendance', 'Meetings requested', 'Meetings booked', 'Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low']},
+     {id:'learn', opt:true, q:'Optional: What do we already know, and what do we want to test?',
+      opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback', 'Nothing yet, this is new'], 'What we want to test':['Message or subject line', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}}]},
+   {n:3, t:'Content and channels', fields:[
+     {id:'content', q:'What content does it need, and who provides it?',
+-     opts:{'Content':['Existing approved content', 'Content that needs updating', 'New content (sets the launch date)', 'Insights and research', 'Product and fund information', 'Event materials'],
++     opts:{'Content':['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'No new content needed to launch', 'Product and fund information'],
+        'Provided by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
+     {id:'ch', q:'Which channels will we use, and how often?', illus:true,
+      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
+     {id:'msg', kind:'stages', opt:true, q:"Optional: What's the key message at each stage?"},
++    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches plug in?', opts:['Seasonal content campaign', 'Product launch', 'Each event (webinar, conference or roadshow)', 'Market update', 'None planned']},
+     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
+   {n:4, t:'Rules and partners', fields:[
+-    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Priority over other journeys', 'Who should never get it', 'Quiet periods', 'Clients get the client version', 'Pause when content is on hold']},
++    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
+     {id:'sales', q:'When does Sales get involved, and what do they send back?', illus:true,
+-     opts:{'Sales gets involved when':['Asks to talk', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
++     opts:{'Sales gets involved when':['Asks to talk', 'Asks for a call or reads 3+ pieces on a topic', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
+     {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
+     {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
+   {n:5, t:'Approvals and AI', fields:[
+     {id:'approve', q:'Who needs to approve it?', legal:true, opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead', 'Marketing leadership']},
+     {id:'aiHelp', q:'Where can AI help, and who checks the work?',
+-     opts:{'AI could':['Draft content versions', 'Suggest the next best content', 'Spot where people drop off', 'Summarize Q&A or feedback', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
++     opts:{'AI could':['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
+     {id:'run', kind:'grid', q:'Who runs it after launch?'},
+     {id:'signoff', q:'Who signs off on this brief?', opts:['Advisor audience team lead', 'Institutional audience team lead', 'SRG audience team lead', 'Content lead', 'Sales lead', 'Marketing leadership']}]}
+ ];
+@@ -68,63 +76,82 @@ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n
+ const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r))).map(f => [f.id, f]));
+ const jbBase = f => !f.opts ? [] : Array.isArray(f.opts) ? f.opts : Object.values(f.opts).flat();
+ 
+-/* The three example briefs, as filled in on the deck (fictional, generic; answers are illustrative) */
++/* The three example briefs, as filled in on the deck (Dec 11 v2; fictional, generic; answers are illustrative) */
+ const JB_START = {
+   u2k:{type:'Nurture', size:'Standard', team:'Advisor audience team', f:{
+     aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates', 'Unknown visitor', 'Known visitor'],
+-    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'Goes quiet for a set time', 'Opts out'],
+-    meAud:{st:'Partly, needs work', t:'Anonymous visits join the profile once they subscribe'},
++    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out', 'Back in if they re-engage'],
++    move:['Subscribes', 'Asks for a call or reads 3+', '14 days', 'A follow-up ad'],
++    meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
+     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
+-    act:['Subscribe', 'Talk to Sales'], worked:['Subscribers', 'Meetings booked', 'Opt-outs stay low'],
+-    content:['Existing approved content', 'Insights and research', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
++    act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
++    content:['Existing insights library', 'Subscribe page and welcome email', 'No new content needed to launch', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
+     meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
+-    rules:['Contact limits', 'Priority over other journeys', 'Who should never get it'], sales:['Asks to talk', 'High engagement', 'Followed up', 'Meeting held', 'Not a fit'],
++    rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
+     meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
+     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions', 'Content teams', 'Compliance'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
+   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
+-    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Consultant or OCIO contact', 'Known visitor'],
+-    in:['Registers for an event', 'Attends or misses an event'], out:['Sales takes over', 'Goes quiet for a set time', 'Opts out'],
+-    meAud:{st:'Partly, needs work', t:'Known contacts ready; event platform IDs need matching'},
++    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
++    in:['Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
++    move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
++    meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
+     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
+-    act:['Register for an event', 'Talk to Sales'], worked:['Event attendance', 'Meetings booked', 'Opt-outs stay low'],
+-    content:['Event materials', 'New content (sets the launch date)', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
+-    meCh:{st:'Partly, needs work', t:"Attendance doesn't reach the profile yet"},
+-    rules:['Priority over other journeys', 'Contact limits', 'Clients get the client version'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
++    act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
++    content:['Event materials', 'A new recap per event', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
++    meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
++    rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
+     meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
+   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
+     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates', 'Known visitor'],
+-    in:['Sales logs a meeting or request'], out:['Reaches the goal', 'Moves to another journey'],
+-    meAud:{st:'Yes, ready', t:'Contacts come from CRM'},
++    in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months', 'Back in with a new meeting'],
++    move:['Meeting held', 'Engages with an update', 'Monthly outcome from Sales'],
++    meAud:{st:'Partly, needs work', t:'CRM contacts and meeting status; outcome not recorded yet'},
+     why:'Follow-up depends on who remembers to send it. Contacts should get the right materials before and after every meeting.',
+-    act:['Book a meeting', 'Talk to Sales'], worked:['Sales follow-ups completed', 'Meetings booked', 'Opt-outs stay low'],
+-    content:['Existing approved content', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
++    act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
++    content:['Existing approved content', 'Answers to open questions', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
+     meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
+-    rules:['Priority over other journeys'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
++    rules:['Goes first over other journeys', 'Sales approves every send'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
+     meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Sales', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions', 'Sales', 'Compliance'],
+     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
+ };
++/* Dec 11 v2: options renamed to the deck's wording, so a brief written before keeps its answers */
++const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight subscribers', 'Event attendance':'Attendance', 'Sales follow-ups completed':'Follow-ups sent on time',
++  'Clients get the client version':'Clients get the client invite', 'Priority over other journeys':'Goes first over other journeys', 'Goes quiet for a set time':'No opens in 6 months'};
+ 
+ /* ---------- state: S.jx[jid].jb (v3), and options added in the session in S.jbAdd[fieldId] ---------- */
+ const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
+ const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
+ function jbState(jid){
+-  const x = jx(jid); if (x.jb && x.jb.v === 3) return x.jb;
++  const x = jx(jid); if (x.jb && x.jb.v === 4) return x.jb;
++  if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
+   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
+   const old = x.jb;
+   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
+-  x.jb = {v:3, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
++  x.jb = {v:4, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
+     date: old ? old.date || '' : '', status: old ? old.status || 'Draft' : 'Draft', done:{}, teams: old && old.teams || {},
+     f: Object.fromEntries(Object.values(JB_F).map(f => [f.id, jbSeed(f, st.f[f.id])]))};
+   if (old && !st.type) jbCarry(x.jb, old);
+   return x.jb;
+ }
++/* Dec 11 v2: the example briefs take the deck's new answers (header, saved sections and team roles are kept);
++   a team's own brief keeps its answers, with renamed options carried over and the two new questions blank. */
++function jbUp4(jid, x){
++  const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
++  const f = {};
++  Object.values(JB_F).forEach(F => { const a = jb.f[F.id];
++    if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
++    else if (!a) f[F.id] = jbBlank(F);
++    else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
++  jb.f = f; jb.v = 4; if (ex) { jb.type = ex.type; jb.size = ex.size; }
++  return jb;
++}
+ /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
+ function jbCarry(jb, old){
+-  const O = old.f || {}; const V = id => (O[id] && O[id].v) || []; const F = jb.f;
++  const O = old.f || {}; const V = id => ((O[id] && O[id].v) || []).map(v => JB_RENAME[v] || v); const F = jb.f;
+   const keep = (id, ...from) => { const f = JB_F[id]; const ok = jbBase(f); F[id].v = uniq(from.flatMap(V).filter(v => ok.includes(v) || jbAdded(id).includes(v))); };
+   keep('aud', 'aud', 'people'); keep('in', 'in'); keep('out', 'out'); keep('act', 'act'); keep('worked', 'worked'); keep('learn', 'learn', 'test');
+   keep('content', 'content'); keep('ch', 'ch', 'freq'); keep('rules', 'rules'); keep('sales', 'sales', 'back'); keep('approve', 'approve'); keep('aiHelp', 'aiHelp', 'aiApprove'); keep('signoff', 'signoff');
+@@ -192,12 +219,19 @@ function jbInput(jid, jb, f, a){
+   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
+   return jbMs(jid, f, a);
+ }
++/* Under "What is the entry point?": which cards on the map carry each entry point */
++function jbEntryNote(jid, a){
++  const x = jx(jid); const tagged = x.steps.filter(s => kindOf(s) === 'entry');
++  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
++  return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
++}
+ function jbField(jid, jb, f){
+   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
+   return `<div class="jb-f ${f.kind === 'me' ? 'jb-me' : ''} ${f.kind && !['text', 'me'].includes(f.kind) ? 'jb-wide' : ''} ${f.opt ? 'jb-opt' : ''}">
+     <div class="jb-fq"><span>${esc(f.q)}</span>${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}</div>
+     ${jbInput(jid, jb, f, a)}
+     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
++    ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
+     <div class="jb-fb"><span></span>
+       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+   </div>`;
+@@ -318,8 +352,8 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
+ function jbSumRows(jid){
+   const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
+   return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status],
+-    ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point', v('out')], ['Why, and the problem it solves', v('why')],
+-    ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')],
++    ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
++    ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
+     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
+ }
+ 
+@@ -341,21 +375,28 @@ const JD_IN = {
+   'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
+ /* what we ask them to do: [step title, action, decision question, trigger once they do it] */
+ const JD_ACT = {
++  'Subscribe to insights':['Invite to subscribe', 'Invite them to subscribe to insights', 'Subscribes to insights?', 'Subscribes'],
+   'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],
+   'Read or download content':['Offer the content', 'Offer the full piece to read or download', 'Reads or downloads?', 'Reads or downloads'],
+   'Register for an event':['Event invite', 'Invite them to register', 'Registers?', 'Registers'],
+   'Book a meeting':['Invite to book a meeting', 'Offer a meeting time', 'Books a meeting?', 'Books a meeting'],
+   'Talk to Sales':['Offer a conversation', 'Invite them to talk to Sales', 'Asks to talk?', 'Asks to talk'],
+-  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research']};
++  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research'],
++  'Agree a next step':['Offer a next step', 'Suggest a next step with Sales', 'Next step agreed?', 'Agrees a next step']};
+ const JD_EXIT = {
++  'An outcome from Sales':'Outcome from Sales: next step agreed, or not now', 'Asks to meet':'Asks to meet: relationship manager follows up',
++  'No opens in 6 months':'No opens in 6 months: monthly newsletter', 'No reply in 14 days':'No reply in 14 days: back to their usual nurture',
++  'Not now: check again in 6 months':'Not now: nurture, check in 6 months',
+   'Reaches the goal':'Reaches the goal, moves to their usual nurture', 'Sales takes over':'Sales takes over and follows up',
+   'Goes quiet for a set time':'No response in 6 months → monthly newsletter', 'Opts out':'Opts out, all sends stop', 'Moves to another journey':'Moves to a higher-priority journey'};
+ const JD_TOOLS = {'Email':['AJO', 'Email'], 'Website':['AEM'], 'Paid media':['Paid media'], 'Social':['Paid social'], 'Events and webinars':['Event platform'], 'Sales alert':['Salesforce'], 'Direct mail':['Direct mail']};
+ const JD_OFTEN = {'Up to weekly':'A week since the last message', 'Every two weeks':'2 weeks since the last message', 'Monthly':'A month since the last message', 'Only when they act':'Engages with the last message'};
+ const JD_AI = {'Draft content versions':'Drafts versions for the team to check', 'Suggest the next best content':'Suggests the next best content',
+   'Spot where people drop off':'Spots where people drop off', 'Summarize Q&A or feedback':'Summarizes what they asked, for Sales to check'};
+-const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
+-  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales']};
++const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Subscribe to insights', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
++  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales', 'Meet with Sales']};
++const JD_LEAVE = ['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey', 'Goes quiet for a set time'];
++const JD_QUIET = ['No opens in 6 months', 'No reply in 14 days', 'Goes quiet for a set time', 'Not now: check again in 6 months'];
+ const jdLow = v => v ? v.charAt(0).toLowerCase() + v.slice(1) : v;
+ 
+ /* A card that is still the starting blank (or the old "New step" placeholder) can be replaced without asking */
+@@ -365,7 +406,10 @@ function jbDraft(jid){
+   const jb = jbState(jid); const x = jx(jid);
+   const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
+   const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
+-  const ins = V('in'), outs = V('out'), acts = V('act'), worked = V('worked');
++  const ins = V('in'), acts = V('act'), worked = V('worked');
++  const outs = grp('out', 'Leaves when').concat(V('out').filter(v => !jbBase(F('out')).includes(v))), back = grp('out', 'Can they come back?');
++  const watchFor = grp('move', 'Watch for')[0] || '14 days', noResp = grp('move', "If they don't respond");
++  const bursts = V('bursts').filter(v => v !== 'None planned');
+   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
+   const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
+   const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
+@@ -384,11 +428,11 @@ function jbDraft(jid){
+   const withMsg = (a, g) => (msg[g] || '').trim() ? a + '. Message: ' + msg[g].trim() : a;
+   const N = []; const add = (key, stg, kind, t, p, q, go, ex) => { N.push([key, stg, kind, t, p, q, go || [], ex]); return key; };
+   // what we ask them to do: the first answer that is not a Sales conversation, which stage 4 handles
+-  const salesActs = ['Talk to Sales', 'Book a meeting'];
++  const salesActs = ['Talk to Sales', 'Book a meeting', 'Meet with Sales', 'Talk to a relationship manager', 'Agree a next step'];
+   const done = uniq(ins.flatMap(v => JD_DONE[v] || []));   // what the entry point already means they did
+   const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
+   const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
+-  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over');
++  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over') || outs.includes('An outcome from Sales');
+   const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
+   // exits
+   const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
+@@ -396,12 +440,13 @@ function jbDraft(jid){
+   const askK = 'k1', wel = 'k4', series = 'k5';
+   (ins.length ? ins : ['']).forEach((v, i) => { const d = JD_IN[v] || [v || 'Entry point', v, 'Start the journey'];
+     const tl = v === 'Clicks a paid ad' ? tools('Paid media', 'Social') : v === 'Visits key web pages' ? tools('Website') : /event/i.test(v) ? uniq(['Event platform', ...tools('Email')]) : /Sales/.test(v) ? ['Salesforce'] : tools('Email', 'Website');
+-    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl}); });
+-  const quiet = exitKey['Goes quiet for a set time'];
++    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl, ep: v}); });
++  const quiet = exitKey[JD_QUIET.find(q => exitKey[q])];
++  const fuAd = noResp.includes('A follow-up ad');
+   if (A) {   // stage 2: ask them to act; people who don't act get one reminder, then go quiet
+     add(askK, S2, 'step', A[0], 'Engages with the first message', withMsg(A[1], S2), [['', 'k2']], {tools: tools('Email', 'Website'), ai: ai('Draft content versions')});
+-    add('k2', S2, 'decision', A[2], 'watch for 14 days', '', [['Yes', wel], ['No', 'k3']]);
+-    add('k3', S2, 'step', 'Reminder', "Didn't act in 14 days", 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: tools('Email', 'Paid media', 'Social')});
++    add('k2', S2, 'decision', A[2], 'watch for ' + watchFor, '', [['Yes', wel], ['No', 'k3']]);
++    add('k3', fuAd ? S1 : S2, 'step', fuAd ? 'Follow-up ad' : 'Reminder', "Didn't act in " + watchFor, fuAd ? 'Ad back to the content' : 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: fuAd ? tools('Paid media', 'Social') : tools('Email', 'Paid media', 'Social')});
+   } else     // the entry point already did what we ask: stage 2 confirms and notes their interests
+     add(askK, S2, 'step', 'Confirm and tailor', 'Enters the journey', withMsg('Confirm what happens next, note their interests', S2), [['', wel]], {tools: salesLed ? ['Salesforce', ...tools('Email')] : tools('Email', 'Website'), ai: ai('Draft content versions')});
+   // stage 3: welcome, or the first follow-up
+@@ -414,15 +459,16 @@ function jbDraft(jid){
+     withMsg("Next piece they'd like" + (content.length ? ', from ' + content.map(jdLow).join(', ') : ''), S4), seriesGo, {tools: tools('Email', 'Website'), ai: ai('Suggest the next best content')});
+   if (sales && salesLed) {   // Sales leads: wait for the outcome Sales records, and tell Sales when someone engages
+     const back = salesBack.length ? salesBack.map(jdLow).join(', ') : 'next step agreed, not now';
+-    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ['Not yet', series]]);
++    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['An outcome from Sales'] || exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ...(exitKey['Not now: check again in 6 months'] ? [['Not now', exitKey['Not now: check again in 6 months']]] : []), ['Still open', series]]);
+     add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+   } else if (sales) {
+     const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
+     add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
+     add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
+-      exitKey['Sales takes over'] ? [['', exitKey['Sales takes over']]] : exitKey['Reaches the goal'] ? [['', exitKey['Reaches the goal']]] : [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
++      (k => k ? [['', k]] : [])(exitKey['Sales takes over'] || exitKey['Asks to meet'] || exitKey['An outcome from Sales'] || exitKey['Reaches the goal']), {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+   }
+-  Object.entries(exitKey).forEach(([o, k]) => add(k, S4, 'exit', JD_EXIT[o] || o));
++  Object.entries(exitKey).forEach(([o, k]) => add(k, JD_QUIET.includes(o) ? S5 : S4, 'exit', JD_EXIT[o] || o));
++  bursts.forEach((v, i) => add('b' + (i + 1), S3, 'burst', 'Campaign burst', v + (sales && salesLed ? ', added only if Sales agrees' : ', plugs into the series, then out')));
+   // stage 5: the team review
+   const runOften = V('runOften')[0] || (/event/i.test(ins.join(' ')) ? 'After each event' : 'Monthly');
+   const watch = V('runWatch'); const look = 'What worked, what to change' + (worked.length ? ': ' + worked.map(jdLow).join(', ') : '');
+@@ -430,7 +476,7 @@ function jbDraft(jid){
+   // stage goals, only where empty
+   const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
+     sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
+-  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.';
++  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.' + (back.length && !back.includes('No, they stay out') ? ' ' + back.join('; ') + '.' : '');
+   return {nodes: N, stages: st, goals, loop, missing, main};
+ }
+ function jbDraftApply(jid){
+diff --git a/src/designer.js b/src/designer.js
+index 647ade0..2898e52 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -109,11 +109,19 @@ function jxUpgrade(jid, old){
+   });
+   return Object.assign({v:2, steps, stages: (old.stages || defaultStages()).map(g => Object.assign({goal:''}, g)), ov: []}, keep);
+ }
++/* Dec 11 v2 deck: the three example maps are reseeded (new signals, the Meeting Follow-Up map, exits in stage 5, entry
++   points tagged from the brief). A team's own journey keeps its cards; its entry points are tagged when the brief has one. */
++function jxUp3(jid, x){
++  if (aoSpec(jid) && !(S.custom || {})[jid]) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
++  else { const ins = ((((x.jb || {}).f || {}).in || {}).v || []); x.steps.forEach(s => { if (kindOf(s) === 'entry' && !s.ep && ins.length === 1) s.ep = ins[0]; }); }
++  x.v = 3;
++}
+ function jx(jid){
+   S.jx = S.jx || {};
+   const old = S.jx[jid];
+-  if (!old || (old.v !== 1 && old.v !== 2)) S.jx[jid] = {v:2, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
++  if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
++  if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
+   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
+   if (x.steps.some(s => s.ph === 'setup')) x.steps = x.steps.filter(s => s.ph !== 'setup');   // set-up steps from before the joint brief
+@@ -171,7 +179,8 @@ const isCalDate = v => CAL_RE.test(String(v || ''));
+ /* What is missing before a node can be saved */
+ function nodeProblems(x, s){
+   const k = kindOf(s); const p = [];
+-  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a trigger'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a trigger that is not a calendar date'); }
++  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a signal'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a signal that is not a calendar date'); }
++  if (k === 'entry') { const ins = jbEntryList(x); if (!s.ep) p.push('an entry point from the brief'); else if (!ins.includes(s.ep)) p.push('an entry point that is in the brief'); }
+   if (k === 'decision') { if (!String(s.q || '').trim()) p.push('a question'); if ((s.go || []).filter(l => l.to || (l.txt || '').trim()).length < 2) p.push('at least two paths'); }
+   if (k === 'exit' && !String(s.where || '').trim()) p.push('where they go');
+   if (k === 'burst' && !String(s.what || '').trim()) p.push('what the burst is');
+@@ -188,13 +197,23 @@ function nodeLinks(x, s){
+ /* One line per node, for exports */
+ function nodeLine(x, s){
+   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
+-  if (hasTA(s)) return `Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
++  if (hasTA(s)) return `${k === 'entry' ? 'Entry point' + (s.ep ? ' (from the brief: ' + s.ep + ')' : '') + '. ' : ''}Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
+   if (k === 'exit') return 'Exit: ' + (s.where || '');
+   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
+   if (k === 'review') return `Team review: ${s.often || ''}. Look at: ${s.look || ''}.`;
+   return '';
+ }
++/* Entry points: a step is tagged with one of the entry points picked in the brief (section 1) */
++const jbEntryList = x => { const jid = (x && Object.keys(S.jx || {}).find(k => S.jx[k] === x)) || S.cur; return ((jbState(jid).f.in || {}).v) || []; };
++function epField(s){
++  const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
++  const opts = uniq([...ins, ...(cur && !ins.includes(cur) ? [cur] : [])]);
++  return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
++    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${opts.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}${ins.includes(v) ? '' : ' (not in the brief)'}</option>`).join('')}${kindOf(s) === 'entry' && !cur ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
++    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
++}
++ACT.ndEp = t => { const s = ndCur(); if (!s) return; s.ep = t.value; s.kind = t.value ? 'entry' : 'step'; markEdited(s); ndRe(); };
+ function nodeBox(x, s){
+   const on = x.sel === s.key; const k = kindOf(s); const bad = nodeProblems(x, s);
+   const base = `data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" data-drag="run" title="Click to edit. Drag to move it."`;
+@@ -207,10 +226,11 @@ function nodeBox(x, s){
+   const review = k === 'review';
+   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}
++    ${k === 'entry' ? `<div class="nd-ep"><span class="nd-eptag">Entry point</span>${s.ep ? `<span class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'From the brief' : 'No longer in the brief'}">${esc(s.ep)}</span>` : ''}</div>` : ''}
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+-      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
++      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
+ }
+ const stepCard = nodeBox;
+@@ -272,16 +292,17 @@ function stepEditorPanel(x){
+   if (x.sel && x.sel.startsWith('ind:')) x.sel = null;
+   const s = x.steps.find(y => y.key === x.sel);
+   if (s) editBase(s.key);
+-  if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, an entry point, a decision, an exit or a campaign burst, and a team review in stage 5. Drag a card to move it within or across stages.</div>
++  if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, a decision, an exit or a campaign burst, and a team review in stage 5. To make a step an entry point, open it and pick one of the brief's entry points. Drag a card to move it within or across stages.</div>
+     <div class="dz-key" style="margin-top:12px"><div class="small">${esc(TRIGGER_HELP)}</div></div></div>`;
+   const k = kindOf(s); const st = stageOf(x, s.st); const si = stageIx(x, s.st); const bad = nodeProblems(x, s);
+-  const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'review' || si === 5 || k === 'review');
++  const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'entry' && (v !== 'review' || si === 5 || k === 'review'));   // an entry point is a step with the entry tag
+   const chs = (s.tools || []);
+   let body = '';
+   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
++      ${epField(s)}
+       <div class="nd-help">${ic('info', 12)} ${esc(TRIGGER_HELP)}</div>
+-      <label class="field"><span class="lbl">Trigger <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+-      ${isCalDate(s.trg) ? '<div class="nd-err">A trigger is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
++      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
++      ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
+       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
+       <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
+       ${linkRows(x, s, false)}
+@@ -290,7 +311,7 @@ function stepEditorPanel(x){
+       ${ndIn(s, 'wait', 'Signal or wait', 'e.g., watch for 14 days')}${s.wait && isIllus(s.wait) ? `<div class="small">${illus()} Timings are placeholders.</div>` : ''}
+       ${linkRows(x, s, true)}`;
+   else if (k === 'exit') body = ndIn(s, 'where', 'Exit: where they go', 'e.g., Back to their usual nurture');
+-  else if (k === 'burst') body = `${ndIn(s, 'what', 'What the burst is', 'A time-bound push that plugs into the journey, then out', true)}<div class="small muted">A campaign burst needs no trigger or action.</div>`;
++  else if (k === 'burst') body = `${ndIn(s, 'what', 'What the burst is', 'A time-bound campaign that plugs into the journey, then out', true)}<div class="small muted">A campaign burst needs no signal or action.</div>`;
+   else if (k === 'review') body = `${ndIn(s, 't', 'Title', 'e.g., Journey readout')}<div class="small muted" style="margin-bottom:8px">The team's step, not the person's.</div>
+       <div class="field">${msBox('ndMs', 'often', REVIEW_OFTEN, s.often ? s.often.split(/;\s*/) : [], 'Team review (how often)', 'nd-often')}</div>
+       ${ndIn(s, 'look', 'Look at (what to review)', 'e.g., What worked, what to change')}`;
+@@ -299,7 +320,7 @@ function stepEditorPanel(x){
+     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
+       <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <div class="dz-form">
+-      <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === k ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
++      <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === (k === 'entry' ? 'step' : k) ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
+       ${body}
+       ${pills}
+       ${bad.length ? `<div class="nd-err" role="alert">Can't be saved yet. It needs ${esc(bad.join(', '))}.</div>` : ''}
+@@ -334,7 +355,7 @@ function stageEditorPanel(x, id){
+ /* Journey checks: at least one entry point and one exit, no "END", a team review in stage 5, every step complete */
+ function journeyChecks(x){
+   const N = x.steps; const out = [];
+-  if (!N.some(s => kindOf(s) === 'entry')) out.push('Add at least one entry point.');
++  if (!N.some(s => kindOf(s) === 'entry')) out.push('Tag at least one card as an entry point (pick it from the brief).');
+   if (!N.some(s => kindOf(s) === 'exit')) out.push('Add at least one exit.');
+   if (N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))) out.push('Replace "END" with an exit that says where people go.');
+   const last = x.stages[x.stages.length - 1];
+@@ -344,9 +365,9 @@ function journeyChecks(x){
+ }
+ function progressLine(x){
+   const c = journeyChecks(x);
+-  return `<div class="dz-prog ${c.length ? 'warn' : 'ok'}">${c.length ? `<span class="dz-o"><b>Journey checks</b></span>${c.map(t => `<span>${esc(t)}</span>`).join('')}` : `<span><b>✓ Journey checks pass</b> · entry point, exit, team review in stage 5, and every step has a trigger and an action</span>`}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
++  return `<div class="dz-prog ${c.length ? 'warn' : 'ok'}">${c.length ? `<span class="dz-o"><b>Journey checks</b></span>${c.map(t => `<span>${esc(t)}</span>`).join('')}` : `<span><b>✓ Journey checks pass</b> · entry point, exit, team review in stage 5, and every step has a signal and an action</span>`}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
+ }
+-const ADD_KINDS = [['step', 'Step'], ['entry', 'Entry point'], ['decision', 'Decision'], ['exit', 'Exit'], ['burst', 'Campaign burst']];
++const ADD_KINDS = [['step', 'Step'], ['decision', 'Decision'], ['exit', 'Exit'], ['burst', 'Campaign burst']];
+ function runBoard(j, x){
+   const n = x.stages.length; const sp = aoSpec(j.id) || {};
+   return `${indToggle()}
+diff --git a/src/journeys.js b/src/journeys.js
+index 090d37b..e5ed699 100644
+--- a/src/journeys.js
++++ b/src/journeys.js
+@@ -1,7 +1,7 @@
+ /* MAP Journey Designer · the three always-on example journeys (Dec 10 spec, from the always-on journeys deck).
+    Every journey runs across the five activation stages. Each stage has a one-line goal. Nodes are one of six kinds:
+-     step     a card with a Trigger (what the person did, or how long since they last did something) and an Action
+-     entry    a step with a yellow "Entry point" tag and a Start arrow
++     step     a card with a Signal (what the person did, or how long since they last did something) and an Action
++     entry    a step tagged as an entry point; the tag names one of the entry points picked in the brief (ep)
+      decision a gray diamond: a question, a "signal or wait" line and at least two labelled paths
+      exit     a navy pill: "Exit: <where they go>"
+      burst    a dashed plum card: a time-bound campaign burst that plugs into the journey
+@@ -11,13 +11,13 @@
+ 'use strict';
+ 
+ const NODE_KINDS = {
+-  step:{l:'Step', d:'A card with a trigger and an action'},
+-  entry:{l:'Entry point', d:'Where people come into the journey'},
++  step:{l:'Step', d:'A card with a signal and an action'},
++  entry:{l:'Entry point', d:'A step tagged as an entry point from the brief'},
+   decision:{l:'Decision', d:'A question, a signal or wait, and two or more paths'},
+   exit:{l:'Exit', d:'Where people go when they leave'},
+   burst:{l:'Campaign burst', d:'A time-bound burst that plugs into the journey'},
+   review:{l:'Team review', d:'Stage 5 only: how often the team reviews it, and what it looks at'}};
+-const TRIGGER_HELP = 'The trigger is what happened; the action is what the journey does next. Nothing waits for a send date.';
++const TRIGGER_HELP = 'The signal is what the person did, or how long since they last did something; the action is what the journey does next. Nothing waits for a send date.';
+ const LEGAL_NOTE = 'Confirm with Legal/Compliance';
+ 
+ /* The overlaps slide: one person can be in several journeys at once, so shared rules decide which message goes first. */
+@@ -26,27 +26,27 @@ const OV_ALL = {
+   4:'Firm × individual', 5:'Prospect × existing client', 6:'Campaign burst × live journey'};
+ 
+ /* [key, stage, kind, title, a, b, go, extra]
+-   step / entry: a = trigger, b = action · decision: a = question, b = signal or wait · exit: a = where they go
++   step / entry: a = signal, b = action · decision: a = question, b = signal or wait · exit: a = where they go
+    burst: a = what it is · review: a = how often, b = what it looks at
+-   extra: tools and AI help, for the Technology & data and AI pills; legal: true shows the Legal/Compliance note */
++   extra: ep (entry point from the brief), tools and AI help, for the Technology & data and AI pills; legal: true shows the Legal/Compliance note */
+ const AO = {
+   u2k:{
+     name:'Content-to-Known', sub:'Unknown to known', summary:"Insights bring people in, subscribing makes them known, and the series runs until they're ready.",
+     loop:'Runs every day for anyone. Content refreshes over time, and results reshape audience and rules.',
+     goals:['Reach people interested in our topics', 'Get them to subscribe to insights', 'Welcome them and learn their interests', "Build interest until they're ready to talk", 'Learn what works and improve it'],
+     nodes:[
+-      ['a1', 1, 'entry', 'Paid social ads', 'In a target audience', 'Promote our content', [['', 'a4']], {tools:['Paid social', 'AEP'], ai:'Suggests lookalike audiences and placements'}],
+-      ['a2', 1, 'entry', 'Search', 'Searches our topics', 'Our content ranks', [['', 'a4']], {tools:['AEM'], ai:'Suggests the topics people search for'}],
++      ['a1', 1, 'entry', 'Paid social ads', 'Matches target audience', 'Promote our content', [['', 'a4']], {ep:'Clicks a paid ad', tools:['Paid social', 'AEP'], ai:'Suggests lookalike audiences and placements'}],
++      ['a2', 1, 'entry', 'Search', 'Searches our topics', 'Our content ranks', [['', 'a4']], {ep:'Visits key web pages', tools:['AEM'], ai:'Suggests the topics people search for'}],
+       ['a3', 1, 'step', 'Follow-up ad', "Read, didn't subscribe", 'Ad back to insights', [], {tools:['Paid social', 'AEP']}],
+       ['a4', 2, 'step', 'Insights page', 'Browses insights', 'Invite them to subscribe', [['', 'a5']], {tools:['AEM', 'CJA'], ai:'Picks the next insight to show'}],
+       ['a5', 2, 'decision', 'Subscribes to insights?', 'watch for 14 days', '', [['Yes', 'a6'], ['No', 'a3']]],
+       ['a6', 2, 'step', 'Becomes known', 'Subscribes', 'Profile + consent', [['', 'a7']], {tools:['AEP', 'AEM'], legal:true}],
+       ['a7', 3, 'step', 'Welcome email', 'Just subscribed', 'Pick insight topics', [['', 'a9']], {tools:['AJO', 'Email'], ai:'Drafts welcome versions for the team to check'}],
+       ['a8', 3, 'burst', 'Campaign burst', 'A seasonal content campaign drops into the series, then out'],
+-      ['a9', 4, 'step', 'Ongoing content series', '2 weeks since last email', "Next piece they'd like", [['', 'a10'], ['', 'a12']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
++      ['a9', 4, 'step', 'Ongoing content series', '2 weeks since last piece', "Next piece they'd like", [['', 'a10'], ['', 'a12']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
+       ['a10', 4, 'decision', 'Ready to talk?', 'asks for a call or reads 3+ on a topic', '', [['Yes', 'a11'], ['Not yet', 'a9']]],
+       ['a11', 4, 'exit', 'Sales follows up on their topics'],
+-      ['a12', 4, 'exit', 'No opens in 6 months → monthly newsletter'],
++      ['a12', 5, 'exit', 'No opens in 6 months: monthly newsletter'],
+       ['a13', 5, 'review', 'Journey readout', 'Monthly', 'What worked, what to change', [], {tools:['CJA']}]],
+     overlaps:[
+       [1, 'Event Follow-Up', 'Someone in this series registers for an event.', 'The event goes first; the series pauses, then resumes.', ['a9']],
+@@ -57,8 +57,8 @@ const AO = {
+     loop:"Runs after every event. Each event's results shape the next invite list and follow-up.",
+     goals:['Invite the right people to the next event', 'Get them registered', 'Get them there, or send what they missed', 'Turn interest into a conversation', 'Improve follow-up for the next event'],
+     nodes:[
+-      ['b1', 1, 'entry', 'Event invite', 'In segment, new event', 'Send the invite', [['', 'b4']], {tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
+-      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {tools:['AEM', 'Paid social']}],
++      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Registers for an event', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
++      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Registers for an event', tools:['AEM', 'Paid social']}],
+       ['b3', 1, 'burst', 'Campaign burst', "Each event's topic plugs in (webinar, conference or roadshow)"],
+       ['b4', 2, 'decision', 'Registered?', 'wait 7 days', '', [['Yes', 'b7'], ['No', 'b5']]],
+       ['b5', 2, 'step', 'Last-chance invite', '3 days out, not registered', 'One reminder', [['', 'b6']], {tools:['AJO', 'Email']}],
+@@ -68,8 +68,8 @@ const AO = {
+       ['b9', 3, 'step', 'Recording + recap', 'Registered, missed it', 'Send within 24 hours', [['', 'b11']], {tools:['AEM', 'AJO'], ai:'Drafts the recap for the team to check'}],
+       ['b10', 4, 'step', 'Same-day thank-you', 'Attended', 'Materials + a resource', [['', 'b11']], {tools:['AJO', 'Email'], ai:'Suggests the resource that fits the session'}],
+       ['b11', 4, 'decision', 'Asked a question or for a meeting?', 'within 14 days', '', [['Yes', 'b12'], ['No', 'b13']]],
+-      ['b12', 4, 'exit', 'Relationship manager follows up in 2 days'],
+-      ['b13', 4, 'exit', 'Back to their usual nurture'],
++      ['b12', 5, 'exit', 'Relationship manager follows up in 2 days'],
++      ['b13', 5, 'exit', 'Back to their usual nurture'],
+       ['b14', 5, 'review', 'Event readout', 'After each event', 'What worked, what to change', [], {tools:['CJA']}]],
+     overlaps:[
+       [1, 'Content-to-Known', 'Someone in that series registers.', 'This journey goes first; the series pauses.', ['b7']],
+@@ -78,20 +78,20 @@ const AO = {
+   sales:{
+     name:'Meeting Follow-Up', sub:'Sales-led', summary:"Sales logs a meeting; the journey handles prep, follow-up and content until there's an outcome.",
+     loop:'Runs for every Sales meeting. Sales feedback reshapes content, timing and prep.',
+-    goals:['Start when Sales books a meeting', 'Prepare the contact for the meeting', 'Follow up while the meeting is fresh', 'Keep the conversation going to an outcome', 'Learn from what Sales hears back'],
++    goals:['Start when Sales books a meeting', 'Match the meeting to the right content', 'Prepare, meet and follow up', 'Keep the conversation going to an outcome', 'Learn from what Sales hears back'],
+     nodes:[
+-      ['c1', 1, 'entry', 'Meeting set', 'Sales logs it in CRM', 'Start the journey', [['', 'c2']], {tools:['Salesforce', 'AEP']}],
+-      ['c2', 2, 'step', 'Pre-meeting pack', 'Meeting booked', 'Send what Sales chose', [['', 'c3']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
+-      ['c3', 2, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c5'], ['No', 'c4']]],
+-      ['c4', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [], {tools:['Salesforce', 'Email']}],
+-      ['c5', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Summarizes the Q&A for Sales to check'}],
+-      ['c6', 3, 'step', 'Related web content', 'Back on the site', 'Meeting topics', [], {tools:['AEM', 'AEP']}],
+-      ['c7', 3, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
+-      ['c8', 4, 'step', 'Ongoing updates', 'A month, no outcome', 'Content for their needs', [['', 'c9']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
+-      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c10'], ['No', 'c11'], ['Still open', 'c12']]],
+-      ['c10', 4, 'exit', 'Next step agreed, moves to onboarding'],
+-      ['c11', 4, 'exit', 'Not now, nurture, check in 6 months'],
+-      ['c12', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
++      ['c1', 1, 'entry', 'Meeting set', 'Sales logs it in CRM', 'Start the journey', [['', 'c2']], {ep:'Sales logs a meeting or request', tools:['Salesforce', 'AEP']}],
++      ['c2', 2, 'step', 'Match the topic', 'Sales tags the topic', 'Pick the content track', [['', 'c4']], {tools:['Salesforce', 'AEM'], ai:'Suggests the content track for the topic'}],
++      ['c3', 2, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
++      ['c6', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [['', 'c4']], {tools:['Salesforce', 'Email']}],
++      ['c4', 3, 'step', 'Pre-meeting pack', 'Meeting is 2 days away', 'Send what Sales chose', [['', 'c5']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
++      ['c5', 3, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c7'], ['No', 'c6']]],
++      ['c7', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Drafts answers to follow-up questions for Sales to check'}],
++      ['c8', 4, 'step', 'Ongoing updates', 'No outcome after a month', 'Content for their needs', [['', 'c9']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
++      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c11'], ['No', 'c12'], ['Still open', 'c10']]],
++      ['c10', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
++      ['c11', 5, 'exit', 'Next step agreed: moves to onboarding'],
++      ['c12', 5, 'exit', 'Not now: nurture, check in 6 months'],
+       ['c13', 5, 'review', 'Journey readout', 'Monthly', 'Sales feedback, what to change', [], {tools:['CJA', 'Salesforce']}]],
+     overlaps:[
+       [2, 'All other journeys', 'The contact is in other journeys too.', 'This journey goes first; others send only Sales-agreed content.', ['c1']],
+@@ -103,7 +103,7 @@ const AO = {
+ function aoNode(a){
+   const [key, st, kind, t, p, q, go, ex] = a; const e = ex || {};
+   const n = {key, id: key, ph:'run', st, kind, t, trg:'', act:'', q:'', wait:'', where:'', often:'', look:'', go: (go || []).map(([l, to]) => ({l, to})),
+-    tools: e.tools || [], ai: e.ai || '', legal: !!e.legal, ty:'', person:'', work:'', sin:'', out:'', ch:'', dec:'Audience team', does:[], say:[], raci:[], mc:'', mm:'', tag:'', br:'', status:'proposed'};
++    tools: e.tools || [], ai: e.ai || '', legal: !!e.legal, ep: e.ep || '', ty:'', person:'', work:'', sin:'', out:'', ch:'', dec:'Audience team', does:[], say:[], raci:[], mc:'', mm:'', tag:'', br:'', status:'proposed'};
+   if (kind === 'step' || kind === 'entry') { n.trg = p; n.act = q; }
+   else if (kind === 'decision') { n.q = t; n.wait = p; }
+   else if (kind === 'exit') { n.where = t; n.t = 'Exit'; }
+diff --git a/src/model.js b/src/model.js
+index 2eaf3f2..f87eb58 100644
+--- a/src/model.js
++++ b/src/model.js
+@@ -16,8 +16,8 @@ const STAGE_LIST = [
+   {n:0, ph:'setup', t:'Set it up', sub:'Once per journey', c:'#5B6472'},
+   {n:1, ph:'run', t:'Identify and segment', sub:'Who matters, and why', c:'#0B2E59'},
+   {n:2, ph:'run', t:'Qualify and classify', sub:'Intent and the right journey', c:'#0A63B0'},
+-  {n:3, ph:'run', t:'Activate and execute', sub:'Launch the journey', c:'#0F7D8C'},
+-  {n:4, ph:'run', t:'Engage and deepen', sub:'Personalize, hand off to Sales', c:'#0D7F6B'},
++  {n:3, ph:'run', t:'Activate and execute', sub:'Launch the play', c:'#0F7D8C'},
++  {n:4, ph:'run', t:'Engage and deepen', sub:'Personalize; hand off to Sales', c:'#0D7F6B'},
+   {n:5, ph:'run', t:'Measure and learn', sub:'Feed outcomes back', c:'#6D1F5F'}
+ ];
+ /* A4. What each run stage covers, and the Roles table 2 rows in it */
+diff --git a/src/pages1.js b/src/pages1.js
+index e533b80..3c79abd 100644
+--- a/src/pages1.js
++++ b/src/pages1.js
+@@ -26,7 +26,13 @@ const HOME_HOW = [
+   ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
+   ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
+ ];
+-const HOME_STAGES = [['1. Identify and segment', 'Who matters, and why', '#0B2E59'], ['2. Qualify and classify', 'Intent and the right journey', '#0A63B0'], ['3. Activate and execute', 'Launch the journey', '#0F7D8C'], ['4. Engage and deepen', 'Personalize, Sales gets the lead', '#0D7F6B'], ['5. Measure and learn', 'Feed outcomes back', '#6D1F5F']];
++/* Dec 11 v2 deck, orientation slide: what teams do, the touchpoints and where each stage shows up in the three journeys */
++const HOME_STAGES = [
++  {t:'1. Identify and segment', d:'Who matters, and why', c:'#0B2E59', does:['Plan segment priorities and journey goals', 'Define and refresh audiences', 'Surface priority clients, prospects and signals'], tp:'CRM and prospect data; paid social and web', inj:'Paid ads, search, an event audience, a meeting logged in CRM'},
++  {t:'2. Qualify and classify', d:'Intent and the right journey', c:'#0A63B0', does:['Score intent and readiness', 'Apply qualification rules with Sales', 'Choose the journey for each person'], tp:'Engagement signals; registrations and preferences', inj:'Subscribes? Registered? Match the topic'},
++  {t:'3. Activate and execute', d:'Launch the play', c:'#0F7D8C', does:['Design the journey and play', 'Create, review and approve content', 'Build, test and launch'], tp:'Email; events and webinars; web pages', inj:'Welcome email, confirm + remind, pre-meeting pack'},
++  {t:'4. Engage and deepen', d:'Personalize; hand off to Sales', c:'#0D7F6B', does:['Personalize the next step', 'Hand qualified leads to Sales', 'Capture Sales feedback in CRM'], tp:'Wholesaler and relationship manager outreach; gated content', inj:'Ready to talk? Sales alert, relationship manager follow-up'},
++  {t:'5. Measure and learn', d:'Feed outcomes back', c:'#6D1F5F', does:['Report journey performance', 'Run tests and read results', 'Feed learning back into segments and plays'], tp:'Engagement data; journey health; Sales feedback', inj:'Journey and event readouts'}];
+ const HOME_WHY = [
+   ['Why it matters', ['Agreeing the stages first describes the work before deciding who does it, and makes the points where work moves to Sales and other teams visible.', 'Decisions on the stages will shape the teams, decision rights and KPIs.']],
+   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
+@@ -63,10 +69,16 @@ function homePath(){
+     <div class="hm-cce">${esc(CCE_LINE)}</div>`;
+ }
+ function homeStages(){
+-  return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Every journey follows these five stages.</span></div>
+-    <p class="hm-lead">Agreeing the stages first keeps the conversation on the work and the alignment between teams, not on roles.</p>
+-    <div class="hm-stages">${HOME_STAGES.map(([t, d, c]) => `<div style="background:${c}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+-    <div class="hm-why">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
++  const row = (l, f) => `<div class="hm-aml">${l}</div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
++  return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Five stages, every journey.</span></div>
++    <p class="hm-lead">The stages describe the team's work; the journeys show what a person experiences at each one.</p>
++    <div class="hm-am"><span></span>${HOME_STAGES.map(g => `<div class="hm-amh" style="background:${g.c}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div>`).join('')}
++      ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
++      ${row('Touchpoints', g => esc(g.tp))}
++      ${row('In the journeys', g => esc(g.inj))}</div>
++    <div class="hm-val"><b>On Monday, for validation.</b> We test this model on three journeys. At each step, tables agree or challenge who decides, who does the work and who gives input, and note any step that doesn't fit a stage or any team work that's missing. That tells us whether the stages and activities hold.</div>
++    <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
++    <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+ }
+ PAGES.home = {
+   w: 1100, maxW: Infinity, title: 'Home',
+diff --git a/src/styles.css b/src/styles.css
+index 9edd8dd..f58320f 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1461,3 +1461,23 @@ summary,.fl-sum{cursor:pointer}
+ .jd-bar.empty b{font-size:16px}
+ .jd-btn{white-space:nowrap}
+ .hm-co{display:block;font-size:15px;line-height:1.4;font-weight:600;color:#0A63B0;margin-top:6px}
++/* Dec 11 v2: entry point tag on a card, from the brief */
++.nd-ep{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 6px}
++.nd-eptag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#FFE9A8;color:#6B4E00;border-radius:4px;padding:2px 6px}
++.nd-epv{font-size:11.5px;color:#6B4E00;background:#FFF7DC;border:1px solid #F0D98A;border-radius:10px;padding:1px 8px}
++.nd-epv.off{color:#A3195B;background:#FDEFF4;border-color:#F3C1D3;text-decoration:line-through}
++.jb-epn{margin-top:8px}
++.jb-eps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
++.jb-ep{font-size:12px;border-radius:10px;padding:2px 8px;background:#F1F3F6;color:#5B6472}
++.jb-ep.on{background:#FFF7DC;color:#6B4E00;border:1px solid #F0D98A}
++/* Dec 11 v2: activation stages on the home page */
++.hm-am{display:grid;grid-template-columns:150px repeat(5,1fr);gap:8px;margin-top:14px}
++.hm-am .hm-amh{color:#fff;border-radius:8px;padding:10px 12px}
++.hm-am .hm-amh b{display:block;font-size:14px}
++.hm-am .hm-amh span{font-size:12.5px;opacity:.9}
++.hm-am .hm-aml{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0A63B0;padding:10px 4px}
++.hm-am .hm-amc{background:#fff;border:1px solid #E3E8EF;border-radius:8px;padding:10px 12px;font-size:13px;line-height:19px;color:#1F2937}
++.hm-am .hm-amc ul{margin:0;padding-left:16px}
++.hm-val{margin-top:16px;background:#F3F7FC;border:1px solid #D6E2F0;border-radius:10px;padding:12px 16px;font-size:14px;line-height:21px;color:#1F2937}
++.hm-val b{color:#0B2E59}
++.hm-src{font-size:12px;color:#6B7280;margin-top:8px}
+-- 
+2.43.0
+

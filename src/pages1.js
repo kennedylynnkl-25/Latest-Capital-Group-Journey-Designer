@@ -26,7 +26,13 @@ const HOME_HOW = [
   ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
   ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
 ];
-const HOME_STAGES = [['1. Identify and segment', 'Who matters, and why', '#0B2E59'], ['2. Qualify and classify', 'Intent and the right journey', '#0A63B0'], ['3. Activate and execute', 'Launch the journey', '#0F7D8C'], ['4. Engage and deepen', 'Personalize, Sales gets the lead', '#0D7F6B'], ['5. Measure and learn', 'Feed outcomes back', '#6D1F5F']];
+/* Dec 11 v2 deck, orientation slide: what teams do, the touchpoints and where each stage shows up in the three journeys */
+const HOME_STAGES = [
+  {t:'1. Identify and segment', d:'Who matters, and why', c:'#0B2E59', does:['Plan segment priorities and journey goals', 'Define and refresh audiences', 'Surface priority clients, prospects and signals'], tp:'CRM and prospect data; paid social and web', inj:'Paid ads, search, an event audience, a meeting logged in CRM'},
+  {t:'2. Qualify and classify', d:'Intent and the right journey', c:'#0A63B0', does:['Score intent and readiness', 'Apply qualification rules with Sales', 'Choose the journey for each person'], tp:'Engagement signals; registrations and preferences', inj:'Subscribes? Registered? Match the topic'},
+  {t:'3. Activate and execute', d:'Launch the play', c:'#0F7D8C', does:['Design the journey and play', 'Create, review and approve content', 'Build, test and launch'], tp:'Email; events and webinars; web pages', inj:'Welcome email, confirm + remind, pre-meeting pack'},
+  {t:'4. Engage and deepen', d:'Personalize; hand off to Sales', c:'#0D7F6B', does:['Personalize the next step', 'Hand qualified leads to Sales', 'Capture Sales feedback in CRM'], tp:'Wholesaler and relationship manager outreach; gated content', inj:'Ready to talk? Sales alert, relationship manager follow-up'},
+  {t:'5. Measure and learn', d:'Feed outcomes back', c:'#6D1F5F', does:['Report journey performance', 'Run tests and read results', 'Feed learning back into segments and plays'], tp:'Engagement data; journey health; Sales feedback', inj:'Journey and event readouts'}];
 const HOME_WHY = [
   ['Why it matters', ['Agreeing the stages first describes the work before deciding who does it, and makes the points where work moves to Sales and other teams visible.', 'Decisions on the stages will shape the teams, decision rights and KPIs.']],
   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
@@ -63,10 +69,16 @@ function homePath(){
     <div class="hm-cce">${esc(CCE_LINE)}</div>`;
 }
 function homeStages(){
-  return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Every journey follows these five stages.</span></div>
-    <p class="hm-lead">Agreeing the stages first keeps the conversation on the work and the alignment between teams, not on roles.</p>
-    <div class="hm-stages">${HOME_STAGES.map(([t, d, c]) => `<div style="background:${c}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
-    <div class="hm-why">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+  const row = (l, f) => `<div class="hm-aml">${l}</div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
+  return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Five stages, every journey.</span></div>
+    <p class="hm-lead">The stages describe the team's work; the journeys show what a person experiences at each one.</p>
+    <div class="hm-am"><span></span>${HOME_STAGES.map(g => `<div class="hm-amh" style="background:${g.c}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div>`).join('')}
+      ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
+      ${row('Touchpoints', g => esc(g.tp))}
+      ${row('In the journeys', g => esc(g.inj))}</div>
+    <div class="hm-val"><b>On Monday, for validation.</b> We test this model on three journeys. At each step, tables agree or challenge who decides, who does the work and who gives input, and note any step that doesn't fit a stage or any team work that's missing. That tells us whether the stages and activities hold.</div>
+    <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
+    <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
 }
 PAGES.home = {
   w: 1100, maxW: Infinity, title: 'Home',

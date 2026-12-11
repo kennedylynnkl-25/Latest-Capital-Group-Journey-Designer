@@ -109,11 +109,19 @@ function jxUpgrade(jid, old){
   });
   return Object.assign({v:2, steps, stages: (old.stages || defaultStages()).map(g => Object.assign({goal:''}, g)), ov: []}, keep);
 }
+/* Dec 11 v2 deck: the three example maps are reseeded (new signals, the Meeting Follow-Up map, exits in stage 5, entry
+   points tagged from the brief). A team's own journey keeps its cards; its entry points are tagged when the brief has one. */
+function jxUp3(jid, x){
+  if (aoSpec(jid) && !(S.custom || {})[jid]) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
+  else { const ins = ((((x.jb || {}).f || {}).in || {}).v || []); x.steps.forEach(s => { if (kindOf(s) === 'entry' && !s.ep && ins.length === 1) s.ep = ins[0]; }); }
+  x.v = 3;
+}
 function jx(jid){
   S.jx = S.jx || {};
   const old = S.jx[jid];
-  if (!old || (old.v !== 1 && old.v !== 2)) S.jx[jid] = {v:2, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+  if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
+  if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
   if (x.steps.some(s => s.ph === 'setup')) x.steps = x.steps.filter(s => s.ph !== 'setup');   // set-up steps from before the joint brief
@@ -171,7 +179,8 @@ const isCalDate = v => CAL_RE.test(String(v || ''));
 /* What is missing before a node can be saved */
 function nodeProblems(x, s){
   const k = kindOf(s); const p = [];
-  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a trigger'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a trigger that is not a calendar date'); }
+  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a signal'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a signal that is not a calendar date'); }
+  if (k === 'entry') { const ins = jbEntryList(x); if (!s.ep) p.push('an entry point from the brief'); else if (!ins.includes(s.ep)) p.push('an entry point that is in the brief'); }
   if (k === 'decision') { if (!String(s.q || '').trim()) p.push('a question'); if ((s.go || []).filter(l => l.to || (l.txt || '').trim()).length < 2) p.push('at least two paths'); }
   if (k === 'exit' && !String(s.where || '').trim()) p.push('where they go');
   if (k === 'burst' && !String(s.what || '').trim()) p.push('what the burst is');
@@ -188,13 +197,23 @@ function nodeLinks(x, s){
 /* One line per node, for exports */
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
-  if (hasTA(s)) return `Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+  if (hasTA(s)) return `${k === 'entry' ? 'Entry point' + (s.ep ? ' (from the brief: ' + s.ep + ')' : '') + '. ' : ''}Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
   if (k === 'exit') return 'Exit: ' + (s.where || '');
   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
   if (k === 'review') return `Team review: ${s.often || ''}. Look at: ${s.look || ''}.`;
   return '';
 }
+/* Entry points: a step is tagged with one of the entry points picked in the brief (section 1) */
+const jbEntryList = x => { const jid = (x && Object.keys(S.jx || {}).find(k => S.jx[k] === x)) || S.cur; return ((jbState(jid).f.in || {}).v) || []; };
+function epField(s){
+  const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
+  const opts = uniq([...ins, ...(cur && !ins.includes(cur) ? [cur] : [])]);
+  return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
+    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${opts.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}${ins.includes(v) ? '' : ' (not in the brief)'}</option>`).join('')}${kindOf(s) === 'entry' && !cur ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
+    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
+}
+ACT.ndEp = t => { const s = ndCur(); if (!s) return; s.ep = t.value; s.kind = t.value ? 'entry' : 'step'; markEdited(s); ndRe(); };
 function nodeBox(x, s){
   const on = x.sel === s.key; const k = kindOf(s); const bad = nodeProblems(x, s);
   const base = `data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" data-drag="run" title="Click to edit. Drag to move it."`;
@@ -207,10 +226,11 @@ function nodeBox(x, s){
   const review = k === 'review';
   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
     ${del}
+    ${k === 'entry' ? `<div class="nd-ep"><span class="nd-eptag">Entry point</span>${s.ep ? `<span class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'From the brief' : 'No longer in the brief'}">${esc(s.ep)}</span>` : ''}</div>` : ''}
     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
-      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
 }
 const stepCard = nodeBox;
@@ -272,16 +292,17 @@ function stepEditorPanel(x){
   if (x.sel && x.sel.startsWith('ind:')) x.sel = null;
   const s = x.steps.find(y => y.key === x.sel);
   if (s) editBase(s.key);
-  if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, an entry point, a decision, an exit or a campaign burst, and a team review in stage 5. Drag a card to move it within or across stages.</div>
+  if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, a decision, an exit or a campaign burst, and a team review in stage 5. To make a step an entry point, open it and pick one of the brief's entry points. Drag a card to move it within or across stages.</div>
     <div class="dz-key" style="margin-top:12px"><div class="small">${esc(TRIGGER_HELP)}</div></div></div>`;
   const k = kindOf(s); const st = stageOf(x, s.st); const si = stageIx(x, s.st); const bad = nodeProblems(x, s);
-  const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'review' || si === 5 || k === 'review');
+  const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'entry' && (v !== 'review' || si === 5 || k === 'review'));   // an entry point is a step with the entry tag
   const chs = (s.tools || []);
   let body = '';
   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
+      ${epField(s)}
       <div class="nd-help">${ic('info', 12)} ${esc(TRIGGER_HELP)}</div>
-      <label class="field"><span class="lbl">Trigger <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
-      ${isCalDate(s.trg) ? '<div class="nd-err">A trigger is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
+      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+      ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
       <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
       ${linkRows(x, s, false)}
@@ -290,7 +311,7 @@ function stepEditorPanel(x){
       ${ndIn(s, 'wait', 'Signal or wait', 'e.g., watch for 14 days')}${s.wait && isIllus(s.wait) ? `<div class="small">${illus()} Timings are placeholders.</div>` : ''}
       ${linkRows(x, s, true)}`;
   else if (k === 'exit') body = ndIn(s, 'where', 'Exit: where they go', 'e.g., Back to their usual nurture');
-  else if (k === 'burst') body = `${ndIn(s, 'what', 'What the burst is', 'A time-bound push that plugs into the journey, then out', true)}<div class="small muted">A campaign burst needs no trigger or action.</div>`;
+  else if (k === 'burst') body = `${ndIn(s, 'what', 'What the burst is', 'A time-bound campaign that plugs into the journey, then out', true)}<div class="small muted">A campaign burst needs no signal or action.</div>`;
   else if (k === 'review') body = `${ndIn(s, 't', 'Title', 'e.g., Journey readout')}<div class="small muted" style="margin-bottom:8px">The team's step, not the person's.</div>
       <div class="field">${msBox('ndMs', 'often', REVIEW_OFTEN, s.often ? s.often.split(/;\s*/) : [], 'Team review (how often)', 'nd-often')}</div>
       ${ndIn(s, 'look', 'Look at (what to review)', 'e.g., What worked, what to change')}`;
@@ -299,7 +320,7 @@ function stepEditorPanel(x){
     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
       <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <div class="dz-form">
-      <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === k ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
+      <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === (k === 'entry' ? 'step' : k) ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
       ${body}
       ${pills}
       ${bad.length ? `<div class="nd-err" role="alert">Can't be saved yet. It needs ${esc(bad.join(', '))}.</div>` : ''}
@@ -334,7 +355,7 @@ function stageEditorPanel(x, id){
 /* Journey checks: at least one entry point and one exit, no "END", a team review in stage 5, every step complete */
 function journeyChecks(x){
   const N = x.steps; const out = [];
-  if (!N.some(s => kindOf(s) === 'entry')) out.push('Add at least one entry point.');
+  if (!N.some(s => kindOf(s) === 'entry')) out.push('Tag at least one card as an entry point (pick it from the brief).');
   if (!N.some(s => kindOf(s) === 'exit')) out.push('Add at least one exit.');
   if (N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))) out.push('Replace "END" with an exit that says where people go.');
   const last = x.stages[x.stages.length - 1];
@@ -344,9 +365,9 @@ function journeyChecks(x){
 }
 function progressLine(x){
   const c = journeyChecks(x);
-  return `<div class="dz-prog ${c.length ? 'warn' : 'ok'}">${c.length ? `<span class="dz-o"><b>Journey checks</b></span>${c.map(t => `<span>${esc(t)}</span>`).join('')}` : `<span><b>✓ Journey checks pass</b> · entry point, exit, team review in stage 5, and every step has a trigger and an action</span>`}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
+  return `<div class="dz-prog ${c.length ? 'warn' : 'ok'}">${c.length ? `<span class="dz-o"><b>Journey checks</b></span>${c.map(t => `<span>${esc(t)}</span>`).join('')}` : `<span><b>✓ Journey checks pass</b> · entry point, exit, team review in stage 5, and every step has a signal and an action</span>`}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>`;
 }
-const ADD_KINDS = [['step', 'Step'], ['entry', 'Entry point'], ['decision', 'Decision'], ['exit', 'Exit'], ['burst', 'Campaign burst']];
+const ADD_KINDS = [['step', 'Step'], ['decision', 'Decision'], ['exit', 'Exit'], ['burst', 'Campaign burst']];
 function runBoard(j, x){
   const n = x.stages.length; const sp = aoSpec(j.id) || {};
   return `${indToggle()}

@@ -9,11 +9,13 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
 
 - **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
-- **Joint brief** (`src/brief.js`): six header fields, five sections, 18 questions and 2 optional ones; Marketing Enablement status and note; Partly and No answers feed What must be true.
+- **Joint brief** (`src/brief.js`): six header fields, five sections, 19 questions and 3 optional ones (patch 38); Marketing Enablement status and note; Partly and No answers feed What must be true.
 - **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
 - Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
 
 - **Draft the journey from the brief** (patch 37, `src/brief.js`): one button builds the map from the brief's answers; a new journey starts empty. Outcomes and the home page cards match the three journeys.
+
+- **Entry point tags** (patch 38, `src/designer.js`): any step can be tagged with one of the entry points picked in the brief. The journeys, brief and Activation Stages follow the updated deck.
 
 Details and rollback notes: `CHANGELOG-2026-12-11-always-on-journeys.md`, `CHANGELOG-2026-12-11-joint-brief-18.md`, `CHANGELOG-2026-12-11-teams-work-together.md` and `CHANGELOG.md`.
 

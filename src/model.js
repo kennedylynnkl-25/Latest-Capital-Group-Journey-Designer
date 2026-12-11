@@ -16,8 +16,8 @@ const STAGE_LIST = [
   {n:0, ph:'setup', t:'Set it up', sub:'Once per journey', c:'#5B6472'},
   {n:1, ph:'run', t:'Identify and segment', sub:'Who matters, and why', c:'#0B2E59'},
   {n:2, ph:'run', t:'Qualify and classify', sub:'Intent and the right journey', c:'#0A63B0'},
-  {n:3, ph:'run', t:'Activate and execute', sub:'Launch the journey', c:'#0F7D8C'},
-  {n:4, ph:'run', t:'Engage and deepen', sub:'Personalize, hand off to Sales', c:'#0D7F6B'},
+  {n:3, ph:'run', t:'Activate and execute', sub:'Launch the play', c:'#0F7D8C'},
+  {n:4, ph:'run', t:'Engage and deepen', sub:'Personalize; hand off to Sales', c:'#0D7F6B'},
   {n:5, ph:'run', t:'Measure and learn', sub:'Feed outcomes back', c:'#6D1F5F'}
 ];
 /* A4. What each run stage covers, and the Roles table 2 rows in it */

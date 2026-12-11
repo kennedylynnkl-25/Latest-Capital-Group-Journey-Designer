@@ -1,5 +1,5 @@
 /* MAP Journey Designer · the joint brief (Dec 11, always-on journeys deck).
-   Set It Up is the brief: a short header, then five sections shown one at a time, 18 questions and 2 optional ones.
+   Set It Up is the brief: a short header, then five sections shown one at a time, 19 questions and 3 optional ones.
    Pick-many questions use a multi-select dropdown that ends with "Other": what a person types becomes a new option for
    the rest of the session (S.jbAdd), is selected, is marked "added in session" and is exported. Marketing Enablement
    questions take a status (Yes, ready · Partly, needs work · No, needs work) and a short note. Every question has an
@@ -13,9 +13,9 @@ const JB_TYPES = [
 const JB_ACCT = ['Advisor audience team', 'Institutional audience team', 'SRG audience team'];
 const JB_STATUS = ['Draft', 'In review', 'Approved'];
 const JB_SIZES = [
-  {v:'Small', d:'Reuses approved content in one or two channels. Hides the optional questions; lighter review.'},
-  {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions shown.'},
-  {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions shown.'}];
+  {v:'Small', d:'Reuses approved content in one or two channels. Lighter review; optional questions skipped.'},
+  {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions in.'},
+  {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions in.'}];
 const JB_ME = [{v:'Yes, ready', c:'ok'}, {v:'Partly, needs work', c:'part'}, {v:'No, needs work', c:'no'}];
 const JB_NOTREADY = /^(Partly|No)/;
 /* Who runs it after launch: four small pickers, each its own multi-select */
@@ -25,42 +25,50 @@ const JB_RUN = [
   {id:'runStop', l:'Who decides to change or stop it', opts:['Audience team lead', 'Audience team', 'Marketing leadership', 'Sales lead']},
   {id:'runOften', l:'How often it is reviewed', opts:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly', 'After each event'], illus:true}];
 
-/* The five sections and their questions, in this order. me: answered by Marketing Enablement. opt: optional, hidden on a Small journey.
-   legal: shows "Confirm with Legal/Compliance". illus: options include timings, which are illustrative. */
+/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional). me: answered by Marketing
+   Enablement. opt: optional, hidden on a Small journey. legal: shows "Confirm with Legal/Compliance". illus: options include timings. */
 const JB_SECS = [
-  {n:1, t:'Audience and triggers', fields:[
+  {n:1, t:'Audience and signals', fields:[
     {id:'aud', q:'Who is this journey for?',
      opts:{'Advisor':['RIA', 'Wirehouse', 'IBD / regional BD', 'RPA', 'Home office / gatekeeper'],
        'Institutional':['Corporate pension (DB)', 'Public pension', 'DC plan sponsor', 'Endowments and foundations', 'Insurers', 'Sovereign wealth / official', 'Investment consultants and OCIOs'],
        'People within them':['Advisor or lead advisor', 'Team members and associates', 'Decision maker', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
        'Known or unknown':['Known visitor', 'Unknown visitor']}},
-    {id:'in', q:'What is the entry point?', opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
-    {id:'out', q:'What is the exit point?', opts:['Reaches the goal', 'Sales takes over', 'Goes quiet for a set time', 'Opts out', 'Moves to another journey'], illus:true},
-    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and build this audience today?'}]},
+    {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
+     opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
+    {id:'out', q:'What is the exit point, and can they come back?', illus:true,
+     opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
+       'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
+    {id:'move', q:"What moves people forward, and what if they don't respond?", illus:true,
+     opts:{'Moves forward when':['Subscribes', 'Registers', 'Attends or not', 'Meeting held', 'Asks for a call or reads 3+', 'Asks to talk', 'Engages with an update', 'Monthly outcome from Sales'],
+       'Watch for':['7 days', '14 days', 'A month'],
+       "If they don't respond":['A follow-up ad', 'One reminder', 'Back to their usual nurture', 'Check again in 6 months']}},
+    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
   {n:2, t:'Goals and success', fields:[
     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
-    {id:'act', q:'What do we want people to do?', opts:['Subscribe', 'Read or download content', 'Register for an event', 'Book a meeting', 'Talk to Sales', 'Request research']},
-    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Subscribers', 'Meetings booked', 'Event attendance', 'Sales follow-ups completed', 'Opt-outs stay low']},
+    {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
+    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Insight subscribers', 'Attendance', 'Meetings requested', 'Meetings booked', 'Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low']},
     {id:'learn', opt:true, q:'Optional: What do we already know, and what do we want to test?',
      opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback', 'Nothing yet, this is new'], 'What we want to test':['Message or subject line', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}}]},
   {n:3, t:'Content and channels', fields:[
     {id:'content', q:'What content does it need, and who provides it?',
-     opts:{'Content':['Existing approved content', 'Content that needs updating', 'New content (sets the launch date)', 'Insights and research', 'Product and fund information', 'Event materials'],
+     opts:{'Content':['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'No new content needed to launch', 'Product and fund information'],
        'Provided by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
     {id:'ch', q:'Which channels will we use, and how often?', illus:true,
      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
     {id:'msg', kind:'stages', opt:true, q:"Optional: What's the key message at each stage?"},
+    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches plug in?', opts:['Seasonal content campaign', 'Product launch', 'Each event (webinar, conference or roadshow)', 'Market update', 'None planned']},
     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
   {n:4, t:'Rules and partners', fields:[
-    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Priority over other journeys', 'Who should never get it', 'Quiet periods', 'Clients get the client version', 'Pause when content is on hold']},
+    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
     {id:'sales', q:'When does Sales get involved, and what do they send back?', illus:true,
-     opts:{'Sales gets involved when':['Asks to talk', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
+     opts:{'Sales gets involved when':['Asks to talk', 'Asks for a call or reads 3+ pieces on a topic', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
     {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
     {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
   {n:5, t:'Approvals and AI', fields:[
     {id:'approve', q:'Who needs to approve it?', legal:true, opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead', 'Marketing leadership']},
     {id:'aiHelp', q:'Where can AI help, and who checks the work?',
-     opts:{'AI could':['Draft content versions', 'Suggest the next best content', 'Spot where people drop off', 'Summarize Q&A or feedback', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
+     opts:{'AI could':['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
     {id:'run', kind:'grid', q:'Who runs it after launch?'},
     {id:'signoff', q:'Who signs off on this brief?', opts:['Advisor audience team lead', 'Institutional audience team lead', 'SRG audience team lead', 'Content lead', 'Sales lead', 'Marketing leadership']}]}
 ];
@@ -68,63 +76,82 @@ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n
 const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r))).map(f => [f.id, f]));
 const jbBase = f => !f.opts ? [] : Array.isArray(f.opts) ? f.opts : Object.values(f.opts).flat();
 
-/* The three example briefs, as filled in on the deck (fictional, generic; answers are illustrative) */
+/* The three example briefs, as filled in on the deck (Dec 11 v2; fictional, generic; answers are illustrative) */
 const JB_START = {
   u2k:{type:'Nurture', size:'Standard', team:'Advisor audience team', f:{
     aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates', 'Unknown visitor', 'Known visitor'],
-    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'Goes quiet for a set time', 'Opts out'],
-    meAud:{st:'Partly, needs work', t:'Anonymous visits join the profile once they subscribe'},
+    in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out', 'Back in if they re-engage'],
+    move:['Subscribes', 'Asks for a call or reads 3+', '14 days', 'A follow-up ad'],
+    meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
-    act:['Subscribe', 'Talk to Sales'], worked:['Subscribers', 'Meetings booked', 'Opt-outs stay low'],
-    content:['Existing approved content', 'Insights and research', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
+    act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
+    content:['Existing insights library', 'Subscribe page and welcome email', 'No new content needed to launch', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
     meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
-    rules:['Contact limits', 'Priority over other journeys', 'Who should never get it'], sales:['Asks to talk', 'High engagement', 'Followed up', 'Meeting held', 'Not a fit'],
+    rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
     meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions', 'Content teams', 'Compliance'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
-    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Consultant or OCIO contact', 'Known visitor'],
-    in:['Registers for an event', 'Attends or misses an event'], out:['Sales takes over', 'Goes quiet for a set time', 'Opts out'],
-    meAud:{st:'Partly, needs work', t:'Known contacts ready; event platform IDs need matching'},
+    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
+    in:['Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
+    move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
+    meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
-    act:['Register for an event', 'Talk to Sales'], worked:['Event attendance', 'Meetings booked', 'Opt-outs stay low'],
-    content:['Event materials', 'New content (sets the launch date)', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
-    meCh:{st:'Partly, needs work', t:"Attendance doesn't reach the profile yet"},
-    rules:['Priority over other journeys', 'Contact limits', 'Clients get the client version'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
+    act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
+    content:['Event materials', 'A new recap per event', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
+    meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
+    rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
     meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
+    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates', 'Known visitor'],
-    in:['Sales logs a meeting or request'], out:['Reaches the goal', 'Moves to another journey'],
-    meAud:{st:'Yes, ready', t:'Contacts come from CRM'},
+    in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months', 'Back in with a new meeting'],
+    move:['Meeting held', 'Engages with an update', 'Monthly outcome from Sales'],
+    meAud:{st:'Partly, needs work', t:'CRM contacts and meeting status; outcome not recorded yet'},
     why:'Follow-up depends on who remembers to send it. Contacts should get the right materials before and after every meeting.',
-    act:['Book a meeting', 'Talk to Sales'], worked:['Sales follow-ups completed', 'Meetings booked', 'Opt-outs stay low'],
-    content:['Existing approved content', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
+    act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
+    content:['Existing approved content', 'Answers to open questions', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
     meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
-    rules:['Priority over other journeys'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
+    rules:['Goes first over other journeys', 'Sales approves every send'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
     meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft content versions', 'Sales', 'Compliance'],
+    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions', 'Sales', 'Compliance'],
     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
 };
+/* Dec 11 v2: options renamed to the deck's wording, so a brief written before keeps its answers */
+const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight subscribers', 'Event attendance':'Attendance', 'Sales follow-ups completed':'Follow-ups sent on time',
+  'Clients get the client version':'Clients get the client invite', 'Priority over other journeys':'Goes first over other journeys', 'Goes quiet for a set time':'No opens in 6 months'};
 
 /* ---------- state: S.jx[jid].jb (v3), and options added in the session in S.jbAdd[fieldId] ---------- */
 const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
 const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
 function jbState(jid){
-  const x = jx(jid); if (x.jb && x.jb.v === 3) return x.jb;
+  const x = jx(jid); if (x.jb && x.jb.v === 4) return x.jb;
+  if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
   const old = x.jb;
   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
-  x.jb = {v:3, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
+  x.jb = {v:4, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
     date: old ? old.date || '' : '', status: old ? old.status || 'Draft' : 'Draft', done:{}, teams: old && old.teams || {},
     f: Object.fromEntries(Object.values(JB_F).map(f => [f.id, jbSeed(f, st.f[f.id])]))};
   if (old && !st.type) jbCarry(x.jb, old);
   return x.jb;
 }
+/* Dec 11 v2: the example briefs take the deck's new answers (header, saved sections and team roles are kept);
+   a team's own brief keeps its answers, with renamed options carried over and the two new questions blank. */
+function jbUp4(jid, x){
+  const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
+  const f = {};
+  Object.values(JB_F).forEach(F => { const a = jb.f[F.id];
+    if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
+    else if (!a) f[F.id] = jbBlank(F);
+    else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
+  jb.f = f; jb.v = 4; if (ex) { jb.type = ex.type; jb.size = ex.size; }
+  return jb;
+}
 /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
 function jbCarry(jb, old){
-  const O = old.f || {}; const V = id => (O[id] && O[id].v) || []; const F = jb.f;
+  const O = old.f || {}; const V = id => ((O[id] && O[id].v) || []).map(v => JB_RENAME[v] || v); const F = jb.f;
   const keep = (id, ...from) => { const f = JB_F[id]; const ok = jbBase(f); F[id].v = uniq(from.flatMap(V).filter(v => ok.includes(v) || jbAdded(id).includes(v))); };
   keep('aud', 'aud', 'people'); keep('in', 'in'); keep('out', 'out'); keep('act', 'act'); keep('worked', 'worked'); keep('learn', 'learn', 'test');
   keep('content', 'content'); keep('ch', 'ch', 'freq'); keep('rules', 'rules'); keep('sales', 'sales', 'back'); keep('approve', 'approve'); keep('aiHelp', 'aiHelp', 'aiApprove'); keep('signoff', 'signoff');
@@ -192,12 +219,19 @@ function jbInput(jid, jb, f, a){
   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
   return jbMs(jid, f, a);
 }
+/* Under "What is the entry point?": which cards on the map carry each entry point */
+function jbEntryNote(jid, a){
+  const x = jx(jid); const tagged = x.steps.filter(s => kindOf(s) === 'entry');
+  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
+  return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
+}
 function jbField(jid, jb, f){
   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
   return `<div class="jb-f ${f.kind === 'me' ? 'jb-me' : ''} ${f.kind && !['text', 'me'].includes(f.kind) ? 'jb-wide' : ''} ${f.opt ? 'jb-opt' : ''}">
     <div class="jb-fq"><span>${esc(f.q)}</span>${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}</div>
     ${jbInput(jid, jb, f, a)}
     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
+    ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
     <div class="jb-fb"><span></span>
       <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
   </div>`;
@@ -318,8 +352,8 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
 function jbSumRows(jid){
   const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
   return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status],
-    ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point', v('out')], ['Why, and the problem it solves', v('why')],
-    ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')],
+    ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
+    ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
 }
 
@@ -341,21 +375,28 @@ const JD_IN = {
   'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
 /* what we ask them to do: [step title, action, decision question, trigger once they do it] */
 const JD_ACT = {
+  'Subscribe to insights':['Invite to subscribe', 'Invite them to subscribe to insights', 'Subscribes to insights?', 'Subscribes'],
   'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],
   'Read or download content':['Offer the content', 'Offer the full piece to read or download', 'Reads or downloads?', 'Reads or downloads'],
   'Register for an event':['Event invite', 'Invite them to register', 'Registers?', 'Registers'],
   'Book a meeting':['Invite to book a meeting', 'Offer a meeting time', 'Books a meeting?', 'Books a meeting'],
   'Talk to Sales':['Offer a conversation', 'Invite them to talk to Sales', 'Asks to talk?', 'Asks to talk'],
-  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research']};
+  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research'],
+  'Agree a next step':['Offer a next step', 'Suggest a next step with Sales', 'Next step agreed?', 'Agrees a next step']};
 const JD_EXIT = {
+  'An outcome from Sales':'Outcome from Sales: next step agreed, or not now', 'Asks to meet':'Asks to meet: relationship manager follows up',
+  'No opens in 6 months':'No opens in 6 months: monthly newsletter', 'No reply in 14 days':'No reply in 14 days: back to their usual nurture',
+  'Not now: check again in 6 months':'Not now: nurture, check in 6 months',
   'Reaches the goal':'Reaches the goal, moves to their usual nurture', 'Sales takes over':'Sales takes over and follows up',
   'Goes quiet for a set time':'No response in 6 months → monthly newsletter', 'Opts out':'Opts out, all sends stop', 'Moves to another journey':'Moves to a higher-priority journey'};
 const JD_TOOLS = {'Email':['AJO', 'Email'], 'Website':['AEM'], 'Paid media':['Paid media'], 'Social':['Paid social'], 'Events and webinars':['Event platform'], 'Sales alert':['Salesforce'], 'Direct mail':['Direct mail']};
 const JD_OFTEN = {'Up to weekly':'A week since the last message', 'Every two weeks':'2 weeks since the last message', 'Monthly':'A month since the last message', 'Only when they act':'Engages with the last message'};
 const JD_AI = {'Draft content versions':'Drafts versions for the team to check', 'Suggest the next best content':'Suggests the next best content',
   'Spot where people drop off':'Spots where people drop off', 'Summarize Q&A or feedback':'Summarizes what they asked, for Sales to check'};
-const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
-  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales']};
+const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Subscribe to insights', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
+  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales', 'Meet with Sales']};
+const JD_LEAVE = ['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey', 'Goes quiet for a set time'];
+const JD_QUIET = ['No opens in 6 months', 'No reply in 14 days', 'Goes quiet for a set time', 'Not now: check again in 6 months'];
 const jdLow = v => v ? v.charAt(0).toLowerCase() + v.slice(1) : v;
 
 /* A card that is still the starting blank (or the old "New step" placeholder) can be replaced without asking */
@@ -365,7 +406,10 @@ function jbDraft(jid){
   const jb = jbState(jid); const x = jx(jid);
   const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
   const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
-  const ins = V('in'), outs = V('out'), acts = V('act'), worked = V('worked');
+  const ins = V('in'), acts = V('act'), worked = V('worked');
+  const outs = grp('out', 'Leaves when').concat(V('out').filter(v => !jbBase(F('out')).includes(v))), back = grp('out', 'Can they come back?');
+  const watchFor = grp('move', 'Watch for')[0] || '14 days', noResp = grp('move', "If they don't respond");
+  const bursts = V('bursts').filter(v => v !== 'None planned');
   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
   const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
   const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
@@ -384,11 +428,11 @@ function jbDraft(jid){
   const withMsg = (a, g) => (msg[g] || '').trim() ? a + '. Message: ' + msg[g].trim() : a;
   const N = []; const add = (key, stg, kind, t, p, q, go, ex) => { N.push([key, stg, kind, t, p, q, go || [], ex]); return key; };
   // what we ask them to do: the first answer that is not a Sales conversation, which stage 4 handles
-  const salesActs = ['Talk to Sales', 'Book a meeting'];
+  const salesActs = ['Talk to Sales', 'Book a meeting', 'Meet with Sales', 'Talk to a relationship manager', 'Agree a next step'];
   const done = uniq(ins.flatMap(v => JD_DONE[v] || []));   // what the entry point already means they did
   const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
   const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
-  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over');
+  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over') || outs.includes('An outcome from Sales');
   const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
   // exits
   const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
@@ -396,12 +440,13 @@ function jbDraft(jid){
   const askK = 'k1', wel = 'k4', series = 'k5';
   (ins.length ? ins : ['']).forEach((v, i) => { const d = JD_IN[v] || [v || 'Entry point', v, 'Start the journey'];
     const tl = v === 'Clicks a paid ad' ? tools('Paid media', 'Social') : v === 'Visits key web pages' ? tools('Website') : /event/i.test(v) ? uniq(['Event platform', ...tools('Email')]) : /Sales/.test(v) ? ['Salesforce'] : tools('Email', 'Website');
-    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl}); });
-  const quiet = exitKey['Goes quiet for a set time'];
+    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl, ep: v}); });
+  const quiet = exitKey[JD_QUIET.find(q => exitKey[q])];
+  const fuAd = noResp.includes('A follow-up ad');
   if (A) {   // stage 2: ask them to act; people who don't act get one reminder, then go quiet
     add(askK, S2, 'step', A[0], 'Engages with the first message', withMsg(A[1], S2), [['', 'k2']], {tools: tools('Email', 'Website'), ai: ai('Draft content versions')});
-    add('k2', S2, 'decision', A[2], 'watch for 14 days', '', [['Yes', wel], ['No', 'k3']]);
-    add('k3', S2, 'step', 'Reminder', "Didn't act in 14 days", 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: tools('Email', 'Paid media', 'Social')});
+    add('k2', S2, 'decision', A[2], 'watch for ' + watchFor, '', [['Yes', wel], ['No', 'k3']]);
+    add('k3', fuAd ? S1 : S2, 'step', fuAd ? 'Follow-up ad' : 'Reminder', "Didn't act in " + watchFor, fuAd ? 'Ad back to the content' : 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: fuAd ? tools('Paid media', 'Social') : tools('Email', 'Paid media', 'Social')});
   } else     // the entry point already did what we ask: stage 2 confirms and notes their interests
     add(askK, S2, 'step', 'Confirm and tailor', 'Enters the journey', withMsg('Confirm what happens next, note their interests', S2), [['', wel]], {tools: salesLed ? ['Salesforce', ...tools('Email')] : tools('Email', 'Website'), ai: ai('Draft content versions')});
   // stage 3: welcome, or the first follow-up
@@ -414,15 +459,16 @@ function jbDraft(jid){
     withMsg("Next piece they'd like" + (content.length ? ', from ' + content.map(jdLow).join(', ') : ''), S4), seriesGo, {tools: tools('Email', 'Website'), ai: ai('Suggest the next best content')});
   if (sales && salesLed) {   // Sales leads: wait for the outcome Sales records, and tell Sales when someone engages
     const back = salesBack.length ? salesBack.map(jdLow).join(', ') : 'next step agreed, not now';
-    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ['Not yet', series]]);
+    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['An outcome from Sales'] || exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ...(exitKey['Not now: check again in 6 months'] ? [['Not now', exitKey['Not now: check again in 6 months']]] : []), ['Still open', series]]);
     add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
   } else if (sales) {
     const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
     add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
     add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
-      exitKey['Sales takes over'] ? [['', exitKey['Sales takes over']]] : exitKey['Reaches the goal'] ? [['', exitKey['Reaches the goal']]] : [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+      (k => k ? [['', k]] : [])(exitKey['Sales takes over'] || exitKey['Asks to meet'] || exitKey['An outcome from Sales'] || exitKey['Reaches the goal']), {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
   }
-  Object.entries(exitKey).forEach(([o, k]) => add(k, S4, 'exit', JD_EXIT[o] || o));
+  Object.entries(exitKey).forEach(([o, k]) => add(k, JD_QUIET.includes(o) ? S5 : S4, 'exit', JD_EXIT[o] || o));
+  bursts.forEach((v, i) => add('b' + (i + 1), S3, 'burst', 'Campaign burst', v + (sales && salesLed ? ', added only if Sales agrees' : ', plugs into the series, then out')));
   // stage 5: the team review
   const runOften = V('runOften')[0] || (/event/i.test(ins.join(' ')) ? 'After each event' : 'Monthly');
   const watch = V('runWatch'); const look = 'What worked, what to change' + (worked.length ? ': ' + worked.map(jdLow).join(', ') : '');
@@ -430,7 +476,7 @@ function jbDraft(jid){
   // stage goals, only where empty
   const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
     sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
-  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.';
+  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.' + (back.length && !back.includes('No, they stay out') ? ' ' + back.join('; ') + '.' : '');
   return {nodes: N, stages: st, goals, loop, missing, main};
 }
 function jbDraftApply(jid){
