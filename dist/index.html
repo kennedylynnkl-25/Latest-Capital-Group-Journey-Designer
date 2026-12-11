@@ -1674,6 +1674,18 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .op-board .fl-gap.end{display:none}
 .op-board .fl-loop{cursor:default}
 .pr-b .op-board{zoom:.9}
+/* Brief: goal and key message at each stage, with stage controls */
+.jb-stg{display:grid;gap:8px}
+.jb-stg-h,.jb-stg-r{display:grid;grid-template-columns:minmax(200px,22%) 1fr 1fr 96px;gap:10px;align-items:center}
+.jb-stg-h span{font-size:11px;font-weight:700;color:#5A6B80;text-transform:uppercase;letter-spacing:.04em}
+.jb-stg-n{display:flex;align-items:center;gap:6px;border-left:4px solid;padding-left:8px}
+.jb-stg-n b{font-size:13px}
+.jb-stg-n .in{font-weight:600;font-size:13px}
+.jb-stg-b{display:flex;gap:4px}
+.jb-stg-b .ib{width:28px;height:28px;border:1px solid #C9D3DF;border-radius:6px;background:#fff;color:#0B2E59;font-size:14px;line-height:1;cursor:pointer}
+.jb-stg-b .ib:hover:not(:disabled){background:#E8F1FB}
+.jb-stg-b .ib:disabled{opacity:.35;cursor:default}
+.jb-stg-add{justify-self:start;margin-top:2px}
 
 </style>
 </head>
@@ -5672,7 +5684,7 @@ function indChalList(jid){ const x = jx(jid);
 const jxStepIn = (x, k) => x.steps.find(y => y.key === k);
 
 /* MAP Journey Designer · the joint brief (Dec 11, always-on journeys deck).
-   Set It Up is the brief: a short header, then five sections shown one at a time, 19 questions and 3 optional ones.
+   Set It Up is the brief: a short header, then five sections shown one at a time, 20 questions and 2 optional ones.
    Pick-many questions use a multi-select dropdown that ends with "Other": what a person types becomes a new option for
    the rest of the session (S.jbAdd), is selected, is marked "added in session" and is exported. Marketing Enablement
    questions take a status (Yes, ready · Partly, needs work · No, needs work) and a short note. Every question has an
@@ -5698,7 +5710,7 @@ const JB_RUN = [
   {id:'runStop', l:'Who decides to change or stop it', opts:['Audience team lead', 'Audience team', 'Marketing leadership', 'Sales lead']},
   {id:'runOften', l:'How often it is reviewed', opts:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly', 'After each event'], illus:true}];
 
-/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional). me: answered by Marketing
+/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional; patch 72 made the stage question required: 20 and 2). me: answered by Marketing
    Enablement. opt: optional, hidden on a Small journey. legal: shows "Confirm with Legal/Compliance". illus: options include timings. */
 const JB_SECS = [
   {n:1, t:'Audience and signals', fields:[
@@ -5725,7 +5737,7 @@ const JB_SECS = [
        'Provided by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
     {id:'ch', q:'Which channels will we use, and how often?', illus:true,
      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
-    {id:'msg', kind:'stages', opt:true, q:"Optional: What's the key message at each stage?"},
+    {id:'msg', kind:'stages', q:"What's the goal and the key message at each stage?"},
     {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']},
     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
   {n:4, t:'Rules and partners', fields:[
@@ -5746,7 +5758,7 @@ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n
 const JB_BACK = {id:'back', l:'Can come back', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
 const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 1, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
 const JB_REQ = JB_FIELDS.filter(f => !f.opt), JB_OPT = JB_FIELDS.filter(f => f.opt);
-/* "x of 19 questions answered", plus the optional ones when they are shown */
+/* "x of 20 questions answered", plus the optional ones when they are shown */
 function jbProgress(jb){
   const a = JB_REQ.filter(f => jbAnswered(jb, f)).length, o = JB_OPT.filter(f => jbAnswered(jb, f)).length;
   return `${a} of ${JB_REQ.length} questions answered` + (jb.size === 'Small' ? '' : ` · ${o} of ${JB_OPT.length} optional`);
@@ -5871,6 +5883,7 @@ function jbAnswered(jb, f){ const a = jb.f[f.id] || jbBlank(f);
   if (f.kind === 'me') return !!a.st;
   if (f.kind === 'grid') return JB_RUN.some(r => ((jb.f[r.id] || {}).v || []).length);
   if (f.kind === 'exit') return (a.v || []).length > 0 || ((jb.f.back || {}).v || []).length > 0;
+  if (f.kind === 'stages') { const x = Object.values(S.jx || {}).find(y => y && y.jb === jb); return x ? x.stages.length > 0 && x.stages.every(g => String(g.goal || '').trim()) : Object.values(a.m || {}).some(v => String(v || '').trim()); }
   if (f.kind) return Object.values(a.m || {}).some(v => String(v || '').trim());
   return (a.v || []).length > 0; }
 /* On a Small journey the optional questions are hidden */
@@ -5914,8 +5927,13 @@ function jbInput(jid, jb, f, a){
   if (f.kind === 'text') return `<textarea class="ta jb-ta" data-act-change="jbText" data-f="${f.id}" placeholder="${esc(f.ph || '')}" aria-label="${esc(f.q)}">${esc(a.t || '')}</textarea>`;
   if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>${f.noNote ? '' : `
     <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`}`;
-  if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(tc(g.t))}</span>
-    <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
+  if (f.kind === 'stages') { const x = jx(jid); const n = x.stages.length;
+    return `<div class="jb-stg"><div class="jb-stg-h"><span>Stage</span><span>Goal</span><span>Key message</span><span></span></div>${x.stages.map((g, i) => `<div class="jb-stg-r">
+      <span class="jb-stg-n" style="border-left-color:${g.c}"><b style="color:${g.c}">${i + 1}.</b> <input class="in sm" data-act-change="jbStName" data-id="${g.id}" value="${esc(tc(g.t))}" aria-label="Name of stage ${i + 1}"></span>
+      <input class="in" data-act-change="jbStGoal" data-id="${g.id}" value="${esc(g.goal || '')}" placeholder="What this stage is for" aria-label="Goal for stage ${i + 1}, ${esc(g.t)}">
+      <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}">
+      <span class="jb-stg-b"><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="-1" ${i ? '' : 'disabled'} title="Move up" aria-label="Move stage ${i + 1} up">↑</button><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="1" ${i < n - 1 ? '' : 'disabled'} title="Move down" aria-label="Move stage ${i + 1} down">↓</button><button type="button" class="ib" data-act="stDelK" data-id="${g.id}" ${n > 1 ? '' : 'disabled'} title="Remove this stage" aria-label="Remove stage ${i + 1}">×</button></span></div>`).join('')}
+      <button type="button" class="chip sm jb-stg-add" data-act="stAdd" data-after="${x.stages[n - 1] ? x.stages[n - 1].id : ''}">+ Add a stage</button></div>`; }
   if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
   return jbMs(jid, f, a);
@@ -5988,6 +6006,12 @@ ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f;
 ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v; jbRe(); };
 ACT.jbText = t => { jbA(t.dataset.f).t = t.value; jbRe(); };
 ACT.jbSt = t => { const a = jbA(t.dataset.f); a.st = a.st === t.dataset.v ? '' : t.dataset.v; jbRe(); };
+/* The stage question edits the journey's stages directly: the same names and goals as the board */
+const jbStg = id => stageOf(jxCur(), +id);
+ACT.jbStGoal = t => { const g = jbStg(t.dataset.id); if (!g) return; g.goal = t.value; g.edited = true; save(); refresh('board', 'setupboard'); };
+ACT.jbStName = t => { const g = jbStg(t.dataset.id); const v = t.value.trim(); if (!g || !v) { refresh('setupboard'); return; } g.t = v; g.edited = true; save(); refresh('board', 'setupboard'); };
+ACT.jbStMove = t => { const x = jxCur(); const g = jbStg(t.dataset.id); const i = x.stages.indexOf(g); const k = i + +t.dataset.d; if (!g || k < 0 || k >= x.stages.length) return;
+  keepRefs(x, () => { [x.stages[i], x.stages[k]] = [x.stages[k], x.stages[i]]; }); save(); refresh('board', 'setupboard'); };
 ACT.jbRow = t => { const a = jbA(t.dataset.f); a.m = Object.assign({}, a.m || {}, {[t.dataset.k]: t.value}); jbRe(); };
 ACT.jbTog = t => { const a = jbA(t.dataset.f); const v = t.dataset.v; a.v = a.v.includes(v) ? a.v.filter(y => y !== v) : a.v.concat(v); jbRe(); msKeep(t); };
 ACT.jbAi = t => { jbA(t.dataset.f).ai = t.checked; jbRe(); };
@@ -6016,7 +6040,8 @@ function jbVal(f, a, jid){
   a = a || jbBlank(f);
   if (f.kind === 'text') return (a.t || '').trim();
   if (f.kind === 'me') return a.st ? a.st + (a.t && !f.noNote ? ' · ' + a.t.trim() : '') : '';
-  if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${tc(g.t)}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
+  if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => { const go = String(g.goal || '').trim(), m = ((a.m || {})[g.id] || '').trim();
+    return go || m ? `${i + 1}. ${tc(g.t)}: ${[go ? 'goal: ' + go : '', m ? 'key message: ' + m : ''].filter(Boolean).join(', ')}` : ''; }).filter(Boolean).join('; '); }
   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
     return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
   if (f.kind === 'grid') { const jb = jbState(jid || S.cur); return JB_RUN.map(r => { const v = jbVal(JB_F[r.id], jb.f[r.id], jid); return v ? `${r.l}: ${v}` : ''; }).filter(Boolean).join(' · '); }
