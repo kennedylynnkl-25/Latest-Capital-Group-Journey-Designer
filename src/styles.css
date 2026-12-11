@@ -1495,3 +1495,4 @@ summary,.fl-sum{cursor:pointer}
 .sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
 .sc-grid .ta{min-height:44px}
 .sc-grid .chips{flex-wrap:wrap;gap:6px}
+.hm-tests .hm-more{color:#0A63B0;font-weight:600}.hm-tests .hm-more::before{content:''}

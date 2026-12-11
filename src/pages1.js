@@ -5,20 +5,19 @@
 /* Dec 9 v2: the home page is built here instead of from the fixed-width CheckIn fragment, so it fills any
    window. One screen at a time: three tabs (The Journeys · Where This Goes · Activation Stages) replace the
    long scroll from the dark hero into a white section. Copy is Kennedy's, from the fragment. */
+/* Patch 46: one line per card, the type comes from the journey's brief (so it can't drift), and
+   "What it tests" lists that journey's scenario cards. */
 const HOME_CARDS = [
-  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Unknown to known',
-    t:'Content-to-Known',
-    d:"Nurture. Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they ask for a call or read three or more pieces on a topic.",
-    tests:['What counts as ready to talk, and how fast Sales follows up', 'When people who stop opening move to the monthly newsletter']},
-  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Event follow-up',
-    t:'Event Follow-Up',
-    d:'Transactional, then nurture. Each event plugs in as a campaign burst. Registering and attending set the path: reminders, the recording for anyone who missed it, a same-day thank-you, and a relationship manager follow-up for anyone who asks.',
-    tests:['Who follows up when an attendee asks for a meeting', 'What people who missed the event get, and how fast']},
-  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-led',
-    t:'Meeting Follow-Up',
-    d:'Nurture, led by Sales. A meeting logged in CRM starts it: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, then ongoing updates until Sales records an outcome.',
-    tests:['How fast Sales logs meetings and outcomes in CRM', 'What Marketing may send while a conversation is live']}
+  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', t:'Content-to-Known',
+    d:"Insights bring people in, subscribing makes them known, and the series runs until they're ready."},
+  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', t:'Event Follow-Up',
+    d:'One follow-up pattern runs after every event; the path depends on registering and attending.'},
+  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', t:'Meeting Follow-Up',
+    d:"Sales logs a meeting; the journey prepares, follows up and keeps content going until there's an outcome."}
 ];
+const homeType = id => (typeof jbState === 'function' && jbState(id).type) || '';
+function homeTests(id){ const l = scList(id); const more = l.length - 2;
+  return l.slice(0, 2).map(c => `<span>${esc(c.q)}</span>`).join('') + (more > 0 ? `<span class="hm-more">+ ${more} more scenario card${more === 1 ? '' : 's'}</span>` : ''); }
 const HOME_HOW = [
   ['edit', '1 · 10 min', 'Walk the brief and the journey', 'Pick a journey, walk the brief section by section, then the flow stage by stage.'],
   ['check', '2 · 40 min', 'Adapt it for your audience team', 'Fill in the brief, draft the journey from it, then add or edit stages and steps.'],
@@ -44,9 +43,9 @@ function homeJourneys(){
   const custom = Object.values(S.custom || {});
   const card = c => { const cur = S.cur === c.id;
     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
-      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}<span class="hm-tag">${esc(c.tag)}</span></i>${esc(c.pod.split(' · ')[1])}</span></span>
-      <span class="hm-ct">${esc(c.t)}</span>${OUTCOME[c.id] ? `<span class="hm-co">${esc(OUTCOME[c.id].t)}</span>` : ''}<span class="hm-cd">${esc(c.d)}</span>
-      <span class="hm-tl">What it tests</span><span class="hm-tests">${c.tests.map(x => `<span>${esc(x)}</span>`).join('')}</span>
+      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
+      <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
+      <span class="hm-tl">What it tests · the scenario cards</span><span class="hm-tests">${homeTests(c.id)}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
   return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
