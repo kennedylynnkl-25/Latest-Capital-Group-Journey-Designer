@@ -184,7 +184,7 @@ const isCalDate = v => CAL_RE.test(String(v || ''));
 /* What is missing before a node can be saved */
 function nodeProblems(x, s){
   const k = kindOf(s); const p = [];
-  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a signal'); if (!String(s.act || '').trim()) p.push('an action'); if (isCalDate(s.trg)) p.push('a signal that is not a calendar date'); }
+  if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a signal'); if (isCalDate(s.trg)) p.push('a signal that is not a calendar date'); }
   if (k === 'entry') { const ins = jbEntryList(x); if (!s.ep) p.push('an entry point from the brief'); else if (!ins.includes(s.ep)) p.push('an entry point that is in the brief'); }
   if (k === 'decision') { if (!String(s.q || '').trim()) p.push('a question'); if ((s.go || []).filter(l => l.to || (l.txt || '').trim()).length < 2) p.push('at least two paths'); }
   if (k === 'exit' && !String(s.where || '').trim()) p.push('where they go');
@@ -273,7 +273,7 @@ function drawDecLinks(){
 /* One line per node, for exports */
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
-  if (hasTA(s)) return `Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+  if (hasTA(s)) return `Signal: ${s.trg || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ')' : ''}. ${go}`;
   if (k === 'exit') return 'Exit: ' + (s.where || '');
   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
@@ -306,7 +306,7 @@ function nodeBox(x, s){
     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
-      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span></div>`}
     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
 }
 const stepCard = nodeBox;
@@ -379,7 +379,6 @@ function stepEditorPanel(x){
       <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
-      <label class="field"><span class="lbl">Action <span class="req">required</span></span><span class="fhint">What the journey does when the signal happens</span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
       ${linkRows(x, s, false)}
       <label class="nd-chk"><input type="checkbox" ${s.legal ? 'checked' : ''} data-act-change="ndLegal"> A consent or approval point (shows "${LEGAL_NOTE}")</label>`;
   else if (k === 'decision') body = `${ndIn(s, 'q', 'Question', 'e.g., Registered?')}
@@ -693,7 +692,7 @@ ACT.ndLink = t => { const s = ndCur(); if (!s) return; const i = +t.dataset.i; c
 ACT.ndLinkAdd = () => { const s = ndCur(); if (!s) return; s.go = (s.go || []).concat({l: kindOf(s) === 'decision' ? '' : '', to:''}); markEdited(s); ndRe(); };
 ACT.ndLinkDel = t => { const s = ndCur(); if (!s) return; const i = +t.dataset.i; if (kindOf(s) === 'decision' && (s.go || []).length <= 2) { toast('A decision needs at least two paths'); return; } s.go.splice(i, 1); markEdited(s); ndRe(); };
 ACT.ndSave = () => { const x = jxCur(); const s = ndCur(); if (!s) return; const bad = nodeProblems(x, s);
-  if (bad.length) { toast("Can't save yet: it needs " + bad.join(', ')); const f = $(`.dz-ed [data-f="${hasTA(s) ? (!String(s.trg || '').trim() || isCalDate(s.trg) ? 'trg' : 'act') : kindOf(s) === 'decision' ? 'q' : kindOf(s) === 'exit' ? 'where' : 'what'}"]`); if (f) f.focus(); return; }
+  if (bad.length) { toast("Can't save yet: it needs " + bad.join(', ')); const f = $(`.dz-ed [data-f="${hasTA(s) ? 'trg' : kindOf(s) === 'decision' ? 'q' : kindOf(s) === 'exit' ? 'where' : 'what'}"]`); if (f) f.focus(); return; }
   s.saved = now(); delete s.pristine; editMark();
   record({screen:'Journey', what: `${J(S.cur).name} · ${NODE_KINDS[kindOf(s)].l} · ${nodeName(s)}`, choice: nodeLine(x, s), type:'Step saved', step: s.key});
   x.sel = null; save(); refresh('board', 'prog', 'editor'); toast('Saved'); };

@@ -20,7 +20,6 @@ Building a journey
 
 * Step: One thing the journey does, such as an email, an ad or a web page.
 * Signal: What a person does, or what changes, that starts a step. For example: subscribes, registers, opens nothing for 6 months.
-* Action: What the journey does when the signal happens.
 * Entry point: A step where people come into the journey. A journey can have more than one.
 * Exit: Where people go when they leave the journey. Every journey needs at least one.
 * Decision: A gray diamond that asks a question, such as "Registered?", and sends people down different paths.
