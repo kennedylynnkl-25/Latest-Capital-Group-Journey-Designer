@@ -5,7 +5,7 @@
    switched on (no ANTHROPIC_API_KEY, or the file opened from disk) it shows
    the closest Terms and FAQ entries instead, and says so. */
 const AQ = { msgs: [], busy: false, ai: null, tab: 'chat', find: '' };
-const ASK_TRY = ['What is a signal?', 'How do I add a step?', 'How do I change who owns something?', 'Is any of this decided?'];
+const ASK_TRY = ['What is an always-on journey?', 'What is a campaign burst?', 'How is this different from how we work today?', 'What is the joint brief?'];
 function askBtn(){ return `<button class="askbtn" data-act="askxOpen" aria-haspopup="dialog">${ic('help', 14)}Ask anything</button>`; }
 
 /* Terms and FAQ as separate entries: part (Terms or FAQ), section, head (the term or the question) and full text */
