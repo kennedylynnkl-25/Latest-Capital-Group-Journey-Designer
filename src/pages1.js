@@ -59,7 +59,6 @@ function homeStages(){
       ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
       ${row('Touchpoints', g => esc(g.tp))}
       ${row('In the journeys', g => esc(g.inj))}</div>
-    <div class="hm-val"><b>On Monday, for validation.</b> We test this model on three journeys. At each step, tables agree or challenge who decides, who does the work and who gives input, and note any step that doesn't fit a stage or any team work that's missing. That tells us whether the stages and activities hold.</div>
     <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
     <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
 }

@@ -1,0 +1,73 @@
+From 1b7c3fee7470920e07fea125f5b64ca4f2593ab9 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:14:21 +0000
+Subject: [PATCH] Activation Stages: remove the On Monday note
+
+The On Monday, for validation box under the Activation Stages grid on Home is gone. The source line below it stays.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 1 -
+ docs/guide.html | 6 ++++++
+ src/pages1.js   | 1 -
+ 4 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 373e426..ec8d4c3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 54 (Dec 11: the On Monday, for validation box under the Home Activation Stages grid is gone; the source line below it stays. Rollback: `git apply -R --exclude='dist/*' patches/0054-Remove-validation-note.patch`
++
+ Patch 53 (Dec 11: the How the designer works section is gone from the Home page, including the five session steps and the 90-minute session note. The AI agents link stays. Rollback: `git apply -R --exclude='dist/*' patches/0053-Remove-how-it-works.patch`
+ 
+ Patch 52 (Dec 11: the section 0 patch file is renamed so its name doesn't use the banned wording. Final checks passed: wording scan, every page and window with no console errors, scenarios and From → To syncing across two laptops. Rollback: `git apply -R --exclude='dist/*' patches/0052-Final-checks.patch`
+diff --git a/dist/index.html b/dist/index.html
+index dedbd27..d5a6122 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -3440,7 +3440,6 @@ function homeStages(){
+       ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
+       ${row('Touchpoints', g => esc(g.tp))}
+       ${row('In the journeys', g => esc(g.inj))}</div>
+-    <div class="hm-val"><b>On Monday, for validation.</b> We test this model on three journeys. At each step, tables agree or challenge who decides, who does the work and who gives input, and note any step that doesn't fit a stage or any team work that's missing. That tells us whether the stages and activities hold.</div>
+     <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
+     <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+ }
+diff --git a/docs/guide.html b/docs/guide.html
+index 7ece01a..37ce0be 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>54. On Monday note removed</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0054</p>
++<ul>
++<li>Activation Stages no longer shows the <b>On Monday, for validation</b> box.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0054-Remove-validation-note.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>53. How the designer works removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0053</p>
+ <ul>
+diff --git a/src/pages1.js b/src/pages1.js
+index 5e26673..0c45d96 100644
+--- a/src/pages1.js
++++ b/src/pages1.js
+@@ -59,7 +59,6 @@ function homeStages(){
+       ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
+       ${row('Touchpoints', g => esc(g.tp))}
+       ${row('In the journeys', g => esc(g.inj))}</div>
+-    <div class="hm-val"><b>On Monday, for validation.</b> We test this model on three journeys. At each step, tables agree or challenge who decides, who does the work and who gives input, and note any step that doesn't fit a stage or any team work that's missing. That tells us whether the stages and activities hold.</div>
+     <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
+     <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+ }
+-- 
+2.43.0
+
