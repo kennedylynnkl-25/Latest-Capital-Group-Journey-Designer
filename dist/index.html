@@ -3467,7 +3467,6 @@ function homeStages(){
       ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
       ${row('Touchpoints', g => esc(g.tp))}
       ${row('In the journeys', g => esc(g.inj))}</div>
-    <div class="hm-src">Stages and activities from the draft activation model; stage labels are an open question for CG. Journey examples are illustrative.</div>
     <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
 }
 PAGES.home = {
