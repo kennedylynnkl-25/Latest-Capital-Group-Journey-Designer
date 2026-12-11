@@ -28,7 +28,7 @@ Building a journey
 * Stage goal: One line under each stage saying what that stage is for in this journey.
 * Team review: The step in stage 5 where the team looks at results and decides what to change.
 * Always-on loop: The arrow from stage 5 back to stage 1. Results reshape the audience, content and rules.
-* Journey checks: The green bar above the journey. It confirms the journey has an entry point, an exit, a team review, and a signal and action on every step.
+* Journey checks: A card that's missing something gets a red dashed outline and a "Needs …" note, for example a step with no signal or action.
 * Technology & data pill: The orange tag on a step. It shows the tools and data the step could use.
 * AI pill: The green tag on a step. It shows where an agent could help, and who answers for it.
 
@@ -99,12 +99,12 @@ Getting started
 
 Building the journey
 
-* How do I add a step? Use "+ Step" under any stage, or "+" between two steps. "+ Decision", "+ Exit", "+ Entry point" and "+ Campaign burst" are next to it.
+* How do I add a step? Use "+ Step" under any stage, or "+" between two steps. "+ Decision", "+ Exit" and "+ Campaign burst" are next to it. To make a step an entry point, open it and pick one under Entry point.
 * How do I change or move a step? Click it to edit it. Drag it to move it within a stage or to another stage.
 * What's the difference between a signal and an action? The signal is what the person does, or what changes. The action is what the journey does next.
 * Why are there no send dates? Always-on journeys move on what people do, not the calendar. Use a wait, like "14 days", where timing matters.
 * Where does a campaign go? Add it as a campaign burst inside the journey, at the stage where it plugs in.
-* What does the green bar mean? The journey checks pass. If it turns amber, it names what's missing.
+* What does a red dashed outline on a card mean? The card is missing something. Its "Needs …" note says what.
 * What are the orange and green tags on steps? Orange shows the tools and data a step could use. Green shows where an agent could help. Turn them on or off above the journey.
 
 The brief
@@ -112,7 +112,7 @@ The brief
 * Do we have to answer every question? Answer what you can. Optional questions hide on Small journeys, and gaps are fine to leave.
 * Our answer isn't in the list. Choose Other and type it. It's saved with your journey.
 * Who answers the Marketing Enablement questions? Give your best view as a table. Partly and No answers become "What must be true".
-* What does "Briefing agent could pre-fill this" mean? Tick it if you think an agent could draft that answer for you to check.
+* What does "AI could pre-fill this" mean? Tick it if you think an agent could draft that answer for you to check.
 
 Who does what
 
@@ -140,7 +140,7 @@ Technology and data
 Saving and sharing
 
 * Do I need to save? Yes. Save each brief section, and press "Save the journey" when you finish a change.
-* Can other tables see our work? Yes, if your laptop has the room's workshop code. Keep each journey on one laptop: if two laptops edit the same journey, the later change wins.
+* Can other tables see our work? Yes, when the room's shared answers are switched on, which the facilitators set up before the session. Keep each journey on one laptop: if two laptops edit the same journey, the later change wins.
 * How do we show the room what we built? Open "Our journey on a page" and press Present.
 
 During the session
