@@ -1,0 +1,75 @@
+From b4600c5dfa7035187711ae8662f335aed6712508 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 14:31:16 +0000
+Subject: [PATCH] Ask anything: note says answers may not be perfect
+
+The note under the Ask anything tabs now reads: Answers come only from the Terms and the FAQ and may not be perfect.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 2 +-
+ docs/guide.html | 6 ++++++
+ src/ask.js      | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 432ce85..91f49b3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 100 (Dec 11: Ask anything note: Answers come only from the Terms and the FAQ and may not be perfect. (Rollback: revert patches/0100.) Rollback: `git apply -R --exclude='dist/*' patches/0100-Ask-note.patch`
++
+ Patch 99 (Dec 11: Always-on journeys described as the future state; what teams confirm is the journey blueprints. (Rollback: revert patches/0099.) Rollback: `git apply -R --exclude='dist/*' patches/0099-Always-on-is-future-state.patch`
+ 
+ Patch 98 (Dec 11: No more confirm with CG wording (the users are CG); Ask anything answers are one or two short sentences. (Rollback: revert patches/0098.) Rollback: `git apply -R --exclude='dist/*' patches/0098-We-are-CG-succinct.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 4c16773..2113aff 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -8000,7 +8000,7 @@ function askEl(){
+   p = document.createElement('div'); p.id = 'askp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask anything');
+   p.innerHTML = `<div class="ask-hd"><b>${ic('help', 15)}Ask anything</b><button class="ask-x" data-act="askxClose" aria-label="Close">×</button></div>
+     <div class="ask-tabs" role="tablist">${[['chat', 'Chat'], ['questions', 'Sample questions'], ['terms', 'All terms']].map(([k, l]) => `<button type="button" role="tab" data-act="askxTab" data-v="${k}">${l}</button>`).join('')}</div>
+-    <div class="ask-note">Answers come only from the Terms, the FAQ and what's on this page.</div>
++    <div class="ask-note">Answers come only from the Terms and the FAQ and may not be perfect.</div>
+     <div class="ask-find"><input type="search" placeholder="Search the terms…" aria-label="Search the terms"></div>
+     <div class="ask-log" aria-live="polite"></div>
+     <form class="ask-f"><textarea rows="2" placeholder="Type a question…" aria-label="Your question" maxlength="1000"></textarea><button class="btn" type="submit">Ask</button></form>`;
+diff --git a/docs/guide.html b/docs/guide.html
+index ef0a972..6603909 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>100. Ask anything note</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0100</p>
++<ul>
++<li>The Ask anything note reads: Answers come only from the Terms and the FAQ and may not be perfect.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0100-Ask-note.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>99. Always-on is the future state</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0099</p>
+ <ul>
+diff --git a/src/ask.js b/src/ask.js
+index 25c1529..837c4f9 100644
+--- a/src/ask.js
++++ b/src/ask.js
+@@ -70,7 +70,7 @@ function askEl(){
+   p = document.createElement('div'); p.id = 'askp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask anything');
+   p.innerHTML = `<div class="ask-hd"><b>${ic('help', 15)}Ask anything</b><button class="ask-x" data-act="askxClose" aria-label="Close">×</button></div>
+     <div class="ask-tabs" role="tablist">${[['chat', 'Chat'], ['questions', 'Sample questions'], ['terms', 'All terms']].map(([k, l]) => `<button type="button" role="tab" data-act="askxTab" data-v="${k}">${l}</button>`).join('')}</div>
+-    <div class="ask-note">Answers come only from the Terms, the FAQ and what's on this page.</div>
++    <div class="ask-note">Answers come only from the Terms and the FAQ and may not be perfect.</div>
+     <div class="ask-find"><input type="search" placeholder="Search the terms…" aria-label="Search the terms"></div>
+     <div class="ask-log" aria-live="polite"></div>
+     <form class="ask-f"><textarea rows="2" placeholder="Type a question…" aria-label="Your question" maxlength="1000"></textarea><button class="btn" type="submit">Ask</button></form>`;
+-- 
+2.43.0
+

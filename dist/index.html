@@ -8000,7 +8000,7 @@ function askEl(){
   p = document.createElement('div'); p.id = 'askp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask anything');
   p.innerHTML = `<div class="ask-hd"><b>${ic('help', 15)}Ask anything</b><button class="ask-x" data-act="askxClose" aria-label="Close">×</button></div>
     <div class="ask-tabs" role="tablist">${[['chat', 'Chat'], ['questions', 'Sample questions'], ['terms', 'All terms']].map(([k, l]) => `<button type="button" role="tab" data-act="askxTab" data-v="${k}">${l}</button>`).join('')}</div>
-    <div class="ask-note">Answers come only from the Terms, the FAQ and what's on this page.</div>
+    <div class="ask-note">Answers come only from the Terms and the FAQ and may not be perfect.</div>
     <div class="ask-find"><input type="search" placeholder="Search the terms…" aria-label="Search the terms"></div>
     <div class="ask-log" aria-live="polite"></div>
     <form class="ask-f"><textarea rows="2" placeholder="Type a question…" aria-label="Your question" maxlength="1000"></textarea><button class="btn" type="submit">Ask</button></form>`;

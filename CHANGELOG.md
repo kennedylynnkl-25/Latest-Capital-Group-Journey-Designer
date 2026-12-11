@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 100 (Dec 11: Ask anything note: Answers come only from the Terms and the FAQ and may not be perfect. (Rollback: revert patches/0100.) Rollback: `git apply -R --exclude='dist/*' patches/0100-Ask-note.patch`
+
 Patch 99 (Dec 11: Always-on journeys described as the future state; what teams confirm is the journey blueprints. (Rollback: revert patches/0099.) Rollback: `git apply -R --exclude='dist/*' patches/0099-Always-on-is-future-state.patch`
 
 Patch 98 (Dec 11: No more confirm with CG wording (the users are CG); Ask anything answers are one or two short sentences. (Rollback: revert patches/0098.) Rollback: `git apply -R --exclude='dist/*' patches/0098-We-are-CG-succinct.patch`
