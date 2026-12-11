@@ -464,9 +464,9 @@ function secProg(id, jid){
   const x = jx(jid); const jb = jbState(jid);
   // team roles sit with the section they belong to: brief-section roles in Set It Up, run-and-refine roles in The Journey
   const roles = run => { const ss = twSets().filter(t => twIsRun(t.n) === run); const sv = ss.filter(t => twState(jb, t.n).saved).length; return {a: sv, n: ss.length, chip: {l: run ? 'Run roles reviewed' : 'Team roles reviewed', v: sv + ' of ' + ss.length, ok: sv >= ss.length}}; };
-  if (id === 'setup') { const parts = JB_SECS.map(s => { const fs = jbShown(jb, s).filter(f => !f.opt); const a = fs.filter(f => jbAnswered(jb, f)).length; return {l: s.n + ' ' + s.t, a, n: fs.length}; });
+  if (id === 'setup') { const parts = JB_SECS.map(s => { const fs = jbShown(jb, s).filter(f => !f.opt); const a = fs.filter(f => jbAnswered(jb, f)).length; return {l: s.n + ' ' + s.t, a, n: fs.length}; });   // patch 89: counts, no percentages
     const r = roles(false); const a = parts.reduce((k, p) => k + p.a, 0) + r.a, n = parts.reduce((k, p) => k + p.n, 0) + r.n;
-    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n})).concat([r.chip])}; }
+    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: p.a + ' of ' + p.n, ok: p.a >= p.n})).concat([r.chip])}; }
   if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length; const r = roles(true);
     const checks = [['Entry point', N.some(s => kindOf(s) === 'entry')], ['Exit', N.some(s => kindOf(s) === 'exit')], ['Exits say where people go', !N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))], ['Team review in stage 5', N.some(s => kindOf(s) === 'review' && stageIx(x, s.st) === 5)]];
     const a = checks.filter(c => c[1]).length + cards + r.a, n = checks.length + N.length + r.n;
@@ -483,7 +483,7 @@ function section(id, n, title, sub, body, extra){
   const open = secs()[id]; const jid = S.cur; const p = secProg(id, jid);
   return `<section class="sec ${open ? 'open' : ''} ${!open && jx(jid).leftSec === id ? 'sec-isleft' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
       <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span>${open ? '<span class="sec-here">You are here</span>' : leftOff(id, jid)}<span class="sec-sub">${sub}</span>
-      ${p ? `<span class="sec-pct ${p.pct === 100 ? 'done' : ''}" title="${p.pct}% complete"><span class="sec-bar"><i style="width:${p.pct}%"></i></span><b>${p.pct}%</b> complete</span>` : ''}<span class="sec-chev ${p ? '' : 'sec-chev-r'}">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
+      <span class="sec-chev sec-chev-r">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
     ${open ? `<div class="sec-b">${body()}</div>` : !p ? '' : `<div class="sec-parts">${p.parts.map(q => `<span class="sec-part ${q.ok ? 'ok' : ''}">${q.ok ? '✓ ' : ''}${esc(q.l)} <b>${esc(q.v)}</b></span>`).join('')}</div>`}</section>`;
 }
 /* Sections open one at a time (opening one closes the others), so the page stays short. */
@@ -501,7 +501,7 @@ PAGES.journey = {
     if (x.sel && x.sel.startsWith('ind:') && !stageOf(x, +x.sel.split(':')[1])) x.sel = null;
     const op = Object.keys(secs()).find(k => secs()[k]); if (op && x.leftSec !== op) { x.leftSec = op; save(); }
     return header('journey') + `<div class="jw">
-      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59"><span class="jname-l">Journey Name:</span> ${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
         <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
       ${region('prog', () => '')}
       <div class="jsecs">
