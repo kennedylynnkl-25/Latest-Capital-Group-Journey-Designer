@@ -8,7 +8,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 
 The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
 
-- **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; the always-on loop; and the journey overlaps band. The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
+- **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
 - **Joint brief** (`src/brief.js`): six header fields, five sections, 18 questions and 2 optional ones; Marketing Enablement status and note; Partly and No answers feed What must be true.
 - **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
 - Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".

@@ -68,7 +68,6 @@ function fullReadoutHtml(title){
     b += `<h3>Stages</h3><table><tr><th>Stage</th><th>Goal</th><th>Measure</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(tc(g.t))}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.goal || g.covers || g.sub)}</td><td>${esc(g.kpi)}</td></tr>`).join('')}</table>`;
     b += `<h3>The journey: steps, decisions, exits</h3><p><i>Timings, thresholds and rules are illustrative.</i></p><table><tr><th style="width:18%">Card</th><th style="width:11%">Type</th><th>Trigger, action and where it leads</th><th style="width:16%">Tech &amp; data</th><th style="width:16%">AI could assist</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(tc(s.stage))}</i></td><td>${esc(s.kind || 'Step')}</td><td>${esc(s.what)}${s.legal ? '<br><i>' + esc(LEGAL_NOTE) + '</i>' : ''}</td><td>${esc(s.tools)}</td><td>${esc(s.ai)}</td></tr>`).join('')}</table>`;
     if (J0.loop) b += `<p><b>Always on:</b> ${esc(J0.loop)}</p>`;
-    b += `<h3>Journey overlaps (illustrative, to confirm)</h3>${J0.overlaps.length ? `<table><tr><th>#</th><th>With</th><th>What happens</th><th>Proposed rule</th><th>Marked on</th></tr>${J0.overlaps.map(o => `<tr><td>${o.n}</td><td>${esc(o.with)}</td><td>${esc(o.what)}</td><td>${esc(o.rule)}</td><td>${esc(o.at.join('; '))}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>'}`;
     const wis = J0.whatifs.filter(w => w.a);
     b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
     if (J0.openQ) b += `<h3>Open question</h3><p><b>${esc(J0.openQ.q)}</b><br>${esc(J0.openQ.a || 'No answer yet')}</p>`;
@@ -97,7 +96,6 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
     m += `### The journey\n\nTimings, thresholds and rules are illustrative.\n\n| Card | Stage | Type | Trigger, action and where it leads | Tech & data | AI could assist |\n|---|---|---|---|---|---|\n`;
     m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(tc(s.stage))} | ${c(s.kind || 'Step')} | ${c(s.what)}${s.legal ? ' ' + c(LEGAL_NOTE) + '.' : ''} | ${c(s.tools)} | ${c(s.ai)} |`).join('\n') + '\n\n';
     if (J0.loop) m += `Always on: ${J0.loop}\n\n`;
-    m += `### Journey overlaps (illustrative, to confirm)\n\n` + (J0.overlaps.map(o => `${o.n}. With ${o.with}: ${o.what} Proposed rule: ${o.rule}${o.at.length ? ' (marked on: ' + o.at.join('; ') + ')' : ''}`).join('\n') || 'None.') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
     if (J0.ov.length) m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';

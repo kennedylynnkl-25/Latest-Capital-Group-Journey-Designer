@@ -218,11 +218,11 @@ function ovVisual(o, ans){
     </div>
   </div>`;
 }
-/* Old links to #/overlaps/N land on the journey with that overlap open. */
+/* Old links to #/overlaps/N land on the journey. */
 PAGES.overlaps = {
   w: 1440, title: 'Overlap',
   render(p){ const o = OVERLAPS.find(x => x.id === +(p[0] || 2)) || OVERLAPS[1]; const jid = o.journeys.includes(S.cur) ? S.cur : o.journeys[0];
-    OV_PENDING = o.id; setTimeout(() => location.replace('#/journey/' + jid), 0); return ''; }
+    setTimeout(() => location.replace('#/journey/' + jid), 0); return ''; }   // Dec 11: journey overlaps removed; old links just open the journey
 };
 function qCard(t, opts, val, q){ return `<div class="card"><div class="h3" style="font-size:15px;margin-bottom:12px">${t}</div><div class="chips">${opts.map(x => `<span class="chip ${val === x ? 'on' : ''}" data-act="ovPick" data-q="${q}" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</div></div>`; }
 const JCOL = {u2k:['#DCEBFA', '#0B4F8A', '#2F74C0'], event:['#E1F3EA', '#1D6B4F', '#2E9467'], sales:['#EFE8F7', '#5B3591', '#7C55B5']};
