@@ -1,0 +1,75 @@
+From d00b5fe77e50f5d7707ea52583d92d19a8c71b59 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:26:49 +0000
+Subject: [PATCH] Technology and AI pop-ups: shorter proposed note
+
+Removed Nothing here is decided, and there is nothing to fill in. from the Technology & data and AI pop-ups. The Proposed note now reads These are proposed use cases, for reference.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md      | 2 ++
+ dist/index.html   | 2 +-
+ docs/guide.html   | 6 ++++++
+ src/indicators.js | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index a6d9b3a..571b511 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 59 (Dec 11: Technology and AI pop-ups: removed the Nothing here is decided sentence Rollback: `git apply -R --exclude='dist/*' patches/0059-Indicator-note-shorter.patch`
++
+ Patch 58 (Dec 11: Stress-test: example answer on the first scenario; Set It Up opens at section 1; stepper and section headers show You are here Rollback: `git apply -R --exclude='dist/*' patches/0058-Example-scenario-and-where-am-I.patch`
+ 
+ Patch 57 (Dec 11: Brief: Section 1 readiness question reworded to Do we have the information to build this audience list today?, note box removed Rollback: `git apply -R --exclude='dist/*' patches/0057-Audience-list-question.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 1346fe8..c147e83 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5495,7 +5495,7 @@ MODALS.ind = {w: 640, render(o){
+   const k = indKind(o.kind);
+   return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
+       <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
+-    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference. Nothing here is decided, and there is nothing to fill in.')}</div>
++    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference.')}</div>
+     ${indBody(S.cur, x, s, k)}${indIdeasHtml(x, s, k)}</div>`;
+ }};
+ 
+diff --git a/docs/guide.html b/docs/guide.html
+index 52e0182..6f71289 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>59. Shorter pop-up note</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0059</p>
++<ul>
++<li>The Technology &amp; data and AI pop-ups no longer say Nothing here is decided, and there is nothing to fill in.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0059-Indicator-note-shorter.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>58. Where you are</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0058</p>
+ <ul>
+diff --git a/src/indicators.js b/src/indicators.js
+index d18837b..e3ef5aa 100644
+--- a/src/indicators.js
++++ b/src/indicators.js
+@@ -158,7 +158,7 @@ MODALS.ind = {w: 640, render(o){
+   const k = indKind(o.kind);
+   return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
+       <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
+-    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference. Nothing here is decided, and there is nothing to fill in.')}</div>
++    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference.')}</div>
+     ${indBody(S.cur, x, s, k)}${indIdeasHtml(x, s, k)}</div>`;
+ }};
+ 
+-- 
+2.43.0
+

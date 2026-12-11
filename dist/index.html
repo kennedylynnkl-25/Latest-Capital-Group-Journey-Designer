@@ -5495,7 +5495,7 @@ MODALS.ind = {w: 640, render(o){
   const k = indKind(o.kind);
   return `<div class="ind-fh ind-f-${k}">${k === 'ai' ? `<span class="ind-fi">${ic('sparkle', 20)}</span>` : ''}<div><div class="lbl" style="color:inherit;opacity:.8">Stage ${x.stages.indexOf(g) + 1} · ${esc(g.t)} · Step ${esc(stepNum(x, s))}</div>
       <div class="h3" style="font-size:21px;margin-top:2px">${indKindLabel(k)} · ${esc(s.t)}</div></div></div>
-    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference. Nothing here is decided, and there is nothing to fill in.')}</div>
+    <div class="ind-fb"><div class="ind-propnote">${indProp('These are proposed use cases, for reference.')}</div>
     ${indBody(S.cur, x, s, k)}${indIdeasHtml(x, s, k)}</div>`;
 }};
 
