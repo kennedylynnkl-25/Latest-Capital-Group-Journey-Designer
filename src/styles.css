@@ -1676,3 +1676,4 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .jb-stg-b .ib:hover:not(:disabled){background:#E8F1FB}
 .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
 .jb-stg-add{justify-self:start;margin-top:2px}
+.fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}

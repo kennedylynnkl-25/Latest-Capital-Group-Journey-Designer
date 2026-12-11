@@ -376,11 +376,10 @@ function stepEditorPanel(x){
   let body = '';
   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
       ${epField(s)}
-      <div class="nd-help">${ic('info', 12)} ${esc(SIGNAL_HELP)}</div>
-      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
-      <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
+      <label class="field"><span class="lbl">Action <span class="req">required</span></span><span class="fhint">What the journey does when the signal happens</span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
       ${linkRows(x, s, false)}
       <label class="nd-chk"><input type="checkbox" ${s.legal ? 'checked' : ''} data-act-change="ndLegal"> A consent or approval point (shows "${LEGAL_NOTE}")</label>`;
   else if (k === 'decision') body = `${ndIn(s, 'q', 'Question', 'e.g., Registered?')}

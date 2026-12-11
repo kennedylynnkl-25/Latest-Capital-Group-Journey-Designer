@@ -117,8 +117,7 @@ function opBlocks(j){
 ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
 function opHeader(j){
   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
-  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}
-    <label class="op-note"><span class="lbl">Version note · What changed</span><input class="in" data-act-change="vNote" data-j="${j.id}" value="${esc(x.vnote || '')}" placeholder="What changed in this version"></label></div>`;
+  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
 }
 function outputSection(j, x){
   const bl = opBlocks(j);

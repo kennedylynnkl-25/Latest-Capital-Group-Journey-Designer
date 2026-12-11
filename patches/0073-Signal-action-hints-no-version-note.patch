@@ -1,0 +1,132 @@
+From 71d0b48ce34fb2d5d32390353aa6ae2848ec9e42 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:12:51 +0000
+Subject: [PATCH] Signal and Action hints on the card editor; remove the
+ version note
+
+Adds a short line under Signal and Action in the card editor saying what goes in each, and removes the blue box above them that said the same thing. Removes the Version note field from Our journey on a page.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 9 ++++-----
+ docs/guide.html | 9 +++++++++
+ src/designer.js | 5 ++---
+ src/styles.css  | 1 +
+ src/views.js    | 3 +--
+ 6 files changed, 19 insertions(+), 10 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1a20281..f0f09f9 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 73 (Dec 11: short hints under Signal and Action in the card editor (the blue box that repeated them is gone), and the Version note field is removed from Our journey on a page.) Rollback: `git apply -R --exclude='dist/*' patches/0073-Signal-action-hints-no-version-note.patch`
++
+ Patch 72 (Dec 11: the brief's stage question is now required and asks for the goal and key message at each stage, with rename, move, remove and add-a-stage controls. Goals are shared with the journey board.) Rollback: `git apply -R --exclude='dist/*' patches/0072-Stage-goals-and-messages-required.patch`
+ 
+ Patch 71 (Dec 11: Our journey on a page now shows the same journey board as The Journey, read-only, instead of a separate drawing.) Rollback: `git apply -R --exclude='dist/*' patches/0071-Journey-on-a-page-same-board.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 349331c..57d42a0 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1686,6 +1686,7 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .jb-stg-b .ib:hover:not(:disabled){background:#E8F1FB}
+ .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
+ .jb-stg-add{justify-self:start;margin-top:2px}
++.fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}
+ 
+ </style>
+ </head>
+@@ -4959,11 +4960,10 @@ function stepEditorPanel(x){
+   let body = '';
+   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
+       ${epField(s)}
+-      <div class="nd-help">${ic('info', 12)} ${esc(SIGNAL_HELP)}</div>
+-      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
++      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
+       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
+-      <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
++      <label class="field"><span class="lbl">Action <span class="req">required</span></span><span class="fhint">What the journey does when the signal happens</span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
+       ${linkRows(x, s, false)}
+       <label class="nd-chk"><input type="checkbox" ${s.legal ? 'checked' : ''} data-act-change="ndLegal"> A consent or approval point (shows "${LEGAL_NOTE}")</label>`;
+   else if (k === 'decision') body = `${ndIn(s, 'q', 'Question', 'e.g., Registered?')}
+@@ -7186,8 +7186,7 @@ function opBlocks(j){
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+ function opHeader(j){
+   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+-  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}
+-    <label class="op-note"><span class="lbl">Version note · What changed</span><input class="in" data-act-change="vNote" data-j="${j.id}" value="${esc(x.vnote || '')}" placeholder="What changed in this version"></label></div>`;
++  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
+ }
+ function outputSection(j, x){
+   const bl = opBlocks(j);
+diff --git a/docs/guide.html b/docs/guide.html
+index d02237e..109f7a9 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,15 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>73. Signal and Action hints; no version note</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0073</p>
++<ul>
++<li>Under Signal: What the person does, or what changes, that starts this step.</li>
++<li>Under Action: What the journey does when the signal happens.</li>
++<li>The blue box that said the same thing above them is removed.</li>
++<li>The Version note field is removed from Our journey on a page.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0073-Signal-action-hints-no-version-note.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>72. Brief: goal and key message at each stage</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0072</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index b19a1a5..398a280 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -376,11 +376,10 @@ function stepEditorPanel(x){
+   let body = '';
+   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
+       ${epField(s)}
+-      <div class="nd-help">${ic('info', 12)} ${esc(SIGNAL_HELP)}</div>
+-      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
++      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
+       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
+-      <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
++      <label class="field"><span class="lbl">Action <span class="req">required</span></span><span class="fhint">What the journey does when the signal happens</span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
+       ${linkRows(x, s, false)}
+       <label class="nd-chk"><input type="checkbox" ${s.legal ? 'checked' : ''} data-act-change="ndLegal"> A consent or approval point (shows "${LEGAL_NOTE}")</label>`;
+   else if (k === 'decision') body = `${ndIn(s, 'q', 'Question', 'e.g., Registered?')}
+diff --git a/src/styles.css b/src/styles.css
+index fda69e0..0df26b3 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1676,3 +1676,4 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .jb-stg-b .ib:hover:not(:disabled){background:#E8F1FB}
+ .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
+ .jb-stg-add{justify-self:start;margin-top:2px}
++.fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}
+diff --git a/src/views.js b/src/views.js
+index 9ac731a..77f91f1 100644
+--- a/src/views.js
++++ b/src/views.js
+@@ -117,8 +117,7 @@ function opBlocks(j){
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+ function opHeader(j){
+   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+-  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}
+-    <label class="op-note"><span class="lbl">Version note · What changed</span><input class="in" data-act-change="vNote" data-j="${j.id}" value="${esc(x.vnote || '')}" placeholder="What changed in this version"></label></div>`;
++  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
+ }
+ function outputSection(j, x){
+   const bl = opBlocks(j);
+-- 
+2.43.0
+

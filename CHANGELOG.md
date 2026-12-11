@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 73 (Dec 11: short hints under Signal and Action in the card editor (the blue box that repeated them is gone), and the Version note field is removed from Our journey on a page.) Rollback: `git apply -R --exclude='dist/*' patches/0073-Signal-action-hints-no-version-note.patch`
+
 Patch 72 (Dec 11: the brief's stage question is now required and asks for the goal and key message at each stage, with rename, move, remove and add-a-stage controls. Goals are shared with the journey board.) Rollback: `git apply -R --exclude='dist/*' patches/0072-Stage-goals-and-messages-required.patch`
 
 Patch 71 (Dec 11: Our journey on a page now shows the same journey board as The Journey, read-only, instead of a separate drawing.) Rollback: `git apply -R --exclude='dist/*' patches/0071-Journey-on-a-page-same-board.patch`

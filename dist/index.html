@@ -1686,6 +1686,7 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .jb-stg-b .ib:hover:not(:disabled){background:#E8F1FB}
 .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
 .jb-stg-add{justify-self:start;margin-top:2px}
+.fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}
 
 </style>
 </head>
@@ -4959,11 +4960,10 @@ function stepEditorPanel(x){
   let body = '';
   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
       ${epField(s)}
-      <div class="nd-help">${ic('info', 12)} ${esc(SIGNAL_HELP)}</div>
-      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
-      <label class="field"><span class="lbl">Action <span class="req">required</span></span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
+      <label class="field"><span class="lbl">Action <span class="req">required</span></span><span class="fhint">What the journey does when the signal happens</span><input class="in" data-act-change="ndF" data-f="act" value="${esc(s.act || '')}" placeholder="What the journey does next"></label>
       ${linkRows(x, s, false)}
       <label class="nd-chk"><input type="checkbox" ${s.legal ? 'checked' : ''} data-act-change="ndLegal"> A consent or approval point (shows "${LEGAL_NOTE}")</label>`;
   else if (k === 'decision') body = `${ndIn(s, 'q', 'Question', 'e.g., Registered?')}
@@ -7186,8 +7186,7 @@ function opBlocks(j){
 ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
 function opHeader(j){
   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
-  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}
-    <label class="op-note"><span class="lbl">Version note · What changed</span><input class="in" data-act-change="vNote" data-j="${j.id}" value="${esc(x.vnote || '')}" placeholder="What changed in this version"></label></div>`;
+  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
 }
 function outputSection(j, x){
   const bl = opBlocks(j);
