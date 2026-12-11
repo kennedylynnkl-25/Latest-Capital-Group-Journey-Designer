@@ -128,7 +128,7 @@ function opBlocks(j){
       return {id, t, h: (ls.length ? `<ul class="op-ul">${ls.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : vEmpty()) + `<div class="op-edn noprint">Edited by the team · <button class="lnk" data-act="opEdReset" data-j="${j.id}" data-id="${id}">Go back to the generated version</button></div>`, edited: true}; }
     return {id, t, h};
   };
-  return [{id:'B', t:'The flow', h: B}, blk('C', 'What we changed from the example', C), blk('D', 'What we agreed', D), blk('E', 'What must be true', E), blk('F', 'Still open', F)];
+  return [{id:'B', t:'The flow', h: B}, blk('C', 'What we changed from the example', C), blk('D', 'What we agreed', D), blk('F', 'Still open', F)];
 }
 ACT.opEd = t => { S.opEditing = S.cur + ':' + t.dataset.id; rerender(); setTimeout(() => { const a = $(`[data-op-ta="${t.dataset.id}"]`); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }, 30); };
 ACT.opEdX = () => { S.opEditing = null; rerender(); };
@@ -145,7 +145,7 @@ function opHeader(j){
 function outputSection(j, x){
   const bl = opBlocks(j);
   return `${opHeader(j)}
-    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}${b.id !== 'B' && !b.editing ? `<button class="btn ghost sm op-edbtn noprint" data-act="opEd" data-id="${b.id}">${ic('edit', 12)} Edit</button>` : ''}</div>${b.h}</div>`).join('')}</div>
+    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${'BCDEFG'[bl.indexOf(b)]}</span>${esc(b.t)}${b.id !== 'B' && !b.editing ? `<button class="btn ghost sm op-edbtn noprint" data-act="opEd" data-id="${b.id}">${ic('edit', 12)} Edit</button>` : ''}</div>${b.h}</div>`).join('')}</div>
     <details class="op-brief"><summary>Show the full brief</summary><div class="op-bwrap">${jbHtml(j.id)}</div></details>`;
 }
 const opButtons = () => `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="opPresent">Present</button><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng">${ic('download', 12)} Picture of the flow</button></span>`;
@@ -218,7 +218,7 @@ function vTile(j){
   return `<div class="st-tile"><div class="st-pic" role="button" tabindex="0" data-act="stOpen" data-j="${j.id}" title="Open the journey">${flowSvg(j.id).svg}</div>
     <div class="st-b"><div class="st-n">${esc(vName(j))}</div><div class="small muted">${esc(vTeam(j))}</div>
       <div class="op-sub">Top changes</div><ul class="op-ul">${jDiffTop(j.id, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <div class="st-k"><span><b>${R.ag}</b> roles agreed · <b>${R.mv}</b> changed · <b>${R.ch}</b> challenged</span><span>${vDot(rd)}</span></div>
+      <div class="st-k"><span><b>${R.ag}</b> roles agreed · <b>${R.mv}</b> changed · <b>${R.ch}</b> challenged</span></div>
       <a class="btn ghost sm" href="#/journey/${j.id}" data-act="stOpen" data-j="${j.id}">Open</a></div></div>`;
 }
 ACT.stOpen = t => { const j = t.dataset.j; S.aud = audOfJ(j); onlySec('out'); S.jump = 'sec-out'; save(); go('journey/' + j); };
@@ -330,7 +330,7 @@ PAGES.compare = {w: 1440, title: 'What we decided', render(){ setTimeout(() => l
 /* =================== 3. LEADERSHIP READOUT =================== */
 const LR_DIMS = ['People', 'Process', 'Technology', 'Data', 'Governance', 'AI'];
 const LR_ME = {meAud: 'Data', meCh: 'Technology', meConsent: 'Data · confirm with Legal/Compliance', meTrack: 'Data'};
-const LR_NEXT = [['Validate the agreed roles with each team\'s leadership', 'Audience team leads'], ['Confirm the stage names and activities', 'Marketing leadership'], ['Close the readiness gaps before build', 'Marketing Enablement']];
+const LR_NEXT = [['Validate the agreed roles with each team\'s leadership', 'Audience team leads'], ['Confirm the stage names and activities', 'Marketing leadership']];
 const lrS = () => { S.lr = S.lr || {}; return S.lr; };
 const lrEd = () => { const L = lrS(); L.d = L.d || {}; return L.d; };
 const lrNext = () => { const L = lrS(); if (!L.next) L.next = LR_NEXT.map(([t, o], i) => ({id: 'n' + (i + 1), t, owner: o, when: 'TBC'})); return L.next; };

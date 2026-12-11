@@ -51,14 +51,11 @@ const JB_SECS = [
     {id:'ch', q:'What channels will be used, and what content will be provided within each channel?', illus:true,
      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
     {id:'msg', kind:'stages', q:"What's the goal and the key message at each stage?"},
-    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']},
-    {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
+    {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']}]},
   {n:4, t:'Rules and partners', fields:[
     {id:'rules', q:'What rules do we need to set in place?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
     {id:'sales', q:'When does Sales get involved in the journey?', illus:true,
-     opts:['When they ask to talk', 'When they ask for a call or read 3+ pieces on a topic', 'When engagement is high', 'When a key firm or account engages', 'When they register for or attend an event', 'From the start: Sales leads throughout']},
-    {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
-    {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
+     opts:['When they ask to talk', 'When they ask for a call or read 3+ pieces on a topic', 'When engagement is high', 'When a key firm or account engages', 'When they register for or attend an event', 'From the start: Sales leads throughout']}]},
   {n:5, t:'Approvals and AI', fields:[
     {id:'approve', q:'Who needs to approve it?', legal:true, opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead', 'Marketing leadership']},
     {id:'aiHelp', q:'Where can AI plug in to help?',
@@ -87,9 +84,7 @@ const JB_START = {
     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
     act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
     content:['Existing insights library', 'Subscribe page and welcome email'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
-    meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
     rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
-    meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
@@ -99,9 +94,7 @@ const JB_START = {
     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
     act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
     content:['Event materials', 'A new recap per event', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
-    meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
     rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['When they ask to talk', 'When a key firm or account engages'],
-    meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
@@ -111,9 +104,7 @@ const JB_START = {
     why:'Follow-up depends on who remembers to send it. Contacts should get the right materials before and after every meeting.',
     act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
     content:['Existing approved content', 'Answers to open questions', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
-    meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
     rules:['Goes first over other journeys', 'Sales approves every send'], sales:['From the start: Sales leads throughout'],
-    meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions'],
     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
 };
@@ -189,7 +180,6 @@ function jbCarry(jb, old){
   keep('aud', 'aud', 'people'); keep('in', 'in'); keep('out', 'out'); keep('act', 'act'); keep('worked', 'worked'); keep('learn', 'learn', 'test');
   keep('content', 'content'); keep('ch', 'ch', 'freq'); keep('rules', 'rules'); keep('sales', 'sales', 'back'); keep('approve', 'approve'); keep('aiHelp', 'aiHelp', 'aiApprove'); keep('signoff', 'signoff');
   F.why.t = [(O.problem || {}).t, V('why').join('; ')].filter(Boolean).join(' ');
-  [['meCh', 'meCh'], ['meConsent', 'meConsent'], ['meTrack', 'meTrack']].forEach(([n, o]) => { const v = V(o)[0] || ''; F[n].st = /^Yes/.test(v) ? 'Yes, ready' : /^Partly/.test(v) ? 'Partly, needs work' : /^No/.test(v) ? 'No, needs work' : ''; });
   const m = (O.run || {}).m || {}; [['runWatch', 'watch'], ['runContent', 'content'], ['runStop', 'stop'], ['runOften', 'often']].forEach(([n, k]) => { if (m[k]) F[n].v = [m[k]]; });
   if (O.msg && O.msg.m) F.msg.m = Object.assign({}, O.msg.m);
 }
