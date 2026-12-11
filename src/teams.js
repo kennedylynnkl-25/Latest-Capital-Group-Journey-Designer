@@ -13,12 +13,12 @@ const TW_GL = Object.assign(Object.fromEntries(TW_GROUPS), {none: 'Not involved'
    r: one role per team, in TW_TEAMS order. own+ = owns it and does the work; own; does; input; loop; - = not involved.
    Draft roles, to validate with CG. */
 const TW_TASKS = [
-  {id:'aud',    n:1, t:'Define the audience and entry and exit rules',          r:'own+ input loop input loop input input does input input does'},
-  {id:'data',   n:1, t:'Confirm data readiness and consent',                    r:'own loop loop does loop does loop does input input -'},
-  {id:'idea',   n:2, t:'Set the big idea, goals and success measures',          r:'own+ does loop loop input input input input input loop -'},
-  {id:'brief',  n:2, t:'Write the joint brief',                                 r:'own+ does does input loop input input input loop input does'},
-  {id:'intake', n:2, t:'Intake, prioritize and schedule in Workfront',          r:'own input does input input input input loop loop loop does'},
-  {id:'kpi',    n:2, t:'Define KPIs and build the scorecard',                   r:'own input input does loop does input does input loop -'},
+  {id:'aud',    n:2, t:'Define the audience and entry and exit rules',          r:'own+ input loop input loop input input does input input does'},
+  {id:'data',   n:2, t:'Confirm data readiness and consent',                    r:'own loop loop does loop does loop does input input -'},
+  {id:'idea',   n:1, t:'Set the big idea, goals and success measures',          r:'own+ does loop loop input input input input input loop -'},
+  {id:'brief',  n:1, t:'Write the joint brief',                                 r:'own+ does does input loop input input input loop input does'},
+  {id:'intake', n:1, t:'Intake, prioritize and schedule in Workfront',          r:'own input does input input input input loop loop loop does'},
+  {id:'kpi',    n:1, t:'Define KPIs and build the scorecard',                   r:'own input input does loop does input does input loop -'},
   {id:'src',    n:3, t:'Plan and create source content',                        r:'input own+ input loop loop loop input loop - input does'},
   {id:'var',    n:3, t:'Create journey content and audience variants',          r:'own+ input input loop loop loop input loop - input does'},
   {id:'flow',   n:3, t:'Design the journey flow and decision logic',            r:'own+ input input does loop input input input - input -'},

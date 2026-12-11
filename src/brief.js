@@ -25,10 +25,16 @@ const JB_RUN = [
   {id:'runStop', l:'Who decides to change or stop it', opts:['Audience team lead', 'Audience team', 'Marketing leadership', 'Sales lead']},
   {id:'runOften', l:'How often it is reviewed', opts:['Weekly', 'Every two weeks', 'Monthly', 'Quarterly', 'After each event'], illus:true}];
 
-/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional; patch 72 made the stage question required: 20 and 2). me: answered by Marketing
+/* The five sections and their questions, in this order (Dec 11 v2 deck: 19 questions and 3 optional; patch 72 made the stage question required: 20 and 2; patch 105 put Goals and success first). me: answered by Marketing
    Enablement. opt: optional, hidden on a Small journey. legal: shows "Confirm with Legal/Compliance". illus: options include timings. */
 const JB_SECS = [
-  {n:1, t:'Audience and signals', fields:[
+  {n:1, t:'Goals and success', fields:[
+    {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
+    {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
+    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Insight subscribers', 'Attendance', 'Meetings requested', 'Meetings booked', 'Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low']},
+    {id:'learn', opt:true, q:'Optional: What do we already know, and what do we want to test?',
+     opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback', 'Nothing yet, this is new'], 'What we want to test':['Message or subject line', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}}]},
+  {n:2, t:'Audience and signals', fields:[
     {id:'aud', q:'Who is this journey for?',
      opts:{'Advisor':['RIA', 'Wirehouse', 'IBD / regional BD', 'RPA', 'Home office / gatekeeper'],
        'Institutional':['Corporate pension (DB)', 'Public pension', 'DC plan sponsor', 'Endowments and foundations', 'Insurers', 'Sovereign wealth / official', 'Investment consultants and OCIOs'],
@@ -40,12 +46,6 @@ const JB_SECS = [
      opts:['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'Goes quiet for a set time', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey']},
     {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
     {id:'meAud', kind:'me', me:'Marketing Enablement', noNote:true, q:'Do we have the information to build this audience list today?'}]},
-  {n:2, t:'Goals and success', fields:[
-    {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
-    {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
-    {id:'worked', q:"How will we know it's working?", opts:['People reach the goal', 'Unknown visitors become known', 'Insight subscribers', 'Attendance', 'Meetings requested', 'Meetings booked', 'Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low']},
-    {id:'learn', opt:true, q:'Optional: What do we already know, and what do we want to test?',
-     opts:{'What we know':['Past results from similar journeys', 'Research or survey data', 'Sales feedback', 'Nothing yet, this is new'], 'What we want to test':['Message or subject line', 'Timing', 'Channel mix', 'Content version', 'Hold back a control group']}}]},
   {n:3, t:'Content and channels', fields:[
     {id:'content', q:'What content does it need, and who provides it?',
      opts:{'Content':['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'No new content needed to launch', 'Product and fund information'],
@@ -71,7 +71,7 @@ const JB_SECS = [
 const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
 /* The exit question's second picker */
 const JB_BACK = {id:'back', l:'Can enter back in the journey', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
-const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 1, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
+const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 2, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
 const JB_REQ = JB_FIELDS.filter(f => !f.opt), JB_OPT = JB_FIELDS.filter(f => f.opt);
 /* "x of 20 questions answered", plus the optional ones when they are shown */
 function jbProgress(jb){
@@ -129,7 +129,16 @@ const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight s
 /* ---------- state: S.jx[jid].jb (v3), and options added in the session in S.jbAdd[fieldId] ---------- */
 const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind && f.kind !== 'exit' ? {m:{}, ai:false} : {v:[], ai:false};
 const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind || f.kind === 'exit') a.v = v.slice(); return a; };
-function jbState(jid){
+/* Patch 105: Goals and success is now section 1 and Audience and signals section 2. Saved sections, team roles
+   and the open section swap once, so nothing lands under the wrong section. */
+function jbS12(x, jb){
+  if (!jb || jb.s12) return jb;
+  const sw = o => { if (!o) return; const a = o[1], b = o[2]; delete o[1]; delete o[2]; if (b !== undefined) o[1] = b; if (a !== undefined) o[2] = a; };
+  sw(jb.done); sw(jb.teams); if (+x.jbSec === 1) x.jbSec = 2; else if (+x.jbSec === 2) x.jbSec = 1;
+  jb.s12 = 1; return jb;
+}
+function jbState(jid){ const x = jx(jid); return jbS12(x, jbState0(jid)); }
+function jbState0(jid){
   const x = jx(jid); if (x.jb && x.jb.v === 5) { jbInvite(jid, x.jb); return x.jb; }
   if (x.jb && x.jb.v === 4) { jbUp5(jid, x.jb); jbInvite(jid, x.jb); return x.jb; }
   if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
@@ -137,7 +146,7 @@ function jbState(jid){
   const old = x.jb;
   const acct = {Advisor:'Advisor audience team', Institutional:'Institutional audience team', SRG:'SRG audience team'}[audOfJ(jid)] || '';
   x.jb = {v:5, name: old ? old.name || '' : '', type: st.type || (old && old.type) || '', size: st.size || (old && old.size) || '', team: st.team || (old && old.team) || acct,
-    date: old ? old.date || '' : '', status: old ? old.status || 'Draft' : 'Draft', done:{}, teams: old && old.teams || {},
+    date: old ? old.date || '' : '', status: old ? old.status || 'Draft' : 'Draft', done:{}, teams: old && old.teams || {}, s12: old && old.teams ? 0 : 1,
     f: Object.fromEntries(Object.values(JB_F).map(f => [f.id, jbSeed(f, st.f[f.id])]))};
   if (old && !st.type) jbCarry(x.jb, old);
   return x.jb;
