@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 93 (Dec 11: Exit question labels now read Leaves the journey and Can enter back in the journey. (Rollback: revert patches/0093.) Rollback: `git apply -R --exclude='dist/*' patches/0093-Exit-labels.patch`
+
 Patch 92 (Dec 11: All entry point pills under What is the entry point? are yellow. (Rollback: revert patches/0092.) Rollback: `git apply -R --exclude='dist/*' patches/0092-Entry-points-yellow.patch`
 
 Patch 91 (Dec 11: Brief answers read as text with Edit per question; Activation Stages row labels white with (example). (Rollback: revert patches/0091.) Rollback: `git apply -R --exclude='dist/*' patches/0091-Brief-read-edit.patch`

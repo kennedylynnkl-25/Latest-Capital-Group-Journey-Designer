@@ -5875,7 +5875,7 @@ const JB_SECS = [
 ];
 const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
 /* The exit question's second picker */
-const JB_BACK = {id:'back', l:'Can come back', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
+const JB_BACK = {id:'back', l:'Can enter back in the journey', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
 const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 1, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
 const JB_REQ = JB_FIELDS.filter(f => !f.opt), JB_OPT = JB_FIELDS.filter(f => f.opt);
 /* "x of 20 questions answered", plus the optional ones when they are shown */
@@ -6054,7 +6054,7 @@ function jbInput(jid, jb, f, a){
       <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}">
       <span class="jb-stg-b"><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="-1" ${i ? '' : 'disabled'} title="Move up" aria-label="Move stage ${i + 1} up">↑</button><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="1" ${i < n - 1 ? '' : 'disabled'} title="Move down" aria-label="Move stage ${i + 1} down">↓</button><button type="button" class="ib" data-act="stDelK" data-id="${g.id}" ${n > 1 ? '' : 'disabled'} title="Remove this stage" aria-label="Remove stage ${i + 1}">×</button></span></div>`).join('')}
       <button type="button" class="chip sm jb-stg-add" data-act="stAdd" data-after="${x.stages[n - 1] ? x.stages[n - 1].id : ''}">+ Add a stage</button></div>`; }
-  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
+  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves the journey')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
   return jbMs(jid, f, a);
 }
@@ -6077,7 +6077,7 @@ function jbRead(jid, jb, f, a){
   if (f.kind === 'stages') { const x = jx(jid);
     return `<table class="jb-rdt"><tr><th>Stage</th><th>Goal</th><th>Key message</th></tr>${x.stages.map((g, i) => `<tr><td style="border-left:3px solid ${g.c}"><b style="color:${g.c}">${i + 1}.</b> ${esc(tc(g.t))}</td><td>${esc(g.goal || '') || '<span class="muted">No goal yet</span>'}</td><td>${esc((a.m || {})[g.id] || '') || '<span class="muted">—</span>'}</td></tr>`).join('')}</table>`; }
   if (f.kind === 'exit') { const b = jb.f.back || {v: []};
-    return `<div class="jb-rdg"><div><span class="lbl">Leaves when</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
+    return `<div class="jb-rdg"><div><span class="lbl">Leaves the journey</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
   if (f.kind === 'grid') return `<div class="jb-rdg jb-rdg4">${JB_RUN.map(r => { const b = jb.f[r.id] || {v: []}; return `<div><span class="lbl">${esc(r.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div>`; }).join('')}</div>`;
   return jbList((a.v || []).map(add));
 }
@@ -6186,7 +6186,7 @@ function jbVal(f, a, jid){
   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => { const go = String(g.goal || '').trim(), m = ((a.m || {})[g.id] || '').trim();
     return go || m ? `${i + 1}. ${tc(g.t)}: ${[go ? 'goal: ' + go : '', m ? 'key message: ' + m : ''].filter(Boolean).join(', ')}` : ''; }).filter(Boolean).join('; '); }
   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
-    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
+    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can enter back in the journey: ' + bk : ''].filter(Boolean).join(' · '); }
   if (f.kind === 'grid') { const jb = jbState(jid || S.cur); return JB_RUN.map(r => { const v = jbVal(JB_F[r.id], jb.f[r.id], jid); return v ? `${r.l}: ${v}` : ''; }).filter(Boolean).join(' · '); }
   return (a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; ');
 }

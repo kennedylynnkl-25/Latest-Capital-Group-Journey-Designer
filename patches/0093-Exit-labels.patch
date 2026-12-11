@@ -1,0 +1,130 @@
+From 634b7bfbf87139d7859b1a545ba588f92ed05ee1 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 04:20:33 +0000
+Subject: [PATCH] Brief exit question: Leaves the journey / Can enter back in
+ the journey
+
+Renames the two parts of What is the exit point, and can they come back? to Leaves the journey and Can enter back in the journey, on the page, in the editor and in the brief exports.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 8 ++++----
+ docs/guide.html | 6 ++++++
+ src/brief.js    | 8 ++++----
+ 4 files changed, 16 insertions(+), 8 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c906906..e6a2807 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 93 (Dec 11: Exit question labels now read Leaves the journey and Can enter back in the journey. (Rollback: revert patches/0093.) Rollback: `git apply -R --exclude='dist/*' patches/0093-Exit-labels.patch`
++
+ Patch 92 (Dec 11: All entry point pills under What is the entry point? are yellow. (Rollback: revert patches/0092.) Rollback: `git apply -R --exclude='dist/*' patches/0092-Entry-points-yellow.patch`
+ 
+ Patch 91 (Dec 11: Brief answers read as text with Edit per question; Activation Stages row labels white with (example). (Rollback: revert patches/0091.) Rollback: `git apply -R --exclude='dist/*' patches/0091-Brief-read-edit.patch`
+diff --git a/dist/index.html b/dist/index.html
+index a7e79c6..613b6d5 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5875,7 +5875,7 @@ const JB_SECS = [
+ ];
+ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
+ /* The exit question's second picker */
+-const JB_BACK = {id:'back', l:'Can come back', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
++const JB_BACK = {id:'back', l:'Can enter back in the journey', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
+ const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 1, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
+ const JB_REQ = JB_FIELDS.filter(f => !f.opt), JB_OPT = JB_FIELDS.filter(f => f.opt);
+ /* "x of 20 questions answered", plus the optional ones when they are shown */
+@@ -6054,7 +6054,7 @@ function jbInput(jid, jb, f, a){
+       <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}">
+       <span class="jb-stg-b"><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="-1" ${i ? '' : 'disabled'} title="Move up" aria-label="Move stage ${i + 1} up">↑</button><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="1" ${i < n - 1 ? '' : 'disabled'} title="Move down" aria-label="Move stage ${i + 1} down">↓</button><button type="button" class="ib" data-act="stDelK" data-id="${g.id}" ${n > 1 ? '' : 'disabled'} title="Remove this stage" aria-label="Remove stage ${i + 1}">×</button></span></div>`).join('')}
+       <button type="button" class="chip sm jb-stg-add" data-act="stAdd" data-after="${x.stages[n - 1] ? x.stages[n - 1].id : ''}">+ Add a stage</button></div>`; }
+-  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
++  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves the journey')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
+   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
+   return jbMs(jid, f, a);
+ }
+@@ -6077,7 +6077,7 @@ function jbRead(jid, jb, f, a){
+   if (f.kind === 'stages') { const x = jx(jid);
+     return `<table class="jb-rdt"><tr><th>Stage</th><th>Goal</th><th>Key message</th></tr>${x.stages.map((g, i) => `<tr><td style="border-left:3px solid ${g.c}"><b style="color:${g.c}">${i + 1}.</b> ${esc(tc(g.t))}</td><td>${esc(g.goal || '') || '<span class="muted">No goal yet</span>'}</td><td>${esc((a.m || {})[g.id] || '') || '<span class="muted">—</span>'}</td></tr>`).join('')}</table>`; }
+   if (f.kind === 'exit') { const b = jb.f.back || {v: []};
+-    return `<div class="jb-rdg"><div><span class="lbl">Leaves when</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
++    return `<div class="jb-rdg"><div><span class="lbl">Leaves the journey</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
+   if (f.kind === 'grid') return `<div class="jb-rdg jb-rdg4">${JB_RUN.map(r => { const b = jb.f[r.id] || {v: []}; return `<div><span class="lbl">${esc(r.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div>`; }).join('')}</div>`;
+   return jbList((a.v || []).map(add));
+ }
+@@ -6186,7 +6186,7 @@ function jbVal(f, a, jid){
+   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => { const go = String(g.goal || '').trim(), m = ((a.m || {})[g.id] || '').trim();
+     return go || m ? `${i + 1}. ${tc(g.t)}: ${[go ? 'goal: ' + go : '', m ? 'key message: ' + m : ''].filter(Boolean).join(', ')}` : ''; }).filter(Boolean).join('; '); }
+   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
+-    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
++    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can enter back in the journey: ' + bk : ''].filter(Boolean).join(' · '); }
+   if (f.kind === 'grid') { const jb = jbState(jid || S.cur); return JB_RUN.map(r => { const v = jbVal(JB_F[r.id], jb.f[r.id], jid); return v ? `${r.l}: ${v}` : ''; }).filter(Boolean).join(' · '); }
+   return (a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; ');
+ }
+diff --git a/docs/guide.html b/docs/guide.html
+index 65157b7..d0af2da 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>93. Exit question labels</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0093</p>
++<ul>
++<li>The exit question's two parts read Leaves the journey and Can enter back in the journey.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0093-Exit-labels.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>92. Entry points all yellow</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0092</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index ae7a138..4220e02 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -70,7 +70,7 @@ const JB_SECS = [
+ ];
+ const JB_FIELDS = JB_SECS.flatMap(s => s.fields.map(f => Object.assign({sec: s.n}, f)));
+ /* The exit question's second picker */
+-const JB_BACK = {id:'back', l:'Can come back', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
++const JB_BACK = {id:'back', l:'Can enter back in the journey', opts:['Yes, if they re-engage', 'Yes, at the next event or meeting', 'No']};
+ const JB_F = Object.fromEntries(JB_FIELDS.concat(JB_RUN.map(r => Object.assign({sec: 5, q: r.l, sub: true}, r)), [Object.assign({sec: 1, q: JB_BACK.l, sub: true}, JB_BACK)]).map(f => [f.id, f]));
+ const JB_REQ = JB_FIELDS.filter(f => !f.opt), JB_OPT = JB_FIELDS.filter(f => f.opt);
+ /* "x of 20 questions answered", plus the optional ones when they are shown */
+@@ -249,7 +249,7 @@ function jbInput(jid, jb, f, a){
+       <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}">
+       <span class="jb-stg-b"><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="-1" ${i ? '' : 'disabled'} title="Move up" aria-label="Move stage ${i + 1} up">↑</button><button type="button" class="ib" data-act="jbStMove" data-id="${g.id}" data-d="1" ${i < n - 1 ? '' : 'disabled'} title="Move down" aria-label="Move stage ${i + 1} down">↓</button><button type="button" class="ib" data-act="stDelK" data-id="${g.id}" ${n > 1 ? '' : 'disabled'} title="Remove this stage" aria-label="Remove stage ${i + 1}">×</button></span></div>`).join('')}
+       <button type="button" class="chip sm jb-stg-add" data-act="stAdd" data-after="${x.stages[n - 1] ? x.stages[n - 1].id : ''}">+ Add a stage</button></div>`; }
+-  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
++  if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves the journey')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
+   if (f.kind === 'grid') return `<div class="jb-run">${JB_RUN.map(r => `<div class="jb-runp">${jbMs(jid, JB_F[r.id], jb.f[r.id] = jb.f[r.id] || jbBlank(JB_F[r.id]), r.l)}${r.illus ? '<div class="jb-runi">' + illus() + '</div>' : ''}</div>`).join('')}</div>`;
+   return jbMs(jid, f, a);
+ }
+@@ -272,7 +272,7 @@ function jbRead(jid, jb, f, a){
+   if (f.kind === 'stages') { const x = jx(jid);
+     return `<table class="jb-rdt"><tr><th>Stage</th><th>Goal</th><th>Key message</th></tr>${x.stages.map((g, i) => `<tr><td style="border-left:3px solid ${g.c}"><b style="color:${g.c}">${i + 1}.</b> ${esc(tc(g.t))}</td><td>${esc(g.goal || '') || '<span class="muted">No goal yet</span>'}</td><td>${esc((a.m || {})[g.id] || '') || '<span class="muted">—</span>'}</td></tr>`).join('')}</table>`; }
+   if (f.kind === 'exit') { const b = jb.f.back || {v: []};
+-    return `<div class="jb-rdg"><div><span class="lbl">Leaves when</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
++    return `<div class="jb-rdg"><div><span class="lbl">Leaves the journey</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
+   if (f.kind === 'grid') return `<div class="jb-rdg jb-rdg4">${JB_RUN.map(r => { const b = jb.f[r.id] || {v: []}; return `<div><span class="lbl">${esc(r.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div>`; }).join('')}</div>`;
+   return jbList((a.v || []).map(add));
+ }
+@@ -381,7 +381,7 @@ function jbVal(f, a, jid){
+   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => { const go = String(g.goal || '').trim(), m = ((a.m || {})[g.id] || '').trim();
+     return go || m ? `${i + 1}. ${tc(g.t)}: ${[go ? 'goal: ' + go : '', m ? 'key message: ' + m : ''].filter(Boolean).join(', ')}` : ''; }).filter(Boolean).join('; '); }
+   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
+-    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
++    return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can enter back in the journey: ' + bk : ''].filter(Boolean).join(' · '); }
+   if (f.kind === 'grid') { const jb = jbState(jid || S.cur); return JB_RUN.map(r => { const v = jbVal(JB_F[r.id], jb.f[r.id], jid); return v ? `${r.l}: ${v}` : ''; }).filter(Boolean).join(' · '); }
+   return (a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; ');
+ }
+-- 
+2.43.0
+
