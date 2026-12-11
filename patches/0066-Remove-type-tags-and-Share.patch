@@ -1,0 +1,100 @@
+From 2aa69db1b765810e8a40f06d81ac6471a593fe3d Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:46:45 +0000
+Subject: [PATCH] Home cards: no type tag; Share button removed
+
+The Nurture / Transactional tag no longer shows on the Home journey cards. The Share button is gone from every page header; if shared answers are set up for the site they still sync in the background.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 5 +++--
+ docs/guide.html | 6 ++++++
+ src/pages1.js   | 2 +-
+ src/sync.js     | 3 ++-
+ 5 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 343edf7..d17f727 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 66 (Dec 11: Home cards: removed the Nurture / Transactional tag; removed the Share button from the headers Rollback: `git apply -R --exclude='dist/*' patches/0066-Remove-type-tags-and-Share.patch`
++
+ Patch 65 (Dec 11: Examples match the deck (one-time reset of the three examples before Dec 14); Illustrative tags removed; decision tags placed clear of text Rollback: `git apply -R --exclude='dist/*' patches/0065-Deck-examples-no-illustrative.patch`
+ 
+ Patch 64 (Dec 11: Journey board: decision arrows leave the diamond's corners as right-angle lines with YES / NO tags; From the brief tag hidden on cards Rollback: `git apply -R --exclude='dist/*' patches/0064-Flowchart-arrows-hide-brief-tag.patch`
+diff --git a/dist/index.html b/dist/index.html
+index a050d28..23d2b3f 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -3453,7 +3453,7 @@ function homeJourneys(){
+   const custom = Object.values(S.custom || {}).filter(c => !c.archived);
+   const card = c => { const cur = S.cur === c.id;
+     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
+-      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
++      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}</i>${esc(c.pod.split(' · ')[1])}</span></span>
+       <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd"><b>Example:</b> ${esc(c.d)}</span>
+       <span class="hm-tl">What it tests</span><span class="hm-tests">${homeTests(c.id)}</span>
+       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
+@@ -7589,7 +7589,8 @@ const SYNC = (() => {
+     return {connecting: 'Connecting', live: 'Live · ' + conf.room, error: 'Offline · retrying'}[st.status] || 'Not shared';
+   }
+   function short(){ if (!configured()) return 'Share'; return {connecting: 'Connecting', live: 'Live', error: 'Offline'}[st.status] || 'Share'; }
+-  function pill(){ return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
++  function pill(){ return '';   // patch 66: the Share button is no longer shown; shared answers still sync when set up
++    return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
+   function paint(){ $$('[data-sync]').forEach(b => { b.querySelector('.sdot').className = 'sdot ' + (configured() ? st.status : 'off'); b.querySelector('[data-sync-l]').textContent = short(); b.title = label(); }); }
+ 
+   /* called by save() */
+diff --git a/docs/guide.html b/docs/guide.html
+index 9e6cb97..ba9bd80 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>66. Type tags and Share removed</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0066</p>
++<ul>
++<li>Home journey cards no longer show Nurture or Transactional, and the Share button is gone.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0066-Remove-type-tags-and-Share.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>65. Examples match the deck</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0065</p>
+ <ul>
+diff --git a/src/pages1.js b/src/pages1.js
+index ac35dac..b02efc3 100644
+--- a/src/pages1.js
++++ b/src/pages1.js
+@@ -35,7 +35,7 @@ function homeJourneys(){
+   const custom = Object.values(S.custom || {}).filter(c => !c.archived);
+   const card = c => { const cur = S.cur === c.id;
+     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
+-      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
++      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}</i>${esc(c.pod.split(' · ')[1])}</span></span>
+       <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd"><b>Example:</b> ${esc(c.d)}</span>
+       <span class="hm-tl">What it tests</span><span class="hm-tests">${homeTests(c.id)}</span>
+       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
+diff --git a/src/sync.js b/src/sync.js
+index 55c8919..f645fb5 100644
+--- a/src/sync.js
++++ b/src/sync.js
+@@ -185,7 +185,8 @@ const SYNC = (() => {
+     return {connecting: 'Connecting', live: 'Live · ' + conf.room, error: 'Offline · retrying'}[st.status] || 'Not shared';
+   }
+   function short(){ if (!configured()) return 'Share'; return {connecting: 'Connecting', live: 'Live', error: 'Offline'}[st.status] || 'Share'; }
+-  function pill(){ return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
++  function pill(){ return '';   // patch 66: the Share button is no longer shown; shared answers still sync when set up
++    return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
+   function paint(){ $$('[data-sync]').forEach(b => { b.querySelector('.sdot').className = 'sdot ' + (configured() ? st.status : 'off'); b.querySelector('[data-sync-l]').textContent = short(); b.title = label(); }); }
+ 
+   /* called by save() */
+-- 
+2.43.0
+

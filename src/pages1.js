@@ -35,7 +35,7 @@ function homeJourneys(){
   const custom = Object.values(S.custom || {}).filter(c => !c.archived);
   const card = c => { const cur = S.cur === c.id;
     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
-      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
+      <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}</i>${esc(c.pod.split(' · ')[1])}</span></span>
       <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd"><b>Example:</b> ${esc(c.d)}</span>
       <span class="hm-tl">What it tests</span><span class="hm-tests">${homeTests(c.id)}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };

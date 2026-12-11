@@ -185,7 +185,8 @@ const SYNC = (() => {
     return {connecting: 'Connecting', live: 'Live · ' + conf.room, error: 'Offline · retrying'}[st.status] || 'Not shared';
   }
   function short(){ if (!configured()) return 'Share'; return {connecting: 'Connecting', live: 'Live', error: 'Offline'}[st.status] || 'Share'; }
-  function pill(){ return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
+  function pill(){ return '';   // patch 66: the Share button is no longer shown; shared answers still sync when set up
+    return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
   function paint(){ $$('[data-sync]').forEach(b => { b.querySelector('.sdot').className = 'sdot ' + (configured() ? st.status : 'off'); b.querySelector('[data-sync-l]').textContent = short(); b.title = label(); }); }
 
   /* called by save() */
