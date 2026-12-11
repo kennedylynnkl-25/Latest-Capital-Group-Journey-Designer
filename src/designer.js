@@ -458,17 +458,39 @@ function runBoard(j, x){
 }
 /* =================== THE JOURNEY PAGE: set it up · journey · outputs =================== */
 const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if (S.secs.setup && S.secs.flow) S.secs.flow = false; return S.secs; };
+/* Patch 82: how complete each section is, and where the person left off */
+const pctOf = (a, n) => n ? Math.round(100 * a / n) : 100;
+function secProg(id, jid){
+  const x = jx(jid); const jb = jbState(jid);
+  if (id === 'setup') { const parts = JB_SECS.map(s => { const fs = jbShown(jb, s).filter(f => !f.opt); const a = fs.filter(f => jbAnswered(jb, f)).length; return {l: s.n + ' ' + s.t, a, n: fs.length}; });
+    const a = parts.reduce((k, p) => k + p.a, 0), n = parts.reduce((k, p) => k + p.n, 0);
+    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n}))}; }
+  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length;
+    const checks = [['Entry point', N.some(s => kindOf(s) === 'entry')], ['Exit', N.some(s => kindOf(s) === 'exit')], ['Exits say where people go', !N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))], ['Team review in stage 5', N.some(s => kindOf(s) === 'review' && stageIx(x, s.st) === 5)]];
+    const a = checks.filter(c => c[1]).length + cards, n = checks.length + N.length;
+    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}])}; }
+  const b = secProg('setup', jid).pct, f = secProg('flow', jid).pct;
+  const sets = twSets(); const sv = sets.filter(s => twState(jb, s.n).saved).length; const r = pctOf(sv, sets.length); const saved = x.saved ? 100 : 0;
+  return {pct: Math.round((b + f + r + saved) / 4), parts: [{l: 'Brief', v: b + '%', ok: b === 100}, {l: 'Journey checks', v: f + '%', ok: f === 100}, {l: 'Team roles saved', v: sv + ' of ' + sets.length, ok: sv >= sets.length}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
+}
+function leftOff(id, jid){
+  const x = jx(jid); if (!x.leftSec) return id === 'setup' ? '<span class="sec-left start">Start here</span>' : '';
+  if (x.leftSec !== id) return '';
+  const b = id === 'setup' && JB_SECS[(+x.jbSec || 1) - 1];
+  return `<span class="sec-left">⚑ Where you left off${b ? ' · ' + esc(b.n + '. ' + b.t) : ''}</span>`;
+}
 function section(id, n, title, sub, body, extra){
-  const open = secs()[id];
-  return `<section class="sec ${open ? 'open' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
-      <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span>${open ? '<span class="sec-here">You are here</span>' : ''}<span class="sec-sub">${sub}</span><span class="sec-chev">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
-    ${open ? `<div class="sec-b">${body()}</div>` : ''}</section>`;
+  const open = secs()[id]; const jid = S.cur; const p = secProg(id, jid);
+  return `<section class="sec ${open ? 'open' : ''} ${!open && jx(jid).leftSec === id ? 'sec-isleft' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
+      <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span>${open ? '<span class="sec-here">You are here</span>' : leftOff(id, jid)}<span class="sec-sub">${sub}</span>
+      <span class="sec-pct ${p.pct === 100 ? 'done' : ''}" title="${p.pct}% complete"><span class="sec-bar"><i style="width:${p.pct}%"></i></span><b>${p.pct}%</b> complete</span><span class="sec-chev">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
+    ${open ? `<div class="sec-b">${body()}</div>` : `<div class="sec-parts">${p.parts.map(q => `<span class="sec-part ${q.ok ? 'ok' : ''}">${q.ok ? '✓ ' : ''}${esc(q.l)} <b>${esc(q.v)}</b></span>`).join('')}</div>`}</section>`;
 }
 /* Sections open one at a time (opening one closes the others), so the page stays short. */
 const onlySec = id => { const o = secs(); Object.keys(o).forEach(k => o[k] = k === id); };
 /* Opening Set It Up always starts at section 1 of the brief (patch 58) */
 const setupFirst = jid => { const x = jx(jid || S.cur); if (x) { x.jbSec = 1; MS_OPEN = null; JB_OTHER = null; } };
-ACT.secTog = t => { const o = secs(); const id = t.dataset.s; if (o[id]) o[id] = false; else { onlySec(id); if (id === 'setup') setupFirst(); S.jump = 'sec-' + id; } save(); rerender(); PAGES.journey.after(); };
+ACT.secTog = t => { const o = secs(); const id = t.dataset.s; if (o[id]) o[id] = false; else { onlySec(id); if (id === 'setup' && jxCur().leftSec !== 'setup') setupFirst(); else MS_OPEN = JB_OTHER = null; S.jump = 'sec-' + id; } save(); rerender(); PAGES.journey.after(); };
 const openSec = (id, jid) => { onlySec(id); if (id === 'setup') setupFirst(jid); S.jump = 'sec-' + id; save(); go('journey/' + jid); };
 
 PAGES.journey = {
@@ -478,6 +500,7 @@ PAGES.journey = {
     if (x.sel && !x.sel.startsWith('stage:') && !x.sel.startsWith('ind:') && !jxStep(x.sel)) x.sel = null;
     if (x.sel && x.sel.startsWith('ind:') && !stageOf(x, +x.sel.split(':')[1])) x.sel = null;
     const o = OUTCOME[j.from || j.id];
+    const op = Object.keys(secs()).find(k => secs()[k]); if (op && x.leftSec !== op) { x.leftSec = op; save(); }
     return header('journey') + `<div class="jw">
       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
         <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>

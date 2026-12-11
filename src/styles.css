@@ -1740,3 +1740,18 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .rt-c div+div{margin-top:3px}
 .tbl.rt .rt-th-task{width:24%}.tbl.rt .rt-th-c{width:20%}
 .rt-in,.rt-loop{font-size:12px}
+
+/* patch 82: section progress and where you left off */
+.sec-pct{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;color:#5B6472;white-space:nowrap}
+.sec-pct b{font-size:14px;color:#0B2E59}
+.sec-bar{width:90px;height:6px;border-radius:99px;background:#E5E9EF;overflow:hidden;display:inline-block}
+.sec-bar i{display:block;height:100%;background:#0A63B0;border-radius:99px}
+.sec-pct.done .sec-bar i{background:#1E7B4F}.sec-pct.done b{color:#1E7B4F}
+.sec-pct+.sec-chev{margin-left:14px}
+.sec-left{font-size:11px;font-weight:700;color:#8A4B00;background:#FFF1DC;border:1px solid #F2C27C;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.sec-left.start{color:#0B2E59;background:#EAF2FB;border-color:#B9D3EE}
+.sec.sec-isleft{border-color:#F2C27C;box-shadow:0 0 0 3px #FFF1DC}
+.sec-parts{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 14px 108px;margin-top:-4px}
+.sec-part{font-size:12px;color:#5B6472;background:#F5F7FA;border:1px solid #E5E9EF;border-radius:999px;padding:3px 10px}
+.sec-part b{color:#0B2E59;font-weight:700}
+.sec-part.ok{background:#EEF7F1;border-color:#CFE6D8;color:#1E5E3E}.sec-part.ok b{color:#1E7B4F}

@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>82. % complete and where you left off</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0082</p>
+<ul>
+<li>Set It Up: % of required brief questions answered, with each of the five brief sections.</li><li>The Journey: % of journey checks and cards with details done.</li><li>Our journey on a page: average of brief, journey checks, team roles saved and journey saved.</li><li>Opening a journey shows all three sections shut, with a ⚑ Where you left off flag (and the brief section, for Set It Up). A new journey shows Start here.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0082-Journey-progress-left-off.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>81. Defined roles and responsibilities (RACI)</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0081</p>
 <ul>
@@ -907,7 +913,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 <p class="gd-meta">Dec 9, 2026, evening · Patch 0001 · From the internal walkthrough</p>
 <ul>
 <li>Pages grow with wide screens and scale down on small ones. On a 1440px laptop the journey page shows at 90%.</li>
-<li>The journey page opens one section at a time: Set It Up, The Journey or Outputs. A journey always opens on Set It Up.</li>
+<li>The journey page opens one section at a time: Set It Up, The Journey or Outputs. A journey opens with all three sections shut, each showing how complete it is, and flags where you left off (patch 82).</li>
 <li>The tailoring box above the flow is one line, with Show details and Tailor it.</li>
 <li>A floating See the flow button opens the current journey's whole flow from most pages.</li>
 </ul>

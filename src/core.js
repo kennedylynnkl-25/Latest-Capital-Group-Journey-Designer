@@ -254,10 +254,11 @@ function render(keepScroll){
   // Widescreen: pg.w is the page's minimum design width. Wider windows get a page as wide as the window, so header
   // bars and backgrounds run edge to edge; page content stops at 1920px and centres (styles.css). Narrower windows
   // scale the page down, as before.
-  // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
-  // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
-  const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
-  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') { onlySec('setup'); const jx0 = (S.jx || {})[S.cur]; if (jx0) { jx0.sel = null; jx0.jbSec = 1; } }
+  // Arriving at a journey (from another page, another journey or a reload) shows all three sections shut, with
+  // progress and a "Where you left off" flag (patch 82), unless the way in asked for a section (S.jump).
+  const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; const fresh = render.last === undefined; render.last = here;
+  if (fresh) S.jump = null;   // a reload always lands on the shut sections
+  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') { onlySec('none'); const jx0 = (S.jx || {})[S.cur]; if (jx0) jx0.sel = null; }
   app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
   hydrateImgs(app);
