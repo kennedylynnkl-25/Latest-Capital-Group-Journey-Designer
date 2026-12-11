@@ -5159,10 +5159,9 @@ PAGES.journey = {
     const j = J(p[0]); const x = jx(j.id);
     if (x.sel && !x.sel.startsWith('stage:') && !x.sel.startsWith('ind:') && !jxStep(x.sel)) x.sel = null;
     if (x.sel && x.sel.startsWith('ind:') && !stageOf(x, +x.sel.split(':')[1])) x.sel = null;
-    const o = OUTCOME[j.from || j.id];
     const op = Object.keys(secs()).find(k => secs()[k]); if (op && x.leftSec !== op) { x.leftSec = op; save(); }
     return header('journey') + `<div class="jw">
-      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
         <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
       ${region('prog', () => '')}
       <div class="jsecs">

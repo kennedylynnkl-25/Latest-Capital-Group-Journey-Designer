@@ -1,0 +1,81 @@
+From 7a63de27199ef8bddb09b66a47d5d438f43fbec8 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 04:06:29 +0000
+Subject: [PATCH] Journey page: Outcome badge removed
+
+Removes the Outcome N badge before the journey name at the top of the journey page.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 3 +--
+ docs/guide.html | 6 ++++++
+ src/designer.js | 3 +--
+ 4 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 7255890..21bc373 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 88 (Dec 11: Journey page no longer shows the Outcome badge before the journey name. (Rollback: revert patches/0088.) Rollback: `git apply -R --exclude='dist/*' patches/0088-No-outcome-badge.patch`
++
+ Patch 87 (Dec 11: Section 3 of a journey is now called Designed Journey Output. (Rollback: revert patches/0087.) Rollback: `git apply -R --exclude='dist/*' patches/0087-Designed-Journey-Output.patch`
+ 
+ Patch 86 (Dec 11: Ask anything Terms and FAQ updated to match the site: moving teams, set-up and run roles, A/R/C/I in readouts, % complete, Where you left off, agent levels; removed terms for things no longer on the site. (Rollback: revert patches/0086.) Rollback: `git apply -R --exclude='dist/*' patches/0086-Ask-kb-current.patch`
+diff --git a/dist/index.html b/dist/index.html
+index ec30e8c..99f2e8e 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5159,10 +5159,9 @@ PAGES.journey = {
+     const j = J(p[0]); const x = jx(j.id);
+     if (x.sel && !x.sel.startsWith('stage:') && !x.sel.startsWith('ind:') && !jxStep(x.sel)) x.sel = null;
+     if (x.sel && x.sel.startsWith('ind:') && !stageOf(x, +x.sel.split(':')[1])) x.sel = null;
+-    const o = OUTCOME[j.from || j.id];
+     const op = Object.keys(secs()).find(k => secs()[k]); if (op && x.leftSec !== op) { x.leftSec = op; save(); }
+     return header('journey') + `<div class="jw">
+-      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
++      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+         <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+       ${region('prog', () => '')}
+       <div class="jsecs">
+diff --git a/docs/guide.html b/docs/guide.html
+index e4ed695..0023f40 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>88. No Outcome badge</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0088</p>
++<ul>
++<li>The journey page title shows just the journey name and Always on.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0088-No-outcome-badge.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>87. Designed Journey Output</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0087</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index ffa60bf..4f54ae9 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -499,10 +499,9 @@ PAGES.journey = {
+     const j = J(p[0]); const x = jx(j.id);
+     if (x.sel && !x.sel.startsWith('stage:') && !x.sel.startsWith('ind:') && !jxStep(x.sel)) x.sel = null;
+     if (x.sel && x.sel.startsWith('ind:') && !stageOf(x, +x.sel.split(':')[1])) x.sel = null;
+-    const o = OUTCOME[j.from || j.id];
+     const op = Object.keys(secs()).find(k => secs()[k]); if (op && x.leftSec !== op) { x.leftSec = op; save(); }
+     return header('journey') + `<div class="jw">
+-      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
++      <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+         <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+       ${region('prog', () => '')}
+       <div class="jsecs">
+-- 
+2.43.0
+

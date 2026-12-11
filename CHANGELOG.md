@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 88 (Dec 11: Journey page no longer shows the Outcome badge before the journey name. (Rollback: revert patches/0088.) Rollback: `git apply -R --exclude='dist/*' patches/0088-No-outcome-badge.patch`
+
 Patch 87 (Dec 11: Section 3 of a journey is now called Designed Journey Output. (Rollback: revert patches/0087.) Rollback: `git apply -R --exclude='dist/*' patches/0087-Designed-Journey-Output.patch`
 
 Patch 86 (Dec 11: Ask anything Terms and FAQ updated to match the site: moving teams, set-up and run roles, A/R/C/I in readouts, % complete, Where you left off, agent levels; removed terms for things no longer on the site. (Rollback: revert patches/0086.) Rollback: `git apply -R --exclude='dist/*' patches/0086-Ask-kb-current.patch`
