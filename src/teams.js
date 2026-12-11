@@ -266,3 +266,32 @@ function teamsDay2(){
         ${x.contested.map(r => `<li>${esc(twContLine(r))}</li>`).join('')}${x.cm.map(c => `<li><i>Comment:</i> ${esc(c.text)} <span class="muted">(${esc(c.by)})</span></li>`).join('')}</ul>`).join('') || '<div class="small muted" style="margin-top:8px">Proposed roles agreed as they are.</div>'}</div>`).join('')}</div>`
       : '<div class="card muted small">No challenges, proposed moves or comments yet. Open "See how teams work together" on any brief section.</div>'}`;
 }
+
+/* ---------- Patch 80: Who does what, compact, for What we decided and the leadership readout ----------
+   One row per task, grouped by brief section (setting up) and by stage (running it). Shows the proposed roles and,
+   per task, what each table changed (moves with their reason and comment). */
+function twRoleRows(){
+  const js = allJourneys();
+  return twSets().map(s => ({s, run: twIsRun(s.n), tasks: twTasks(s.n).map(tk => {
+    const D = twDefault(s.n); const by = g => TW_TEAMS.filter(team => D[twK(tk.id, team)].g === g);
+    const changes = [];
+    js.forEach(j => { const T = twState(jbState(j.id), s.n); TW_TEAMS.forEach(team => { const k = twK(tk.id, team); const m = T.mv[k]; if (!m) return;
+      changes.push({j, team, from: D[k].g, to: m.g, reason: m.reason || '', why: m.why || ''}); }); });
+    const agreed = js.filter(j => { const T = twState(jbState(j.id), s.n); return TW_TEAMS.some(team => T.ag[twK(tk.id, team)]); }).length;
+    return {tk, own: by('own'), plus: TW_TEAMS.filter(team => D[twK(tk.id, team)].plus), does: by('does'), input: by('input'), loop: by('loop'), changes, agreed}; })}));
+}
+const twChgLine = c => `${vName(c.j)}: ${c.team} from ${TW_GL[c.from]} to ${TW_GL[c.to]}${c.reason ? ' · ' + c.reason : ''}${c.why ? ' · ' + c.why : ''}`;
+function twRolesHtml(o){
+  o = o || {}; const lead = !!o.lead; const R = twRoleRows(); const n = R.reduce((a, g) => a + g.tasks.reduce((b, t) => b + t.changes.length, 0), 0);
+  const cols = lead ? 4 : 5; const L = a => esc(a.join(', ') || '—');
+  const part = (run, title) => { const G = R.filter(g => g.run === run);
+    return `<tr class="rt-part"><td colspan="${cols}">${esc(title)}</td></tr>` + G.map(g => `<tr class="rt-grp"><td colspan="${cols}">${esc(run ? g.s.t.replace('Run and refine · ', '') : g.s.n + '. ' + g.s.t)}</td></tr>` + g.tasks.map(r => `<tr class="${r.changes.length ? 'rt-chg' : ''}">
+      <td class="rt-task">${esc(r.tk.t)}</td><td class="rt-own">${L(r.own)}${r.plus.length ? ' <span class="rt-plus">· does it too</span>' : ''}</td><td>${L(r.does)}</td>${lead ? '' : `<td class="rt-in">${L(r.input)}</td>`}
+      <td class="rt-c">${r.changes.length ? r.changes.map(c => `<div>${esc(twChgLine(c))}</div>`).join('') : r.agreed ? `<span class="rt-ok">Agreed by ${r.agreed} table${r.agreed === 1 ? '' : 's'}</span>` : '<span class="rt-none">—</span>'}</td></tr>`).join('')).join(''); };
+  return `<div class="rt-note">Proposed roles, to validate. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}${lead ? ' Who gives input and who is kept in the loop: see What we decided.' : ' Teams kept in the loop are in the exports.'}</div>
+    <table class="tbl rt ${lead ? 'rt-lead' : ''}"><thead><tr><th class="rt-th-task">Task</th><th>Owns it</th><th>Does the work</th>${lead ? '' : '<th>Gives input</th>'}<th class="rt-th-c">What tables changed</th></tr></thead><tbody>
+    ${part(false, 'Setting up the journey · by brief section')}${part(true, 'Running the journey · by stage')}</tbody></table>`;
+}
+function twRolesMd(){
+  return twRoleRows().map(g => `### ${twSetLbl(g.s)}\n\n` + g.tasks.map(r => `- **${r.tk.t}**: ${r.own.join(', ')} owns it${r.plus.length ? ' and does the work' : ''}. Does the work: ${r.does.join(', ') || 'none'}. Gives input: ${r.input.join(', ') || 'none'}. Kept in the loop: ${r.loop.join(', ') || 'none'}.` + (r.changes.length ? ' Changes: ' + r.changes.map(twChgLine).join('; ') + '.' : '')).join('\n')).join('\n\n') + '\n\n';
+}

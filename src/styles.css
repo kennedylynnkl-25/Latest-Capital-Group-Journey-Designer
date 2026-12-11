@@ -1717,3 +1717,24 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .tw-runlink{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F9;border:1px solid #E3E8EF;border-radius:10px;padding:10px 14px;margin:10px 0}
 .tw-runlink b{display:block;font-size:14px;color:#0B2E59}.tw-runlink span{font-size:12.5px;color:#5A6B80}
 .tw-why{width:100%;font-size:11.5px;color:#3A4B60;font-style:italic;line-height:1.35}.tw-mvform{margin-top:4px}
+/* Patch 80: Who does what, compact */
+.rt-wrap{margin-top:26px}
+.rt-note{font-size:12.5px;color:#5A6B80;margin-bottom:6px}
+.tbl.rt{font-size:12.5px;line-height:1.4}
+.tbl.rt td{padding:6px 8px;vertical-align:top}
+.rt-part td{background:#0B2E59;color:#fff;font-weight:700;font-size:13px}
+.rt-grp td{background:#EEF2F7;color:#0B2E59;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.rt-task{font-weight:600;color:#0B2E59}
+.rt-own{font-weight:700;color:#0B2E59}
+.rt-plus{display:block;font-weight:500;font-size:11px;color:#5A6B80}
+.rt-loop{color:#5A6B80}
+.rt-c ul{margin:0;padding-left:16px}
+.rt-chg td{background:#FFF8E6}
+.rt-ok{color:#1D6B4F;font-weight:600}.rt-none{color:#8A94A6}
+.tbl.rt{table-layout:fixed;width:100%}
+.tbl.rt td{padding:4px 8px}
+.rt-th-task{width:30%}.rt-th-c{width:24%}
+.rt-lead .rt-th-task{width:36%}.rt-lead .rt-th-c{width:30%}
+.rt-plus{display:inline;font-weight:500;font-size:11px;color:#5A6B80}
+.rt-in{color:#3A4B60}
+.rt-c div+div{margin-top:3px}

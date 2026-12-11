@@ -237,7 +237,8 @@ function vAcross(){
 }
 function vShow(){
   return `<div class="row between" style="margin:4px 0 12px"><div class="sub">One tile per journey. Open one to see its page.</div><button class="btn" data-act="stPresent">Present the journeys</button></div>
-    <div class="st-grid">${vJ().map(vTile).join('')}</div>${vAcross()}`;
+    <div class="st-grid">${vJ().map(vTile).join('')}</div>${vAcross()}
+    <div class="rt-wrap"><div class="h3" style="font-size:18px">Who does what</div><div class="sub" style="margin:2px 0 10px">Every task to set up and run a journey, with the team that owns it and the changes the tables proposed.</div>${twRolesHtml()}</div>`;
 }
 ACT.stPresent = () => present(vJ().map(j => { const bl = opBlocks(j); return `<div class="pr-h">${esc(vTeam(j))}</div><h2 class="pr-t">${esc(vName(j))}</h2><div class="pr-two"><div>${bl[0].h}</div><div>${bl.slice(1).map(b => `<div class="op-sub">${esc(b.t)}</div>${b.h}`).join('')}</div></div>`; }), 'Show and tell');
 
@@ -370,6 +371,7 @@ function lrSections(D, edit){
   if (held) out.push({id:'held', t:'What held and what didn\'t', h: held});
   if (D.must.length) out.push({id:'must', t:'What must be true before build', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:28%">What must be true</th><th>Dimension</th><th>Where it stands</th><th>Owner</th><th>By when</th></tr></thead><tbody>${D.must.map(m => { const ed = lrEd()['me:' + m.f.id] || {};
     return `<tr><td>${vChip('cg')}<div class="lr-strong">${esc(m.f.q)}</div></td><td>${esc(m.dim)}</td><td>${esc(m.js.join(' · '))}</td><td>${E('me:' + m.f.id, 'owner', ed.owner || 'Marketing Enablement', 'Owner')}</td><td>${E('me:' + m.f.id, 'when', ed.when || 'TBC', 'By when')}</td></tr>`; }).join('')}</tbody></table>`});
+  out.push({id:'roles', t:'Who does what', h: twRolesHtml({lead: true})});
   // patch 76: every parking lot item
   const pk = S.parking || [];
   if (pk.length) out.push({id:'park', t:'Parking lot', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:50%">Item</th><th>Audience team</th><th>Journey</th></tr></thead><tbody>${pk.map(p => `<tr><td><div class="lr-strong">${esc(p.t)}</div></td><td>${esc(AL(p.aud) || p.aud || '')}</td><td>${esc(p.j || '')}</td></tr>`).join('')}</tbody></table>`});
@@ -423,6 +425,7 @@ function lrMd(){
     if (D.am.length) m += `### Activation model\n\nWhere the five stages and their activities didn't fit what teams built.\n\n` + D.am.map(t => `- ${vChipMd('cg')} ${t}`).join('\n') + '\n\n';
     if (D.ftc.length) m += `### From → To\n\n` + D.ftc.map(x => `- ${vChipMd('cg')} ${x.r.dim}: ${x.r.from} → ${x.r.to}. ${ftLine(x)}`).join('\n') + '\n\n'; }
   if (D.must.length) m += `## ${n++}. What must be true before build\n\n` + D.must.map(x => { const ed = lrEd()['me:' + x.f.id] || {}; return `- ${vChipMd('cg')} **${x.f.q}** (${x.dim}) ${x.js.join(' · ')}. Owner: ${ed.owner || 'Marketing Enablement'}. By: ${ed.when || 'TBC'}.`; }).join('\n') + '\n\n';
+  m += `## ${n++}. Who does what\n\nProposed roles, to validate.\n\n` + twRolesMd();
   if ((S.parking || []).length) m += `## ${n++}. Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${AL(p.aud) || p.aud || ''}${p.j ? ', ' + p.j : ''})`).join('\n') + '\n\n';
   m += `## ${n++}. Next steps\n\n` + D.next.map(x => `- ${vChipMd('alpha')} ${x.t}. Owner: ${x.owner}. By: ${x.when}.`).join('\n') + '\n';
   return m;
