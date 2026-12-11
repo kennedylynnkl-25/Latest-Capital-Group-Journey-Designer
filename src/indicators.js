@@ -32,7 +32,8 @@ function stepTools(s, team, jid){
 function stageTools(x, g, jid){
   const m = {};
   const add = (tool, who) => { (m[tool] = m[tool] || []).push(who); };
-  x.steps.filter(s => s.st === g.id).forEach(s => (s.does || []).forEach(t => stepTools(s, t, jid).forEach(tool => add(tool, (stepNum(x, s) + ' ' + (s.t || 'New step')) + ' · ' + t))));
+  x.steps.filter(s => s.st === g.id && s.kind).forEach(s => (s.tools || []).forEach(tool => add(tool, stepNum(x, s) + ' ' + (s.t || 'New step'))));
+  x.steps.filter(s => s.st === g.id && !s.kind).forEach(s => (s.does || []).forEach(t => stepTools(s, t, jid).forEach(tool => add(tool, (stepNum(x, s) + ' ' + (s.t || 'New step')) + ' · ' + t))));
   (g.tools || []).forEach(tool => add(tool, 'Whole stage'));
   return m;   // tool -> where it is used
 }
@@ -190,7 +191,7 @@ function indMd(jid){
 }
 const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
 const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
-const toolsStepLine = (s, jid) => (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
+const toolsStepLine = (s, jid) => s.kind ? (s.tools || []).join(', ') : (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
 
 /* Ideas added on technology, data and AI (and challenges saved by earlier versions), as lines for the exports */
 function indChalList(jid){ const x = jx(jid);

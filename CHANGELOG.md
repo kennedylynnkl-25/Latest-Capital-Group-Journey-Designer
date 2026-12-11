@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
 Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Patch 32 (Dec 11: readouts follow the always-on journeys): the Word and Markdown readouts and the journey's own downloads list the stages with their goals, every card with its type, trigger, action and where it leads (with the Legal/Compliance note where it applies), the always-on note, and the journey overlaps (illustrative, to confirm). The "Who decides" stage column and the step role columns are gone from these tables. The old overlap answers appear only if a table answered them. "Options added in the session" now also lists options typed under Other in the journey editors (tech & data, team review, overlap with). Tech & data by stage reads each step's own tools. Patch file: `patches/0032-Readouts-follow-always-on-journeys.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0032-Readouts-follow-always-on-journeys.patch`, then `python3 build.py`.
+
 Patch 31 (Dec 11: see how teams work together) has its own change log: `CHANGELOG-2026-12-11-teams-work-together.md`. Patch file: `patches/0031-See-how-teams-work-together.patch`.
 
 Patch 30 (Dec 11: joint brief, 18 questions) has its own change log: `CHANGELOG-2026-12-11-joint-brief-18.md`. Patch file: `patches/0030-Joint-brief-18-questions.patch`.

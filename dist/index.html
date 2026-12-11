@@ -5547,7 +5547,8 @@ function stepTools(s, team, jid){
 function stageTools(x, g, jid){
   const m = {};
   const add = (tool, who) => { (m[tool] = m[tool] || []).push(who); };
-  x.steps.filter(s => s.st === g.id).forEach(s => (s.does || []).forEach(t => stepTools(s, t, jid).forEach(tool => add(tool, (stepNum(x, s) + ' ' + (s.t || 'New step')) + ' · ' + t))));
+  x.steps.filter(s => s.st === g.id && s.kind).forEach(s => (s.tools || []).forEach(tool => add(tool, stepNum(x, s) + ' ' + (s.t || 'New step'))));
+  x.steps.filter(s => s.st === g.id && !s.kind).forEach(s => (s.does || []).forEach(t => stepTools(s, t, jid).forEach(tool => add(tool, (stepNum(x, s) + ' ' + (s.t || 'New step')) + ' · ' + t))));
   (g.tools || []).forEach(tool => add(tool, 'Whole stage'));
   return m;   // tool -> where it is used
 }
@@ -5705,7 +5706,7 @@ function indMd(jid){
 }
 const notesHtml = () => `<h2>Data status notes</h2><p>${Object.values(ARCH_STATUS).map(s => `<b>${esc(s.label)}</b> = ${esc(s.hint.charAt(0).toLowerCase() + s.hint.slice(1))}`).join(' · ')}. Each stage shows the notes for its layers; cross-cutting notes apply to every stage.</p><table><tr><th style="width:22%">Layer</th><th style="width:14%">Status</th><th>Note</th></tr>${ARCH_NOTES.map(n => `<tr><td>${esc(n.layer)}</td><td>${esc(ARCH_STATUS[n.status].label)}</td><td>${esc(n.text)}</td></tr>`).join('')}</table>`;
 const notesMd = () => `## Data status notes\n\n| Layer | Status | Note |\n|---|---|---|\n` + ARCH_NOTES.map(n => `| ${n.layer} | ${ARCH_STATUS[n.status].label} | ${n.text} |`).join('\n') + '\n\n';
-const toolsStepLine = (s, jid) => (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
+const toolsStepLine = (s, jid) => s.kind ? (s.tools || []).join(', ') : (s.does || []).map(t => { const a = stepTools(s, t, jid); return a.length ? t + ': ' + a.join(', ') : ''; }).filter(Boolean).join('; ');
 
 /* Ideas added on technology, data and AI (and challenges saved by earlier versions), as lines for the exports */
 function indChalList(jid){ const x = jx(jid);
@@ -6245,13 +6246,16 @@ function teamsDay2(){
    and the Markdown for agents. Anything captured in the app should appear here. */
 'use strict';
 
+/* Every option someone typed under Other: in the brief, and in the journey editors' multi-selects */
+const OPT_LABEL = {tools:'Tech & data on a step', often:'How often the team reviews', with:'Overlap with'};
+const optAddedAll = () => jbAddedAll().map(r => ({q: r.f.q, v: r.v})).concat(Object.entries(S.optAdd || {}).filter(([, v]) => (v || []).length).map(([f, v]) => ({q: OPT_LABEL[f] || f, v})));
 function sessionData(){
   const journeys = allJourneys().map(j => {
     const a = audOfJ(j.id); const x = jx(j.id); const t = tailor(j.id); const sp = jspec(j.id); const m = jSum(j.id); const au = audState(j.id);
     const steps = ordered(x).map(s => ({
       n: stepNum(x, s), ph: s.ph, stage: s.ph === 'setup' ? 'Set it up' : ((stageOf(x, s.st) || {}).t || ''),
       t: s.t || 'New step', ty: s.ty && JTYPES[s.ty] ? JTYPES[s.ty].n : '',
-      kind: s.kind ? NODE_KINDS[s.kind].l : '', line: s.kind ? nodeLine(x, s) : '',
+      kind: s.kind ? NODE_KINDS[s.kind].l : '', legal: !!s.legal, line: s.kind ? nodeLine(x, s) : '',
       what: s.kind ? nodeLine(x, s) : s.ph === 'setup' ? s.work : [s.person && s.person !== 'No visible step' ? s.person : '', s.work].filter(Boolean).join(' · '),
       signal: s.kind ? (s.trg ? 'Trigger: ' + s.trg : '') : [s.sin ? 'In: ' + s.sin : '', s.out ? 'Out: ' + s.out : ''].filter(Boolean).join(' · '), channels: s.ch || '',
       dec: s.dec === DECIDES_OPEN ? 'Open' : (s.dec || ''), does: s.does || [], say: s.say || [], ai: s.ai || '',
@@ -6303,17 +6307,18 @@ function fullReadoutHtml(title){
     b += `<p>${J0.saved ? 'Journey saved ' + esc(J0.saved) : 'Journey not saved yet'}</p>`;
     b += jbHtml(J0.j.id);
     b += indHtml(J0.j.id);
-    b += `<h3>Stages</h3><table><tr><th>Stage</th><th>What happens</th><th>Measure</th><th>Who decides in this stage</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(g.t)}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.covers || g.sub)}</td><td>${esc(g.kpi)}</td><td>${esc(g.dec)}</td></tr>`).join('')}</table>`;
-    b += `<h3>Steps, decisions and roles</h3><table><tr><th>Step</th><th>What happens</th><th>Decision after it</th><th>Decides</th><th>Does the work</th><th>Tools</th><th>Has a say</th><th>AI assist</th><th>Measure</th><th>Status</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(s.stage)}${s.ty ? ' · ' + esc(s.ty) : ''}${s.added ? ' · added' : ''}</i></td><td>${esc(s.what)}${s.signal ? '<br><i>' + esc(s.signal) + '</i>' : ''}${s.channels ? '<br>Channels: ' + esc(s.channels) : ''}${s.checks ? '<br>Checklist: ' + esc(s.checks) : ''}</td><td>${esc(decText2(s.decision))}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.tools)}</td><td>${esc(s.say.join(', '))}</td><td>${esc(s.ai)}</td><td>${esc(s.measure)}${s.tag ? '<br>' + esc(s.tag) : ''}</td><td>${esc(s.status)}</td></tr>`).join('')}</table>`;
+    b += `<h3>Stages</h3><table><tr><th>Stage</th><th>Goal</th><th>Measure</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(tc(g.t))}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.goal || g.covers || g.sub)}</td><td>${esc(g.kpi)}</td></tr>`).join('')}</table>`;
+    b += `<h3>The journey: steps, decisions, exits</h3><p><i>Timings, thresholds and rules are illustrative.</i></p><table><tr><th style="width:18%">Card</th><th style="width:11%">Type</th><th>Trigger, action and where it leads</th><th style="width:16%">Tech &amp; data</th><th style="width:16%">AI could assist</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(tc(s.stage))}</i></td><td>${esc(s.kind || 'Step')}</td><td>${esc(s.what)}${s.legal ? '<br><i>' + esc(LEGAL_NOTE) + '</i>' : ''}</td><td>${esc(s.tools)}</td><td>${esc(s.ai)}</td></tr>`).join('')}</table>`;
+    if (J0.loop) b += `<p><b>Always on:</b> ${esc(J0.loop)}</p>`;
+    b += `<h3>Journey overlaps (illustrative, to confirm)</h3>${J0.overlaps.length ? `<table><tr><th>#</th><th>With</th><th>What happens</th><th>Proposed rule</th><th>Marked on</th></tr>${J0.overlaps.map(o => `<tr><td>${o.n}</td><td>${esc(o.with)}</td><td>${esc(o.what)}</td><td>${esc(o.rule)}</td><td>${esc(o.at.join('; '))}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>'}`;
     const wis = J0.whatifs.filter(w => w.a);
     b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
     if (J0.openQ) b += `<h3>Open question</h3><p><b>${esc(J0.openQ.q)}</b><br>${esc(J0.openQ.a || 'No answer yet')}</p>`;
-    b += `<h3>Overlaps this audience team decided</h3>${J0.ov.length ? `<table><tr><th style="width:35%">Overlap</th><th>Answer</th></tr>${J0.ov.map(r => `<tr><td>${r.o.id}. ${esc(r.o.t)}</td><td>${ovLine(r).map(esc).join('<br>')}</td></tr>`).join('')}</table>` : '<p><i>None answered.</i></p>'}`;
+    if (J0.ov.length) b += `<h3>Overlaps this audience team decided</h3>${J0.ov.length ? `<table><tr><th style="width:35%">Overlap</th><th>Answer</th></tr>${J0.ov.map(r => `<tr><td>${r.o.id}. ${esc(r.o.t)}</td><td>${ovLine(r).map(esc).join('<br>')}</td></tr>`).join('')}</table>` : '<p><i>None answered.</i></p>'}`;
     if (J0.hub) b += `<h3>Marketing Hub: who acts on which signals</h3><p>Picked: ${esc(J0.hub.picks.join(', '))}${J0.hub.note ? '<br>Note: ' + esc(J0.hub.note) : ''}</p>`;
-    if (!wis.length && !J0.steps.some(s => s.status !== 'Proposed')) b += `<p><i>This journey has no edits from the team on this laptop.</i></p>`;
   });
 
-  { const ad = jbAddedAll(); b += `<h2>Brief options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
+  { const ad = optAddedAll(); b += `<h2>Options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); b += `<h2>Ideas added for technology, data and AI</h2>` + (L.length ? L.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('') : '<p><i>No ideas added.</i></p>'); }
   b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
@@ -6330,12 +6335,14 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
     m += `## ${J0.j.name} · ${J0.pod}\n\n`;
     m += jbMd(J0.j.id);
     m += indMd(J0.j.id);
-    m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${g.t}**${g.kpi ? ' · measure: ' + g.kpi : ''}${g.dec ? ' · decides: ' + g.dec : ''}`).join('\n') + '\n\n';
-    m += `### Steps\n\n| Step | Stage | What happens | Decision after it | Decides | Does the work | Tools | Has a say | AI | Measure | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
-    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(s.stage)} | ${c(s.what)} | ${c(decText2(s.decision))} | ${c(s.dec)} | ${c(s.does.join(', '))} | ${c(s.tools)} | ${c(s.say.join(', '))} | ${c(s.ai)} | ${c(s.measure)} | ${c(s.status)} |`).join('\n') + '\n\n';
+    m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${tc(g.t)}**${g.goal ? ' · goal: ' + g.goal : ''}${g.kpi ? ' · measure: ' + g.kpi : ''}`).join('\n') + '\n\n';
+    m += `### The journey\n\nTimings, thresholds and rules are illustrative.\n\n| Card | Stage | Type | Trigger, action and where it leads | Tech & data | AI could assist |\n|---|---|---|---|---|---|\n`;
+    m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(tc(s.stage))} | ${c(s.kind || 'Step')} | ${c(s.what)}${s.legal ? ' ' + c(LEGAL_NOTE) + '.' : ''} | ${c(s.tools)} | ${c(s.ai)} |`).join('\n') + '\n\n';
+    if (J0.loop) m += `Always on: ${J0.loop}\n\n`;
+    m += `### Journey overlaps (illustrative, to confirm)\n\n` + (J0.overlaps.map(o => `${o.n}. With ${o.with}: ${o.what} Proposed rule: ${o.rule}${o.at.length ? ' (marked on: ' + o.at.join('; ') + ')' : ''}`).join('\n') || 'None.') + '\n\n';
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
-    m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
+    if (J0.ov.length) m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
     if (J0.hub) m += `### Marketing Hub picks\n\n${J0.hub.picks.join(', ')}${J0.hub.note ? '. Note: ' + J0.hub.note : ''}\n\n`;
   return m;
 }
@@ -6347,7 +6354,7 @@ function fullReadoutMd(){
   m += `## What must be true\n\nEvery Marketing Enablement answer of Partly or No, by journey and section.\n\n` + jbMustMd();
   if (typeof teamsMd === 'function') m += teamsMd();
   D.journeys.forEach(J0 => { m += journeyMd(J0); });
-  { const ad = jbAddedAll(); m += `## Brief options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.f.q} ${r.v.join('; ')}`).join('\n') : 'None.') + '\n\n'; }
+  { const ad = optAddedAll(); m += `## Options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.q} ${r.v.join('; ')} (added in session)`).join('\n') : 'None.') + '\n\n'; }
   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); m += `## Ideas added for technology, data and AI\n\n` + (L.length ? L.map(r => `### ${r.j.name}\n\n` + r.l.map(t => '- ' + t).join('\n')).join('\n\n') + '\n\n' : 'No ideas added.\n\n'); }
   if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
