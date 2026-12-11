@@ -297,10 +297,16 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>84. No to-dos on Our journey on a page</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0084</p>
+<ul>
+<li>Only Set It Up and The Journey show % complete and to-dos.</li><li>Our journey on a page still shows the Where you left off flag when it was last open.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0084-Page-no-todos.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>83. Team roles in the right section</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0083</p>
 <ul>
-<li>Set It Up shows Team roles reviewed, e.g. 0 of 5, and counts it in its %.</li><li>The Journey shows Run roles reviewed, e.g. 0 of 6.</li><li>Our journey on a page: Set It Up %, The Journey %, Journey saved.</li>
+<li>Set It Up shows Team roles reviewed, e.g. 0 of 5, and counts it in its %.</li><li>The Journey shows Run roles reviewed, e.g. 0 of 6.</li><li>Our journey on a page has no % or to-dos: it is the output (patch 84).</li>
 <li>Rollback: <code>git apply -R --exclude='dist/*' patches/0083-Progress-roles-in-place.patch</code></li>
 </ul></section>
 <section class="gd-card"><h2>82. % complete and where you left off</h2>

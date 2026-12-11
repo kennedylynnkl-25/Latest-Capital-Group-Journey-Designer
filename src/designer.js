@@ -471,8 +471,7 @@ function secProg(id, jid){
     const checks = [['Entry point', N.some(s => kindOf(s) === 'entry')], ['Exit', N.some(s => kindOf(s) === 'exit')], ['Exits say where people go', !N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))], ['Team review in stage 5', N.some(s => kindOf(s) === 'review' && stageIx(x, s.st) === 5)]];
     const a = checks.filter(c => c[1]).length + cards + r.a, n = checks.length + N.length + r.n;
     return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}, r.chip])}; }
-  const su = secProg('setup', jid).pct, f = secProg('flow', jid).pct; const saved = x.saved ? 100 : 0;
-  return {pct: Math.round((su + f + saved) / 3), parts: [{l: 'Set It Up', v: su + '%', ok: su === 100}, {l: 'The Journey', v: f + '%', ok: f === 100}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
+  return null;   // Our journey on a page is the output, so it has nothing to complete (patch 84)
 }
 function leftOff(id, jid){
   const x = jx(jid); if (!x.leftSec) return id === 'setup' ? '<span class="sec-left start">Start here</span>' : '';
@@ -484,8 +483,8 @@ function section(id, n, title, sub, body, extra){
   const open = secs()[id]; const jid = S.cur; const p = secProg(id, jid);
   return `<section class="sec ${open ? 'open' : ''} ${!open && jx(jid).leftSec === id ? 'sec-isleft' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
       <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span>${open ? '<span class="sec-here">You are here</span>' : leftOff(id, jid)}<span class="sec-sub">${sub}</span>
-      <span class="sec-pct ${p.pct === 100 ? 'done' : ''}" title="${p.pct}% complete"><span class="sec-bar"><i style="width:${p.pct}%"></i></span><b>${p.pct}%</b> complete</span><span class="sec-chev">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
-    ${open ? `<div class="sec-b">${body()}</div>` : `<div class="sec-parts">${p.parts.map(q => `<span class="sec-part ${q.ok ? 'ok' : ''}">${q.ok ? '✓ ' : ''}${esc(q.l)} <b>${esc(q.v)}</b></span>`).join('')}</div>`}</section>`;
+      ${p ? `<span class="sec-pct ${p.pct === 100 ? 'done' : ''}" title="${p.pct}% complete"><span class="sec-bar"><i style="width:${p.pct}%"></i></span><b>${p.pct}%</b> complete</span>` : ''}<span class="sec-chev ${p ? '' : 'sec-chev-r'}">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
+    ${open ? `<div class="sec-b">${body()}</div>` : !p ? '' : `<div class="sec-parts">${p.parts.map(q => `<span class="sec-part ${q.ok ? 'ok' : ''}">${q.ok ? '✓ ' : ''}${esc(q.l)} <b>${esc(q.v)}</b></span>`).join('')}</div>`}</section>`;
 }
 /* Sections open one at a time (opening one closes the others), so the page stays short. */
 const onlySec = id => { const o = secs(); Object.keys(o).forEach(k => o[k] = k === id); };
