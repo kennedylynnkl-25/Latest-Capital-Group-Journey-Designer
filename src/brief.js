@@ -3,7 +3,7 @@
    Pick-many questions use a multi-select dropdown that ends with "Other": what a person types becomes a new option for
    the rest of the session (S.jbAdd), is selected, is marked "added in session" and is exported. Marketing Enablement
    questions take a status (Yes, ready · Partly, needs work · No, needs work) and a short note. Every question has an
-   "AI could pre-fill this" checkbox. Roles are not shown here: each section has "See how teams work together". */
+   (patch 101: no "AI could pre-fill this" checkbox). Roles are not shown here: each section has "See how teams work together". */
 'use strict';
 
 const JB_TEAMS = ['Audience team', 'Content teams', 'Product marketing', 'Sales', 'I&A', 'Marketing Operations', 'Marketing Enablement'];
@@ -285,8 +285,6 @@ function jbField(jid, jb, f){
     ${ed ? jbInput(jid, jb, f, a) : jbRead(jid, jb, f, a)}
     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
     ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
-    ${ed ? `<div class="jb-fb"><span></span>
-      <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>` : a.ai ? '<div class="jb-fb"><span></span><span class="jb-aitag">AI could pre-fill this</span></div>' : ''}
   </div>`;
 }
 ACT.jbEd = t => { JB_ED.add(t.dataset.f); refresh('setupboard'); };
@@ -352,7 +350,6 @@ ACT.jbStMove = t => { const x = jxCur(); const g = jbStg(t.dataset.id); const i 
   keepRefs(x, () => { [x.stages[i], x.stages[k]] = [x.stages[k], x.stages[i]]; }); save(); refresh('board', 'setupboard'); };
 ACT.jbRow = t => { const a = jbA(t.dataset.f); a.m = Object.assign({}, a.m || {}, {[t.dataset.k]: t.value}); jbRe(); };
 ACT.jbTog = t => { const a = jbA(t.dataset.f); const v = t.dataset.v; a.v = a.v.includes(v) ? a.v.filter(y => y !== v) : a.v.concat(v); jbRe(); msKeep(t); };
-ACT.jbAi = t => { jbA(t.dataset.f).ai = t.checked; jbRe(); };
 ACT.jbOther = t => { JB_OTHER = t.dataset.f; refresh('setupboard'); requestAnimationFrame(() => { const i = $(`[data-jb-other="${t.dataset.f}"]`); if (i) i.focus(); }); };
 function jbAddOther(fid){
   const i = $(`[data-jb-other="${fid}"]`); const v = (i ? i.value : '').trim().replace(/\s+/g, ' ');
@@ -389,14 +386,14 @@ const jbFNote = f => [f.kind === 'me' ? f.me : '', f.legal ? LEGAL_NOTE : ''].fi
 function jbHtml(jid){
   const j = J(jid); const jb = jbState(jid);
   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;
-  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:36%">Question</th><th>Answer</th><th style="width:12%">AI could pre-fill</th></tr>${jbShown(jb, s).map(f => { const a = jb.f[f.id] || jbBlank(f);
-    return `<tr><td>${esc(f.q)}${jbFNote(f) ? `<br><i>${esc(jbFNote(f))}</i>` : ''}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td><td>${a.ai ? 'Yes' : ''}</td></tr>`; }).join('')}</table>`; });
+  JB_SECS.forEach(s => { b += `<h4>${s.n}. ${esc(s.t)}${jb.done[s.n] ? ' (saved)' : ''}</h4><table><tr><th style="width:36%">Question</th><th>Answer</th></tr>${jbShown(jb, s).map(f => { const a = jb.f[f.id] || jbBlank(f);
+    return `<tr><td>${esc(f.q)}${jbFNote(f) ? `<br><i>${esc(jbFNote(f))}</i>` : ''}</td><td>${esc(jbVal(f, a, jid)) || '<i>Not answered</i>'}</td></tr>`; }).join('')}</table>`; });
   return b;
 }
 function jbMd(jid){
   const j = J(jid); const jb = jbState(jid); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
   let m = `### Joint brief (${jb.status || 'Draft'})\n\n` + jbHeadRows(j, jb).map(([l, v]) => `- ${l}: ${v || ''}`).join('\n') + '\n\n';
-  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer | AI could pre-fill |\n|---|---|---|\n` + jbShown(jb, s).map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)}${jbFNote(f) ? ' (' + c(jbFNote(f)) + ')' : ''} | ${c(jbVal(f, a, jid)) || '_Not answered_'} | ${a.ai ? 'Yes' : ''} |`; }).join('\n') + '\n\n'; });
+  JB_SECS.forEach(s => { m += `#### ${s.n}. ${s.t}\n\n| Question | Answer |\n|---|---|\n` + jbShown(jb, s).map(f => { const a = jb.f[f.id] || jbBlank(f); return `| ${c(f.q)}${jbFNote(f) ? ' (' + c(jbFNote(f)) + ')' : ''} | ${c(jbVal(f, a, jid)) || '_Not answered_'} |`; }).join('\n') + '\n\n'; });
   return m;
 }
 
