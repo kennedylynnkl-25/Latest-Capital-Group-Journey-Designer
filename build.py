@@ -14,7 +14,7 @@ else:
     cfg = src / 'config.js' if (src / 'config.js').exists() else src / 'config.example.js'
     cfg_js = cfg.read_text()
     print('shared database:', 'from ' + cfg.name)
-js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'model.js', 'journeys.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'designer.js', 'indicators.js', 'brief.js', 'teams.js', 'readout.js', 'undo.js', 'extras.js', 'sync.js']]
+js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'model.js', 'journeys.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'designer.js', 'indicators.js', 'brief.js', 'scenarios.js', 'teams.js', 'readout.js', 'undo.js', 'extras.js', 'sync.js']]
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>

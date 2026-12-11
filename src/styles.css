@@ -1481,3 +1481,17 @@ summary,.fl-sum{cursor:pointer}
 .hm-val{margin-top:16px;background:#F3F7FC;border:1px solid #D6E2F0;border-radius:10px;padding:12px 16px;font-size:14px;line-height:21px;color:#1F2937}
 .hm-val b{color:#0B2E59}
 .hm-src{font-size:12px;color:#6B7280;margin-top:8px}
+/* Patch 45: scenario cards ("Stress-test this journey") */
+.dz-two.dz-one{grid-template-columns:1fr}
+.sc-wrap{margin-top:16px}
+.sc-count{flex:none;background:#EEF2F7;color:#0B2E59;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.sc-list{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.sc-card{border:1px solid #DCE3EC;border-left:4px solid #C9D1DC;border-radius:8px;padding:12px 14px;background:#fff}
+.sc-card.st-agreed{border-left-color:#1D6B4F}.sc-card.st-split{border-left-color:#C77B00}.sc-card.st-parked{border-left-color:#7A3FA0}
+.sc-n{flex:none;width:24px;height:24px;border-radius:50%;background:#0B2E59;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.sc-q{flex:1;border:0;border-bottom:1px dashed transparent;resize:none;font:600 15px/21px inherit;color:#0B2E59;background:transparent;min-height:24px;padding:2px 0;font-family:inherit}
+.sc-q:hover,.sc-q:focus{border-bottom-color:#C9D1DC;outline:none}
+.sc-tag{flex:none;font-size:11px;font-weight:600;color:#7A3FA0;background:#F3ECF7;border-radius:4px;padding:2px 6px;margin-top:3px}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
+.sc-grid .ta{min-height:44px}
+.sc-grid .chips{flex-wrap:wrap;gap:6px}

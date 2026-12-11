@@ -29,7 +29,7 @@ function sessionData(){
       tailor: t, sum: m, done: x.done || {}, saved: x.saved, steps, stages,
       overlaps: (x.ov || []).slice().sort((p, q) => p.n - q.n).map(o => ({n: o.n, with: o.with || '', what: o.what || '', rule: o.rule || '', at: (o.at || []).map(k => nodeName(x.steps.find(y => y.key === k))).filter(Boolean)})),
       loop: x.loop != null ? x.loop : ((aoSpec(j.id) || {}).loop || ''),
-      whatifs: (sp.whatifs || []).map((w, i) => ({q: w, a: (x.wi || {})[i] || ''})), openQ: sp.openQ ? {q: sp.openQ, a: x.oq || ''} : null,
+      scen: scList(j.id), openQ: sp.openQ ? {q: sp.openQ, a: x.oq || ''} : null,
       ov, hub: hub && (hub.picks || []).length ? {picks: hub.picks.map(id => (HUB_FEATURES.find(f => f.id === id) || {t: id}).t), note: hub.note || '', saved: hub.savedAt} : null};
   });
   const cross = S.cross && (S.cross.lead || S.cross.rule || S.cross.sees) ? S.cross : null;
@@ -40,7 +40,7 @@ function sessionData(){
 }
 
 const shareNote = () => (typeof SYNC !== 'undefined' && SYNC.active())
-  ? `Shared session "${SYNC.conf.room}": every table's answers are included: journey designs, role answers, overlaps, briefs, AI agent levels, open questions, the parking lot and the decision log.`
+  ? `Shared session "${SYNC.conf.room}": every table's answers are included: journey designs, role answers, scenarios, briefs, AI agent levels, open questions, the parking lot and the decision log.`
   : 'Everything below was captured in this browser.';
 const decText2 = d => d ? `${d.q || 'Decision?'} Yes → ${d.yes || 'next step'}. No → ${d.no || 'next step'}.` : '';
 const ovLine = r => [r.ans.q1 ? 'Approach: ' + r.ans.q1 : '', r.ans.q2 ? 'Makes the call: ' + r.ans.q2 : '', r.ans.scope ? 'Standing rule: ' + r.ans.scope : '', r.ans.status === 'forum' ? 'Sent to the forum' : r.ans.status === 'saved' ? 'Saved' : '', r.ans.note ? 'Note: ' + r.ans.note : ''].filter(Boolean);
@@ -68,10 +68,8 @@ function fullReadoutHtml(title){
     b += `<h3>Stages</h3><table><tr><th>Stage</th><th>Goal</th><th>Measure</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(tc(g.t))}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.goal || g.covers || g.sub)}</td><td>${esc(g.kpi)}</td></tr>`).join('')}</table>`;
     b += `<h3>The journey: steps, decisions, exits</h3><p><i>Timings, thresholds and rules are illustrative.</i></p><table><tr><th style="width:18%">Card</th><th style="width:11%">Type</th><th>Signal, action and where it leads</th><th style="width:16%">Tech &amp; data</th><th style="width:16%">AI could assist</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(tc(s.stage))}</i></td><td>${esc(s.kind || 'Step')}</td><td>${esc(s.what)}${s.legal ? '<br><i>' + esc(LEGAL_NOTE) + '</i>' : ''}</td><td>${esc(s.tools)}</td><td>${esc(s.ai)}</td></tr>`).join('')}</table>`;
     if (J0.loop) b += `<p><b>Always on:</b> ${esc(J0.loop)}</p>`;
-    const wis = J0.whatifs.filter(w => w.a);
-    b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
+    b += scHtml(J0.j.id);
     if (J0.openQ) b += `<h3>Open question</h3><p><b>${esc(J0.openQ.q)}</b><br>${esc(J0.openQ.a || 'No answer yet')}</p>`;
-    if (J0.ov.length) b += `<h3>Overlaps this audience team decided</h3>${J0.ov.length ? `<table><tr><th style="width:35%">Overlap</th><th>Answer</th></tr>${J0.ov.map(r => `<tr><td>${r.o.id}. ${esc(r.o.t)}</td><td>${ovLine(r).map(esc).join('<br>')}</td></tr>`).join('')}</table>` : '<p><i>None answered.</i></p>'}`;
     if (J0.hub) b += `<h3>Marketing Hub: who acts on which signals</h3><p>Picked: ${esc(J0.hub.picks.join(', '))}${J0.hub.note ? '<br>Note: ' + esc(J0.hub.note) : ''}</p>`;
   });
 
@@ -95,9 +93,8 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
     m += `### The journey\n\nTimings, thresholds and rules are illustrative.\n\n| Card | Stage | Type | Signal, action and where it leads | Tech & data | AI could assist |\n|---|---|---|---|---|---|\n`;
     m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(tc(s.stage))} | ${c(s.kind || 'Step')} | ${c(s.what)}${s.legal ? ' ' + c(LEGAL_NOTE) + '.' : ''} | ${c(s.tools)} | ${c(s.ai)} |`).join('\n') + '\n\n';
     if (J0.loop) m += `Always on: ${J0.loop}\n\n`;
-    m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';
+    m += scMd(J0.j.id);
     if (J0.openQ) m += `### Open question\n\n**${J0.openQ.q}** ${J0.openQ.a || '_No answer yet_'}\n\n`;
-    if (J0.ov.length) m += `### Overlaps decided\n\n` + (J0.ov.map(r => `- Overlap ${r.o.id}, ${r.o.t}: ${ovLine(r).join('; ')}`).join('\n') || 'None.') + '\n\n';
     if (J0.hub) m += `### Marketing Hub picks\n\n${J0.hub.picks.join(', ')}${J0.hub.note ? '. Note: ' + J0.hub.note : ''}\n\n`;
   return m;
 }

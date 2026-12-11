@@ -22,7 +22,7 @@ const SYNC = (() => {
      answer (S.cross) are shared too. A journey is sent only once someone has edited it on some laptop (it carries
      a "rev" stamp from undo.js), so a laptop that merely opened a journey never overwrites a table's work with the
      proposed version. If two laptops edit the same journey, the later save wins for that journey. */
-  const DEPTH = {raci: 2, ov: 2, forum: 1, briefs: 1, agents: 1, custom: 1, hub: 1, oq: 1, jbAdd: 1, optAdd: 1};
+  const DEPTH = {raci: 2, ov: 2, sc: 2, forum: 1, briefs: 1, agents: 1, custom: 1, hub: 1, oq: 1, jbAdd: 1, optAdd: 1};
   const JX_LOCAL = ['sel', 'sstep', 'jbSec'];   // which box is open: stays on each laptop
   const jxOut = x => { const o = {}; Object.keys(x).forEach(k => { if (!JX_LOCAL.includes(k)) o[k] = x[k]; }); return o; };
   const crossSet = c => !!(c && (c.lead || c.sees || c.rule || c.note || c.saved));
@@ -69,7 +69,7 @@ const SYNC = (() => {
     if (value == null) delete o[k]; else o[k] = value;
   }
   function emptyShared(){
-    S.raci = {}; S.ov = {}; AUDS.forEach(a => { S.raci[a] = {}; S.ov[a] = {}; });
+    S.raci = {}; S.ov = {}; S.sc = {}; AUDS.forEach(a => { S.raci[a] = {}; S.ov[a] = {}; });
     S.forum = {}; S.briefs = {}; S.agents = {}; S.custom = {}; S.hub = {}; S.dec = []; S.parking = [];
     S.jx = {}; S.oq = {}; delete S.cross;
   }
@@ -215,7 +215,7 @@ MODALS.Sync = {
     const seen = Object.entries(st.seen).sort((a, b) => a[0].localeCompare(b[0]));
     return `<div style="padding:28px 30px"><div class="eyebrow">SEE EVERY TABLE</div>
       <div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Shared Session</div><div class="small muted" style="font-size:14px">See every table's answers.</div>
-      <p class="small muted" style="font-size:14px;line-height:21px">Tables that join the same workshop code share one set of answers. Your table's journey design, challenges, overlap answers, briefs and decisions appear on the other laptops within a few seconds, and theirs appear here. If two laptops change the same journey, the later change wins, so keep each journey on its own table's laptop. Answers are saved under the audience team for the journey you are working on.</p>
+      <p class="small muted" style="font-size:14px;line-height:21px">Tables that join the same workshop code share one set of answers. Your table's journey design, challenges, scenario answers, briefs and decisions appear on the other laptops within a few seconds, and theirs appear here. If two laptops change the same journey, the later change wins, so keep each journey on its own table's laptop. Answers are saved under the audience team for the journey you are working on.</p>
       <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:10px"><span class="sdot ${SYNC.configured() ? st.status : 'off'}" style="width:10px;height:10px"></span><b style="font-size:14px">${esc(SYNC.label())}</b>
         ${st.status === 'error' && st.err ? `<span class="small" style="color:#B42318;margin-left:6px">${esc(st.err)}</span>` : ''}
         ${live ? `<button class="btn sm ghost" style="margin-left:auto" data-act="syncCopy">Copy invite link</button>` : ''}</div>

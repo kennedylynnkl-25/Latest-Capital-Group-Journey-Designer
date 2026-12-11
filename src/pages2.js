@@ -29,7 +29,7 @@ PAGES.journey = {
         <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save</button></div>
     </div>`;
   },
-  after(){ placeTimeline(); if (OV_PENDING) { const id = OV_PENDING; OV_PENDING = null; OV_SHOWN.add(S.aud + ':' + id); openModal('Overlap', {id}); } }
+  after(){ placeTimeline();  }
 };
 /* Branches, feedback loops and campaign bursts: proposals the audience team keeps or drops */
 const brState = (jid, id) => { S.br = S.br || {}; const a = S.br[S.aud] = S.br[S.aud] || {}; return a[jid + ':' + id] = a[jid + ':' + id] || {}; };
@@ -123,153 +123,15 @@ ACT.nodeChal = () => { const v = curV(); const id = v.selNode; const m = NODE_ME
   openChallenge({row:m.raci, back:t, screen:'Journey', what:'Step: ' + t, onSave: () => { v.nodes[id].status = 'challenged'; }}); };
 ACT.alsoAgree = () => { const v = curV(); const m = NODE_META[v.selNode]; agreeRow(m.also, {screen:'Journey', what:'Step: ' + nodeText(S.cur, v.selNode).t}); toast('Saved to What we decided'); jRefresh(); };
 ACT.alsoChal = () => { const v = curV(); const m = NODE_META[v.selNode]; const t = nodeText(S.cur, v.selNode).t; openChallenge({row:m.also, back:t, screen:'Journey', what:'Step: ' + t}); };
-ACT.openOverlap = t => { OV_SHOWN.add(S.aud + ':' + t.dataset.ov); openModal('Overlap', {id: +t.dataset.ov}); };
 ACT.saveVersion = () => { const j = J(S.cur); const v = curV(); v.saved = now(); const c = {agreed:0, challenged:0, changed:0}; FLOW.nodes.forEach(n => { if (c[v.nodes[n.id].status] != null) c[v.nodes[n.id].status]++; });
   record({screen:'Journey', what:j.name + ' · ' + teamName(S.aud), choice:`Saved · ${c.agreed} agreed, ${c.challenged} challenged, ${c.changed} changed`, type:'Journey version'}); toast('Version saved. Here is everything decided so far.'); go('decided'); };
 
-/* =================== OVERLAPS =================== */
-/* Overlaps pop up over the journey as a table reaches the step where they happen. */
-function ovAt(jid, nid){ const j = J(jid) || {}; return ((OV_AT[j.from || jid] || OV_AT[jid] || {})[nid]) || []; }
-function ovStatus(id){ const x = (S.ov[S.aud] || {})[id]; return x && x.status; }
-const OV_SHOWN = new Set(); let OV_PENDING = null;
-function popOverlaps(jid, nid){
-  const ids = ovAt(jid, nid).filter(id => !ovStatus(id) && !OV_SHOWN.has(S.aud + ':' + id));
-  if (!ids.length) return;
-  ids.forEach(id => OV_SHOWN.add(S.aud + ':' + id));
-  setTimeout(() => openModal('Overlap', {id: ids[0], queue: ids.slice(1)}), 250);
-}
-function ovChip(jid, nid){
-  const ids = ovAt(jid, nid); if (!ids.length) return '';
-  const done = ids.every(ovStatus);
-  return `<span class="ovchip ${done ? 'done' : ''}" data-act="openOverlap" data-ov="${ids[0]}" title="Overlap ${ids.join(', ')} pops up at this step">${ic('bolt', 10)}${done ? '✓' : ids.length > 1 ? ids.length : ''}</span>`;
-}
-function ovStepNote(jid, nid){
-  const ids = ovAt(jid, nid); if (!ids.length) return '';
-  return `<div class="ovnote">${ids.map(id => { const o = OVERLAPS.find(x => x.id === id); const st = ovStatus(id);
-    return `<div class="row between" style="gap:10px"><div><div class="lbl" style="color:${st ? '#1D6B4F' : '#A3195B'}">${ic('bolt', 10)} Overlap at this step${st === 'forum' ? ' · sent to the forum' : st ? ' · decided' : ''}</div><div style="font-size:13px;font-weight:600;color:#0B2E59;margin-top:3px">${o.id}. ${esc(tc(o.t))}</div></div>
-      <button class="btn sm ${st ? 'ghost' : ''}" style="${st ? '' : 'background:#A3195B;border-color:#A3195B'}" data-act="openOverlap" data-ov="${o.id}">${st ? 'Review' : 'Resolve'}</button></div>`; }).join('')}</div>`;
-}
-MODALS.Overlap = {
-  w: 1180,
-  render(opts){
-    const o = OVERLAPS.find(x => x.id === opts.id) || OVERLAPS[1];
-    const a = (S.ov[S.aud] = S.ov[S.aud] || {}); const ans = a[o.id] = a[o.id] || {};
-    const fromJ = J(S.cur); const pop = ((fromJ.aud || {})[S.aud] || {}).pop;
-    const more = (opts.queue || []).length;
-    const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and suppression rules sit centrally. Proposed to sit centrally; who holds it is still open.'], ...D0.owners]}); const pick = D.opts.find(x => x.t === ans.q1);
-    const done = [ans.q1, ans.q2, ans.scope].filter(Boolean).length;
-    const dq = (n, t, why, opts, q, val, extra = '') => `<div class="od-row ${val ? 'set' : ''}">
-        <div class="od-n">${val ? '✓' : n}</div>
-        <div class="od-q"><div class="od-t">${t}${n < 3 ? ' <span class="od-req">Required</span>' : ''}</div><div class="od-why">${why}</div></div>
-        <div class="od-opts">${opts}${extra}</div></div>`;
-    const ch = (q, list, val) => list.map(x => `<button class="od-opt ${val === x ? 'on' : ''}" data-act="ovPick" data-q="${q}" data-v="${esc(x)}">${esc(x)}</button>`).join('');
-    return `<div class="od">
-      <div class="od-hd">
-        <div class="od-kick">${ic('bolt', 12)} Overlap ${o.id} · at “${esc(tc(o.at))}”${more ? ` · ${more} more at this step` : ''}</div>
-        <h2>${esc(o.id === fromJ.overlap && pop ? pop : o.head)}</h2>
-        ${(() => { const mine = o.journeys.includes(S.cur) ? S.cur : o.journeys[0]; const other = o.journeys.find(x => x !== mine); return `<div class="od-teams"><span>${esc(J(mine).name)}<i>${esc(teamName(audOfJ(mine)))}</i></span><b>meets</b><span>${esc(J(other).name)}<i>${esc(teamName(audOfJ(other)))}</i></span></div>`; })()}
-        <p>${esc(o.sub)}</p>
-      </div>
-      ${ovVisual(o, ans)}
-      <div class="od-sec">
-        <div class="od-sechd"><div><div class="od-lbl">The decision</div><div class="od-h">${esc(D.ask)}</div></div><div class="od-prog"><b>${done}</b> of 3 decided<span><i style="width:${done / 3 * 100}%"></i></span></div></div>
-        <div class="od-step"><div class="od-n ${ans.q1 ? 'set' : ''}">${ans.q1 ? '✓' : 1}</div><div class="od-st">Choose the approach <span class="od-req">Required</span></div></div>
-        <div class="od-cards" style="grid-template-columns:repeat(${D.opts.length},1fr)">${D.opts.map(x => `<button class="od-card ${ans.q1 === x.t ? 'on' : ''}" data-act="ovPick" data-q="q1" data-v="${esc(x.t)}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span><em>${esc(x.rule)}</em></button>`).join('')}</div>
-        <div class="od-step"><div class="od-n ${ans.q2 ? 'set' : ''}">${ans.q2 ? '✓' : 2}</div><div class="od-st">Who makes this call when it happens? <span class="od-req">Required</span></div></div>
-        <div class="od-cards sm" style="grid-template-columns:repeat(${D.owners.length},1fr)">${D.owners.map(([t, d]) => `<button class="od-card ${ans.q2 === t ? 'on' : ''}" data-act="ovPick" data-q="q2" data-v="${esc(t)}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
-        <div class="od-step"><div class="od-n ${ans.scope ? 'set' : ''}">${ans.scope ? '✓' : 3}</div><div class="od-st">Make it a standing rule?${pick ? ` <span class="od-hint">This would be a ${esc(pick.rule.toLowerCase())} rule.</span>` : ''}</div></div>
-        <div class="od-cards sm" style="grid-template-columns:repeat(3,1fr)">${OV_SCOPE.map(([t, d]) => `<button class="od-card ${ans.scope === t ? 'on' : ''}" data-act="ovPick" data-q="scope" data-v="${esc(t)}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
-      </div>
-      <div class="od-also">
-        <div><div class="od-lbl">Also discuss</div><div class="od-at">${esc(o.lens)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your team's view, one line" value="${esc(ans.note || '')}" data-act-change="ovNote"></div>
-        <div><div class="od-lbl" style="color:#0F4A43">✦ AI at this overlap</div><div class="od-at">${esc(o.ai)}</div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<button class="od-opt sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</button>`).join('')}</div></div>
-      </div>
-      <details class="od-week" ${S.showWeek ? 'open' : ''} ontoggle="S.showWeek=this.open"><summary>See the week day by day</summary>${weekView(o, ans)}</details>
-      <div class="od-ft">
-        <div class="od-sum">${ans.q1 && ans.q2 ? `<b>Our decision:</b> ${esc(ans.q1)} · ${esc(ans.q2)} makes the call${ans.scope ? ' · ' + esc(ans.scope === 'Decide each time' ? 'no standing rule' : pick.rule.toLowerCase() + ' rule for ' + ans.scope.toLowerCase()) : ''}` : `<span class="muted">Choose the approach and who makes the call to save.</span>`}</div>
-        <div class="row" style="gap:8px;flex:none"><button class="btn ghost" data-act="ovLater">Later</button><button class="btn ghost" data-act="ovForum" data-id="${o.id}">${ans.status === 'forum' ? '✓ Sent to the forum' : 'Send to the forum'}</button><button class="btn" data-act="ovSave" data-id="${o.id}" ${ans.q1 && ans.q2 ? '' : 'disabled title="Answer questions 1 and 2 first"'}>${more ? 'Save and see the next overlap' : 'Save decision'}</button></div>
-      </div>
-    </div>`;
-  }
-};
-/* Visual at the top of an overlap: the journeys converging on one person this week, before and after the table's answer. */
-function ovCalc(o, ans, apply){
-  const pick = apply && ans.q1 && (OV_DEC[o.id].opts.find(x => x.t === ans.q1));
-  const sends = o.week.filter(w => !OV_ACTION.test(w[2]));
-  const held = new Set(pick ? sends.filter(w => pick.hold.includes(w[2])) : []);
-  const added = pick && pick.add ? pick.add.map(w => Object.assign(w.slice(), {added:true})) : [];
-  const live = sends.filter(w => !held.has(w)).concat(added);
-  return {sends, held, added, live, pick, week: o.week.concat(added)};
-}
-function ovVisual(o, ans){
-  const c = ovCalc(o, ans, true); const lanes = [...new Set(c.week.map(w => w[1]))];
-  const has = !!ans.q1;
-  return `<div class="ov-vis">
-    <div class="ov-lanes">${lanes.map(l => { const col = JCOL[l] || JCOL.sales; const items = c.week.filter(w => w[1] === l);
-      return `<div class="ov-lane"><div class="ov-jn" style="background:${col[1]}">${esc(J(l).name)}</div>
-        <div class="ov-items">${items.map(w => { const act = OV_ACTION.test(w[2]); const h = c.held.has(w);
-          return `<div class="ov-it ${act ? 'act' : ''} ${h ? 'held' : ''} ${w.added ? 'added' : ''}" style="${act ? `border-color:${col[2]};color:${col[1]}` : `background:${h ? '#fff' : col[0]};border-color:${col[2]};color:${col[1]}`}"><small>${w.added ? 'New · ' : ''}${w[0]}</small>${ic(act ? 'user' : 'mail', 11)}<span>${esc(w[2])}</span></div>`; }).join('<i class="ov-sep"></i>')}</div>
-        <div class="ov-arrow" style="border-color:${col[2]}"><b style="border-left-color:${col[2]}"></b></div></div>`; }).join('')}</div>
-    <div class="ov-person">
-      <div class="ov-av">${ic('user', 22)}</div>
-      <div class="ov-pn">One person, one week</div>
-      <div class="ov-big ${has ? 'good' : 'bad'}">${has ? c.live.length : c.sends.length}</div>
-      <div class="ov-cap">${has ? `message${c.live.length === 1 ? '' : 's'} with your answer<br><s>${c.sends.length} with no decision</s>` : `messages from ${new Set(c.sends.map(w => w[1])).size} journeys<br>with no rule deciding`}</div>
-    </div>
-  </div>`;
-}
 /* Old links to #/overlaps/N land on the journey. */
 PAGES.overlaps = {
   w: 1440, title: 'Overlap',
   render(p){ const o = OVERLAPS.find(x => x.id === +(p[0] || 2)) || OVERLAPS[1]; const jid = o.journeys.includes(S.cur) ? S.cur : o.journeys[0];
     setTimeout(() => location.replace('#/journey/' + jid), 0); return ''; }   // Dec 11: journey overlaps removed; old links just open the journey
 };
-function qCard(t, opts, val, q){ return `<div class="card"><div class="h3" style="font-size:15px;margin-bottom:12px">${t}</div><div class="chips">${opts.map(x => `<span class="chip ${val === x ? 'on' : ''}" data-act="ovPick" data-q="${q}" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</div></div>`; }
-const JCOL = {u2k:['#DCEBFA', '#0B4F8A', '#2F74C0'], event:['#E1F3EA', '#1D6B4F', '#2E9467'], sales:['#EFE8F7', '#5B3591', '#7C55B5']};
-const OV_ACTION = /^(Meets|Reads|Registers|Attends|Advisor attends|Wholesaler meeting|SRG lead meeting|SRG lead meets|Meeting logged|Advisor asks)/;
-function weekView(o, ans){
-  const canRule = !!ans.q1; const withRule = canRule && S.showRule !== false;
-  const c = ovCalc(o, ans, withRule); const sends = c.sends; const held = c.held; const week = c.week;
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter(d => d !== 'Sat' || week.some(w => w[0] === 'Sat'));
-  const lanes = [...new Set(week.map(w => w[1]))];
-  const leadJ = null;
-  const live = c.live; const perDay = d => live.filter(w => w[0] === d).length;
-  const clashDays = days.filter(d => new Set(live.filter(w => w[0] === d).map(w => w[1])).size > 1 || perDay(d) > 1).length;
-  const js = new Set(live.map(w => w[1]));
-  const before = {n: sends.length, j: new Set(sends.map(w => w[1])).size};
-  const chip = w => { const c = JCOL[w[1]] || JCOL.sales; const act = OV_ACTION.test(w[2]); const h = held.has(w); const nw = w.added;
-    return act ? `<div class="ow-act" style="border-color:${c[2]};color:${c[1]}">${ic('user', 12)}<span>${esc(w[2])}</span></div>`
-      : `<div class="ow-msg ${h ? 'held' : ''} ${nw ? 'added' : ''}" style="background:${h ? '#fff' : c[0]};border-color:${c[2]};color:${c[1]}">${ic('mail', 12)}<span>${esc(w[2])}</span>${h ? '<em>Held</em>' : nw ? '<em>New</em>' : ''}</div>`; };
-  return `<div class="ow">
-    <div class="ow-top">
-      <div><div class="ow-title">One person's week</div><div class="ow-sub">Each row is a journey. ${ic('user', 11)} is something the person did. ${ic('mail', 11)} is a message we send.</div></div>
-      <div class="ow-seg"><button class="${withRule ? '' : 'on'}" data-act="ruleView" data-v="0">No decision yet</button><button class="${withRule ? 'on' : ''}" data-act="ruleView" data-v="1" ${canRule ? '' : 'disabled title="Answer question 1 first"'}>With our decision</button></div></div>
-    <div class="ow-stats">
-      <div class="${withRule ? 'good' : 'bad'}"><b>${live.length}</b><span>message${live.length === 1 ? '' : 's'} in their inbox</span></div>
-      <div><b>${js.size}</b><span>journey${js.size === 1 ? '' : 's'} sending</span></div>
-      <div class="${clashDays ? 'bad' : 'good'}"><b>${clashDays}</b><span>day${clashDays === 1 ? '' : 's'} with more than one send</span></div>
-      ${withRule ? `<div class="good"><b>${before.n - live.length}</b><span>fewer messages with your decision</span></div>` : `<div><b>${canRule ? '→' : '?'}</b><span>${canRule ? 'switch to see your answer' : 'choose the approach to see the effect'}</span></div>`}</div>
-    <div class="ow-grid" style="grid-template-columns:150px repeat(${days.length},1fr)">
-      <div></div>${days.map(d => { const n = perDay(d); return `<div class="ow-day ${n > 1 ? 'clash' : ''}"><span>${d}</span>${n ? `<i>${n} send${n === 1 ? '' : 's'}</i>` : ''}</div>`; }).join('')}
-      ${lanes.map(l => { const c = JCOL[l] || JCOL.sales; return `<div class="ow-lane" style="border-left-color:${c[2]}"><b style="color:${c[1]}">${esc(J(l).name)}</b><span>${withRule && sends.some(w => w[1] === l && held.has(w)) ? 'Some sends held' : ''}</span></div>` +
-        days.map(d => `<div class="ow-cell ${perDay(d) > 1 ? 'clash' : ''}">${week.filter(w => w[0] === d && w[1] === l).map(chip).join('')}</div>`).join(''); }).join('')}
-    </div>
-    <div class="ow-note">${withRule ? `With your decision, ${before.n - live.length ? 'the person gets ' + live.length + ' message' + (live.length === 1 ? '' : 's') + ' instead of ' + before.n + '.' : 'nothing is held. Everything still sends.'}` : `With no decision, ${before.j} journeys send ${before.n} messages in ${days.length} days, and nobody decides which one matters most.`}</div>
-  </div>`;
-}
-const curOv = () => { const id = MODAL && MODAL.opts.id || 2; S.ov[S.aud] = S.ov[S.aud] || {}; return S.ov[S.aud][id] = S.ov[S.aud][id] || {}; };
-ACT.ovPick = t => { const a = curOv(); a[t.dataset.q] = a[t.dataset.q] === t.dataset.v ? undefined : t.dataset.v; save(); rerenderModal(); };
-ACT.ovNote = t => { curOv().note = t.value; save(); };
-ACT.ruleView = t => { S.showRule = t.dataset.v === '1'; save(); rerenderModal(); };
-const ovNext = () => { const q = (MODAL && MODAL.opts.queue) || []; closeModal(); rerender(); if (q.length) openModal('Overlap', {id: q[0], queue: q.slice(1)}); };
-ACT.ovLater = () => ovNext();
-ACT.ovForum = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id);
-  if (a.status === 'forum') { a.status = a.q1 ? 'saved' : undefined; save(); rerender(); rerenderModal(); toast('Taken back from the forum'); return; }
-  a.status = 'forum'; record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:'Sent to the forum', type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')}); toast('Sent to the leadership forum'); rerender(); rerenderModal(); };
-ACT.ovSave = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id); if (a.status !== 'forum') a.status = 'saved'; const pk = OV_DEC[o.id].opts.find(x => x.t === a.q1) || {rule:''};
-  record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:`${a.q1} · ${a.q2} makes the call${a.scope ? ' · ' + (a.scope === 'Decide each time' ? 'no standing rule' : pk.rule.toLowerCase() + ' rule for ' + a.scope.toLowerCase()) : ''}`, type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')});
-  save(); toast('Overlap decision saved'); ovNext(); };
-
 /* =================== FACILITATOR COMPARE =================== */
 function compareRows(){
   const rows = [];
@@ -280,18 +142,13 @@ function compareRows(){
     rows.push({key:k, t: compareName(k), prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
       cells: es.map(e => !e ? {t:'—', m:true} : e.state === 'agreed' ? {t:'Agree'} : {t: e.decides + (e.reason ? ' · ' + e.reason.toLowerCase() : ''), hl:true}), st: rowStatus(k), kind:'raci'});
   });
-  OVERLAPS.forEach(o => {
-    const inOv = AUDS.map(a => o.journeys.includes(jOfAud(a)));
-    const as = AUDS.map(a => (S.ov[a] || {})[o.id]);
-    if (!as.some(x => x && x.q1)) return;
-    [['q1', 'the approach'], ['q2', 'who makes the call'], ['scope', 'standing rule']].forEach(([q, lab]) => {
-      const key = 'ov' + o.id + '-' + q; const vals = as.map((x, i) => inOv[i] && x && x[q]); const need = inOv.filter(Boolean).length;
-      const got = vals.filter(Boolean); const uniq = new Set(got); const f = S.forum[key];
-      let st;
-      if (f && f.mode === 'rule') st = {t:'Ruled by the forum', c:'st-forum'}; else if (f && f.mode === 'park') st = {t:'Parked · Day 2', c:'st-parked'}; else if (f && f.mode === 'data') st = {t:'Needs data first', c:'st-parked'};
-      else if (uniq.size > 1) st = {t:'Split · to forum', c:'st-split', split:true}; else if (got.length >= need) st = {t:'Both teams agree', c:'st-agreed'}; else if (!got.length) st = {t:'Not answered yet', c:'st-notyet'}; else st = {t:got.length + ' of ' + need + ' answered', c:'st-notyet'};
-      rows.push({key, t:'Overlap ' + o.id + ': ' + lab, prop:'No proposal', cells: vals.map((x, i) => !inOv[i] ? {t:'Not in this overlap', m:true} : x ? {t:x} : {t:'—', m:true}), st, kind:'ov', o, q});
-    });
+  /* Patch 45: one row per answered scenario card, in its journey's column */
+  scAll().filter(scAnswered).forEach(c => {
+    const key = 'sc:' + c.jid + '.' + c.id; const f = S.forum[key];
+    const st = f && f.mode === 'rule' ? {t:'Ruled by the forum', c:'st-forum'} : f && f.mode === 'park' ? {t:'Parked · leadership', c:'st-parked'} : f && f.mode === 'data' ? {t:'Needs data first', c:'st-parked'}
+      : c.st === 'split' ? {t:'Split · to forum', c:'st-split', split:true} : c.st === 'parked' ? {t:'Parked by the team', c:'st-parked'} : c.st === 'agreed' ? {t:'Agreed by the team', c:'st-agreed'} : {t:'Answered, no status', c:'st-notyet'};
+    const txt = scLine(c).filter(l => !/^Status:/.test(l)).join(' · ') || 'Answered';
+    rows.push({key, t:'Scenario: ' + c.q, prop:'No proposal', cells: AUDS.map(a => jOfAud(a) === c.jid || (audOfJ(c.jid) === a && !JAUD[c.jid]) ? {t: txt} : {t:'Not this journey', m:true}), st, kind:'sc', c});
   });
   return rows;
 }
@@ -301,7 +158,7 @@ PAGES.compare = {
   render(){
     const rows = compareRows(); const sel = rows.find(r => r.key === S.selCmp) || rows.find(r => r.st.split) || rows[0];
     const reasons = {}; REASONS.forEach(r => reasons[r] = 0); AUDS.forEach(a => Object.values(S.raci[a] || {}).forEach(e => { if (e.state === 'challenged' && e.reason) reasons[e.reason]++; }));
-    const reporting = AUDS.filter(a => Object.keys(S.raci[a] || {}).length || Object.keys(S.ov[a] || {}).length).length;
+    const reporting = AUDS.filter(a => Object.keys(S.raci[a] || {}).length || Object.keys((S.sc || {})[a] || {}).length).length;
     const f = sel ? (S.forum[sel.key] || {}) : {}; const draft = S.forumDraft && S.forumDraft.key === (sel && sel.key) ? S.forumDraft : {key: sel && sel.key, mode: f.mode === 'sent' ? 'rule' : (f.mode || 'rule'), text: f.text || '', decides: f.decides || ''};
     S.forumDraft = draft;
     return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
@@ -310,12 +167,12 @@ PAGES.compare = {
       <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience team that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
       <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. What the teams agree on drops out of the conversation. Splits go to the leadership forum. Click one to rule on it.</div>
       <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(J(jOfAud(a)).name)}<div class="small" style="font-weight:500;color:rgba(255,255,255,.78)">${esc(teamName(a))}</div></th>`).join('')}<th>Status</th></tr></thead><tbody>
-        ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, they appear here.</td></tr>`}</tbody></table>
+        ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer scenarios, they appear here.</td></tr>`}</tbody></table>
       <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
         ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
           <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>
           ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience team</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
-          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience team</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind !== 'raci' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience team</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
           <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
           <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the role row for every audience.' : ''}</span></div></div>` : '<div></div>'}
         <div class="card"><div class="h3">Why Teams Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
@@ -329,7 +186,7 @@ ACT.fText = t => { S.forumDraft.text = t.value; };
 ACT.fSave = () => { const d = S.forumDraft; const rows = compareRows(); const r = rows.find(x => x.key === d.key); if (!r) return;
   const orig = r.kind === 'raci' ? who(d.key, null).decides : '';
   S.forum[d.key] = {mode:d.mode, text:d.text, decides: d.mode === 'rule' ? (r.kind === 'raci' && d.decides === orig ? '' : d.decides) : ''};
-  record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · roles table' : 'Forum · overlap', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
+  record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · roles table' : 'Forum · scenario', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
   S.forumDraft = null; save(); toast('Ruling saved'); rerender(); };
 ACT.fClear = () => { const d = S.forumDraft; delete S.forum[d.key]; S.forumDraft = null; save(); toast('Reopened'); rerender(); };
 

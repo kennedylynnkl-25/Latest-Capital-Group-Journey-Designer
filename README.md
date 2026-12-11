@@ -1,6 +1,6 @@
 # MAP Journey Designer
 
-Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, answer the overlap questions, write the brief and log decisions. The facilitator view compares every table's answers.
+Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, work through the scenario cards, write the brief and log decisions. The facilitator view compares every table's answers.
 
 The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrative Marketing Hub shown on the Run and tune tab. Deploy it on Netlify (below), or open `dist/index.html` in a browser.
 
@@ -8,7 +8,8 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 
 The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
 
-- **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
+- **Stress-test this journey** (`src/scenarios.js`): scenario cards under each journey map. Each asks which journey leads, who decides, what the person sees and the rule, with a status (Agreed, Split between teams, Parked). Teams can edit, delete and add cards. Answers sync per audience team and appear in Compare, What we decided, the readout and every export.
+- **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required signal and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
 - **Joint brief** (`src/brief.js`): six header fields, five sections, 19 questions and 3 optional ones (patch 38); Marketing Enablement status and note; Partly and No answers feed What must be true.
 - **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
 - Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
@@ -72,7 +73,7 @@ Every push to `main` redeploys the site.
 
 ## Shared database: see each other's answers
 
-Without a database each laptop keeps its own answers in the browser. With a free Supabase project, every laptop that joins the same **workshop code** sees the other tables' answers within a few seconds: RACI challenges, forum rulings, overlap answers, briefs, AI agent levels, your own journeys, the decision log and the parking lot. Each table's answers stay under its own audience, so nothing overwrites another table's work.
+Without a database each laptop keeps its own answers in the browser. With a free Supabase project, every laptop that joins the same **workshop code** sees the other tables' answers within a few seconds: RACI challenges, forum rulings, scenario answers, briefs, AI agent levels, your own journeys, the decision log and the parking lot. Each table's answers stay under its own audience, so nothing overwrites another table's work.
 
 ### One-time setup (about 5 minutes)
 
@@ -101,7 +102,7 @@ Without a database each laptop keeps its own answers in the browser. With a free
 
 ```
 src/
-  data.js        content: teams, journeys, RACI rows, overlaps, sample answers
+  data.js        content: teams, journeys, RACI rows, sample answers
   readout.js     full session readout: Word and Markdown exports (Dec 9)
   core.js        state, RACI logic, routing, header, modals, challenge drawer
   pages1-3.js    screens

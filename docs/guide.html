@@ -235,7 +235,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 <section class="gd-card"><h2>Shared Sessions</h2>
 <p>How to start, join and stop: How to Use It, Share answers across laptops.</p>
 <ul>
-<li>With the database set up, Share joins laptops to one workshop code. Every answer is shared: journey designs and briefs (with options added in the session), role answers, overlaps, briefs, AI agent levels, open questions, the cross-journey answer, the parking lot and the decision log.</li>
+<li>With the database set up, Share joins laptops to one workshop code. Every answer is shared: journey designs and briefs (with options added in the session), role answers, scenario answers, briefs, AI agent levels, open questions, the cross-journey answer, the parking lot and the decision log.</li>
 <li>A journey is sent only once someone edits it. Opening a journey never sends it.</li>
 <li>If two laptops change the same journey, the later change wins for that journey. Keep each journey on its own table's laptop.</li>
 <li>Undo, Cancel, Start this journey again and Restore from backup are shared like any other change.</li>
@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>45. Scenario cards</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0045</p>
+<ul>
+<li><b>Stress-test this journey</b> sits under each journey map: 4 starting scenarios for Content-to-Known, 3 each for Event and Meeting Follow-Up.</li><li>Each card: which journey leads, who decides, what the person sees, the rule and a status. <b>+ Add a scenario</b> adds your own. Splits show in Compare and go to the leadership forum.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0045-Scenario-cards.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>44. Brief: 19 plus 3</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0044</p>
 <ul>

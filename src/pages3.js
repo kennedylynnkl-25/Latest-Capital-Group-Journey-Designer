@@ -31,7 +31,7 @@ PAGES.decided = {
 
       ${sec('01', 'What We Decided', saved.length ? `<button class="lnk" data-act="openLog">Full answer log</button>` : '')}
       <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Table</th><th>Position</th></tr></thead>
-        <tbody>${heardRows || empty(3, 'Nothing decided yet. Agreements, edits, overlap answers and saved briefs appear here as tables work.')}</tbody></table>
+        <tbody>${heardRows || empty(3, 'Nothing decided yet. Agreements, edits, scenario answers and saved briefs appear here as tables work.')}</tbody></table>
 
       ${sec('02', 'Parking Lot / Open Questions', `<a data-modal="Parking">Add a question or point</a>`)}
       <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:12%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Type</th><th>Raise at</th><th>Raised by</th></tr></thead><tbody>
@@ -56,7 +56,7 @@ const HEARD = [
   {key:'agree', t:'Where Tables Agreed', d:'Owners the tables accepted as proposed.', c:'#1D6B4F', m: d => /^(Role agreed|Set-up step)$/.test(d.type)},
   {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(Role challenged|Set-up edit)$/.test(d.type)},
   {key:'forum', t:'Forum Rulings', d:'What the facilitator settled for every table.', c:'#0A63B0', m: d => /^Forum/.test(d.type || '')},
-  {key:'overlap', t:'Where Journeys Overlap', d:'Who leads when one person is in two journeys.', c:'#7A3FA0', m: d => d.type === 'Overlap'},
+  {key:'scenario', t:'Scenarios', d:'Stress-test answers: which journey leads, who decides and the rule.', c:'#7A3FA0', m: d => d.type === 'Scenario'},
   {key:'journey', t:'Journeys, Versions and Briefs', d:'What each audience team saved for its journey.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
   {key:'tools', t:'AI and the Marketing Hub', d:'Agent levels and the hub features teams want.', c:'#0E7C86', m: d => /^(AI decision|Hub features)$/.test(d.type)}
 ];
@@ -109,7 +109,7 @@ const decText = () => S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choi
 ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('Copied ' + S.dec.length + ' decisions'), () => download('decisions.txt', decText()));
 const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
-ACT.decClear = () => ask('role answers, briefs and overlaps stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
+ACT.decClear = () => ask('role answers, briefs and scenario answers stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
 ACT.resetBlank = () => ask(SYNC.active() ? 'This clears every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '.' : 'This clears every answer, brief and decision saved in this browser. You can undo it while this page stays open.', 'Clear everything', () => { const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; save(); rerender(); toast('All answers cleared', {undo: true}); }, {title: 'Clear all answers?', label: 'clear all answers'});
 function mdExport(){
   let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
@@ -132,14 +132,14 @@ ACT.expWord = () => {
 function fromTo(j){
   const a = audOfJ(j.id); const v = jv(j.id, a); 
   const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
-  const ovs = Object.values(S.ov[a] || {}).filter(x => x && x.status && x.status !== 'open').length;
+  const sc = scCounts(j.id);
   const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
   const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
   const rows = [['Times work passes between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
-    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
+    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${sc.a} of ${sc.n} scenarios answered</div>
     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
 }
 function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
@@ -150,7 +150,7 @@ function readoutData(){
   compareRows().forEach(r => { const f = S.forum[r.key]; if ((f && (f.mode === 'park' || f.mode === 'data' || f.mode === 'sent')) || (!f && r.st.split)) {
     const said = r.cells.map((c, i) => c.t === '—' ? null : AL(AUDS[i]) + ': ' + c.t).filter(Boolean).join('; ');
     lead.push({t: r.t, said, view: (f && f.text) || '', owner: r.kind === 'raci' && /Sales/.test(r.t) ? 'Marketing leadership with Sales' : 'Marketing leadership', when: f && f.mode === 'data' ? 'Once the data is in' : 'Next leadership session', st: f ? (f.mode === 'data' ? 'Needs data' : f.mode === 'sent' ? 'Sent by a table' : 'Parked') : 'Split'}); } });
-  OVERLAPS.forEach(o => AUDS.forEach(a => { const x = (S.ov[a] || {})[o.id]; if (x && x.status === 'forum' && !lead.some(l => l.t.startsWith('Overlap ' + o.id + ':'))) lead.push({t:'Overlap ' + o.id + ': ' + o.t, said: AL(a) + ' sent it to the forum', view: x.note || '', owner:'Marketing leadership', when:'Next leadership session', st:'Sent by a table'}); }));
+  scAll().filter(c => c.st === 'parked' && !S.forum['sc:' + c.jid + '.' + c.id]).forEach(c => lead.push({t:'Scenario: ' + c.q, said: teamName(c.aud) + ' parked it' + (c.rule ? ': ' + c.rule : ''), view:'', owner:'Marketing leadership', when:'Next leadership session', st:'Parked by the team'}));
   const agreed = allRows().filter(k => rowStatus(k).t === 'Agreed by all teams').map(k => rowDef(k).t);
   const ruled = allRows().filter(k => S.forum[k] && S.forum[k].mode === 'rule').map(k => (S.forum[k].text || rowDef(k).t + ': ' + (S.forum[k].decides || 'as proposed')));
   return {lead, agreed, ruled};
@@ -164,8 +164,8 @@ PAGES.readout = {
       <div class="hright"><a class="hbtn" href="#/decided">${ic('back')} Back to What we decided</a></div></div>
       <div class="wrap" id="readout"><div class="eyebrow">For Tuesday's leadership session</div>
       <h1 class="title">Day 2 Readout</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
-      <div class="sub">Everything links back to the step, overlap or role it came from. Owners are proposed at team level.</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'roles agreed by every audience team'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
+      <div class="sub">Everything links back to the step, scenario or role it came from. Owners are proposed at team level.</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'roles agreed by every audience team'], [(() => { const l = scAll(); return l.filter(scAnswered).length + ' of ' + l.length; })(), 'Scenarios answered'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
       <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Team</h2>
       <div style="display:grid;grid-template-columns:repeat(${Math.min(allJourneys().length, 3)},1fr);gap:14px">${allJourneys().map(fromTo).join('')}</div>
       <h2 class="h3" style="font-size:18px;margin:26px 0 0">Decisions for Leadership</h2>
