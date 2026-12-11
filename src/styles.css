@@ -1354,9 +1354,6 @@ summary,.fl-sum{cursor:pointer}
 .fl-goal:hover{border-color:#0A63B0}
 .nd-step .nd-ta{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:16px;color:#1F2937;margin-top:2px}
 .nd-ta i{font-style:normal;font-weight:700;color:#0B2E59}
-.nd-entry{border-left:4px solid #E8B500}
-.nd-etag{display:inline-block;font-size:10px;font-weight:800;background:#FFD84D;color:#3D2E00;border-radius:8px;padding:0 7px;margin-left:6px}
-.nd-start{position:absolute;left:-2px;top:-11px;font-size:10px;font-weight:800;color:#3D2E00;background:#FFD84D;border-radius:8px;padding:0 6px}
 .nd-review{background:#E6F4F3;border-color:#0F7D8C}
 .nd-rtag{display:inline-block;font-size:10px;font-weight:800;background:#0F7D8C;color:#fff;border-radius:8px;padding:0 7px;margin-left:6px}
 .nd-dec{background:transparent;border:none;box-shadow:none;align-items:center;text-align:center;min-height:0;padding:6px 0}
@@ -1396,7 +1393,6 @@ summary,.fl-sum{cursor:pointer}
 .nd-lrow .in,.nd-lrow .sel{min-width:0}
 .dz-prog.warn{background:#FFF6E5;border-color:#F0C36D}
 .dz-prog.ok{background:#E9F6EF;border-color:#9AD3B4}
-.nd-start{position:static;margin-left:4px;background:none;color:#8A6A00;padding:0}
 .ov-marks{top:6px;right:24px}
 .nd-adds{flex-direction:row!important;justify-content:center;gap:4px}
 .nd-adds .lbl{width:100%;text-align:center}

@@ -190,7 +190,7 @@ function nodeLinks(x, s){
 /* One line per node, for exports */
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
-  if (hasTA(s)) return `${k === 'entry' ? 'Entry point. ' : ''}Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+  if (hasTA(s)) return `Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
   if (k === 'exit') return 'Exit: ' + (s.where || '');
   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
@@ -207,9 +207,9 @@ function nodeBox(x, s){
   if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${isIllus(s.where) ? ' ' + illus() : ''}${warn}</div>`;
   if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}${isIllus(s.what) ? ' ' + illus() : ''}</div>${warn}</div>`;
   const review = k === 'review';
-  return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${k === 'entry' ? 'nd-entry' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+  return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
     ${del}
-    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${k === 'entry' ? '<span class="nd-etag">Entry point</span><span class="nd-start" title="Start">Start ▶</span>' : ''}${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
       : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}

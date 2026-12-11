@@ -1,0 +1,137 @@
+From 5eb17db9700ae37fb2decc5c4b2dcde2dc5f974b Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 00:33:33 +0000
+Subject: [PATCH] Remove the entry point marker on cards
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 10 +++-------
+ docs/guide.html |  5 +++++
+ src/designer.js |  6 +++---
+ src/styles.css  |  4 ----
+ 5 files changed, 13 insertions(+), 14 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c243d5e..866782e 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 36 (Dec 11: no entry point marker): entry-point cards no longer show the yellow "Entry point" tag, the "Start ▶" marker or the yellow edge; they look like any other step. Exports no longer start their line with "Entry point." The card type is still kept (the editor's Kind picker, the "+ Entry point" button, the journey check for at least one entry point, and the Type column in downloads). Patch file: `patches/0036-Remove-entry-point-marker.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0036-Remove-entry-point-marker.patch`, then `python3 build.py`.
++
+ Patch 35 (Dec 11: Where the journeys meet removed): removed the "Where the journeys meet" page (one advisor, three journeys, one week), its link under each journey, its copy on the facilitator compare page, and the "Across the journeys" section in the readouts. Old #/across links open the journey. A saved answer stays in the session data but is not shown. Patch file: `patches/0035-Remove-where-the-journeys-meet.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0035-Remove-where-the-journeys-meet.patch`, then `python3 build.py`.
+ 
+ Patch 34 (Dec 11: journey overlaps removed): removed the Journey overlaps band under the map, the numbered purple markers on cards, the overlap editor, and the overlap sections in the journey Word file and the readouts. Also removed the "More overlap scenarios" link; old #/overlaps links now just open the journey. Saved overlap data stays in each journey but is not shown. Patch file: `patches/0034-Remove-journey-overlaps.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0034-Remove-journey-overlaps.patch`, then `python3 build.py`.
+diff --git a/dist/index.html b/dist/index.html
+index 46c8efc..b32f62f 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1364,9 +1364,6 @@ summary,.fl-sum{cursor:pointer}
+ .fl-goal:hover{border-color:#0A63B0}
+ .nd-step .nd-ta{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:16px;color:#1F2937;margin-top:2px}
+ .nd-ta i{font-style:normal;font-weight:700;color:#0B2E59}
+-.nd-entry{border-left:4px solid #E8B500}
+-.nd-etag{display:inline-block;font-size:10px;font-weight:800;background:#FFD84D;color:#3D2E00;border-radius:8px;padding:0 7px;margin-left:6px}
+-.nd-start{position:absolute;left:-2px;top:-11px;font-size:10px;font-weight:800;color:#3D2E00;background:#FFD84D;border-radius:8px;padding:0 6px}
+ .nd-review{background:#E6F4F3;border-color:#0F7D8C}
+ .nd-rtag{display:inline-block;font-size:10px;font-weight:800;background:#0F7D8C;color:#fff;border-radius:8px;padding:0 7px;margin-left:6px}
+ .nd-dec{background:transparent;border:none;box-shadow:none;align-items:center;text-align:center;min-height:0;padding:6px 0}
+@@ -1406,7 +1403,6 @@ summary,.fl-sum{cursor:pointer}
+ .nd-lrow .in,.nd-lrow .sel{min-width:0}
+ .dz-prog.warn{background:#FFF6E5;border-color:#F0C36D}
+ .dz-prog.ok{background:#E9F6EF;border-color:#9AD3B4}
+-.nd-start{position:static;margin-left:4px;background:none;color:#8A6A00;padding:0}
+ .ov-marks{top:6px;right:24px}
+ .nd-adds{flex-direction:row!important;justify-content:center;gap:4px}
+ .nd-adds .lbl{width:100%;text-align:center}
+@@ -4812,7 +4808,7 @@ function nodeLinks(x, s){
+ /* One line per node, for exports */
+ function nodeLine(x, s){
+   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
+-  if (hasTA(s)) return `${k === 'entry' ? 'Entry point. ' : ''}Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
++  if (hasTA(s)) return `Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
+   if (k === 'exit') return 'Exit: ' + (s.where || '');
+   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
+@@ -4829,9 +4825,9 @@ function nodeBox(x, s){
+   if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${isIllus(s.where) ? ' ' + illus() : ''}${warn}</div>`;
+   if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}${isIllus(s.what) ? ' ' + illus() : ''}</div>${warn}</div>`;
+   const review = k === 'review';
+-  return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${k === 'entry' ? 'nd-entry' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
++  return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}
+-    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${k === 'entry' ? '<span class="nd-etag">Entry point</span><span class="nd-start" title="Start">Start ▶</span>' : ''}${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
++    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+       : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+diff --git a/docs/guide.html b/docs/guide.html
+index 656d923..19795b9 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,11 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>36. No Entry Point Marker</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0036</p>
++<ul>
++<li>Entry-point cards no longer show the yellow tag, Start arrow or yellow edge. Rollback: <code>git apply -R --exclude='dist/*' patches/0036-Remove-entry-point-marker.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>35. Where the Journeys Meet Removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0035</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index 7457de3..c1c2321 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -190,7 +190,7 @@ function nodeLinks(x, s){
+ /* One line per node, for exports */
+ function nodeLine(x, s){
+   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
+-  if (hasTA(s)) return `${k === 'entry' ? 'Entry point. ' : ''}Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
++  if (hasTA(s)) return `Trigger: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
+   if (k === 'exit') return 'Exit: ' + (s.where || '');
+   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
+@@ -207,9 +207,9 @@ function nodeBox(x, s){
+   if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${isIllus(s.where) ? ' ' + illus() : ''}${warn}</div>`;
+   if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}${isIllus(s.what) ? ' ' + illus() : ''}</div>${warn}</div>`;
+   const review = k === 'review';
+-  return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${k === 'entry' ? 'nd-entry' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
++  return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}
+-    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${k === 'entry' ? '<span class="nd-etag">Entry point</span><span class="nd-start" title="Start">Start ▶</span>' : ''}${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
++    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+       : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+diff --git a/src/styles.css b/src/styles.css
+index f19fc4c..55f041f 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1354,9 +1354,6 @@ summary,.fl-sum{cursor:pointer}
+ .fl-goal:hover{border-color:#0A63B0}
+ .nd-step .nd-ta{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:16px;color:#1F2937;margin-top:2px}
+ .nd-ta i{font-style:normal;font-weight:700;color:#0B2E59}
+-.nd-entry{border-left:4px solid #E8B500}
+-.nd-etag{display:inline-block;font-size:10px;font-weight:800;background:#FFD84D;color:#3D2E00;border-radius:8px;padding:0 7px;margin-left:6px}
+-.nd-start{position:absolute;left:-2px;top:-11px;font-size:10px;font-weight:800;color:#3D2E00;background:#FFD84D;border-radius:8px;padding:0 6px}
+ .nd-review{background:#E6F4F3;border-color:#0F7D8C}
+ .nd-rtag{display:inline-block;font-size:10px;font-weight:800;background:#0F7D8C;color:#fff;border-radius:8px;padding:0 7px;margin-left:6px}
+ .nd-dec{background:transparent;border:none;box-shadow:none;align-items:center;text-align:center;min-height:0;padding:6px 0}
+@@ -1396,7 +1393,6 @@ summary,.fl-sum{cursor:pointer}
+ .nd-lrow .in,.nd-lrow .sel{min-width:0}
+ .dz-prog.warn{background:#FFF6E5;border-color:#F0C36D}
+ .dz-prog.ok{background:#E9F6EF;border-color:#9AD3B4}
+-.nd-start{position:static;margin-left:4px;background:none;color:#8A6A00;padding:0}
+ .ov-marks{top:6px;right:24px}
+ .nd-adds{flex-direction:row!important;justify-content:center;gap:4px}
+ .nd-adds .lbl{width:100%;text-align:center}
+-- 
+2.43.0
+
