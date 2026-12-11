@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 108 (Dec 11: Sales question reworded; options are now when-statements only ('Back from Sales' removed). Saved picks are mapped once (flag jb.sq) and the drafted journey uses the new wording. (Rollback: revert this patch; mapped picks keep the new wording.) Rollback: `git apply -R --exclude='dist/*' patches/0108-Sales-question.patch`
+
 Patch 107 (Dec 11: Rules question reworded to 'What rules do we need to set in place?'. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0107-Rules-question.patch`
 
 Patch 106 (Dec 11: Content and channels: content question reworded, 'Provided by' options and 'No new content needed to launch' removed (saved picks cleared once, flag jb.np); channel question reworded. (Rollback: revert this patch; cleared picks are not restored.) Rollback: `git apply -R --exclude='dist/*' patches/0106-Content-questions.patch`

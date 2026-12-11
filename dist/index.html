@@ -5869,8 +5869,8 @@ const JB_SECS = [
     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
   {n:4, t:'Rules and partners', fields:[
     {id:'rules', q:'What rules do we need to set in place?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
-    {id:'sales', q:'When does Sales get involved, and what do they send back?', illus:true,
-     opts:{'Sales gets involved when':['Asks to talk', 'Asks for a call or reads 3+ pieces on a topic', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
+    {id:'sales', q:'When does Sales get involved in the journey?', illus:true,
+     opts:['When they ask to talk', 'When they ask for a call or read 3+ pieces on a topic', 'When engagement is high', 'When a key firm or account engages', 'When they register for or attend an event', 'From the start: Sales leads throughout']},
     {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
     {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
   {n:5, t:'Approvals and AI', fields:[
@@ -5916,7 +5916,7 @@ const JB_START = {
     act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
     content:['Event materials', 'A new recap per event', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
     meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
-    rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['Asks to talk', 'Key firm or account', 'Meeting held', 'Not a fit'],
+    rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['When they ask to talk', 'When a key firm or account engages'],
     meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
@@ -5929,7 +5929,7 @@ const JB_START = {
     act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
     content:['Existing approved content', 'Answers to open questions', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
     meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
-    rules:['Goes first over other journeys', 'Sales approves every send'], sales:['Sales leads throughout', 'Meeting held', 'Next step agreed', 'Not now'],
+    rules:['Goes first over other journeys', 'Sales approves every send'], sales:['From the start: Sales leads throughout'],
     meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions', 'Sales', 'Compliance'],
     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
@@ -5951,7 +5951,9 @@ function jbS12(x, jb){
 }
 const JB_NOPROV = ['Content teams', 'Product marketing', 'Audience team', 'Sales', 'No new content needed to launch'];
 function jbNoProv(jb){ if (!jb || jb.np) return jb; const c = jb.f && jb.f.content; if (c && c.v) c.v = c.v.filter(v => !JB_NOPROV.includes(v)); jb.np = 1; return jb; }
-function jbState(jid){ const x = jx(jid); return jbNoProv(jbS12(x, jbState0(jid))); }
+const JB_SALESMAP = {'Asks to talk':'When they ask to talk', 'Asks for a call or reads 3+ pieces on a topic':'When they ask for a call or read 3+ pieces on a topic', 'High engagement':'When engagement is high', 'Key firm or account':'When a key firm or account engages', 'Sales leads throughout':'From the start: Sales leads throughout', 'Followed up':'', 'Meeting held':'', 'Next step agreed':'', 'Not a fit':'', 'Not now':''};
+function jbSalesQ(jb){ if (!jb || jb.sq) return jb; const c = jb.f && jb.f.sales; if (c && c.v) c.v = uniq(c.v.map(v => v in JB_SALESMAP ? JB_SALESMAP[v] : v).filter(Boolean)); jb.sq = 1; return jb; }
+function jbState(jid){ const x = jx(jid); return jbSalesQ(jbNoProv(jbS12(x, jbState0(jid)))); }
 function jbState0(jid){
   const x = jx(jid); if (x.jb && x.jb.v === 5) { jbInvite(jid, x.jb); return x.jb; }
   if (x.jb && x.jb.v === 4) { jbUp5(jid, x.jb); jbInvite(jid, x.jb); return x.jb; }
@@ -6300,7 +6302,7 @@ function jbDraft(jid){
   const watchFor = wm ? wm[1] + ' days' : /month/i.test(mvT) ? 'A month' : '14 days', noResp = [/follow-up ad/i.test(mvT) ? 'A follow-up ad' : '', /reminder/i.test(mvT) ? 'One reminder' : ''].filter(Boolean);
   const bursts = V('bursts');
   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
-  const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
+  const salesWhen = V('sales').filter(v => jbBase(F('sales')).includes(v)), salesBack = [];
   const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
   const content = V('content').filter(v => jbBase(F('content')).includes(v)); const msg = (jb.f.msg || {}).m || {};
   const missing = [];
@@ -6322,7 +6324,7 @@ function jbDraft(jid){
   const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
   const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
   const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over') || outs.includes('An outcome from Sales');
-  const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
+  const salesLed = salesWhen.includes('From the start: Sales leads throughout') || ins.includes('Sales logs a meeting or request');
   // exits
   const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
   // stage 1: entry points
@@ -6351,7 +6353,7 @@ function jbDraft(jid){
     add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['An outcome from Sales'] || exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ...(exitKey['Not now: check again in 6 months'] ? [['Not now', exitKey['Not now: check again in 6 months']]] : []), ['Still open', series]]);
     add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
   } else if (sales) {
-    const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
+    const sigs = salesWhen.filter(v => !/^From the start/.test(v)).map(v => jdLow(v.replace(/^When /, '')));
     add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
     add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
       (k => k ? [['', k]] : [])(exitKey['Sales takes over'] || exitKey['Asks to meet'] || exitKey['An outcome from Sales'] || exitKey['Reaches the goal']), {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
