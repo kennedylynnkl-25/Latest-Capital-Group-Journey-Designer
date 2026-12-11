@@ -30,7 +30,7 @@ const HOME_WHY = [
   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
   ['What we want to avoid', ['Journeys not tied to activities, capabilities and KPIs don\'t change how work gets done.', 'Start with the two or three journeys that matter most to clients and to the business, not all of them at once.', 'Leaving out consultants, home offices and platform teams misses who really decides.', 'If Marketing and Sales disagree on when a prospect is ready, opportunities stall between teams.']]
 ];
-const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages'], ['saved', 'Saved journeys']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
+const HOME_TABS = [['journeys', 'The Journeys'], ['stages', 'Activation Stages']];   // patch 55: From → To and Saved journeys tabs removed; old links open The Journeys
 
 function homeJourneys(){
   const custom = Object.values(S.custom || {}).filter(c => !c.archived);
@@ -65,9 +65,9 @@ function homeStages(){
 PAGES.home = {
   w: 1100, maxW: Infinity, title: 'Home',
   render(p){
-    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages', saved:'saved'}[(p || [])[0]]; if (want) S.homeTab = want;
+    const want = {journeys:'journeys', stages:'stages'}[(p || [])[0]]; if (want) S.homeTab = want;
     const tab = HOME_TABS.some(t => t[0] === S.homeTab) ? S.homeTab : 'journeys';
-    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages, saved: homeSaved}[tab]();
+    const body = {journeys: homeJourneys, stages: homeStages}[tab]();
     return `<div class="hm"><div class="hm-in">
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>

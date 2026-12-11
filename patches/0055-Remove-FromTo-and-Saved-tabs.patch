@@ -1,0 +1,143 @@
+From 674de812128133268913fc8d97392468d01fba65 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:15:50 +0000
+Subject: [PATCH] =?UTF-8?q?Home:=20remove=20the=20From=20=E2=86=92=20To=20?=
+ =?UTF-8?q?and=20Saved=20journeys=20tabs?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Home now shows two tabs: The Journeys and Activation Stages. Old links to the removed tabs open The Journeys. From → To answers already given still show in Compare and the readout.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ README.md       | 4 ++--
+ dist/index.html | 8 ++++----
+ docs/guide.html | 6 ++++++
+ src/pages1.js   | 6 +++---
+ src/views.js    | 2 +-
+ 6 files changed, 18 insertions(+), 10 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ec8d4c3..1ee2b8b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 55 (Dec 11: Home: removed the From → To and Saved journeys tabs; old links open The Journeys Rollback: `git apply -R --exclude='dist/*' patches/0055-Remove-FromTo-and-Saved-tabs.patch`
++
+ Patch 54 (Dec 11: the On Monday, for validation box under the Home Activation Stages grid is gone; the source line below it stays. Rollback: `git apply -R --exclude='dist/*' patches/0054-Remove-validation-note.patch`
+ 
+ Patch 53 (Dec 11: the How the designer works section is gone from the Home page, including the five session steps and the 90-minute session note. The AI agents link stays. Rollback: `git apply -R --exclude='dist/*' patches/0053-Remove-how-it-works.patch`
+diff --git a/README.md b/README.md
+index c0cab2d..b35bde9 100644
+--- a/README.md
++++ b/README.md
+@@ -12,9 +12,9 @@ The three example journeys, the joint brief and the team roles now follow the al
+   - **Our journey on a page**: section 3 of each journey. Header strip, the flow picture, what changed from the example, what we agreed, what must be true, still open (each with Raise to leadership) and the full brief. Present, Word, Markdown for agents and Picture of the flow.
+   - **What we decided**: Show and tell (a tile per journey, Present the journeys, Across the journeys), Compare (roles by brief section, scenarios, From → To rows and AI levels raised; Splits only by default; with the Facilitator switch on, Rule, Park or Send to leadership) and Log (decision log with filters, parking lot, roles status, exports). `#/compare` opens Compare.
+   - **Leadership readout** (`#/readout`): headline, decisions for leadership by dimension, what the teams built, what held and what didn't, what must be true before build and next steps. Every line has a chip (Agreed by the teams, Ruled by the forum, Alpha proposal, To confirm with CG). Opens as Draft · Alpha review until Mark as reviewed. Present, Word, PDF and Markdown.
+-- **Saved journeys** (`src/keep.js`): a Home tab listing every journey with its accountable team, brief status, type, last edit and whether its checks pass. Open, Make a copy, Archive (journeys a team made; Show archived restores them) and a What changed note. Approving a brief asks who approved it and when.
++- **Saved journeys** (`src/keep.js`, tab removed from Home in patch 0055): lists every journey with its accountable team, brief status, type, last edit and whether its checks pass. Open, Make a copy, Archive (journeys a team made; Show archived restores them) and a What changed note. Approving a brief asks who approved it and when.
+ - **Facilitator switch and workshop mode** (`src/keep.js`): on What we decided. The Facilitator switch is stored on that laptop only and shows Workshop mode and Clear all answers (type CLEAR, with Back up first). Workshop mode is shared and on until Dec 16; turned off, onsite wording (dates, timings, tables, the Alpha driver) is hidden or reworded so CG can keep using the tool.
+-- **From → To** (`src/fromto.js`): the middle Home tab. Eight rows (People, Process, Technology, Data, Governance, Measurement, AI) from what we heard today to Alpha's proposed target, to confirm with CG. Each audience team agrees or challenges each row with a comment; answers sync and show in Compare, What we decided, the readout and the exports.
++- **From → To** (`src/fromto.js`, tab removed from Home in patch 0055; earlier answers still show in Compare and the readout). Eight rows (People, Process, Technology, Data, Governance, Measurement, AI) from what we heard today to Alpha's proposed target, to confirm with CG. Each audience team agrees or challenges each row with a comment; answers sync and show in Compare, What we decided, the readout and the exports.
+ - **Stress-test this journey** (`src/scenarios.js`): scenario cards under each journey map. Each asks which journey leads, who decides, what the person sees and the rule, with a status (Agreed, Split between teams, Parked). Teams can edit, delete and add cards. Answers sync per audience team and appear in Compare, What we decided, the readout and every export.
+ - **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required signal and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
+ - **Joint brief** (`src/brief.js`): six header fields, five sections, 19 questions and 3 optional ones (patch 38); Marketing Enablement status and note; Partly and No answers feed What must be true.
+diff --git a/dist/index.html b/dist/index.html
+index d5a6122..2ee33d4 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -3411,7 +3411,7 @@ const HOME_WHY = [
+   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
+   ['What we want to avoid', ['Journeys not tied to activities, capabilities and KPIs don\'t change how work gets done.', 'Start with the two or three journeys that matter most to clients and to the business, not all of them at once.', 'Leaving out consultants, home offices and platform teams misses who really decides.', 'If Marketing and Sales disagree on when a prospect is ready, opportunities stall between teams.']]
+ ];
+-const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages'], ['saved', 'Saved journeys']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
++const HOME_TABS = [['journeys', 'The Journeys'], ['stages', 'Activation Stages']];   // patch 55: From → To and Saved journeys tabs removed; old links open The Journeys
+ 
+ function homeJourneys(){
+   const custom = Object.values(S.custom || {}).filter(c => !c.archived);
+@@ -3446,9 +3446,9 @@ function homeStages(){
+ PAGES.home = {
+   w: 1100, maxW: Infinity, title: 'Home',
+   render(p){
+-    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages', saved:'saved'}[(p || [])[0]]; if (want) S.homeTab = want;
++    const want = {journeys:'journeys', stages:'stages'}[(p || [])[0]]; if (want) S.homeTab = want;
+     const tab = HOME_TABS.some(t => t[0] === S.homeTab) ? S.homeTab : 'journeys';
+-    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages, saved: homeSaved}[tab]();
++    const body = {journeys: homeJourneys, stages: homeStages}[tab]();
+     return `<div class="hm"><div class="hm-in">
+       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
+         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
+@@ -7141,7 +7141,7 @@ function logRow(d){
+   const type = /^(Role|Set-up|Challenge|Teams)/.test(ty) ? 'role' : ty === 'Scenario' || ty === 'Forum · scenario' ? 'scenario' : /^Brief/.test(ty) ? 'brief' : /From → To/.test(ty) || ty === 'Forum · fromto' ? 'From → To' : /^AI/.test(ty) || ty === 'Forum · ai' ? 'AI' : ty === 'Forum · role' ? 'role' : ty === 'For leadership' ? (/^Challenged role/.test(ch) ? 'role' : /^Scenario/.test(ch) ? 'scenario' : 'step change') : 'step change';
+   const st = /^Ruled by the forum|^Forum ruling/.test(ch) ? 'ruled by the forum' : /Parked/i.test(ch) ? 'parked' : /^Sent to leadership|Raised for leadership|^Split/.test(ch) || ty === 'For leadership' ? 'for leadership' : /^(Agree|Agreed)\b/.test(ch) || ty === 'Role agreed' || ty === 'Brief saved' || ty === 'Brief section' ? 'agreed' : 'changed';
+   const jid = (vJ().find(j => j.name === d.j || vName(j) === d.j) || {}).id;
+-  const link = type === 'From → To' ? '#/home/fromto' : type === 'AI' ? '#/ai' : jid ? '#/journey/' + jid : '';
++  const link = type === 'AI' ? '#/ai' : jid ? '#/journey/' + jid : '';
+   return {d, type, st, link, jid};
+ }
+ function vLog(){
+diff --git a/docs/guide.html b/docs/guide.html
+index 37ce0be..06c620f 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>55. Home has two tabs</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0055</p>
++<ul>
++<li>The From → To and Saved journeys tabs were removed from Home. Old links open The Journeys.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0055-Remove-FromTo-and-Saved-tabs.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>54. On Monday note removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0054</p>
+ <ul>
+diff --git a/src/pages1.js b/src/pages1.js
+index 0c45d96..d02d8e8 100644
+--- a/src/pages1.js
++++ b/src/pages1.js
+@@ -30,7 +30,7 @@ const HOME_WHY = [
+   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
+   ['What we want to avoid', ['Journeys not tied to activities, capabilities and KPIs don\'t change how work gets done.', 'Start with the two or three journeys that matter most to clients and to the business, not all of them at once.', 'Leaving out consultants, home offices and platform teams misses who really decides.', 'If Marketing and Sales disagree on when a prospect is ready, opportunities stall between teams.']]
+ ];
+-const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages'], ['saved', 'Saved journeys']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
++const HOME_TABS = [['journeys', 'The Journeys'], ['stages', 'Activation Stages']];   // patch 55: From → To and Saved journeys tabs removed; old links open The Journeys
+ 
+ function homeJourneys(){
+   const custom = Object.values(S.custom || {}).filter(c => !c.archived);
+@@ -65,9 +65,9 @@ function homeStages(){
+ PAGES.home = {
+   w: 1100, maxW: Infinity, title: 'Home',
+   render(p){
+-    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages', saved:'saved'}[(p || [])[0]]; if (want) S.homeTab = want;
++    const want = {journeys:'journeys', stages:'stages'}[(p || [])[0]]; if (want) S.homeTab = want;
+     const tab = HOME_TABS.some(t => t[0] === S.homeTab) ? S.homeTab : 'journeys';
+-    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages, saved: homeSaved}[tab]();
++    const body = {journeys: homeJourneys, stages: homeStages}[tab]();
+     return `<div class="hm"><div class="hm-in">
+       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
+         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
+diff --git a/src/views.js b/src/views.js
+index 0cb9ff6..6c0b050 100644
+--- a/src/views.js
++++ b/src/views.js
+@@ -261,7 +261,7 @@ function logRow(d){
+   const type = /^(Role|Set-up|Challenge|Teams)/.test(ty) ? 'role' : ty === 'Scenario' || ty === 'Forum · scenario' ? 'scenario' : /^Brief/.test(ty) ? 'brief' : /From → To/.test(ty) || ty === 'Forum · fromto' ? 'From → To' : /^AI/.test(ty) || ty === 'Forum · ai' ? 'AI' : ty === 'Forum · role' ? 'role' : ty === 'For leadership' ? (/^Challenged role/.test(ch) ? 'role' : /^Scenario/.test(ch) ? 'scenario' : 'step change') : 'step change';
+   const st = /^Ruled by the forum|^Forum ruling/.test(ch) ? 'ruled by the forum' : /Parked/i.test(ch) ? 'parked' : /^Sent to leadership|Raised for leadership|^Split/.test(ch) || ty === 'For leadership' ? 'for leadership' : /^(Agree|Agreed)\b/.test(ch) || ty === 'Role agreed' || ty === 'Brief saved' || ty === 'Brief section' ? 'agreed' : 'changed';
+   const jid = (vJ().find(j => j.name === d.j || vName(j) === d.j) || {}).id;
+-  const link = type === 'From → To' ? '#/home/fromto' : type === 'AI' ? '#/ai' : jid ? '#/journey/' + jid : '';
++  const link = type === 'AI' ? '#/ai' : jid ? '#/journey/' + jid : '';
+   return {d, type, st, link, jid};
+ }
+ function vLog(){
+-- 
+2.43.0
+

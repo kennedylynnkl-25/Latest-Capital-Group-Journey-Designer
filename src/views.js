@@ -261,7 +261,7 @@ function logRow(d){
   const type = /^(Role|Set-up|Challenge|Teams)/.test(ty) ? 'role' : ty === 'Scenario' || ty === 'Forum · scenario' ? 'scenario' : /^Brief/.test(ty) ? 'brief' : /From → To/.test(ty) || ty === 'Forum · fromto' ? 'From → To' : /^AI/.test(ty) || ty === 'Forum · ai' ? 'AI' : ty === 'Forum · role' ? 'role' : ty === 'For leadership' ? (/^Challenged role/.test(ch) ? 'role' : /^Scenario/.test(ch) ? 'scenario' : 'step change') : 'step change';
   const st = /^Ruled by the forum|^Forum ruling/.test(ch) ? 'ruled by the forum' : /Parked/i.test(ch) ? 'parked' : /^Sent to leadership|Raised for leadership|^Split/.test(ch) || ty === 'For leadership' ? 'for leadership' : /^(Agree|Agreed)\b/.test(ch) || ty === 'Role agreed' || ty === 'Brief saved' || ty === 'Brief section' ? 'agreed' : 'changed';
   const jid = (vJ().find(j => j.name === d.j || vName(j) === d.j) || {}).id;
-  const link = type === 'From → To' ? '#/home/fromto' : type === 'AI' ? '#/ai' : jid ? '#/journey/' + jid : '';
+  const link = type === 'AI' ? '#/ai' : jid ? '#/journey/' + jid : '';
   return {d, type, st, link, jid};
 }
 function vLog(){
