@@ -195,9 +195,47 @@ function nodeProblems(x, s){
 const nodeName = s => !s ? '' : kindOf(s) === 'exit' ? 'Exit: ' + (s.where || 'where they go') : kindOf(s) === 'decision' ? (s.q || 'Decision?') : (s.t || NODE_KINDS[kindOf(s)].l);
 const linkTxt = (x, l) => { const y = l.to && x.steps.find(z => z.key === l.to); return y ? nodeName(y) : (l.txt || '').trim(); };
 function nodeLinks(x, s){
-  const L = (s.go || []).map(l => [l.l, linkTxt(x, l)]).filter(r => r[1]); if (!L.length) return '';
-  return `<div class="nd-go">${L.map(([l, t]) => `<span>${l ? `<b>${esc(l)}</b> ` : ''}→ ${esc(t)}</span>`).join('')}</div>`;
+  const dec = kindOf(s) === 'decision';
+  const L = (s.go || []).map(l => [l.l, linkTxt(x, l), dec ? linkKey(x, l) : '']).filter(r => r[1]); if (!L.length) return '';
+  return `<div class="nd-go">${L.map(([l, t, to]) => `<span${to ? ` data-to="${esc(to)}" data-yn="${/^no|not/i.test(l || '') ? 'no' : 'yes'}"` : ''}><span class="nd-gt">${l ? `<b>${esc(l)}</b> ` : ''}→ ${esc(t)}</span></span>`).join('')}</div>`;
 }
+/* The card a decision path goes to: its saved target, or a card whose name matches the path's text (patch 60) */
+const linkKey = (x, l) => { if (l.to && x.steps.some(z => z.key === l.to)) return l.to; const t = (l.txt || '').trim().toLowerCase(); if (!t) return '';
+  const y = x.steps.find(z => z.ph === 'run' && nodeName(z).trim().toLowerCase() === t) || x.steps.find(z => z.ph === 'run' && kindOf(z) === 'exit' && ('exit: ' + (z.where || '')).toLowerCase() === t); return y ? y.key : ''; };
+/* Arrows from each Yes / No on a decision to the card it goes to, drawn over the board (patch 60) */
+function drawDecLinks(){
+  document.querySelectorAll('.fl').forEach(fl => {
+    const srcs = fl.querySelectorAll('.nd-dec .nd-go [data-to]');
+    let svg = fl.querySelector(':scope > svg.fl-links');
+    if (!srcs.length) { if (svg) svg.remove(); return; }
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fl-links'); svg.setAttribute('aria-hidden', 'true'); fl.prepend(svg); }
+    const fr = fl.getBoundingClientRect(); const k = fr.width / (fl.offsetWidth || 1) || 1;
+    const P = (r) => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
+    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
+    srcs.forEach(e => {
+      const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const own = e.closest('.fl-node'); if (!tg || tg === own) return;
+      const rs = [...(e.querySelector('.nd-gt') || e).getClientRects()].filter(r => r.width > 0); const a = P(rs.length ? rs[rs.length - 1] : e.getBoundingClientRect()); const b = P(tg.getBoundingClientRect());
+      const sx = a.r + 6, sy = (a.t + a.b) / 2; let ex, ey, c1x, c1y, c2x, c2y;
+      const cols = [...fl.querySelectorAll(':scope > .fl-col')]; const ci = cols.indexOf(own.closest('.fl-col')), ti = cols.indexOf(tg.closest('.fl-col'));
+      if (ti < ci) { const s0 = a.l - 4; ex = b.r + 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); const yn = e.dataset.yn; const m = Math.max(40, (s0 - ex) / 2);
+        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}C${s0 - m} ${sy} ${ex + m} ${ey} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
+      if (ti > ci) { ex = b.l - 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); c1x = sx + Math.max(40, (ex - sx) / 2); c1y = sy; c2x = ex - Math.max(40, (ex - sx) / 2); c2y = ey; }
+      else if (b.t > sy) { ex = Math.min(Math.max(sx + 30, b.l + 30), b.r - 30); ey = b.t - 2; c1x = sx + 50; c1y = sy; c2x = ex; c2y = ey - 40; }
+      else { const col = P((own.closest('.fl-col') || own).getBoundingClientRect()); const lx = col.l - 7; const s0 = a.l - 4; ex = b.l - 2; ey = Math.min(b.t + 22, b.b - 10); const yn = e.dataset.yn;
+        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}H${lx + 8}Q${lx} ${sy} ${lx} ${sy - 8}V${ey + 8}Q${lx} ${ey} ${lx + 8} ${ey}H${ex}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
+      const yn = e.dataset.yn;
+      out += `<path class="fl-lk fl-lk-${yn}" d="M${sx} ${sy}C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${sx - 2}" cy="${sy}" r="3"/>`;
+    });
+    svg.setAttribute('width', fl.scrollWidth); svg.setAttribute('height', fl.scrollHeight);
+    if (svg.innerHTML !== out) svg.innerHTML = out;
+  });
+}
+(() => { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; drawDecLinks(); }); };
+  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links')) && !(m.target.nodeName === 'svg'))) go(); });
+  const start = () => { mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style']}); go(); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  window.addEventListener('resize', go); document.addEventListener('transitionend', go, true); document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('fl')) go(); }, true);
+  if (document.fonts) document.fonts.ready.then(go); })();
 /* One line per node, for exports */
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
@@ -410,8 +448,8 @@ PAGES.journey = {
     const o = OUTCOME[j.from || j.id];
     return header('journey') + `<div class="jw">
       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
-        <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}</span><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
-      ${region('prog', () => progressLine(jxCur()))}
+        <div class="row" style="gap:8px"><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+      ${region('prog', () => '')}
       <div class="jsecs">
         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
         ${section('flow', 2, 'The Journey', 'Always on · click a card to edit it, drag to move it', () => flowSection(j, jxCur()))}

@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 60 (Dec 11: Journey board: arrows from each decision's Yes / No to its card; removed the open-section outline, the Journey checks line and the Owned by pill Rollback: `git apply -R --exclude='dist/*' patches/0060-Decision-arrows-and-tidy.patch`
+
 Patch 59 (Dec 11: Technology and AI pop-ups: removed the Nothing here is decided sentence Rollback: `git apply -R --exclude='dist/*' patches/0059-Indicator-note-shorter.patch`
 
 Patch 58 (Dec 11: Stress-test: example answer on the first scenario; Set It Up opens at section 1; stepper and section headers show You are here Rollback: `git apply -R --exclude='dist/*' patches/0058-Example-scenario-and-where-am-I.patch`

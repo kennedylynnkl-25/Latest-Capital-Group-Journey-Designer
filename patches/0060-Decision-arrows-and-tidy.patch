@@ -1,0 +1,230 @@
+From fe46adda89353d0b8437efb06d50f98d9622c235 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:29:59 +0000
+Subject: [PATCH] Decision arrows; remove section outline, checks line and
+ owner pill
+
+Each Yes / No on a decision now has an arrow (green for yes, red for no) to the card it goes to, redrawn as the board changes. The open journey page section no longer has the dark outline. Removed the Journey checks line and the Owned by pill from the journey page.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 56 ++++++++++++++++++++++++++++++++++++++++++++-----
+ docs/guide.html |  6 ++++++
+ src/designer.js | 46 ++++++++++++++++++++++++++++++++++++----
+ src/styles.css  | 10 ++++++++-
+ 5 files changed, 110 insertions(+), 10 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 571b511..5d367cd 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 60 (Dec 11: Journey board: arrows from each decision's Yes / No to its card; removed the open-section outline, the Journey checks line and the Owned by pill Rollback: `git apply -R --exclude='dist/*' patches/0060-Decision-arrows-and-tidy.patch`
++
+ Patch 59 (Dec 11: Technology and AI pop-ups: removed the Nothing here is decided sentence Rollback: `git apply -R --exclude='dist/*' patches/0059-Indicator-note-shorter.patch`
+ 
+ Patch 58 (Dec 11: Stress-test: example answer on the first scenario; Set It Up opens at section 1; stepper and section headers show You are here Rollback: `git apply -R --exclude='dist/*' patches/0058-Example-scenario-and-where-am-I.patch`
+diff --git a/dist/index.html b/dist/index.html
+index c147e83..de5e5fa 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1605,7 +1605,6 @@ summary,.fl-sum{cursor:pointer}
+ .sx-step:not(.on) .sx-t{color:#5B6472;font-weight:600}
+ .sx-step:not(.on):hover{background:#F5F8FC}
+ .sx-here{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0B2E59;border-radius:999px;padding:3px 9px;margin-top:2px}
+-.sec.open{border:2px solid #0B2E59;box-shadow:0 4px 14px rgba(11,46,89,.10)}
+ .sec.open>.sec-h{background:#E8F1FB;border-radius:12px 12px 0 0;border-bottom:1px solid #C9DAEE}
+ .sec.open .sec-burger{background:#0B2E59;color:#fff}
+ .sec:not(.open) .sec-t{color:#5B6472}
+@@ -1616,6 +1615,15 @@ summary,.fl-sum{cursor:pointer}
+ .sc-ex{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A3FA0;background:#F3ECF8;border-radius:999px;padding:3px 9px;white-space:nowrap;align-self:center}
+ .sc-exn{font-size:12px;color:#7A3FA0;margin:6px 0 2px 34px}
+ 
++/* patch 60: arrows from a decision's Yes / No to the card it goes to */
++.fl{position:relative}
++.fl>svg.fl-links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
++.fl>.fl-col,.fl>.fl-add{position:relative;z-index:1}
++.fl-lk{fill:none;stroke-width:2}
++path.fl-lk-yes{stroke:#1D6B4F}path.fl-lk-no{stroke:#C4320A}
++marker path.fl-lk-yes,circle.fl-lk-yes{fill:#1D6B4F;stroke:none}marker path.fl-lk-no,circle.fl-lk-no{fill:#C4320A;stroke:none}
++.nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
++
+ </style>
+ </head>
+ <body>
+@@ -4700,9 +4708,47 @@ function nodeProblems(x, s){
+ const nodeName = s => !s ? '' : kindOf(s) === 'exit' ? 'Exit: ' + (s.where || 'where they go') : kindOf(s) === 'decision' ? (s.q || 'Decision?') : (s.t || NODE_KINDS[kindOf(s)].l);
+ const linkTxt = (x, l) => { const y = l.to && x.steps.find(z => z.key === l.to); return y ? nodeName(y) : (l.txt || '').trim(); };
+ function nodeLinks(x, s){
+-  const L = (s.go || []).map(l => [l.l, linkTxt(x, l)]).filter(r => r[1]); if (!L.length) return '';
+-  return `<div class="nd-go">${L.map(([l, t]) => `<span>${l ? `<b>${esc(l)}</b> ` : ''}→ ${esc(t)}</span>`).join('')}</div>`;
++  const dec = kindOf(s) === 'decision';
++  const L = (s.go || []).map(l => [l.l, linkTxt(x, l), dec ? linkKey(x, l) : '']).filter(r => r[1]); if (!L.length) return '';
++  return `<div class="nd-go">${L.map(([l, t, to]) => `<span${to ? ` data-to="${esc(to)}" data-yn="${/^no|not/i.test(l || '') ? 'no' : 'yes'}"` : ''}><span class="nd-gt">${l ? `<b>${esc(l)}</b> ` : ''}→ ${esc(t)}</span></span>`).join('')}</div>`;
++}
++/* The card a decision path goes to: its saved target, or a card whose name matches the path's text (patch 60) */
++const linkKey = (x, l) => { if (l.to && x.steps.some(z => z.key === l.to)) return l.to; const t = (l.txt || '').trim().toLowerCase(); if (!t) return '';
++  const y = x.steps.find(z => z.ph === 'run' && nodeName(z).trim().toLowerCase() === t) || x.steps.find(z => z.ph === 'run' && kindOf(z) === 'exit' && ('exit: ' + (z.where || '')).toLowerCase() === t); return y ? y.key : ''; };
++/* Arrows from each Yes / No on a decision to the card it goes to, drawn over the board (patch 60) */
++function drawDecLinks(){
++  document.querySelectorAll('.fl').forEach(fl => {
++    const srcs = fl.querySelectorAll('.nd-dec .nd-go [data-to]');
++    let svg = fl.querySelector(':scope > svg.fl-links');
++    if (!srcs.length) { if (svg) svg.remove(); return; }
++    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fl-links'); svg.setAttribute('aria-hidden', 'true'); fl.prepend(svg); }
++    const fr = fl.getBoundingClientRect(); const k = fr.width / (fl.offsetWidth || 1) || 1;
++    const P = (r) => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
++    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
++    srcs.forEach(e => {
++      const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const own = e.closest('.fl-node'); if (!tg || tg === own) return;
++      const rs = [...(e.querySelector('.nd-gt') || e).getClientRects()].filter(r => r.width > 0); const a = P(rs.length ? rs[rs.length - 1] : e.getBoundingClientRect()); const b = P(tg.getBoundingClientRect());
++      const sx = a.r + 6, sy = (a.t + a.b) / 2; let ex, ey, c1x, c1y, c2x, c2y;
++      const cols = [...fl.querySelectorAll(':scope > .fl-col')]; const ci = cols.indexOf(own.closest('.fl-col')), ti = cols.indexOf(tg.closest('.fl-col'));
++      if (ti < ci) { const s0 = a.l - 4; ex = b.r + 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); const yn = e.dataset.yn; const m = Math.max(40, (s0 - ex) / 2);
++        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}C${s0 - m} ${sy} ${ex + m} ${ey} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
++      if (ti > ci) { ex = b.l - 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); c1x = sx + Math.max(40, (ex - sx) / 2); c1y = sy; c2x = ex - Math.max(40, (ex - sx) / 2); c2y = ey; }
++      else if (b.t > sy) { ex = Math.min(Math.max(sx + 30, b.l + 30), b.r - 30); ey = b.t - 2; c1x = sx + 50; c1y = sy; c2x = ex; c2y = ey - 40; }
++      else { const col = P((own.closest('.fl-col') || own).getBoundingClientRect()); const lx = col.l - 7; const s0 = a.l - 4; ex = b.l - 2; ey = Math.min(b.t + 22, b.b - 10); const yn = e.dataset.yn;
++        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}H${lx + 8}Q${lx} ${sy} ${lx} ${sy - 8}V${ey + 8}Q${lx} ${ey} ${lx + 8} ${ey}H${ex}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
++      const yn = e.dataset.yn;
++      out += `<path class="fl-lk fl-lk-${yn}" d="M${sx} ${sy}C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${sx - 2}" cy="${sy}" r="3"/>`;
++    });
++    svg.setAttribute('width', fl.scrollWidth); svg.setAttribute('height', fl.scrollHeight);
++    if (svg.innerHTML !== out) svg.innerHTML = out;
++  });
+ }
++(() => { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; drawDecLinks(); }); };
++  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links')) && !(m.target.nodeName === 'svg'))) go(); });
++  const start = () => { mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style']}); go(); };
++  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
++  window.addEventListener('resize', go); document.addEventListener('transitionend', go, true); document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('fl')) go(); }, true);
++  if (document.fonts) document.fonts.ready.then(go); })();
+ /* One line per node, for exports */
+ function nodeLine(x, s){
+   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
+@@ -4915,8 +4961,8 @@ PAGES.journey = {
+     const o = OUTCOME[j.from || j.id];
+     return header('journey') + `<div class="jw">
+       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+-        <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}</span><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+-      ${region('prog', () => progressLine(jxCur()))}
++        <div class="row" style="gap:8px"><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
++      ${region('prog', () => '')}
+       <div class="jsecs">
+         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
+         ${section('flow', 2, 'The Journey', 'Always on · click a card to edit it, drag to move it', () => flowSection(j, jxCur()))}
+diff --git a/docs/guide.html b/docs/guide.html
+index 6f71289..cbf0b8f 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>60. Decision arrows</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0060</p>
++<ul>
++<li>Each Yes / No on a decision has an arrow to the card it goes to. The journey page no longer shows the Journey checks line or the Owned by pill.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0060-Decision-arrows-and-tidy.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>59. Shorter pop-up note</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0059</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index d7d2355..27f5801 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -195,9 +195,47 @@ function nodeProblems(x, s){
+ const nodeName = s => !s ? '' : kindOf(s) === 'exit' ? 'Exit: ' + (s.where || 'where they go') : kindOf(s) === 'decision' ? (s.q || 'Decision?') : (s.t || NODE_KINDS[kindOf(s)].l);
+ const linkTxt = (x, l) => { const y = l.to && x.steps.find(z => z.key === l.to); return y ? nodeName(y) : (l.txt || '').trim(); };
+ function nodeLinks(x, s){
+-  const L = (s.go || []).map(l => [l.l, linkTxt(x, l)]).filter(r => r[1]); if (!L.length) return '';
+-  return `<div class="nd-go">${L.map(([l, t]) => `<span>${l ? `<b>${esc(l)}</b> ` : ''}→ ${esc(t)}</span>`).join('')}</div>`;
++  const dec = kindOf(s) === 'decision';
++  const L = (s.go || []).map(l => [l.l, linkTxt(x, l), dec ? linkKey(x, l) : '']).filter(r => r[1]); if (!L.length) return '';
++  return `<div class="nd-go">${L.map(([l, t, to]) => `<span${to ? ` data-to="${esc(to)}" data-yn="${/^no|not/i.test(l || '') ? 'no' : 'yes'}"` : ''}><span class="nd-gt">${l ? `<b>${esc(l)}</b> ` : ''}→ ${esc(t)}</span></span>`).join('')}</div>`;
++}
++/* The card a decision path goes to: its saved target, or a card whose name matches the path's text (patch 60) */
++const linkKey = (x, l) => { if (l.to && x.steps.some(z => z.key === l.to)) return l.to; const t = (l.txt || '').trim().toLowerCase(); if (!t) return '';
++  const y = x.steps.find(z => z.ph === 'run' && nodeName(z).trim().toLowerCase() === t) || x.steps.find(z => z.ph === 'run' && kindOf(z) === 'exit' && ('exit: ' + (z.where || '')).toLowerCase() === t); return y ? y.key : ''; };
++/* Arrows from each Yes / No on a decision to the card it goes to, drawn over the board (patch 60) */
++function drawDecLinks(){
++  document.querySelectorAll('.fl').forEach(fl => {
++    const srcs = fl.querySelectorAll('.nd-dec .nd-go [data-to]');
++    let svg = fl.querySelector(':scope > svg.fl-links');
++    if (!srcs.length) { if (svg) svg.remove(); return; }
++    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fl-links'); svg.setAttribute('aria-hidden', 'true'); fl.prepend(svg); }
++    const fr = fl.getBoundingClientRect(); const k = fr.width / (fl.offsetWidth || 1) || 1;
++    const P = (r) => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
++    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
++    srcs.forEach(e => {
++      const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const own = e.closest('.fl-node'); if (!tg || tg === own) return;
++      const rs = [...(e.querySelector('.nd-gt') || e).getClientRects()].filter(r => r.width > 0); const a = P(rs.length ? rs[rs.length - 1] : e.getBoundingClientRect()); const b = P(tg.getBoundingClientRect());
++      const sx = a.r + 6, sy = (a.t + a.b) / 2; let ex, ey, c1x, c1y, c2x, c2y;
++      const cols = [...fl.querySelectorAll(':scope > .fl-col')]; const ci = cols.indexOf(own.closest('.fl-col')), ti = cols.indexOf(tg.closest('.fl-col'));
++      if (ti < ci) { const s0 = a.l - 4; ex = b.r + 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); const yn = e.dataset.yn; const m = Math.max(40, (s0 - ex) / 2);
++        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}C${s0 - m} ${sy} ${ex + m} ${ey} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
++      if (ti > ci) { ex = b.l - 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); c1x = sx + Math.max(40, (ex - sx) / 2); c1y = sy; c2x = ex - Math.max(40, (ex - sx) / 2); c2y = ey; }
++      else if (b.t > sy) { ex = Math.min(Math.max(sx + 30, b.l + 30), b.r - 30); ey = b.t - 2; c1x = sx + 50; c1y = sy; c2x = ex; c2y = ey - 40; }
++      else { const col = P((own.closest('.fl-col') || own).getBoundingClientRect()); const lx = col.l - 7; const s0 = a.l - 4; ex = b.l - 2; ey = Math.min(b.t + 22, b.b - 10); const yn = e.dataset.yn;
++        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}H${lx + 8}Q${lx} ${sy} ${lx} ${sy - 8}V${ey + 8}Q${lx} ${ey} ${lx + 8} ${ey}H${ex}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
++      const yn = e.dataset.yn;
++      out += `<path class="fl-lk fl-lk-${yn}" d="M${sx} ${sy}C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${sx - 2}" cy="${sy}" r="3"/>`;
++    });
++    svg.setAttribute('width', fl.scrollWidth); svg.setAttribute('height', fl.scrollHeight);
++    if (svg.innerHTML !== out) svg.innerHTML = out;
++  });
+ }
++(() => { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; drawDecLinks(); }); };
++  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links')) && !(m.target.nodeName === 'svg'))) go(); });
++  const start = () => { mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style']}); go(); };
++  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
++  window.addEventListener('resize', go); document.addEventListener('transitionend', go, true); document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('fl')) go(); }, true);
++  if (document.fonts) document.fonts.ready.then(go); })();
+ /* One line per node, for exports */
+ function nodeLine(x, s){
+   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
+@@ -410,8 +448,8 @@ PAGES.journey = {
+     const o = OUTCOME[j.from || j.id];
+     return header('journey') + `<div class="jw">
+       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+-        <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}</span><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+-      ${region('prog', () => progressLine(jxCur()))}
++        <div class="row" style="gap:8px"><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
++      ${region('prog', () => '')}
+       <div class="jsecs">
+         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
+         ${section('flow', 2, 'The Journey', 'Always on · click a card to edit it, drag to move it', () => flowSection(j, jxCur()))}
+diff --git a/src/styles.css b/src/styles.css
+index 44d6b92..1be0117 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1595,7 +1595,6 @@ summary,.fl-sum{cursor:pointer}
+ .sx-step:not(.on) .sx-t{color:#5B6472;font-weight:600}
+ .sx-step:not(.on):hover{background:#F5F8FC}
+ .sx-here{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0B2E59;border-radius:999px;padding:3px 9px;margin-top:2px}
+-.sec.open{border:2px solid #0B2E59;box-shadow:0 4px 14px rgba(11,46,89,.10)}
+ .sec.open>.sec-h{background:#E8F1FB;border-radius:12px 12px 0 0;border-bottom:1px solid #C9DAEE}
+ .sec.open .sec-burger{background:#0B2E59;color:#fff}
+ .sec:not(.open) .sec-t{color:#5B6472}
+@@ -1605,3 +1604,12 @@ summary,.fl-sum{cursor:pointer}
+ .sec-chev{font-size:13px;font-weight:600;color:#0A63B0}
+ .sc-ex{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A3FA0;background:#F3ECF8;border-radius:999px;padding:3px 9px;white-space:nowrap;align-self:center}
+ .sc-exn{font-size:12px;color:#7A3FA0;margin:6px 0 2px 34px}
++
++/* patch 60: arrows from a decision's Yes / No to the card it goes to */
++.fl{position:relative}
++.fl>svg.fl-links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
++.fl>.fl-col,.fl>.fl-add{position:relative;z-index:1}
++.fl-lk{fill:none;stroke-width:2}
++path.fl-lk-yes{stroke:#1D6B4F}path.fl-lk-no{stroke:#C4320A}
++marker path.fl-lk-yes,circle.fl-lk-yes{fill:#1D6B4F;stroke:none}marker path.fl-lk-no,circle.fl-lk-no{fill:#C4320A;stroke:none}
++.nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
+-- 
+2.43.0
+

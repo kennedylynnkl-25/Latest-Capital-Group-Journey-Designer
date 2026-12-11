@@ -1595,7 +1595,6 @@ summary,.fl-sum{cursor:pointer}
 .sx-step:not(.on) .sx-t{color:#5B6472;font-weight:600}
 .sx-step:not(.on):hover{background:#F5F8FC}
 .sx-here{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0B2E59;border-radius:999px;padding:3px 9px;margin-top:2px}
-.sec.open{border:2px solid #0B2E59;box-shadow:0 4px 14px rgba(11,46,89,.10)}
 .sec.open>.sec-h{background:#E8F1FB;border-radius:12px 12px 0 0;border-bottom:1px solid #C9DAEE}
 .sec.open .sec-burger{background:#0B2E59;color:#fff}
 .sec:not(.open) .sec-t{color:#5B6472}
@@ -1605,3 +1604,12 @@ summary,.fl-sum{cursor:pointer}
 .sec-chev{font-size:13px;font-weight:600;color:#0A63B0}
 .sc-ex{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A3FA0;background:#F3ECF8;border-radius:999px;padding:3px 9px;white-space:nowrap;align-self:center}
 .sc-exn{font-size:12px;color:#7A3FA0;margin:6px 0 2px 34px}
+
+/* patch 60: arrows from a decision's Yes / No to the card it goes to */
+.fl{position:relative}
+.fl>svg.fl-links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.fl>.fl-col,.fl>.fl-add{position:relative;z-index:1}
+.fl-lk{fill:none;stroke-width:2}
+path.fl-lk-yes{stroke:#1D6B4F}path.fl-lk-no{stroke:#C4320A}
+marker path.fl-lk-yes,circle.fl-lk-yes{fill:#1D6B4F;stroke:none}marker path.fl-lk-no,circle.fl-lk-no{fill:#C4320A;stroke:none}
+.nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
