@@ -1,0 +1,142 @@
+From ad0270c8043e0add6a5122d6980bfb665a23e2a6 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:19:07 +0000
+Subject: [PATCH] Brief: audience list question, no note box
+
+The Section 1 Marketing Enablement question now reads Do we have the information to build this audience list today? and has no note box. Any note saved earlier for it is left out of readouts and exports.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 10 +++++-----
+ docs/guide.html |  8 +++++++-
+ src/brief.js    | 10 +++++-----
+ 4 files changed, 19 insertions(+), 11 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 14e397c..978498a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 57 (Dec 11: Brief: Section 1 readiness question reworded to Do we have the information to build this audience list today?, note box removed Rollback: `git apply -R --exclude='dist/*' patches/0057-Audience-list-question.patch`
++
+ Patch 56 (Dec 11: Home cards: description starts with Example:, label is What it tests, no + more scenario cards line Rollback: `git apply -R --exclude='dist/*' patches/0056-Home-card-example-label.patch`
+ 
+ Patch 55 (Dec 11: Home: removed the From → To and Saved journeys tabs; old links open The Journeys Rollback: `git apply -R --exclude='dist/*' patches/0055-Remove-FromTo-and-Saved-tabs.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 1ce2565..0dce776 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5557,7 +5557,7 @@ const JB_SECS = [
+     {id:'out', kind:'exit', q:'What is the exit point, and can they come back?', illus:true,
+      opts:['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'Goes quiet for a set time', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey']},
+     {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
+-    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
++    {id:'meAud', kind:'me', me:'Marketing Enablement', noNote:true, q:'Do we have the information to build this audience list today?'}]},
+   {n:2, t:'Goals and success', fields:[
+     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
+     {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
+@@ -5725,7 +5725,7 @@ function jbSecCount(jb, sec){ const fs = jbShown(jb, sec).filter(f => !f.opt ||
+ /* Day 2: every Marketing Enablement answer of Partly or No, grouped by section */
+ function jbMustBeTrue(jid){
+   const jb = jbState(jid);
+-  return JB_SECS.map(s => ({s, items: s.fields.filter(f => f.kind === 'me').map(f => { const a = jb.f[f.id] || jbBlank(f); return {f, v: JB_NOTREADY.test(a.st || '') ? [a.st + (a.t ? ': ' + a.t : '')] : []}; })
++  return JB_SECS.map(s => ({s, items: s.fields.filter(f => f.kind === 'me').map(f => { const a = jb.f[f.id] || jbBlank(f); return {f, v: JB_NOTREADY.test(a.st || '') ? [a.st + (a.t && !f.noNote ? ': ' + a.t : '')] : []}; })
+     .filter(r => r.v.length)})).filter(g => g.items.length);
+ }
+ 
+@@ -5757,8 +5757,8 @@ function jbMs(jid, f, a, lab){
+ /* The other kinds of question: a typed answer, a Marketing Enablement status, one line per stage, and who runs it */
+ function jbInput(jid, jb, f, a){
+   if (f.kind === 'text') return `<textarea class="ta jb-ta" data-act-change="jbText" data-f="${f.id}" placeholder="${esc(f.ph || '')}" aria-label="${esc(f.q)}">${esc(a.t || '')}</textarea>`;
+-  if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>
+-    <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`;
++  if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>${f.noNote ? '' : `
++    <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`}`;
+   if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(tc(g.t))}</span>
+     <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
+   if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
+@@ -5860,7 +5860,7 @@ const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey ty
+ function jbVal(f, a, jid){
+   a = a || jbBlank(f);
+   if (f.kind === 'text') return (a.t || '').trim();
+-  if (f.kind === 'me') return a.st ? a.st + (a.t ? ' · ' + a.t.trim() : '') : '';
++  if (f.kind === 'me') return a.st ? a.st + (a.t && !f.noNote ? ' · ' + a.t.trim() : '') : '';
+   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${tc(g.t)}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
+   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
+     return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
+diff --git a/docs/guide.html b/docs/guide.html
+index 8836cfa..2aea9ee 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>57. Audience list question</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0057</p>
++<ul>
++<li>Section 1 asks <b>Do we have the information to build this audience list today?</b> with Yes, Partly or No, and no note box.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0057-Audience-list-question.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>56. Home cards say Example</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0056</p>
+ <ul>
+@@ -372,7 +378,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ <section class="gd-card"><h2>44. Brief: 19 plus 3</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0044</p>
+ <ul>
+-<li>Section 1: exit options plus <b>Can come back</b>, a typed answer for what moves people forward, and whether we can capture their signals today.</li><li>Optional: which campaigns or launches can plug in (not on Small journeys). Progress reads <b>x of 19</b>.</li>
++<li>Section 1: exit options plus <b>Can come back</b>, a typed answer for what moves people forward, and whether we have the information to build the audience list today.</li><li>Optional: which campaigns or launches can plug in (not on Small journeys). Progress reads <b>x of 19</b>.</li>
+ <li>Rollback: <code>git apply -R --exclude='dist/*' patches/0044-Brief-19-plus-3.patch</code></li>
+ </ul></section>
+ <section class="gd-card"><h2>43. Entry Point Tag Back</h2>
+diff --git a/src/brief.js b/src/brief.js
+index 4495270..56204f3 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -39,7 +39,7 @@ const JB_SECS = [
+     {id:'out', kind:'exit', q:'What is the exit point, and can they come back?', illus:true,
+      opts:['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'Goes quiet for a set time', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey']},
+     {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
+-    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
++    {id:'meAud', kind:'me', me:'Marketing Enablement', noNote:true, q:'Do we have the information to build this audience list today?'}]},
+   {n:2, t:'Goals and success', fields:[
+     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
+     {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
+@@ -207,7 +207,7 @@ function jbSecCount(jb, sec){ const fs = jbShown(jb, sec).filter(f => !f.opt ||
+ /* Day 2: every Marketing Enablement answer of Partly or No, grouped by section */
+ function jbMustBeTrue(jid){
+   const jb = jbState(jid);
+-  return JB_SECS.map(s => ({s, items: s.fields.filter(f => f.kind === 'me').map(f => { const a = jb.f[f.id] || jbBlank(f); return {f, v: JB_NOTREADY.test(a.st || '') ? [a.st + (a.t ? ': ' + a.t : '')] : []}; })
++  return JB_SECS.map(s => ({s, items: s.fields.filter(f => f.kind === 'me').map(f => { const a = jb.f[f.id] || jbBlank(f); return {f, v: JB_NOTREADY.test(a.st || '') ? [a.st + (a.t && !f.noNote ? ': ' + a.t : '')] : []}; })
+     .filter(r => r.v.length)})).filter(g => g.items.length);
+ }
+ 
+@@ -239,8 +239,8 @@ function jbMs(jid, f, a, lab){
+ /* The other kinds of question: a typed answer, a Marketing Enablement status, one line per stage, and who runs it */
+ function jbInput(jid, jb, f, a){
+   if (f.kind === 'text') return `<textarea class="ta jb-ta" data-act-change="jbText" data-f="${f.id}" placeholder="${esc(f.ph || '')}" aria-label="${esc(f.q)}">${esc(a.t || '')}</textarea>`;
+-  if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>
+-    <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`;
++  if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>${f.noNote ? '' : `
++    <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`}`;
+   if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(tc(g.t))}</span>
+     <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
+   if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
+@@ -342,7 +342,7 @@ const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey ty
+ function jbVal(f, a, jid){
+   a = a || jbBlank(f);
+   if (f.kind === 'text') return (a.t || '').trim();
+-  if (f.kind === 'me') return a.st ? a.st + (a.t ? ' · ' + a.t.trim() : '') : '';
++  if (f.kind === 'me') return a.st ? a.st + (a.t && !f.noNote ? ' · ' + a.t.trim() : '') : '';
+   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${tc(g.t)}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
+   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
+     return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
+-- 
+2.43.0
+

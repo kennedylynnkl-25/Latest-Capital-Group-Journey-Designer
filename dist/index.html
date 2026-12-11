@@ -5557,7 +5557,7 @@ const JB_SECS = [
     {id:'out', kind:'exit', q:'What is the exit point, and can they come back?', illus:true,
      opts:['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'Goes quiet for a set time', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey']},
     {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
-    {id:'meAud', kind:'me', me:'Marketing Enablement', q:'Can we find these people and capture their signals today?'}]},
+    {id:'meAud', kind:'me', me:'Marketing Enablement', noNote:true, q:'Do we have the information to build this audience list today?'}]},
   {n:2, t:'Goals and success', fields:[
     {id:'why', kind:'text', q:'Why are we building this, and what problem does it solve for them?', ph:'For example: most readers stay anonymous, so we can\'t follow up. Advisors want practical content to use with clients.'},
     {id:'act', q:'What do we want people to do?', opts:['Subscribe to insights', 'Read or download content', 'Register for an event', 'Book a meeting', 'Meet with Sales', 'Agree a next step', 'Talk to Sales', 'Talk to a relationship manager', 'Request research']},
@@ -5725,7 +5725,7 @@ function jbSecCount(jb, sec){ const fs = jbShown(jb, sec).filter(f => !f.opt || 
 /* Day 2: every Marketing Enablement answer of Partly or No, grouped by section */
 function jbMustBeTrue(jid){
   const jb = jbState(jid);
-  return JB_SECS.map(s => ({s, items: s.fields.filter(f => f.kind === 'me').map(f => { const a = jb.f[f.id] || jbBlank(f); return {f, v: JB_NOTREADY.test(a.st || '') ? [a.st + (a.t ? ': ' + a.t : '')] : []}; })
+  return JB_SECS.map(s => ({s, items: s.fields.filter(f => f.kind === 'me').map(f => { const a = jb.f[f.id] || jbBlank(f); return {f, v: JB_NOTREADY.test(a.st || '') ? [a.st + (a.t && !f.noNote ? ': ' + a.t : '')] : []}; })
     .filter(r => r.v.length)})).filter(g => g.items.length);
 }
 
@@ -5757,8 +5757,8 @@ function jbMs(jid, f, a, lab){
 /* The other kinds of question: a typed answer, a Marketing Enablement status, one line per stage, and who runs it */
 function jbInput(jid, jb, f, a){
   if (f.kind === 'text') return `<textarea class="ta jb-ta" data-act-change="jbText" data-f="${f.id}" placeholder="${esc(f.ph || '')}" aria-label="${esc(f.q)}">${esc(a.t || '')}</textarea>`;
-  if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>
-    <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`;
+  if (f.kind === 'me') return `<div class="jb-st" role="radiogroup" aria-label="${esc(f.q)}">${JB_ME.map(o => `<button type="button" class="jb-stb jb-st-${o.c} ${a.st === o.v ? 'on' : ''}" role="radio" aria-checked="${a.st === o.v}" data-act="jbSt" data-f="${f.id}" data-v="${esc(o.v)}"><span class="jb-dot"></span>${esc(o.v)}</button>`).join('')}</div>${f.noNote ? '' : `
+    <input class="in jb-stn" data-act-change="jbText" data-f="${f.id}" value="${esc(a.t || '')}" placeholder="A short note: what is ready, what needs work" aria-label="Note for: ${esc(f.q)}">`}`;
   if (f.kind === 'stages') { const x = jx(jid); return `<div class="jb-rows">${x.stages.map((g, i) => `<label class="jb-row"><span style="color:${g.c}">${i + 1}. ${esc(tc(g.t))}</span>
     <input class="in" data-act-change="jbRow" data-f="${f.id}" data-k="${g.id}" value="${esc((a.m || {})[g.id] || '')}" placeholder="The one thing they should take away" aria-label="Key message for stage ${i + 1}, ${esc(g.t)}"></label>`).join('')}</div>`; }
   if (f.kind === 'exit') return `<div class="jb-run jb-exit"><div class="jb-runp">${jbMs(jid, f, a, 'Leaves when')}</div><div class="jb-runp">${jbMs(jid, JB_F.back, jb.f.back = jb.f.back || jbBlank(JB_F.back), JB_BACK.l)}</div></div>`;
@@ -5860,7 +5860,7 @@ const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey ty
 function jbVal(f, a, jid){
   a = a || jbBlank(f);
   if (f.kind === 'text') return (a.t || '').trim();
-  if (f.kind === 'me') return a.st ? a.st + (a.t ? ' · ' + a.t.trim() : '') : '';
+  if (f.kind === 'me') return a.st ? a.st + (a.t && !f.noNote ? ' · ' + a.t.trim() : '') : '';
   if (f.kind === 'stages') { const x = jx(jid || S.cur); return x.stages.map((g, i) => ((a.m || {})[g.id] || '').trim() ? `${i + 1}. ${tc(g.t)}: ${a.m[g.id].trim()}` : '').filter(Boolean).join('; '); }
   if (f.kind === 'exit') { const jb = jbState(jid || S.cur); const bk = jbVal(JB_F.back, jb.f.back, jid);
     return [(a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; '), bk ? 'Can come back: ' + bk : ''].filter(Boolean).join(' · '); }
