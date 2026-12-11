@@ -1,0 +1,75 @@
+From d19aa301cc7f942c5712957fa5b09cb1e811b4cd Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 04:19:53 +0000
+Subject: [PATCH] Brief: every entry point pill in yellow
+
+Under What is the entry point?, every chosen entry point now shows in the yellow entry-point colour, whether or not it is on a card yet; the text still says how many cards carry it or not on the map yet.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 2 +-
+ docs/guide.html | 6 ++++++
+ src/brief.js    | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 46b8146..c906906 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 92 (Dec 11: All entry point pills under What is the entry point? are yellow. (Rollback: revert patches/0092.) Rollback: `git apply -R --exclude='dist/*' patches/0092-Entry-points-yellow.patch`
++
+ Patch 91 (Dec 11: Brief answers read as text with Edit per question; Activation Stages row labels white with (example). (Rollback: revert patches/0091.) Rollback: `git apply -R --exclude='dist/*' patches/0091-Brief-read-edit.patch`
+ 
+ Patch 90 (Dec 11: Journey page no longer shows progress pills under the sections. (Rollback: revert patches/0090.) Rollback: `git apply -R --exclude='dist/*' patches/0090-No-progress-pills.patch`
+diff --git a/dist/index.html b/dist/index.html
+index a53e737..a7e79c6 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -6061,7 +6061,7 @@ function jbInput(jid, jb, f, a){
+ /* Under "What is the entry point?": which cards on the map carry each entry point */
+ function jbEntryNote(jid, a){
+   const x = jx(jid); const tagged = x.steps.filter(s => kindOf(s) === 'entry');
+-  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
++  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep on">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
+   return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
+ }
+ /* Patch 91: answered questions read as text on the page, with Edit to open the boxes and pickers.
+diff --git a/docs/guide.html b/docs/guide.html
+index e89f569..65157b7 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>92. Entry points all yellow</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0092</p>
++<ul>
++<li>Every entry point under What is the entry point? uses the yellow colour, including ones not on the map yet.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0092-Entry-points-yellow.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>91. Brief answers on the page, Edit to change</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0091</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 932a1ae..ae7a138 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -256,7 +256,7 @@ function jbInput(jid, jb, f, a){
+ /* Under "What is the entry point?": which cards on the map carry each entry point */
+ function jbEntryNote(jid, a){
+   const x = jx(jid); const tagged = x.steps.filter(s => kindOf(s) === 'entry');
+-  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
++  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep on">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
+   return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
+ }
+ /* Patch 91: answered questions read as text on the page, with Edit to open the boxes and pickers.
+-- 
+2.43.0
+

@@ -256,7 +256,7 @@ function jbInput(jid, jb, f, a){
 /* Under "What is the entry point?": which cards on the map carry each entry point */
 function jbEntryNote(jid, a){
   const x = jx(jid); const tagged = x.steps.filter(s => kindOf(s) === 'entry');
-  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
+  const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep on">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
   return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
 }
 /* Patch 91: answered questions read as text on the page, with Edit to open the boxes and pickers.
