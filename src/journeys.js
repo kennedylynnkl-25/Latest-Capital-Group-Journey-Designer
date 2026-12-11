@@ -57,8 +57,8 @@ const AO = {
     loop:"Runs after every event. Each event's results shape the next invite list and follow-up.",
     goals:['Invite the right people to the next event', 'Get them registered', 'Get them there, or send what they missed', 'Turn interest into a conversation', 'Improve follow-up for the next event'],
     nodes:[
-      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Registers for an event', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
-      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Registers for an event', tools:['AEM', 'Paid social']}],
+      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Gets an event invite', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
+      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Gets an event invite', tools:['AEM', 'Paid social']}],
       ['b3', 1, 'burst', 'Campaign burst', "Each event's topic plugs in (webinar, conference or roadshow)"],
       ['b4', 2, 'decision', 'Registered?', 'wait 7 days', '', [['Yes', 'b7'], ['No', 'b5']]],
       ['b5', 2, 'step', 'Last-chance invite', '3 days out, not registered', 'One reminder', [['', 'b6']], {tools:['AJO', 'Email']}],

@@ -1,0 +1,218 @@
+From e74a60b3adf5ca19255f5d7bc346712e0ae7eb17 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 01:26:25 +0000
+Subject: [PATCH] Add Gets an event invite as an entry point
+
+Event Follow-Up's brief lists it, and the Event invite and Web invite cards are tagged with it,
+so the brief and the map match.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 19 +++++++++++++------
+ docs/guide.html |  6 ++++++
+ src/brief.js    | 14 ++++++++++----
+ src/designer.js |  1 +
+ src/journeys.js |  4 ++--
+ 6 files changed, 34 insertions(+), 12 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index df3b51e..c32b0f3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 39 (Dec 11: invite entry point): "Gets an event invite" is a new entry point in the brief (section 1). The Event Follow-Up example brief picks it, and the map's Event invite and Web invite cards are tagged with it instead of "Registers for an event". Saved Event Follow-Up briefs and maps pick it up once; other answers stay as they are. Drafting turns it into an Event invite card. Rollback: `git apply -R --exclude='dist/*' patches/0039-Invite-entry-point.patch`
++
+ Patch 38 (Dec 11: second always-on journeys deck, entry point tags): the three journeys, the brief and the home page Activation Stages follow the updated deck. Cards say Signal instead of Trigger. Meeting Follow-Up has a new map (Match the topic, pre-meeting pack two days out, reschedule nudge, exits in stage 5) and new goals for stages 2 and 3; Content-to-Known and Event Follow-Up have the deck's new signals, with the long-term exits in stage 5. Any step card can be tagged as an entry point: open it and pick one of the entry points chosen in the brief (section 1). The card shows the tag and the brief's wording; if that entry point is later removed from the brief, the card is flagged. The brief shows how many cards carry each entry point. "+ Entry point" is no longer a separate add button. The brief has 19 questions and 3 optional: section 1 is now Audience and signals, with "What moves people forward, and what if they don't respond?" and "can they come back?" on the exit question; section 3 adds the optional "Which campaigns or launches plug in?". Options and the three example briefs use the deck's wording; drafting uses the new answers (wait time, follow-up ad or reminder, coming back, campaign bursts). The example journeys and briefs are reseeded once from the deck (team roles and saved sections are kept); a team's own journey and brief keep their answers. The Activation Stages tab shows what teams do, touchpoints and where each stage shows up in the journeys, plus the validation note. Rollback: `git apply -R --exclude='dist/*' patches/0038-Deck-v2-entry-point-tags.patch`
+ 
+ Patch 37 (Dec 11: draft the journey from the brief, outcomes and home page): a new "Draft the journey from the brief" button sits at the end of brief section 5 and above the journey map. It turns the brief's answers into cards across the five stages: entry points, the ask with a decision and one reminder, a welcome or first follow-up, an ongoing series at the agreed frequency, a "Ready to talk?" decision and Sales alert (or "Outcome from Sales?" when Sales leads), exits, and the stage 5 team review. Channels pick the tools, AI answers fill the AI help, optional key messages go into the actions, and empty stage goals and the always-on note are filled in. If the map already has cards, it asks first; Undo brings them back. Missing answers are named in the message. A journey you create now starts empty instead of five blank "New step" cards. The outcomes, home page cards, "What it tests", stage measures and journey summaries now match Content-to-Known, Event Follow-Up and Meeting Follow-Up. Rollback: `git apply -R --exclude='dist/*' patches/0037-Draft-journey-from-brief.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 6be4fe2..3280c05 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -2735,8 +2735,8 @@ const AO = {
+     loop:"Runs after every event. Each event's results shape the next invite list and follow-up.",
+     goals:['Invite the right people to the next event', 'Get them registered', 'Get them there, or send what they missed', 'Turn interest into a conversation', 'Improve follow-up for the next event'],
+     nodes:[
+-      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Registers for an event', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
+-      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Registers for an event', tools:['AEM', 'Paid social']}],
++      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Gets an event invite', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
++      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Gets an event invite', tools:['AEM', 'Paid social']}],
+       ['b3', 1, 'burst', 'Campaign burst', "Each event's topic plugs in (webinar, conference or roadshow)"],
+       ['b4', 2, 'decision', 'Registered?', 'wait 7 days', '', [['Yes', 'b7'], ['No', 'b5']]],
+       ['b5', 2, 'step', 'Last-chance invite', '3 days out, not registered', 'One reminder', [['', 'b6']], {tools:['AJO', 'Email']}],
+@@ -4780,6 +4780,7 @@ function jx(jid){
+   if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
+   if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
++  { const y = S.jx[jid]; if (!y.inv && jid === 'event' && !(S.custom || {})[jid]) { y.inv = 1; y.steps.forEach(s => { if ((s.key === 'b1' || s.key === 'b2') && s.ep === 'Registers for an event') s.ep = 'Gets an event invite'; }); } }   // Dec 11: invite entry point
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
+   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
+   if (x.steps.some(s => s.ph === 'setup')) x.steps = x.steps.filter(s => s.ph !== 'setup');   // set-up steps from before the joint brief
+@@ -5739,7 +5740,7 @@ const JB_SECS = [
+        'People within them':['Advisor or lead advisor', 'Team members and associates', 'Decision maker', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
+        'Known or unknown':['Known visitor', 'Unknown visitor']}},
+     {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
+-     opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
++     opts:['Visits key web pages', 'Subscribes or downloads', 'Gets an event invite', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
+     {id:'out', q:'What is the exit point, and can they come back?', illus:true,
+      opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
+        'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
+@@ -5797,7 +5798,7 @@ const JB_START = {
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
+   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
+     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
+-    in:['Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
++    in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
+     move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
+     meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
+     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
+@@ -5830,7 +5831,7 @@ const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight s
+ const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
+ const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
+ function jbState(jid){
+-  const x = jx(jid); if (x.jb && x.jb.v === 4) return x.jb;
++  const x = jx(jid); if (x.jb && x.jb.v === 4) { jbInvite(jid, x.jb); return x.jb; }
+   if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
+   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
+   const old = x.jb;
+@@ -5843,6 +5844,11 @@ function jbState(jid){
+ }
+ /* Dec 11 v2: the example briefs take the deck's new answers (header, saved sections and team roles are kept);
+    a team's own brief keeps its answers, with renamed options carried over and the two new questions blank. */
++/* Dec 11: "Gets an event invite" added as an entry point; the Event Follow-Up example brief picks it up once */
++function jbInvite(jid, jb){
++  if (jb.inv || (S.custom || {})[jid] || (JB_START[jid] ? jid : J(jid).from) !== 'event') return;
++  jb.inv = 1; const a = jb.f.in = jb.f.in || {v:[], ai:false}; if (!a.v.includes('Gets an event invite')) a.v = ['Gets an event invite', ...a.v];
++}
+ function jbUp4(jid, x){
+   const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
+   const f = {};
+@@ -5850,7 +5856,7 @@ function jbUp4(jid, x){
+     if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
+     else if (!a) f[F.id] = jbBlank(F);
+     else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
+-  jb.f = f; jb.v = 4; if (ex) { jb.type = ex.type; jb.size = ex.size; }
++  jb.f = f; jb.v = 4; jb.inv = 1; if (ex) { jb.type = ex.type; jb.size = ex.size; }
+   return jb;
+ }
+ /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
+@@ -6071,6 +6077,7 @@ function jbSumRows(jid){
+ const JD_IN = {
+   'Visits key web pages':['Web visit', 'Visits key pages on our site', 'Show the content, invite the next step'],
+   'Subscribes or downloads':['Subscribes or downloads', 'Subscribes or downloads', 'Send what they asked for'],
++  'Gets an event invite':['Event invite', 'Fits the event audience', 'Send the invite'],
+   'Registers for an event':['Event registration', 'Registers for an event', 'Confirm, add a calendar hold'],
+   'Attends or misses an event':['Event attendance', 'Attends or misses an event', 'Thank-you, or the recording if they missed it'],
+   'Opens or clicks an email':['Email click', 'Opens or clicks an email', 'Next piece on that topic'],
+diff --git a/docs/guide.html b/docs/guide.html
+index 5573d10..1993eb5 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>39. Invite Entry Point</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0039</p>
++<ul>
++<li>"Gets an event invite" is a new entry point in the brief. Event Follow-Up's Event invite and Web invite cards are tagged with it.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0039-Invite-entry-point.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>38. Entry Point Tags and the Updated Deck</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0038</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 084d215..e420de0 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -35,7 +35,7 @@ const JB_SECS = [
+        'People within them':['Advisor or lead advisor', 'Team members and associates', 'Decision maker', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
+        'Known or unknown':['Known visitor', 'Unknown visitor']}},
+     {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
+-     opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
++     opts:['Visits key web pages', 'Subscribes or downloads', 'Gets an event invite', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
+     {id:'out', q:'What is the exit point, and can they come back?', illus:true,
+      opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
+        'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
+@@ -93,7 +93,7 @@ const JB_START = {
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
+   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
+     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
+-    in:['Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
++    in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
+     move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
+     meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
+     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
+@@ -126,7 +126,7 @@ const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight s
+ const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
+ const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
+ function jbState(jid){
+-  const x = jx(jid); if (x.jb && x.jb.v === 4) return x.jb;
++  const x = jx(jid); if (x.jb && x.jb.v === 4) { jbInvite(jid, x.jb); return x.jb; }
+   if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
+   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
+   const old = x.jb;
+@@ -139,6 +139,11 @@ function jbState(jid){
+ }
+ /* Dec 11 v2: the example briefs take the deck's new answers (header, saved sections and team roles are kept);
+    a team's own brief keeps its answers, with renamed options carried over and the two new questions blank. */
++/* Dec 11: "Gets an event invite" added as an entry point; the Event Follow-Up example brief picks it up once */
++function jbInvite(jid, jb){
++  if (jb.inv || (S.custom || {})[jid] || (JB_START[jid] ? jid : J(jid).from) !== 'event') return;
++  jb.inv = 1; const a = jb.f.in = jb.f.in || {v:[], ai:false}; if (!a.v.includes('Gets an event invite')) a.v = ['Gets an event invite', ...a.v];
++}
+ function jbUp4(jid, x){
+   const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
+   const f = {};
+@@ -146,7 +151,7 @@ function jbUp4(jid, x){
+     if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
+     else if (!a) f[F.id] = jbBlank(F);
+     else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
+-  jb.f = f; jb.v = 4; if (ex) { jb.type = ex.type; jb.size = ex.size; }
++  jb.f = f; jb.v = 4; jb.inv = 1; if (ex) { jb.type = ex.type; jb.size = ex.size; }
+   return jb;
+ }
+ /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
+@@ -367,6 +372,7 @@ function jbSumRows(jid){
+ const JD_IN = {
+   'Visits key web pages':['Web visit', 'Visits key pages on our site', 'Show the content, invite the next step'],
+   'Subscribes or downloads':['Subscribes or downloads', 'Subscribes or downloads', 'Send what they asked for'],
++  'Gets an event invite':['Event invite', 'Fits the event audience', 'Send the invite'],
+   'Registers for an event':['Event registration', 'Registers for an event', 'Confirm, add a calendar hold'],
+   'Attends or misses an event':['Event attendance', 'Attends or misses an event', 'Thank-you, or the recording if they missed it'],
+   'Opens or clicks an email':['Email click', 'Opens or clicks an email', 'Next piece on that topic'],
+diff --git a/src/designer.js b/src/designer.js
+index 2898e52..3acffad 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -122,6 +122,7 @@ function jx(jid){
+   if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
+   if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
++  { const y = S.jx[jid]; if (!y.inv && jid === 'event' && !(S.custom || {})[jid]) { y.inv = 1; y.steps.forEach(s => { if ((s.key === 'b1' || s.key === 'b2') && s.ep === 'Registers for an event') s.ep = 'Gets an event invite'; }); } }   // Dec 11: invite entry point
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
+   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
+   if (x.steps.some(s => s.ph === 'setup')) x.steps = x.steps.filter(s => s.ph !== 'setup');   // set-up steps from before the joint brief
+diff --git a/src/journeys.js b/src/journeys.js
+index e5ed699..0f5f47f 100644
+--- a/src/journeys.js
++++ b/src/journeys.js
+@@ -57,8 +57,8 @@ const AO = {
+     loop:"Runs after every event. Each event's results shape the next invite list and follow-up.",
+     goals:['Invite the right people to the next event', 'Get them registered', 'Get them there, or send what they missed', 'Turn interest into a conversation', 'Improve follow-up for the next event'],
+     nodes:[
+-      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Registers for an event', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
+-      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Registers for an event', tools:['AEM', 'Paid social']}],
++      ['b1', 1, 'entry', 'Event invite', 'Fits the event audience', 'Send the invite', [['', 'b4']], {ep:'Gets an event invite', tools:['AJO', 'Event platform'], ai:'Suggests who to invite'}],
++      ['b2', 1, 'entry', 'Web invite', 'Saw the event page', 'Banner on site, social', [['', 'b4']], {ep:'Gets an event invite', tools:['AEM', 'Paid social']}],
+       ['b3', 1, 'burst', 'Campaign burst', "Each event's topic plugs in (webinar, conference or roadshow)"],
+       ['b4', 2, 'decision', 'Registered?', 'wait 7 days', '', [['Yes', 'b7'], ['No', 'b5']]],
+       ['b5', 2, 'step', 'Last-chance invite', '3 days out, not registered', 'One reminder', [['', 'b6']], {tools:['AJO', 'Email']}],
+-- 
+2.43.0
+

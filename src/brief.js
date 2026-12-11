@@ -35,7 +35,7 @@ const JB_SECS = [
        'People within them':['Advisor or lead advisor', 'Team members and associates', 'Decision maker', 'CIO or investment staff', 'Consultant or OCIO contact', 'Plan sponsor or committee member'],
        'Known or unknown':['Known visitor', 'Unknown visitor']}},
     {id:'in', q:'What is the entry point?', hint:'Each one you pick can be tagged on a card in the journey.',
-     opts:['Visits key web pages', 'Subscribes or downloads', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
+     opts:['Visits key web pages', 'Subscribes or downloads', 'Gets an event invite', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
     {id:'out', q:'What is the exit point, and can they come back?', illus:true,
      opts:{'Leaves when':['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey'],
        'Can they come back?':['Back in if they re-engage', 'Back for the next event', 'Back in with a new meeting', 'No, they stay out']}},
@@ -93,7 +93,7 @@ const JB_START = {
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
-    in:['Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
+    in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out', 'Back for the next event'],
     move:['Registers', 'Attends or not', 'Asks to talk', '7 days', '14 days', 'One reminder'],
     meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
@@ -126,7 +126,7 @@ const JB_RENAME = {'Subscribe':'Subscribe to insights', 'Subscribers':'Insight s
 const jbBlank = f => f.kind === 'text' ? {t:'', ai:false} : f.kind === 'me' ? {st:'', t:'', ai:false} : f.kind ? {m:{}, ai:false} : {v:[], ai:false};
 const jbSeed = (f, v) => { const a = jbBlank(f); if (v == null) return a; if (f.kind === 'text') a.t = v; else if (f.kind === 'me') Object.assign(a, v); else if (!f.kind) a.v = v.slice(); return a; };
 function jbState(jid){
-  const x = jx(jid); if (x.jb && x.jb.v === 4) return x.jb;
+  const x = jx(jid); if (x.jb && x.jb.v === 4) { jbInvite(jid, x.jb); return x.jb; }
   if (x.jb && x.jb.v === 3) return jbUp4(jid, x);
   const j = J(jid); const ex = !(S.custom || {})[jid]; const st = (ex && JB_START[JB_START[jid] ? jid : j.from]) || {f:{}};
   const old = x.jb;
@@ -139,6 +139,11 @@ function jbState(jid){
 }
 /* Dec 11 v2: the example briefs take the deck's new answers (header, saved sections and team roles are kept);
    a team's own brief keeps its answers, with renamed options carried over and the two new questions blank. */
+/* Dec 11: "Gets an event invite" added as an entry point; the Event Follow-Up example brief picks it up once */
+function jbInvite(jid, jb){
+  if (jb.inv || (S.custom || {})[jid] || (JB_START[jid] ? jid : J(jid).from) !== 'event') return;
+  jb.inv = 1; const a = jb.f.in = jb.f.in || {v:[], ai:false}; if (!a.v.includes('Gets an event invite')) a.v = ['Gets an event invite', ...a.v];
+}
 function jbUp4(jid, x){
   const jb = x.jb; const ex = !(S.custom || {})[jid] && JB_START[JB_START[jid] ? jid : J(jid).from];
   const f = {};
@@ -146,7 +151,7 @@ function jbUp4(jid, x){
     if (ex) f[F.id] = jbSeed(F, ex.f[F.id]);
     else if (!a) f[F.id] = jbBlank(F);
     else { f[F.id] = a; if (a.v) a.v = uniq(a.v.map(v => JB_RENAME[v] || v)); } });
-  jb.f = f; jb.v = 4; if (ex) { jb.type = ex.type; jb.size = ex.size; }
+  jb.f = f; jb.v = 4; jb.inv = 1; if (ex) { jb.type = ex.type; jb.size = ex.size; }
   return jb;
 }
 /* A brief a table wrote before Dec 11 on its own journey: answers carry over where the question is still asked */
@@ -367,6 +372,7 @@ function jbSumRows(jid){
 const JD_IN = {
   'Visits key web pages':['Web visit', 'Visits key pages on our site', 'Show the content, invite the next step'],
   'Subscribes or downloads':['Subscribes or downloads', 'Subscribes or downloads', 'Send what they asked for'],
+  'Gets an event invite':['Event invite', 'Fits the event audience', 'Send the invite'],
   'Registers for an event':['Event registration', 'Registers for an event', 'Confirm, add a calendar hold'],
   'Attends or misses an event':['Event attendance', 'Attends or misses an event', 'Thank-you, or the recording if they missed it'],
   'Opens or clicks an email':['Email click', 'Opens or clicks an email', 'Next piece on that topic'],
