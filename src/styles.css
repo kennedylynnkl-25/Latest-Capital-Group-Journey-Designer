@@ -1417,3 +1417,43 @@ summary,.fl-sum{cursor:pointer}
 .jb-runi{margin-top:4px}
 .jb-fq .illus{margin-left:6px;flex:none}
 @media (max-width:1100px){.jb-run{grid-template-columns:1fr 1fr}.jb-h2{grid-template-columns:1fr}}
+/* Dec 11: See how teams work together */
+.tw-link{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.tw-sum{font-size:12px;font-weight:600;color:#5B3591}
+.tw-draft{margin-left:8px;vertical-align:4px}
+.tw-warn{margin-top:12px;padding:8px 12px;border-radius:8px;background:#FDECEA;color:#7A1A12;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.tw-lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.tw-lane{border:1.5px solid #E3E7EE;border-radius:12px;background:#F7F9FC;padding:10px;min-height:150px}
+.tw-l-own{background:#EEF4FB;border-color:#B9D0EA}.tw-l-does{background:#ECF7F4;border-color:#B4DDD0}.tw-l-input{background:#FBF6EC;border-color:#EBD8AE}.tw-l-loop{background:#F4F2F8;border-color:#D9D1E6}
+.tw-lane.drop-on{outline:3px dashed #0A63B0;outline-offset:2px}
+.tw-tray{margin-top:10px;min-height:0}
+.tw-tray .tw-chips{flex-direction:row;flex-wrap:wrap}
+.tw-lh{font-size:13px;font-weight:800;color:#0B2E59;margin-bottom:8px;display:flex;flex-direction:column}
+.tw-lsub{font-size:11px;font-weight:500;color:#5B6472}
+.tw-chips{display:flex;flex-direction:column;gap:6px}
+.tw-chip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;background:#fff;border:1.5px solid #C9D1DC;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;color:#1F2937;cursor:grab;touch-action:none;user-select:none}
+.tw-chip.ai{border-style:dashed}
+.tw-chip.ag{border-color:#1D8A4F;background:#F0FAF4}
+.tw-chip.chal{border-color:#E0A100;background:#FFF9E8}
+.tw-chip.moved{border-color:#5B3591;box-shadow:0 0 0 2px rgba(91,53,145,.12)}
+.tw-chip.ghost{opacity:.45;border-style:dashed;cursor:default;text-decoration:line-through;background:transparent}
+.tw-chip.ghost .tw-prop{text-decoration:none}
+.tw-chip.dragging{opacity:.3}
+.tw-name{flex:1;min-width:0}
+.tw-note{font-size:11px;font-weight:600;color:#5B6472;background:#EEF2F7;border-radius:6px;padding:0 6px}
+.tw-prop{width:100%;font-size:11px;font-weight:700;color:#5B3591}
+.tw-act{font-size:11px;padding:1px 4px;border:1px solid #C9D1DC;border-radius:6px}
+.tw-btns{display:flex;gap:3px;margin-left:auto}
+.tw-b{border:1px solid #D5DBE3;background:#fff;border-radius:6px;font-size:12px;line-height:18px;padding:0 5px;cursor:pointer}
+.tw-b.on{background:#E7F6EE;border-color:#1D8A4F}
+.tw-b:hover{border-color:#0A63B0}
+.tw-empty{font-size:12px;color:#8A94A6}
+.tw-form{margin-top:12px;border:1.5px solid #E0A100;background:#FFFBEF;border-radius:12px;padding:12px}
+.tw-fgrid{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin:8px 0}
+.tw-why{grid-column:1 / -1}
+.tw-sec{margin-top:14px}
+.tw-ci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #EEF1F5;font-size:13px}
+.tw-ci > div{flex:1}
+.tw-ctag{flex:none;font-size:11px;font-weight:700;color:#7A4F00;background:#FFF1C2;border-radius:6px;padding:1px 6px}
+.tw-foot{margin-top:16px;padding-top:12px;border-top:1px solid #E3E7EE;align-items:center}
+.tw{padding:26px 30px 22px}
