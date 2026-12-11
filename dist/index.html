@@ -5860,10 +5860,9 @@ const JB_SECS = [
     {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
     {id:'meAud', kind:'me', me:'Marketing Enablement', noNote:true, q:'Do we have the information to build this audience list today?'}]},
   {n:3, t:'Content and channels', fields:[
-    {id:'content', q:'What content does it need, and who provides it?',
-     opts:{'Content':['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'No new content needed to launch', 'Product and fund information'],
-       'Provided by':['Content teams', 'Product marketing', 'Audience team', 'Sales']}},
-    {id:'ch', q:'Which channels will we use, and how often?', illus:true,
+    {id:'content', q:'What content is needed?',
+     opts:['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'Product and fund information']},
+    {id:'ch', q:'What channels will be used, and what content will be provided within each channel?', illus:true,
      opts:{'Channels':['Email', 'Website', 'Paid media', 'Social', 'Events and webinars', 'Sales alert', 'Direct mail'], 'How often':['Only when they act', 'Up to weekly', 'Every two weeks', 'Monthly']}},
     {id:'msg', kind:'stages', q:"What's the goal and the key message at each stage?"},
     {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']},
@@ -5902,7 +5901,7 @@ const JB_START = {
     meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
     act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
-    content:['Existing insights library', 'Subscribe page and welcome email', 'No new content needed to launch', 'Content teams'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
+    content:['Existing insights library', 'Subscribe page and welcome email'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
     meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
     rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
     meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
@@ -5950,7 +5949,9 @@ function jbS12(x, jb){
   sw(jb.done); sw(jb.teams); if (+x.jbSec === 1) x.jbSec = 2; else if (+x.jbSec === 2) x.jbSec = 1;
   jb.s12 = 1; return jb;
 }
-function jbState(jid){ const x = jx(jid); return jbS12(x, jbState0(jid)); }
+const JB_NOPROV = ['Content teams', 'Product marketing', 'Audience team', 'Sales', 'No new content needed to launch'];
+function jbNoProv(jb){ if (!jb || jb.np) return jb; const c = jb.f && jb.f.content; if (c && c.v) c.v = c.v.filter(v => !JB_NOPROV.includes(v)); jb.np = 1; return jb; }
+function jbState(jid){ const x = jx(jid); return jbNoProv(jbS12(x, jbState0(jid))); }
 function jbState0(jid){
   const x = jx(jid); if (x.jb && x.jb.v === 5) { jbInvite(jid, x.jb); return x.jb; }
   if (x.jb && x.jb.v === 4) { jbUp5(jid, x.jb); jbInvite(jid, x.jb); return x.jb; }
@@ -6301,7 +6302,7 @@ function jbDraft(jid){
   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
   const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
   const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
-  const content = grp('content', 'Content'); const msg = (jb.f.msg || {}).m || {};
+  const content = V('content').filter(v => jbBase(F('content')).includes(v)); const msg = (jb.f.msg || {}).m || {};
   const missing = [];
   if (!ins.length) missing.push('the entry point (section 1)');
   if (!outs.length) missing.push('the exit point (section 1)');

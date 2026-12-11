@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 106 (Dec 11: Content and channels: content question reworded, 'Provided by' options and 'No new content needed to launch' removed (saved picks cleared once, flag jb.np); channel question reworded. (Rollback: revert this patch; cleared picks are not restored.) Rollback: `git apply -R --exclude='dist/*' patches/0106-Content-questions.patch`
+
 Patch 105 (Dec 11: Swapped brief sections 1 and 2 so Goals and success comes first. Saved ticks, team roles and the open section are moved once per brief (flag jb.s12). (Rollback: revert this patch; briefs already moved keep the new order of saved data.) Rollback: `git apply -R --exclude='dist/*' patches/0105-Goals-first.patch`
 
 Patch 104 (Dec 11: Readiness questions add a Not sure answer; it counts as a gap, not a No. (Rollback: revert patches/0104.) Rollback: `git apply -R --exclude='dist/*' patches/0104-Readiness-not-sure.patch`
