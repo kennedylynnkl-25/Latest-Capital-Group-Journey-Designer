@@ -356,7 +356,7 @@ PAGES.readout = {
   render(){
     const D = lrData(); const rv = lrReviewed(); const secs = lrSections(D, true);
     return `<div class="hdr noprint"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span><span style="font-size:15px;font-weight:600">Leadership readout</span>
-      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('back')} Back to What we decided</a></div></div>
+      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('back')} Back to What we decided</a>${askBtn()}</div></div>
       <div class="wrap lr" id="readout">
       <div class="row between" style="align-items:flex-start;gap:16px"><div>${wsOn() ? '<div class="eyebrow">Day 2 · For Tuesday\'s leadership session</div>' : ''}<h1 class="title">Leadership readout</h1>
         <div class="lr-cover">${esc(lrCover())}</div>

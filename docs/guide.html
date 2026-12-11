@@ -297,6 +297,14 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>67. Ask anything</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0067</p>
+<ul>
+<li>New Ask anything button at the top right of every page opens a help panel.</li>
+<li>Answers come only from the Terms and FAQ and what is on the current page; if neither covers it, it suggests the Parking lot.</li>
+<li>Needs ANTHROPIC_API_KEY set in Netlify. Without it, the panel shows the closest Terms and FAQ entries instead.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0067-Ask-anything.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>66. Type tags and Share removed</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0066</p>
 <ul>

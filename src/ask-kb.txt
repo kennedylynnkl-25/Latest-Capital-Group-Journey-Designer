@@ -1,0 +1,149 @@
+2. Terms
+The basics
+
+* Always-on journey: A connected series of steps for one audience that runs all the time. What a person does decides their next step. Nothing waits for a send date.
+* Campaign burst: A time-bound push, such as a product launch or an event topic, that runs inside an always-on journey for a set window and then stops.
+* Audience: A group of people we want to reach, described by a few facts we trust.
+* Audience team: The team that owns the journeys for its audience, for example Advisor, Institutional or SRG.
+* Client outcome: What the person achieves, and the result we measure.
+* Activation stages: The five stages every journey runs through: Identify and segment · Qualify and classify · Activate and execute · Engage and deepen · Measure and learn.
+* Identify and segment: Who matters, and why.
+* Qualify and classify: What they're interested in, and which journey fits.
+* Activate and execute: The journey's first steps go out.
+* Engage and deepen: Personalize what comes next, and bring in Sales when they're ready.
+* Measure and learn: Read the results and feed them back into the journey.
+* Transactional journey: Starts when someone does something specific, like registering or booking a meeting, and ends when they reach the goal.
+* Nurture journey: Builds the relationship over time until the person is ready for a next step.
+* Journey size: Small, Standard or Large. It sets how many brief questions show and how much review the journey needs.
+
+Building a journey
+
+* Step: One thing the journey does, such as an email, an ad or a web page.
+* Signal: What a person does, or what changes, that starts a step. For example: subscribes, registers, opens nothing for 6 months.
+* Action: What the journey does when the signal happens.
+* Entry point: A step where people come into the journey. A journey can have more than one.
+* Exit: Where people go when they leave the journey. Every journey needs at least one.
+* Decision: A gray diamond that asks a question, such as "Registered?", and sends people down different paths.
+* Wait: How long a decision watches before it moves people on, for example "watch for 14 days".
+* Stage goal: One line under each stage saying what that stage is for in this journey.
+* Team review: The step in stage 5 where the team looks at results and decides what to change.
+* Always-on loop: The arrow from stage 5 back to stage 1. Results reshape the audience, content and rules.
+* Journey checks: The green bar above the journey. It confirms the journey has an entry point, an exit, a team review, and a signal and action on every step.
+* Technology & data pill: The orange tag on a step. It shows the tools and data the step could use.
+* AI pill: The green tag on a step. It shows where an agent could help, and who answers for it.
+
+The joint brief
+
+* Joint brief: One brief per journey, owned by the audience team and agreed with the teams who supply, build and approve it. Every journey uses the same brief.
+* Brief sections: Audience and signals · Goals and success · Content and channels · Rules and partners · Approvals and AI.
+* Optional question: Shown on Standard and Large journeys, and hidden on Small ones.
+* Readiness answer: A Marketing Enablement question answered with Yes, ready · Partly, needs work · No, needs work.
+* What must be true: Every readiness answer marked Partly or No. These are the gaps to close before the journey is built.
+* Brief status: Draft · In review · Approved.
+
+Rules
+
+* Contact limit: The most messages one person gets in a set period, across journeys.
+* Journey priority: Which journey goes first when one person is in two.
+* Suppression: Keeps someone out of a send or a journey, for example after they opt out.
+* Quiet period: A time when a journey holds its sends, for example during a live sales conversation.
+* Consent: The person's permission for how we contact them. Confirm with CG Legal/Compliance.
+* Rule levels: Global rules apply everywhere, journey rules to one journey, and audience rules to one audience.
+
+Teams and roles
+
+* Owns it: Answers for the result. One team per activity.
+* Does the work: Carries out the activity.
+* Gives input: Is asked before it's done.
+* Kept in the loop: Is told once it's done.
+* Agree / Challenge: How your table reacts to a proposed role. A challenge picks the team you think should hold it, and a reason.
+* Challenge reasons: Decision right · Skills · Capacity · Tool access · Not how it works today.
+* Marketing Enablement: Runs the platforms and capabilities journeys depend on, and answers the readiness questions in the brief.
+* Marketing Operations: Helps build and run journeys, and looks after the shared rules.
+* Shared teams: Teams that support every audience team, such as Content, I&A and TMT / MarTech.
+* Leadership forum: Marketing leaders in the room who rule on splits or park them.
+* Parking lot: Where questions and points go when they can't be settled now.
+
+Stress-testing
+
+* Scenario card: A short what-if that tests your journey, for example "a current client is on the invite list". Answer which journey leads, who decides, what the person sees, and the rule.
+* Agreed: Your table settled it.
+* Split: Tables gave different answers. It goes to the leadership forum.
+* Parked: It can't be settled today. It goes to the parking lot.
+* Ruled by the forum: The leadership forum chose the answer.
+* AI
+* Agent: An AI tool built for a task, with a team that answers for what it produces.
+* Marketing Workbench: One view across the marketing tools, built for each role, with agents inside it.
+* Standalone agent: An agent that works inside a tool people already use.
+* Who answers for the output: The team accountable for what an agent produces.
+* The two rules: A person approves before anything reaches a client, and every agent action is logged.
+* Agent suggestions accepted · Overrides · Incidents: How agents are measured: how often their work is used, how often people stop or change it, and how often something goes wrong.
+* Tools on the pills
+* AEP: Adobe Experience Platform. Holds the customer profile and audiences.
+* AJO: Adobe Journey Optimizer. Runs journeys and sends messages.
+* AEM: Adobe Experience Manager. Runs the website and content.
+* CJA: Customer Journey Analytics. Reports on how journeys perform.
+* Workfront: Where work requests, reviews and approvals happen.
+* Salesforce: The CRM where Sales logs meetings and outcomes.
+* SFMC: Salesforce Marketing Cloud, used to send email today.
+* Marketing Hub: An example of the view teams could use to see what's working and what needs a decision. The figures are made up.
+* 3. FAQ
+
+Getting started
+
+* What am I looking at? A tool for designing an always-on journey, agreeing who does what, and testing it with scenarios. Each table works on one journey.
+* Is any of this decided? No. The journeys are fictional examples, and owners, timings and rules are proposals for your table to agree or change.
+* Which journey is ours? The one for your audience team, shown on Home. You can also start a new one with "Create your own journey".
+* Where do I start? Open your journey. Read the brief in Set It Up, then go to The Journey and work stage by stage.
+* Can I break anything? No. Undo (top bar, or Ctrl+Z / ⌘Z) reverses any change, Cancel drops unsaved edits, and "Start this journey again" resets the example.
+
+Building the journey
+
+* How do I add a step? Use "+ Step" under any stage, or "+" between two steps. "+ Decision", "+ Exit", "+ Entry point" and "+ Campaign burst" are next to it.
+* How do I change or move a step? Click it to edit it. Drag it to move it within a stage or to another stage.
+* What's the difference between a signal and an action? The signal is what the person does, or what changes. The action is what the journey does next.
+* Why are there no send dates? Always-on journeys move on what people do, not the calendar. Use a wait, like "14 days", where timing matters.
+* Where does a campaign go? Add it as a campaign burst inside the journey, at the stage where it plugs in.
+* What does the green bar mean? The journey checks pass. If it turns amber, it names what's missing.
+* What are the orange and green tags on steps? Orange shows the tools and data a step could use. Green shows where an agent could help. Turn them on or off above the journey.
+
+The brief
+
+* Do we have to answer every question? Answer what you can. Optional questions hide on Small journeys, and gaps are fine to leave.
+* Our answer isn't in the list. Choose Other and type it. It's saved with your journey.
+* Who answers the Marketing Enablement questions? Give your best view as a table. Partly and No answers become "What must be true".
+* What does "Briefing agent could pre-fill this" mean? Tick it if you think an agent could draft that answer for you to check.
+
+Who does what
+
+* How do I change who owns something? Open "See how teams work together", then choose Challenge, pick the team and give a reason.
+* What happens to a challenge? It's compared with the other tables. If tables differ, the leadership forum rules on it or parks it.
+* Why are there teams and no names? We're deciding how the work is organized, not who does it.
+
+Stress-testing
+
+* What are scenario cards? What-ifs that test your journey. Answer the four questions and set the status.
+* What if our table can't agree? Mark it Split. The leadership forum takes it.
+* Can we add our own scenario? Yes, with "+ Add a scenario".
+
+AI
+
+* Will AI send anything to clients? No. A person approves before anything reaches a client, and every agent action is logged.
+* What are we deciding about AI today? Who should answer for each agent's output, and where an agent would help most in your journey.
+* Can we suggest a new agent? Yes, with "+ Suggest an agent" on the AI page.
+
+Technology and data
+
+* Are the tools on the tags decided? They show the tools a step could use. Which tool does what isn't being settled in this session.
+* Is the data real? No. The examples and the Marketing Hub figures are made up.
+
+Saving and sharing
+
+* Do I need to save? Yes. Save each brief section, and press "Save the journey" when you finish a change.
+* Can other tables see our work? Yes, if your laptop has the room's workshop code. Keep each journey on one laptop: if two laptops edit the same journey, the later change wins.
+* How do we show the room what we built? Open "Our journey on a page" and press Present.
+
+During the session
+
+* Where do I put a question nobody can answer? In the Parking lot (top bar).
+* What happens to what we decide? It goes into What we decided, and the decisions that need leadership go into the leadership readout.

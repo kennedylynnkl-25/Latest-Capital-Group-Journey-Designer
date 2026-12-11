@@ -1617,3 +1617,26 @@ path.fl-lk-yes,path.fl-lk-no{stroke:#5B6472}
 .nd-dec .nd-go .fl-drawn{display:none}.nd-dec .nd-go.fl-allin{display:none}
 marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
+/* Ask anything */
+.askbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid #7BD0E2;background:#7BD0E2;color:#06253F;cursor:pointer}
+.askbtn:hover{background:#A5E0EC;border-color:#A5E0EC}
+.hm-acts .askbtn{font-size:14px;padding:8px 14px}
+#askp{position:fixed;top:12px;right:12px;bottom:12px;width:400px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(6,25,55,.35);z-index:130;transform:translateX(calc(100% + 24px));transition:transform .2s ease;visibility:hidden}
+#askp.on{transform:none;visibility:visible}
+.ask-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#0B2E59;color:#fff;border-radius:14px 14px 0 0}
+.ask-hd b{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.ask-x{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.ask-note{font-size:12px;color:#5A6B80;padding:8px 16px;border-bottom:1px solid #E3E8EF}
+.ask-log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ask-empty{font-size:13px;color:#3A4B60}
+.ask-try{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ask-try button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid #C9D3DF;background:#F4F6F9;color:#0B2E59;cursor:pointer}
+.ask-try button:hover{background:#E8F1FB}
+.ask-m{font-size:13.5px;line-height:1.45;padding:9px 12px;border-radius:12px;max-width:88%;white-space:normal}
+.ask-m.user{align-self:flex-end;background:#0B2E59;color:#fff;border-bottom-right-radius:4px}
+.ask-m.assistant{align-self:flex-start;background:#F0F3F7;color:#1B2A3D;border-bottom-left-radius:4px}
+.ask-tag{font-size:11px;font-weight:700;color:#5A6B80;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.ask-wait{color:#5A6B80;font-style:italic}
+.ask-f{display:flex;gap:8px;align-items:flex-end;padding:12px 16px;border-top:1px solid #E3E8EF}
+.ask-f textarea{flex:1;resize:none;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #C9D3DF;border-radius:10px}
+@media print{.askbtn,#askp{display:none!important}}

@@ -14,7 +14,10 @@ else:
     cfg = src / 'config.js' if (src / 'config.js').exists() else src / 'config.example.js'
     cfg_js = cfg.read_text()
     print('shared database:', 'from ' + cfg.name)
-js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'model.js', 'journeys.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'designer.js', 'indicators.js', 'brief.js', 'scenarios.js', 'fromto.js', 'keep.js', 'teams.js', 'readout.js', 'undo.js', 'extras.js', 'views.js', 'sync.js']]
+kb = (src / 'ask-kb.txt').read_text()
+(root / 'netlify' / 'functions').mkdir(parents=True, exist_ok=True)
+(root / 'netlify' / 'functions' / 'ask-kb.mjs').write_text('// Written by build.py from src/ask-kb.txt. Edit that file, not this one.\nexport const ASK_KB = ' + json.dumps(kb) + ';\n')
+js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';', 'const ASK_KB = ' + safe(kb) + ';'] + [(src / f).read_text() for f in ['data.js', 'model.js', 'journeys.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'designer.js', 'indicators.js', 'brief.js', 'scenarios.js', 'fromto.js', 'keep.js', 'teams.js', 'readout.js', 'undo.js', 'extras.js', 'views.js', 'sync.js', 'ask.js']]
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,0 +1,9 @@
+{
+  "name": "map-journey-designer",
+  "private": true,
+  "type": "module",
+  "description": "Static site built by build.py; the only dependency is for the Ask anything function.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}

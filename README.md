@@ -122,3 +122,11 @@ supabase/schema.sql
 ```
 
 Edit files in `src/`, then run `python3 build.py`.
+
+## Ask anything
+
+The "Ask anything" button (top right) opens a help panel. It answers only from the Terms and FAQ in `src/ask-kb.txt` and the text on the current page.
+
+- On Netlify it calls `netlify/functions/ask.mjs` at `/api/ask`. Set `ANTHROPIC_API_KEY` in Netlify > Site configuration > Environment variables, then redeploy.
+- Without the key, or when `dist/index.html` is opened from disk, it shows the closest Terms and FAQ entries instead and labels them "From the Terms and FAQ".
+- To change what it knows, edit `src/ask-kb.txt` and run `python3 build.py` (it rewrites `netlify/functions/ask-kb.mjs`).
