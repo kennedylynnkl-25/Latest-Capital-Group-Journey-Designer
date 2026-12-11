@@ -74,7 +74,7 @@ Teams and roles
 
 Stress-testing
 
-* Stress-test questions: Three "What happens when…?" questions under The Journey, written for your journey: when someone is in two journeys at once, when something changes partway through, and when someone goes quiet or opts out. Write your table's answer under each and press "Save answers".
+* Stress-test questions: Three "What happens when…?" questions under The Journey: when someone is in two journeys at once, when Sales starts talking to them, and when they stop responding and come back. Write your table's answer under each and press "Save answers".
 * Agreed: Your table settled it.
 * Split between teams: Tables gave different answers. It goes to the leadership forum.
 * Parked: It can't be settled today. It goes to the parking lot.
@@ -136,7 +136,6 @@ Who does what
 Stress-testing
 
 * What are the stress-test questions? Three "What happens when…?" questions for your journey. Talk each one through, write your answer, and press "Save answers". Saved answers go into What we decided.
-* Can we get different questions? Yes, with "New questions", before anyone has written an answer.
 * What if our table can't agree? Write down both views in the answer, or put the question in the Parking lot.
 
 AI
