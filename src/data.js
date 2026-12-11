@@ -83,7 +83,7 @@ const AGENTS = [
 /* Brief template */
 /* The joint brief: one template for every journey, based on a standard marketing brief (Alpha proposal, to test at the workshop).
    light: true = filled in a light brief too. o = who fills it in. q = what it captures. */
-const BRIEF_PARTS = [{n:1, t:'Outcome'}, {n:2, t:'Audience and triggers'}, {n:3, t:'Content and channels'}, {n:4, t:'Rules and partners'}, {n:5, t:'Approvals and AI'}];
+const BRIEF_PARTS = [{n:1, t:'Outcome'}, {n:2, t:'Audience and signals'}, {n:3, t:'Content and channels'}, {n:4, t:'Rules and partners'}, {n:5, t:'Approvals and AI'}];
 const BRIEF_SECTIONS = [
   {k:'background', p:1, t:'Background', q:'Why this journey, why now, and what past work taught us', o:'Audience team, with content teams', light:false},
   {k:'goal', p:1, t:'Goal', q:'The one action we want people to take, and the goal it supports', o:'Audience team', light:true},
@@ -105,7 +105,7 @@ const BRIEF_SECTIONS = [
 /* How the brief changes by kind of journey: as the decision moves from the person, to us, to the engine, the brief says less about content and more about rules */
 const BRIEF_KINDS = [
   {id:'pull', name:'Transactional', sub:'starts on an action', starts:'The person acted: registered, subscribed, attended', ex:'Account registration, new profile orientation, webinar and event series, plan servicing, post meeting', size:'Light', sizeD:'Set once from a template, then reused', role:'The brief describes how we respond to what they asked for',
-   who:'Audience team, with the content owner', ask:'What did they ask for, and how do we deliver it?', weight:'Trigger, content and consent', changes:'Rarely. Reviewed on a set rhythm', ai:'Drafts confirmations and reminders'},
+   who:'Audience team, with the content owner', ask:'What did they ask for, and how do we deliver it?', weight:'Signal, content and consent', changes:'Rarely. Reviewed on a set rhythm', ai:'Drafts confirmations and reminders'},
   {id:'push', name:'Nurture', sub:'builds over time', starts:'We found the person through data and placed them in a journey', ex:'Unknown to known, model-led meeting request, product launch, market-event response, topic nurture such as fixed income', size:'Full and joint', sizeD:'Every section filled in', role:'The brief justifies reaching out and manages what else they get',
    who:'Audience team, content teams, Sales, Marketing Operations and Compliance', ask:'Who should get this, why, and what else are they getting?', weight:'Audience, entry and exit rules, overlaps, global rules and the Sales connection', changes:'Often. A light update for each new burst or audience', ai:'Drafts versions and suggests who to target'},
   {id:'indiv', name:'Individualized', sub:'future', starts:'The decision engine picks the next best touch for one person', ex:'A personalized content module on the logged-in site, and next-best-action prompts for Sales', size:'Full on rules', sizeD:'Light on content', role:'The brief sets the limits the engine works within',
@@ -171,7 +171,7 @@ const BRIEF_START = {
 
 /* Set-up steps (same six for every journey) */
 const SETUP_STEPS = [
-  {n:1, d:'Outcome, audience, content, rules and approvals', t:'Define the Brief', complete:['Outcome','Audience and triggers','Content and channels','Rules and partners','Approvals and AI'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'Roles table 1 rows 1.1–1.4'},
+  {n:1, d:'Outcome, audience, content, rules and approvals', t:'Define the Brief', complete:['Outcome','Audience and signals','Content and channels','Rules and partners','Approvals and AI'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'Roles table 1 rows 1.1–1.4'},
   {n:2, d:'Who it is for, entry and exit', t:'Define the Audience', complete:['Who we target','Who is kept out or routed elsewhere','Entry and exit'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
   {n:3, d:'Priority, caps and who is held back', t:'Set the Rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
   {n:4, d:'What we write and who clears it', t:'Content and Approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
@@ -260,7 +260,7 @@ const NODE_META = {
 };
 
 /* Channels, timing and tactic type for each step. Based on common journey frameworks:
-   an entry trigger, then Day 0 to Week 4 by channel, with standard tactic types. */
+   an entry signal, then Day 0 to Week 4 by channel, with standard tactic types. */
 const CHANNELS = [
   {k:'Email', ic:'mail', lane:'Email'},
   {k:'Web', ic:'globe', lane:'Web'},
@@ -555,7 +555,7 @@ const STEP_Q = {
       ['What must pass before go-live?', 'Consent, suppression, rules and links tested. A holdout group set up for measurement.', '', 'Advisor audience team', 'TMT / MarTech, Compliance & Legal']],
     6: [
       ['What does success look like?', 'Unknown-to-known rate, reach, consistent engagement and meetings booked. Lift against a holdout. Targets set with I&A.', '', 'Advisor audience team', 'I&A, TMT / MarTech, Marketing Enablement'],
-      ['When does Sales get the lead, and what do they get?', 'At a set engagement level. The wholesaler gets a short summary of what the advisor read, in Salesforce.', 'What engagement level triggers the alert is still open.', 'Advisor audience team', 'Sales, I&A'],
+      ['When does Sales get the lead, and what do they get?', 'At a set engagement level. The wholesaler gets a short summary of what the advisor read, in Salesforce.', 'What engagement level starts the alert is still open.', 'Advisor audience team', 'Sales, I&A'],
       ['Which AI agents are switched on?', 'Briefing, audience, content and sales signal agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Advisor audience team, TMT / MarTech, Compliance & Legal'],
       ['Who says go?', 'The audience team approves go-live once the journey check passes and Compliance has signed off.', '', 'Advisor audience team', 'Marketing Operations, TMT / MarTech']]
   },
@@ -723,7 +723,7 @@ const TECH = {
     n4: {sys:[['Set the nurture sequence and cadence', 'Audience team', 'A/R', 'AJO'], ['Supply follow-up content', 'Content teams', 'R', 'AEM']],
       data:'Email and web engagement arrives in near real time. Profile attributes update nightly.'},
     n5: {sys:[['Define the engagement threshold', 'I&A', 'A/R', 'CJA'], ['Run the scoring as a rule', 'TMT / MarTech', 'R', 'AEP'], ['Act on the alert and record the outcome', 'Sales', 'A/R', 'Salesforce'], ['Agree what the alert contains with Sales', 'Audience team', 'R', 'Salesforce']],
-      data:'An engagement score across touches, and the topics the advisor read, passed to the wholesaler in Salesforce.', open:'What engagement level triggers the alert is still open.'},
+      data:'An engagement score across touches, and the topics the advisor read, passed to the wholesaler in Salesforce.', open:'What engagement level starts the alert is still open.'},
     n6: {sys:[['Report the journey and recommend changes', 'I&A', 'A/R', 'CJA'], ['Update the brief', 'Audience team', 'R', 'Workfront']],
       data:'Registration rate from outlook visits (CJA). Orientation completion (AJO). Sales alerts acted on (Salesforce).'}
   },

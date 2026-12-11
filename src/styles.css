@@ -1343,7 +1343,7 @@ summary,.fl-sum{cursor:pointer}
 .ind-ta{width:100%;margin-top:8px;box-sizing:border-box}
 .ind-sub{margin-top:14px;font-size:10px;color:#8A4B12}
 
-/* ===== Dec 11: always-on journey map (trigger + action steps, decisions, exits, bursts, team reviews, overlaps) ===== */
+/* ===== Dec 11: always-on journey map (signal + action steps, decisions, exits, bursts, team reviews, overlaps) ===== */
 .illus{display:inline-block;font-size:10px;line-height:14px;font-weight:700;letter-spacing:.02em;padding:0 6px;border-radius:8px;background:#FFF4D6;color:#7A5300;border:1px solid #F0D58A;vertical-align:1px;white-space:nowrap}
 .legal-n{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#7A2E0E;background:#FDECE3;border-radius:8px;padding:1px 7px}
 .as-tag{display:inline-block;font-size:10px;font-weight:700;color:#5B3591;background:#EFE8F7;border-radius:8px;padding:0 6px;margin-left:4px}

@@ -379,7 +379,7 @@ const JD_IN = {
   'Clicks a paid ad':['Paid ad', 'Clicks a paid ad', 'Land them on the content'],
   'Sales logs a meeting or request':['Meeting logged', 'Sales logs it in CRM', 'Start the journey'],
   'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
-/* what we ask them to do: [step title, action, decision question, trigger once they do it] */
+/* what we ask them to do: [step title, action, decision question, signal once they do it] */
 const JD_ACT = {
   'Subscribe to insights':['Invite to subscribe', 'Invite them to subscribe to insights', 'Subscribes to insights?', 'Subscribes'],
   'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],

@@ -39,7 +39,7 @@ function stageTools(x, g, jid){
 }
 
 /* ---------- Data: from the Dec 8 build (src/lib/map/data.ts), notes in plain language ---------- */
-const ARCH_LAYERS = ['Signal / trigger', 'Identity & profile', 'Consent & preferences', 'Audience & decisions', 'Content & activation', 'Sales return', 'Measurement', 'Cross-cutting'];   // ArchLayer
+const ARCH_LAYERS = ['Signals', 'Identity & profile', 'Consent & preferences', 'Audience & decisions', 'Content & activation', 'Sales return', 'Measurement', 'Cross-cutting'];   // ArchLayer
 const ARCH_STATUS = {
   proposed:{label:'Proposed', hint:'Alpha view, not a CG decision'},
   planned:{label:'Planned', hint:'Not live yet'},
@@ -55,7 +55,7 @@ const ARCH_NOTES = [
   archNote('Consent & preferences', 'open', "Until the central consent tool is ready, a light interim approach (for example, global opt-outs) is being discussed. The link between each person's consent and their existing identity must be kept during the move."),
   archNote('Audience & decisions', 'proposed', 'Journey-level decisions run in the journey tool. Firm-wide decisions sit with a central decisioning capability. How the two work together, and who settles conflicts, is still to agree.'),
   archNote('Audience & decisions', 'open', 'Who owns segments and journey rules, and how conflicts are handled, is still open.'),
-  archNote('Signal / trigger', 'constraint', 'Discovery found no shared list of triggers and no single contact policy yet. To check with CG.'),
+  archNote('Signals', 'constraint', 'Discovery found no shared list of signals and no single contact policy yet. To check with CG.'),
   archNote('Sales return', 'open', 'What Sales sends back, who owns it and how it connects to the journey are still to agree.'),
   archNote('Measurement', 'planned', "Retention: 30 days of anonymous activity for journeys, and 13 months of web activity for reporting. History can be brought across so profiles and reports don't start from zero."),
   archNote('Measurement', 'constraint', "Discovery found that journey data doesn't yet reach reporting, that metrics are defined differently across teams, and that readouts lag. To check with CG."),
@@ -65,9 +65,9 @@ const ARCH_NOTES = [
   archNote('Cross-cutting', 'proposed', "The target design connects content, approval, delivery and measurement. It's a direction, not live connections.")];
 /* Stage-to-layer mapping, by the five activation stages (stage ids 1 to 5) */
 const STAGE_LAYERS = {
-  u2k:{1:['Identity & profile', 'Signal / trigger', 'Measurement'], 2:['Content & activation'], 3:['Consent & preferences', 'Audience & decisions', 'Content & activation'], 4:['Sales return', 'Identity & profile'], 5:['Measurement', 'Sales return']},
-  event:{1:['Signal / trigger', 'Content & activation'], 2:['Consent & preferences', 'Content & activation'], 3:['Identity & profile', 'Signal / trigger', 'Measurement'], 4:['Audience & decisions', 'Consent & preferences', 'Content & activation'], 5:['Measurement', 'Sales return']},
-  sales:{1:['Signal / trigger', 'Sales return'], 2:['Identity & profile', 'Consent & preferences'], 3:['Audience & decisions'], 4:['Sales return', 'Identity & profile'], 5:['Measurement', 'Sales return']}};
+  u2k:{1:['Identity & profile', 'Signals', 'Measurement'], 2:['Content & activation'], 3:['Consent & preferences', 'Audience & decisions', 'Content & activation'], 4:['Sales return', 'Identity & profile'], 5:['Measurement', 'Sales return']},
+  event:{1:['Signals', 'Content & activation'], 2:['Consent & preferences', 'Content & activation'], 3:['Identity & profile', 'Signals', 'Measurement'], 4:['Audience & decisions', 'Consent & preferences', 'Content & activation'], 5:['Measurement', 'Sales return']},
+  sales:{1:['Signals', 'Sales return'], 2:['Identity & profile', 'Consent & preferences'], 3:['Audience & decisions'], 4:['Sales return', 'Identity & profile'], 5:['Measurement', 'Sales return']}};
 const prefilled = (jid, g) => !!(STAGE_LAYERS[jid] && !g.added && STAGE_LAYERS[jid][g.id]);
 const stageLayers = (jid, g) => g.layers || (prefilled(jid, g) ? STAGE_LAYERS[jid][g.id].slice() : []);
 const layerStatuses = layer => uniq(ARCH_NOTES.filter(n => n.layer === layer).map(n => n.status));
@@ -129,7 +129,7 @@ const TOOL_USE = {AEP:'Brings data together into one profile per person and buil
   CJA:'Measures how the journey is doing, step by step.', AEM:'Holds the pages, forms and content people see.', Workfront:'Tracks the content work, reviews and approvals.',
   Salesforce:'Passes people to Sales and brings back what Sales did.', SFMC:'Sends email while the move to the new tools is under way.', 'Paid social':'Runs the ads that bring people in.',
   'Event platform':'Handles registration and attendance.', Email:'Sends the emails in this step.', 'Manual / offline':'Done by people, outside the tools.'};
-const LAYER_USE = {'Signal / trigger':'What tells us the person did something, so the journey can respond.', 'Identity & profile':'Knowing who the person is, and joining what they did before they were known.',
+const LAYER_USE = {'Signals':'What tells us the person did something, so the journey can respond.', 'Identity & profile':'Knowing who the person is, and joining what they did before they were known.',
   'Consent & preferences':'What the person agreed to receive, and how they like to hear from us.', 'Audience & decisions':'Who qualifies for this step, and which message or offer they get.',
   'Content & activation':'Getting the right content out through the right channel.', 'Sales return':'What Sales sends back, so the journey knows what happened.',
   'Measurement':'Tracking results, so the team can see what worked.', 'Cross-cutting':'Applies to every stage.'};

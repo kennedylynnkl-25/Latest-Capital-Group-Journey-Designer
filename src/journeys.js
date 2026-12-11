@@ -17,7 +17,7 @@ const NODE_KINDS = {
   exit:{l:'Exit', d:'Where people go when they leave'},
   burst:{l:'Campaign burst', d:'A time-bound burst that plugs into the journey'},
   review:{l:'Team review', d:'Stage 5 only: how often the team reviews it, and what it looks at'}};
-const TRIGGER_HELP = 'The signal is what the person did, or how long since they last did something; the action is what the journey does next. Nothing waits for a send date.';
+const SIGNAL_HELP = 'Signal: what the person does, or what changes, that starts this step. Action: what the journey does next. Nothing waits for a send date.';
 const LEGAL_NOTE = 'Confirm with Legal/Compliance';
 
 /* The overlaps slide: one person can be in several journeys at once, so shared rules decide which message goes first. */

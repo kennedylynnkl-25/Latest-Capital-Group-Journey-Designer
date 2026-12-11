@@ -90,9 +90,9 @@ const JSPEC = {
     example:'Insights subscription and an ongoing content series',
     settle:[
       ['Outcome', 'What "known" means (email and consent, or a matched identity). Success = unknown-to-known rate, engaged known contacts, Sales-accepted leads.'],
-      ['Audience and triggers', 'What counts as an engaged unknown visitor (e.g., two topic visits in a week). Entry, exit and the hand-over from the pull part to the push part.'],
+      ['Audience and signals', 'What counts as an engaged unknown visitor (e.g., two topic visits in a week). Entry, exit and the hand-over from the pull part to the push part.'],
       ['Content and channels', 'The value exchange that earns registration (gated guide, tool, subscription). The nurture sequence on the topic.'],
-      ['Rules and partners', 'How light the gate is. Consent captured at registration. Contact limits during nurture. The engagement level that triggers a Sales alert. Suppression once Sales is engaged.'],
+      ['Rules and partners', 'How light the gate is. Consent captured at registration. Contact limits during nurture. The engagement level that starts a Sales alert. Suppression once Sales is engaged.'],
       ['Approvals and AI', 'Compliance review of gated and nurture content. AI suggests who to target and drafts versions. A person approves.']],
     hardest:['r1-2','r1-5','r1-15'], openQ:'Who owns people who stay unknown?',
     setup:{
@@ -126,7 +126,7 @@ const JSPEC = {
     example:'Any webinar, conference or roadshow (each one plugs in as a campaign burst)',
     settle:[
       ['Outcome', 'Attendance, follow-up engagement and meetings booked. For clients, retention. For prospects, opportunities.'],
-      ['Audience and triggers', 'Who is invited (a named list agreed with Sales, plus open promotion). How attendees and no-shows are split. How long follow-up runs.'],
+      ['Audience and signals', 'Who is invited (a named list agreed with Sales, plus open promotion). How attendees and no-shows are split. How long follow-up runs.'],
       ['Content and channels', 'Invitation, reminders, agenda, session recordings, takeaways, follow-up content tied to sessions. Versions by audience, because some material may be cleared for one audience but not another.'],
       ['Rules and partners', 'Who leads follow-up for each attendee (Sales or marketing). No duplicate contact. Pause during a live sales conversation. Which Sales team covers attendees who cross regions or audiences.'],
       ['Approvals and AI', 'Compliance clears each recording and takeaway by audience. AI drafts session recaps. A person approves.']],
@@ -152,7 +152,7 @@ const JSPEC = {
     whatifs:['A recording is cleared for one audience but not another. Who decides the version, and who builds it?', 'One adviser attends on behalf of several clients covered by different Sales teams. Who owns the follow-up?', "An attendee from a different audience (e.g., an intermediary firm) attends. Event follow-up, the other audience's nurture, or both?"]
   },
   sales: {
-    type:'Nurture', typeD:'Sales activity triggers it.',
+    type:'Nurture', typeD:'Sales activity starts it.',
     audience:'Advisors with a recent sales touch (including firm or home-office contacts)',
     purpose:'Support every Sales meeting with prep and follow-up until Sales records an outcome, so the client sees one relationship.',
     tags:['Sales / specialist engagement: post-meeting engagement, connect to sales, opportunity management', 'Digital engagement: cross-sell and upsell, next best action'],
@@ -162,13 +162,13 @@ const JSPEC = {
     example:'Any meeting Sales logs in CRM',
     settle:[
       ['Outcome', 'The advisor takes the next step with Sales. Success = follow-up within the agreed window, engagement after the meeting, next meetings booked, conversion.'],
-      ['Audience and triggers', 'Which logged activities start the journey (meeting, call, event). How the topic is captured. When it ends.'],
+      ['Audience and signals', 'Which logged activities start the journey (meeting, call, event). How the topic is captured. When it ends.'],
       ['Content and channels', 'Content matched to the topics discussed. Email and web first.'],
       ['Rules and partners', 'A service level for how fast Sales logs activity (e.g., within 2 days). Marketing pauses during live negotiations. Contact limits. What engagement Sales sees, and what Sales reports back.'],
       ['Approvals and AI', 'Pre-approved content modules by topic, so follow-up is fast. AI drafts follow-up from the meeting topic. A person approves.']],
     hardest:['r1-15','r1-8','r1-12'], openQ:'Who sets the Sales service level, and what happens when logging is late?',
     setup:{
-      S1:'The audience team and Sales agree the triggers, the service level and what comes back. Content teams agree a topic-to-content map.',
+      S1:'The audience team and Sales agree the signals, the service level and what comes back. Content teams agree a topic-to-content map.',
       S2:'CRM activity flowing to the marketing platform in time. Topic-to-content logic. The engagement alert back to the rep. The pause rule.',
       S3:'Content modules pre-approved by topic. Test that late logging and pause requests work as agreed.',
       S4:'The audience team approves, with Sales sign-off on the service level.'},
@@ -194,7 +194,7 @@ const CROSS = {
   asks:['Which journey leads?', 'What does the person see?', 'Which rule settles it?'],
   settle:['Frequency', 'Priority', 'Suppression', 'Disputes forum (marketing leadership decides)'],
   patterns:[
-    'Every journey has a trigger, a clear exit and a learning loop back to the start.',
+    'Every journey has a signal, a clear exit and a learning loop back to the start.',
     'The Sales connection is the most debated step in all three. When Sales steps in and the signal back from Sales are where "Open" appears most.',
     'Transactional steps cluster in stages 2 and 3 (register, welcome, attend). Nurture steps dominate stages 1 and 4.',
     'Global rules matter most where journeys overlap, which is why their owner (marketing leadership decides) is a live question.'],

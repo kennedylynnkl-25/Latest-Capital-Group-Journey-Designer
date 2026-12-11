@@ -15,7 +15,7 @@ function sessionData(){
       t: s.t || 'New step', ty: s.ty && JTYPES[s.ty] ? JTYPES[s.ty].n : '',
       kind: s.kind ? NODE_KINDS[s.kind].l : '', legal: !!s.legal, line: s.kind ? nodeLine(x, s) : '',
       what: s.kind ? nodeLine(x, s) : s.ph === 'setup' ? s.work : [s.person && s.person !== 'No visible step' ? s.person : '', s.work].filter(Boolean).join(' · '),
-      signal: s.kind ? (s.trg ? 'Trigger: ' + s.trg : '') : [s.sin ? 'In: ' + s.sin : '', s.out ? 'Out: ' + s.out : ''].filter(Boolean).join(' · '), channels: s.ch || '',
+      signal: s.kind ? (s.trg ? 'Signal: ' + s.trg : '') : [s.sin ? 'In: ' + s.sin : '', s.out ? 'Out: ' + s.out : ''].filter(Boolean).join(' · '), channels: s.ch || '',
       dec: s.dec === DECIDES_OPEN ? 'Open' : (s.dec || ''), does: s.does || [], say: s.say || [], ai: s.ai || '',
       measure: [s.mc, s.mm].filter(Boolean).join(': '), tag: s.tag || '', raci: (s.raci || []).map(rowShort).join(', '),
       status: (ST_LBL[s.status] || ST_LBL.proposed)[0], decision: branchOf(s), added: !!s.added, tools: toolsStepLine(s, j.id),
@@ -66,7 +66,7 @@ function fullReadoutHtml(title){
     b += jbHtml(J0.j.id);
     b += indHtml(J0.j.id);
     b += `<h3>Stages</h3><table><tr><th>Stage</th><th>Goal</th><th>Measure</th></tr>${J0.stages.map(g => `<tr><td>${g.n}. ${esc(tc(g.t))}${g.added ? ' <i>(added)</i>' : ''}</td><td>${esc(g.goal || g.covers || g.sub)}</td><td>${esc(g.kpi)}</td></tr>`).join('')}</table>`;
-    b += `<h3>The journey: steps, decisions, exits</h3><p><i>Timings, thresholds and rules are illustrative.</i></p><table><tr><th style="width:18%">Card</th><th style="width:11%">Type</th><th>Trigger, action and where it leads</th><th style="width:16%">Tech &amp; data</th><th style="width:16%">AI could assist</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(tc(s.stage))}</i></td><td>${esc(s.kind || 'Step')}</td><td>${esc(s.what)}${s.legal ? '<br><i>' + esc(LEGAL_NOTE) + '</i>' : ''}</td><td>${esc(s.tools)}</td><td>${esc(s.ai)}</td></tr>`).join('')}</table>`;
+    b += `<h3>The journey: steps, decisions, exits</h3><p><i>Timings, thresholds and rules are illustrative.</i></p><table><tr><th style="width:18%">Card</th><th style="width:11%">Type</th><th>Signal, action and where it leads</th><th style="width:16%">Tech &amp; data</th><th style="width:16%">AI could assist</th></tr>${J0.steps.map(s => `<tr><td><b>${esc(s.n)} ${esc(s.t)}</b><br><i>${esc(tc(s.stage))}</i></td><td>${esc(s.kind || 'Step')}</td><td>${esc(s.what)}${s.legal ? '<br><i>' + esc(LEGAL_NOTE) + '</i>' : ''}</td><td>${esc(s.tools)}</td><td>${esc(s.ai)}</td></tr>`).join('')}</table>`;
     if (J0.loop) b += `<p><b>Always on:</b> ${esc(J0.loop)}</p>`;
     const wis = J0.whatifs.filter(w => w.a);
     b += `<h3>What-ifs</h3>${J0.whatifs.length ? `<table><tr><th style="width:45%">Question</th><th>The team's answer</th></tr>${J0.whatifs.map(w => `<tr><td>${esc(w.q)}</td><td>${esc(w.a || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None for this journey.</i></p>'}`;
@@ -92,7 +92,7 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
     m += jbMd(J0.j.id);
     m += indMd(J0.j.id);
     m += `### Stages\n\n` + J0.stages.map(g => `${g.n}. **${tc(g.t)}**${g.goal ? ' · goal: ' + g.goal : ''}${g.kpi ? ' · measure: ' + g.kpi : ''}`).join('\n') + '\n\n';
-    m += `### The journey\n\nTimings, thresholds and rules are illustrative.\n\n| Card | Stage | Type | Trigger, action and where it leads | Tech & data | AI could assist |\n|---|---|---|---|---|---|\n`;
+    m += `### The journey\n\nTimings, thresholds and rules are illustrative.\n\n| Card | Stage | Type | Signal, action and where it leads | Tech & data | AI could assist |\n|---|---|---|---|---|---|\n`;
     m += J0.steps.map(s => `| ${c(s.n + ' ' + s.t)} | ${c(tc(s.stage))} | ${c(s.kind || 'Step')} | ${c(s.what)}${s.legal ? ' ' + c(LEGAL_NOTE) + '.' : ''} | ${c(s.tools)} | ${c(s.ai)} |`).join('\n') + '\n\n';
     if (J0.loop) m += `Always on: ${J0.loop}\n\n`;
     m += `### What-ifs\n\n` + (J0.whatifs.map(w => `- **${w.q}** ${w.a || '_Not answered_'}`).join('\n') || 'None.') + '\n\n';

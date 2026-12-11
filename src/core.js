@@ -14,7 +14,8 @@ const MIGRATE_RULES = [
   [`KPIs, Sales ${HO_}-off and go-live`, 'KPIs, when Sales steps in, and go-live'],
   [`Personalize, ${HO_} off to Sales`, 'Personalize; bring in Sales'], [`Personalize; ${HO_} off to Sales`, 'Personalize; bring in Sales'],
   [`H${HO_.slice(1)}s kickoff notes to the briefing agent`, 'Passes kickoff notes to the briefing agent'],
-  [`Sales ${HO_}-off rate`, 'Leads Sales accepts'], [`No Sales ${HO_}-off`, 'Sales does not step in']];
+  [`Sales ${HO_}-off rate`, 'Leads Sales accepts'], [`No Sales ${HO_}-off`, 'Sales does not step in'],
+  ['Audience and triggers', 'Audience and signals'], ['Signal / trigger', 'Signals'], ['Trigger:', 'Signal:']];
 const MIGRATE_MAP = Object.fromEntries(MIGRATE_RULES);
 const MIGRATE_RE = new RegExp(MIGRATE_RULES.map(r => r[0]).sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 const migrateText = t => t.replace(/\bMAP Ops\b|\bMarketing Ops\b/g, 'Marketing Operations').replace(/Compliance and Legal/g, 'Compliance & Legal')

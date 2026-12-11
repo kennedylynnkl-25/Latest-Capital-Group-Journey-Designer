@@ -95,7 +95,7 @@ function proposedSteps(jid){
   if (ao) return ao.nodes.map(aoNode);
   return [];   // Dec 11: a journey a team creates starts empty; "Draft the journey from the brief" fills it
 }
-/* Dec 11: journeys move to the always-on model (trigger + action steps, decisions, exits, bursts, team reviews).
+/* Dec 11: journeys move to the always-on model (signal + action steps, decisions, exits, bursts, team reviews).
    The three examples are reseeded from the new versions; a custom journey keeps its steps, converted as closely as possible. */
 function jxUpgrade(jid, old){
   const keep = {sum: old.sum || {}, wi: old.wi || {}, oq: old.oq || '', jb: old.jb, indIdea: old.indIdea, sel:null, saved: old.saved || null};
@@ -174,7 +174,7 @@ const hasTA = s => ['step', 'entry'].includes(kindOf(s));
 const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|daily|weekly|monthly|quarterly|threshold|limit)\b/i.test(String(v || ''));
 const illus = () => '<span class="illus" title="A placeholder: timings, thresholds and rules are illustrative">Illustrative</span>';
 const legalNote = () => `<span class="legal-n">${ic('shield', 11)} ${LEGAL_NOTE}</span>`;
-/* A trigger is what the person did, or how long since they last did something. Never a calendar date. */
+/* A signal is what the person did, or how long since they last did something. Never a calendar date. */
 const CAL_RE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(st|nd|rd|th)?\b|\b\d{1,2}(st|nd|rd|th)?\s+(of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b|\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b|\b(on|every)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b|\bon the \d{1,2}(st|nd|rd|th)\b/i;
 const isCalDate = v => CAL_RE.test(String(v || ''));
 /* What is missing before a node can be saved */
@@ -294,14 +294,14 @@ function stepEditorPanel(x){
   const s = x.steps.find(y => y.key === x.sel);
   if (s) editBase(s.key);
   if (!s) return `<div class="card dz-ed"><div class="h3">Pick a box</div><div class="sub" style="margin-top:6px">Click any card in the journey to change it. Click a stage heading to change its name or goal. Use the add buttons under each stage to add a step, a decision, an exit or a campaign burst, and a team review in stage 5. To make a step an entry point, open it and pick one of the brief's entry points. Drag a card to move it within or across stages.</div>
-    <div class="dz-key" style="margin-top:12px"><div class="small">${esc(TRIGGER_HELP)}</div></div></div>`;
+    <div class="dz-key" style="margin-top:12px"><div class="small">${esc(SIGNAL_HELP)}</div></div></div>`;
   const k = kindOf(s); const st = stageOf(x, s.st); const si = stageIx(x, s.st); const bad = nodeProblems(x, s);
   const kinds = Object.keys(NODE_KINDS).filter(v => v !== 'entry' && (v !== 'review' || si === 5 || k === 'review'));   // an entry point is a step with the entry tag
   const chs = (s.tools || []);
   let body = '';
   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
       ${epField(s)}
-      <div class="nd-help">${ic('info', 12)} ${esc(TRIGGER_HELP)}</div>
+      <div class="nd-help">${ic('info', 12)} ${esc(SIGNAL_HELP)}</div>
       <label class="field"><span class="lbl">Signal <span class="req">required</span></span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
