@@ -281,7 +281,7 @@ function jbField(jid, jb, f){
   if (!jbAnswered(jb, f)) JB_ED.add(f.id);
   const ed = JB_ED.has(f.id);
   return `<div class="jb-f ${f.kind === 'me' ? 'jb-me' : ''} ${f.kind && !['text', 'me'].includes(f.kind) ? 'jb-wide' : ''} ${f.opt ? 'jb-opt' : ''} ${ed ? 'jb-editing' : 'jb-read'}" data-jbf="${f.id}">
-    <div class="jb-fq"><span>${esc(f.q)}</span><span class="row" style="gap:8px;flex:none">${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}${ed ? (jbAnswered(jb, f) ? `<button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="${f.id}">Done</button>` : '') : `<button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="${f.id}">${ic('edit', 12)} Edit</button>`}</span></div>
+    <div class="jb-fq"><span>${esc(f.q)}</span><span class="row" style="gap:8px;flex:none">${f.illus ? illus() : ''}${ed ? (jbAnswered(jb, f) ? `<button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="${f.id}">Done</button>` : '') : `<button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="${f.id}">${ic('edit', 12)} Edit</button>`}</span></div>
     ${ed ? jbInput(jid, jb, f, a) : jbRead(jid, jb, f, a)}
     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
   </div>`;
