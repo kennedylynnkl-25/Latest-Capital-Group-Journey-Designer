@@ -100,12 +100,12 @@ function opBlocks(j){
   const all = !!S.opAll;
   const C = d.blank ? `<p class="op-p">Built from blank: ${d.n} step${d.n === 1 ? '' : 's'} across ${d.st} stage${d.st === 1 ? '' : 's'}</p>`
     : d.lines.length ? `<ul class="op-diff">${(all ? d.lines : d.lines.slice(0, 8)).map(l => `<li><span class="op-k k-${l.k.toLowerCase()}">${l.k}</span>${esc(l.t)}</li>`).join('')}</ul>${d.lines.length > 8 ? `<button class="lnk" data-act="opAll">${all ? 'Show fewer' : 'Show all ' + d.lines.length}</button>` : ''}` : vEmpty();
-  const scAg = scList(j.id).filter(c => c.st === 'agreed');
+  const scAg = scList(j.id).filter(scAnswered);
   const ft = FT_ROWS.map(r => ({r, v: ftAns(audOfJ(j.id), r.id)})).filter(o => o.v.v === 'agree');
   const rolesAg = R.secs.filter(s => s.ag || s.mv);
   const D = (rolesAg.length || scAg.length || ft.length) ? `
     ${rolesAg.length ? `<div class="op-sub">Roles</div><ul class="op-ul">${rolesAg.map(s => `<li>${esc(twSetLbl(s.s))}: ${s.ag ? s.ag + ' agreed' : ''}${s.ag && s.mv ? ', ' : ''}${s.mv ? s.mv + ' changed' : ''}</li>`).join('')}</ul>` : ''}
-    ${scAg.length ? `<div class="op-sub">Scenarios agreed</div><ul class="op-ul">${scAg.map(c => `<li><b>${esc(c.q)}</b> ${esc(scLine(c).filter(l => !/^Status/.test(l)).join(' · '))}</li>`).join('')}</ul>` : ''}
+    ${scAg.length ? `<div class="op-sub">Stress-test answers</div><ul class="op-ul">${scAg.map(c => `<li><b>${esc(c.q)}</b> ${esc(scLine(c).filter(l => !/^Status/.test(l)).join(' · '))}</li>`).join('')}</ul>` : ''}
     ${ft.length ? `<div class="op-sub">From → To</div><ul class="op-ul">${ft.map(o => `<li>${esc(o.r.dim)}: ${esc(o.r.to)}${o.v.note ? ' · ' + esc(o.v.note) : ''}</li>`).join('')}</ul>` : ''}` : vEmpty();
   const must = jbMustBeTrue(j.id);
   const E = must.length ? must.map(g => `<div class="op-sub">${g.s.n}. ${esc(g.s.t)}</div><ul class="op-ul">${g.items.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>`).join('') : vEmpty();
@@ -116,7 +116,7 @@ function opBlocks(j){
   const T = {
     C: d.blank ? ['Built from blank: ' + d.n + ' steps across ' + d.st + ' stages'] : d.lines.map(l => l.k + ': ' + l.t),
     D: rolesAg.map(s => 'Roles · ' + twSetLbl(s.s) + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
-      .concat(scAg.map(c => 'Scenario agreed · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
+      .concat(scAg.map(c => 'Stress test · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
       .concat(ft.map(o => 'From → To · ' + o.r.dim + ': ' + o.r.to + (o.v.note ? ' · ' + o.v.note : ''))),
     E: [].concat(...must.map(g => g.items.map(r => r.f.q + ' ' + r.v.join('; ')))),
     F: open.map(o => o.kind + ': ' + o.t)};
@@ -176,9 +176,9 @@ function compareRows(){
   }));
   // scenarios: one row per answered card, in its journey's column
   scAll().filter(scAnswered).forEach(c => { const key = 'sc:' + c.jid + '.' + c.id;
-    const base = c.st === 'split' ? {t:'Split · to forum', c:'st-split', split: true} : c.st === 'parked' ? {t:'Parked by the team', c:'st-parked', parked: true} : c.st === 'agreed' ? {t:'Agreed by the team', c:'st-agreed', agreed: true} : {t:'Answered, no status', c:'st-notyet'};
+    const base = c.st === 'split' ? {t:'Split · to forum', c:'st-split', split: true} : c.st === 'parked' ? {t:'Parked by the team', c:'st-parked', parked: true} : c.st === 'agreed' ? {t:'Agreed by the team', c:'st-agreed', agreed: true} : {t:'Answered by the team', c:'st-agreed', agreed: true};
     const txt = scLine(c).filter(l => !/^Status:/.test(l)).join(' · ') || 'Answered';
-    rows.push({key, kind:'scenario', dim:'Governance', t:'Scenario: ' + c.q, prop:'No proposal', cells: cols.map(o => o.j.id === c.jid ? {t: txt, hl: c.st === 'split'} : {t:'—', m: true}), st: vSt(key, base), c}); });
+    rows.push({key, kind:'scenario', dim:'Governance', t:'Stress test: ' + c.q, prop:'No proposal', cells: cols.map(o => o.j.id === c.jid ? {t: txt, hl: c.st === 'split'} : {t:'—', m: true}), st: vSt(key, base), c}); });
   // From → To: each team's answer, in its journey's column
   FT_ROWS.forEach(r => { const x = ftRowState(r); if (!x.by.length) return; const key = 'ft:' + r.id; const kinds = new Set(x.by.map(b => b.v));
     const base = kinds.size > 1 ? {t:'Split · to forum', c:'st-split', split: true} : kinds.has('challenge') ? {t:'Challenged', c:'st-split', split: true} : x.by.length >= AUDS.length ? {t:'Agreed by the teams', c:'st-agreed', agreed: true} : {t: x.by.length + ' of 3 answered', c:'st-notyet'};
@@ -218,7 +218,7 @@ function vTile(j){
   return `<div class="st-tile"><div class="st-pic" role="button" tabindex="0" data-act="stOpen" data-j="${j.id}" title="Open the journey">${flowSvg(j.id).svg}</div>
     <div class="st-b"><div class="st-n">${esc(vName(j))}</div><div class="small muted">${esc(vTeam(j))}</div>
       <div class="op-sub">Top changes</div><ul class="op-ul">${jDiffTop(j.id, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <div class="st-k"><span><b>${R.ag}</b> roles agreed · <b>${R.mv}</b> changed · <b>${R.ch}</b> challenged</span><span><b>${c.a}</b> of ${c.n} scenarios answered${c.split ? ' · ' + c.split + ' split' : ''}</span><span>${vDot(rd)}</span></div>
+      <div class="st-k"><span><b>${R.ag}</b> roles agreed · <b>${R.mv}</b> changed · <b>${R.ch}</b> challenged</span><span><b>${c.a}</b> of ${c.n} stress-test questions answered${c.split ? ' · ' + c.split + ' split' : ''}</span><span>${vDot(rd)}</span></div>
       <a class="btn ghost sm" href="#/journey/${j.id}" data-act="stOpen" data-j="${j.id}">Open</a></div></div>`;
 }
 ACT.stOpen = t => { const j = t.dataset.j; S.aud = audOfJ(j); onlySec('out'); S.jump = 'sec-out'; save(); go('journey/' + j); };
@@ -226,7 +226,7 @@ function vAcross(){
   const js = vJ(); const rows = compareRows(); const splits = rows.filter(r => r.st.split && !r.st.fo);
   const rc = {}; js.forEach(j => ((jbState(j.id).f.rules || {}).v || []).forEach(r => { rc[r] = (rc[r] || 0) + 1; }));
   const shared = Object.keys(rc).filter(r => rc[r] >= 2).map(r => r + ' (' + rc[r] + ' journeys)');
-  scAll().filter(c => c.st === 'agreed' && c.rule).slice(0, 4).forEach(c => shared.push('Scenario rule · ' + c.jname + ': ' + c.rule));
+  scAll().filter(scAnswered).slice(0, 4).forEach(c => shared.push('Stress test · ' + c.jname + ': ' + c.ans.trim()));
   const gaps = JB_FIELDS.filter(f => f.kind === 'me').map(f => ({f, js: js.filter(j => /^(Partly|No)/.test(((jbState(j.id).f[f.id] || {}).st || '')))})).filter(g => g.js.length >= 2);
   const ftc = ftChallenged();
   return `<div class="card vx"><div class="h3">Across the journeys</div><div class="vx-g">
@@ -237,7 +237,7 @@ function vAcross(){
 }
 function vShow(){
   return `<div class="row between" style="margin:4px 0 12px"><div class="sub">One tile per journey. Open one to see its page.</div><button class="btn" data-act="stPresent">Present the journeys</button></div>
-    <div class="st-grid">${vJ().map(vTile).join('')}</div>${vAcross()}
+    <div class="st-grid">${vJ().map(vTile).join('')}</div>
     <div class="rt-wrap"><div class="h3" style="font-size:18px">Defined roles and responsibilities (RACI)</div><div class="sub" style="margin:2px 0 10px">Every activity to set up and run a journey, mapped across the RACI, with the changes the tables proposed.</div>${twRolesHtml()}</div>`;
 }
 ACT.stPresent = () => present(vJ().map(j => { const bl = opBlocks(j); return `<div class="pr-h">${esc(vTeam(j))}</div><h2 class="pr-t">${esc(vName(j))}</h2><div class="pr-two"><div>${bl[0].h}</div><div>${bl.slice(1).map(b => `<div class="op-sub">${esc(b.t)}</div>${b.h}`).join('')}</div></div>`; }), 'Show and tell');
@@ -353,8 +353,8 @@ function lrData(){
   const must = {};
   js.forEach(j => jbMustBeTrue(j.id).forEach(g => g.items.forEach(r => { const m = must[r.f.id] = must[r.f.id] || {f: r.f, dim: LR_ME[r.f.id] || 'Data', js: []}; m.js.push(vName(j) + ': ' + r.v.join('; ')); })));
   const built = js.map(j => { const d = jDiff(j.id); const c = scCounts(j.id); const x = jx(j.id);
-    return {j, chip: x.saved ? 'agreed' : 'cg', t: `${vName(j)} (${vTeam(j)}): ` + (d.blank ? `built from blank, ${d.n} steps across ${d.st} stages` : d.lines.length ? ['Added', 'Removed', 'Changed', 'Moved'].map(k => { const n = d.lines.filter(l => l.k === k).length; return n ? n + ' ' + k.toLowerCase() : ''; }).filter(Boolean).join(', ') + ' from the example' : 'the example as proposed') + `; ${c.a} of ${c.n} scenarios answered; brief ${jbApproval(jbState(j.id)).toLowerCase()}${x.saved ? '; saved by the team' : ''}`}; });
-  const head = lrS().head || `${vReporting().length || 'The'} audience team${vReporting().length === 1 ? '' : 's'} stress-tested ${js.length} always-on journeys. ${rolesAg} role${rolesAg === 1 ? '' : 's'} agreed, ${scA} of ${scs.length} scenarios answered, and ${lead.length} decision${lead.length === 1 ? '' : 's'} for leadership.`;
+    return {j, chip: x.saved ? 'agreed' : 'cg', t: `${vName(j)} (${vTeam(j)}): ` + (d.blank ? `built from blank, ${d.n} steps across ${d.st} stages` : d.lines.length ? ['Added', 'Removed', 'Changed', 'Moved'].map(k => { const n = d.lines.filter(l => l.k === k).length; return n ? n + ' ' + k.toLowerCase() : ''; }).filter(Boolean).join(', ') + ' from the example' : 'the example as proposed') + `; ${c.a} of ${c.n} stress-test questions answered; brief ${jbApproval(jbState(j.id)).toLowerCase()}${x.saved ? '; saved by the team' : ''}`}; });
+  const head = lrS().head || `${vReporting().length || 'The'} audience team${vReporting().length === 1 ? '' : 's'} stress-tested ${js.length} always-on journeys. ${rolesAg} role${rolesAg === 1 ? '' : 's'} agreed, ${scA} of ${scs.length} stress-test questions answered, and ${lead.length} decision${lead.length === 1 ? '' : 's'} for leadership.`;
   return {js, lead, rolesAg, scA, scN: scs.length, roles, am, ftc, must: Object.values(must), built, head, next: lrNext()};
 }
 function lrSections(D, edit){

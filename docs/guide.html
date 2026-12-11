@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>94. Stress test questions, and tidy-ups</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0094</p>
+<ul>
+<li>Stress-test this journey: three What happens when…? questions, a text box each, Save answers.</li><li>Questions are written for the journey by Claude when the site's key is set; otherwise three standard ones.</li><li>Removed: Across the journeys (What we decided), the N saved button, What good looks like and What we want to avoid.</li><li>Activation Stages says the stages are illustrative and can be changed.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0094-Stress-questions-and-tidy.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>93. Exit question labels</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0093</p>
 <ul>

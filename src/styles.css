@@ -1777,3 +1777,9 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .jb-rdst .jb-dot{width:10px;height:10px;border-radius:50%;background:#C9D1DC;display:inline-block}
 .jb-rdst.jb-st-ok .jb-dot{background:#1D8A4F}.jb-rdst.jb-st-part .jb-dot{background:#E0A100}.jb-rdst.jb-st-no .jb-dot{background:#D92D20}
 .hm-am .hm-aml{color:#fff}.hm-amx{text-transform:none;letter-spacing:0;font-weight:500;color:#fff;opacity:.85;white-space:nowrap}
+/* patch 94: stress-test questions */
+.sc-qrow{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.sc-qt{font-size:15px;font-weight:600;line-height:21px;color:#0B2E59}
+.sc-ans{width:100%;min-height:64px}
+.sc-busy{font-size:13px;color:#0A63B0;margin-top:10px}
+.hm-illus{margin:-6px 0 18px;font-size:14px;color:rgba(255,255,255,.75);font-style:italic}

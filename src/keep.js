@@ -83,6 +83,6 @@ ACT.jCopy = t => {
   const def = Object.assign(clone(j), {id, custom:true, from: j.from || (JOURNEYS[src] ? src : null), name: 'Copy of ' + (jb0.name || j.name), team: audOfJ(src), badge:'Your own', copyOf: jb0.name || j.name, archived:false});
   S.custom = S.custom || {}; S.custom[id] = def;
   const x = clone(jx(src)); x.sel = null; x.rev = Date.now(); x.vnote = ''; if (x.jb) x.jb.name = def.name; S.jx[id] = x;
-  scList(src).forEach((c, i) => scSet(id, 'c' + uid() + i, {q: c.q, lead: c.lead || '', leadO: c.leadO || '', who: c.who || '', sees: c.sees || '', rule: c.rule || '', st: c.st || '', o: i + 1, copied: 1}, true));
+  scList(src).forEach(c => scSet(id, c.id, {q: c.q, ans: c.ans || ''}, true));
   record({screen:'Home', j: def.name, what:'Journey copied', choice:'From ' + (jb0.name || j.name), type:'Journey created'});
   save(); toast('Copy made: ' + def.name); rerender(); };

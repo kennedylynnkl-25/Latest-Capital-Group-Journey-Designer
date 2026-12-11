@@ -69,12 +69,12 @@ Teams and roles
 * Shared teams: Teams that support every audience team, such as Content, I&A and TMT / MarTech.
 * Leadership forum: Marketing leaders in the room who rule on splits or park them.
 * Parking lot: Where questions and points go when they can't be settled now. Everything parked goes into the leadership readout.
-* What we decided: Every decision your table saved, with the roles, scenarios and journeys from all tables.
+* What we decided: Every decision your table saved, with the roles, stress-test answers and journeys from all tables.
 * Leadership readout: The short version for leaders: what was agreed, what needs a decision, the roles and the parking lot.
 
 Stress-testing
 
-* Scenario card: A short what-if that tests your journey, for example "a current client is on the invite list". Answer which journey leads, who decides, what the person sees, and the rule.
+* Stress-test questions: Three "What happens when…?" questions under The Journey, written for your journey: when someone is in two journeys at once, when something changes partway through, and when someone goes quiet or opts out. Write your table's answer under each and press "Save answers".
 * Agreed: Your table settled it.
 * Split between teams: Tables gave different answers. It goes to the leadership forum.
 * Parked: It can't be settled today. It goes to the parking lot.
@@ -98,7 +98,7 @@ Stress-testing
 
 Getting started
 
-* What am I looking at? A tool for designing an always-on journey, agreeing who does what, and testing it with scenarios. Each table works on one journey.
+* What am I looking at? A tool for designing an always-on journey, agreeing who does what, and testing it with stress-test questions. Each table works on one journey.
 * Is any of this decided? No. The journeys are fictional examples, and owners, timings and rules are proposals for your table to agree or change.
 * Which journey is ours? The one for your audience team, shown on Home. You can also start a new one with "Create your own journey".
 * Where do I start? Open your journey. It shows three sections, shut. Start with Set It Up (the joint brief), then The Journey. Next time, open the section flagged Where you left off.
@@ -131,9 +131,9 @@ Who does what
 
 Stress-testing
 
-* What are scenario cards? What-ifs that test your journey. Answer the four questions and set the status.
-* What if our table can't agree? Set the status to Split between teams. The leadership forum takes it.
-* Can we add our own scenario? Yes, with "+ Add a scenario".
+* What are the stress-test questions? Three "What happens when…?" questions for your journey. Talk each one through, write your answer, and press "Save answers". Saved answers go into What we decided.
+* Can we get different questions? Yes, with "New questions", before anyone has written an answer.
+* What if our table can't agree? Write down both views in the answer, or put the question in the Parking lot.
 
 AI
 

@@ -328,7 +328,7 @@ function header(active, opts){
     <div class="hright">
       ${typeof undoBtns === 'function' ? undoBtns() : ''}
       <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot</button>
-      ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
+      ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : ''}
       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
       <span class="audpill team"><button data-act="openTeam" title="See who is on this audience team">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience team')}</button></span>
       ${askBtn()}

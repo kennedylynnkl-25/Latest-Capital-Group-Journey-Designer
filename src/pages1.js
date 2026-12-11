@@ -54,11 +54,12 @@ function homeStages(){
   const row = (l, f) => `<div class="hm-aml">${l} <span class="hm-amx">(example)</span></div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
   return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Five stages, every journey.</span></div>
     <p class="hm-lead">The stages describe the team's work; the journeys show what a person experiences at each one.</p>
+    <p class="hm-illus">Illustrative: these stages are a starting point. You can rename, add, remove and reorder the stages in each journey.</p>
     <div class="hm-am"><span></span>${HOME_STAGES.map(g => `<div class="hm-amh" style="background:${g.c}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div>`).join('')}
       ${row('What teams do', g => `<ul>${g.does.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
       ${row('Touchpoints', g => esc(g.tp))}
       ${row('In the journeys', g => esc(g.inj))}</div>
-    <div class="hm-why" style="margin-top:28px">${HOME_WHY.map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+    <div class="hm-why" style="margin-top:28px;grid-template-columns:1fr">${HOME_WHY.filter(([h]) => !/^What (good looks like|we want to avoid)/.test(h)).map(([h, a]) => `<div><b class="hm-wh">${h}</b>${a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
 }
 PAGES.home = {
   w: 1100, maxW: Infinity, title: 'Home',
