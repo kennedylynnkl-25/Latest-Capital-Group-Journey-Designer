@@ -543,6 +543,7 @@ function flowSection(j, x){
   const sp = jspec(j.id);
   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
     ${jdBar(x)}
+    <div class="tw-runlink"><div><b>Who does what while it runs</b><span>Proposed roles for watching, tuning and learning, stage by stage. Agree or challenge each one.</span></div><button class="btn ghost sm" data-act="twOpen" data-n="r1">${ic('users', 14)} See who does what</button></div>
     ${region('board', () => runBoard(j, jxCur()))}
     ${region('scen', () => scBlock(j))}
   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;

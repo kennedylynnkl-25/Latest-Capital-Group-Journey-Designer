@@ -1723,6 +1723,9 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .tw-fgrid{grid-template-columns:1fr 1fr 1fr}
 .tw-jb{grid-template-columns:1fr}
 .tw-row .tw-chip .tw-note{order:3;flex-basis:100%;background:none;padding:0;font-weight:500}.tw-row .tw-chip .tw-btns{order:2}
+.tw-jb-run{grid-template-columns:repeat(6,1fr)}
+.tw-runlink{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F9;border:1px solid #E3E8EF;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tw-runlink b{display:block;font-size:14px;color:#0B2E59}.tw-runlink span{font-size:12.5px;color:#5A6B80}
 
 </style>
 </head>
@@ -5159,6 +5162,7 @@ function flowSection(j, x){
   const sp = jspec(j.id);
   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
     ${jdBar(x)}
+    <div class="tw-runlink"><div><b>Who does what while it runs</b><span>Proposed roles for watching, tuning and learning, stage by stage. Agree or challenge each one.</span></div><button class="btn ghost sm" data-act="twOpen" data-n="r1">${ic('users', 14)} See who does what</button></div>
     ${region('board', () => runBoard(j, jxCur()))}
     ${region('scen', () => scBlock(j))}
   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
@@ -6578,10 +6582,31 @@ const TW_TASKS = [
   {id:'review', n:5, t:'Review and approve content and disclosures',            r:'input input does loop loop loop loop loop - own+ does'},
   {id:'agents', n:5, t:'Register and approve AI agents for this journey',       r:'does loop input does own input loop input input input -'},
   {id:'live',   n:5, t:'Approve go-live',                                       r:'own+ input does does loop input loop loop loop input -'}];
-const TW_TASK = Object.fromEntries(TW_TASKS.map(k => [k.id, k]));
-const twTasks = n => TW_TASKS.filter(k => k.n === n);
+/* Patch 78: running a journey, by activation stage (r1 to r5) and across all stages (r6). Proposed, to validate with CG. */
+const TW_RUN = [
+  {id:'rWatch',  n:'r1', t:'Watch AEP data, consent and delivery health',           r:'loop loop does does loop own+ loop loop loop loop does'},
+  {id:'rHealth', n:'r1', t:'Monitor journey health, daily and weekly',              r:'own+ loop input does loop input loop input loop loop does'},
+  {id:'rRules',  n:'r2', t:'Apply rules on every send: cap, priority, suppression', r:'own loop does does loop does loop loop loop loop does'},
+  {id:'rDials',  n:'r2', t:'Tune the dials: entry and exit, cadence, timing',       r:'own+ input input does loop input input input loop input does'},
+  {id:'rContent',n:'r3', t:'Refresh or swap content and test variants',             r:'own does input does loop loop input input - input does'},
+  {id:'rReview', n:'r3', t:'Review changed content and disclosures',                r:'input input does loop loop loop loop loop - own+ does'},
+  {id:'rSales',  n:'r4', t:'Follow up Sales hand-offs and return won and lost results', r:'input loop loop loop loop loop own+ input - loop does'},
+  {id:'rScore',  n:'r5', t:'Read the scorecard and learn, monthly',                 r:'own+ input input loop loop loop input input loop loop does'},
+  {id:'rReuse',  n:'r5', t:'Reuse and evolve a journey for a new audience',         r:'own+ input input does loop input input input input input does'},
+  {id:'rScale',  n:'r5', t:'Scale, merge or retire a journey',                      r:'own input input loop input input input input loop loop does'},
+  {id:'rAgents', n:'r5', t:'Review AI agent performance and autonomy',              r:'does loop input does own does loop input loop input -'},
+  {id:'rSettle', n:'r6', t:'Settle disputes and exceptions; add a rule if needed',  r:'does input does loop own input input loop loop input -'}];
+const TW_TASK = Object.fromEntries(TW_TASKS.concat(TW_RUN).map(k => [k.id, k]));
+const twTasks = n => TW_TASKS.concat(TW_RUN).filter(k => k.n === n);
+const twIsRun = n => /^r\d$/.test(String(n));
+const twNorm = n => twIsRun(n) ? String(n) : (+n || 1);
+const twStageName = i => { const x = typeof jxCur === 'function' ? jxCur() : null; const g = x && x.stages[i - 1]; return g ? tc(g.t) : ['Identify and segment', 'Qualify and classify', 'Activate and execute', 'Engage and deepen', 'Measure and learn'][i - 1] || 'Stage ' + i; };
+const TW_RUN_SETS = [1, 2, 3, 4, 5].map(i => ({n: 'r' + i, i})).concat([{n: 'r6', i: 0}]);
+/* Every group of tasks: the five brief sections, then running the journey by stage */
+const twSets = () => JB_SECS.map(s => ({n: s.n, t: s.t})).concat(TW_RUN_SETS.map(s => ({n: s.n, t: 'Run and refine · ' + (s.i ? 'stage ' + s.i + ', ' + twStageName(s.i) : 'all stages')})));
+const twSetLbl = s => typeof s.n === 'number' ? s.n + '. ' + s.t : s.t;
 /* What each section's tasks need to know: the brief questions in that section */
-const twQs = n => ((JB_SECS[n - 1] || {}).fields || []).map(f => f.q.replace(/^Optional:\s*/, ''));
+const twQs = n => twIsRun(n) ? [] : ((JB_SECS[n - 1] || {}).fields || []).map(f => f.q.replace(/^Optional:\s*/, ''));
 /* Keys are "task|team" */
 const twK = (task, team) => task + '|' + team;
 const twSplit = k => { const i = k.indexOf('|'); return i < 0 ? {task: '', team: k} : {task: k.slice(0, i), team: k.slice(i + 1)}; };
@@ -6647,15 +6672,22 @@ function twBriefBand(jb, n){
       <div class="tw-jb-t">Every team works from the same brief</div>
       <div class="tw-jb-secs">${JB_SECS.map(s => { const c = twSummary(jb, s.n); return `<button type="button" class="tw-jb-s ${s.n === n ? 'on' : ''}" data-act="twOpen" data-n="${s.n}" aria-pressed="${s.n === n}"><b>${s.n}</b> ${esc(s.t)}<span>${twTasks(s.n).length} tasks${c ? ' · ' + esc(c) : ''}</span></button>`; }).join('')}</div></div></div>`;
 }
+/* The running journey at the top: one always-on journey, its stages as tabs */
+function twRunBand(jb, n){
+  return `<div class="tw-jb"><div class="tw-jb-in"><div class="tw-jb-eye">Run and refine · ${esc(vName ? vName(J(S.cur)) : J(S.cur).name)}</div>
+      <div class="tw-jb-t">One always-on journey, every team keeping it running</div>
+      <div class="tw-jb-secs tw-jb-run">${TW_RUN_SETS.map(s => { const c = twSummary(jb, s.n); return `<button type="button" class="tw-jb-s ${s.n === n ? 'on' : ''}" data-act="twOpen" data-n="${s.n}" aria-pressed="${s.n === n}"><b>${s.i || '∞'}</b> ${esc(s.i ? twStageName(s.i) : 'All stages')}<span>${twTasks(s.n).length} task${twTasks(s.n).length === 1 ? '' : 's'}${c ? ' · ' + esc(c) : ''}</span></button>`; }).join('')}</div></div></div>`;
+}
 MODALS.Teams = {w: 1280, render(o){
-  const n = JB_SECS[+o.n - 1] ? +o.n : (o.n = 1); const jb = jbCur(); const sec = JB_SECS[n - 1]; const T = twState(jb, n); const now = twNow(jb, n); const D = twDefault(n);
-  const iss = twOwnerIssues(jb, n);
+  const n = o.n = twNorm(o.n); const run = twIsRun(n); const jb = jbCur(); const T = twState(jb, n); const now = twNow(jb, n); const D = twDefault(n);
+  const iss = twOwnerIssues(jb, n); const sec = run ? null : JB_SECS[n - 1]; const ri = run ? +String(n).slice(1) : 0;
+  const goal = run && ri <= 5 ? ((jxCur().stages[ri - 1] || {}).goal || '') : '';
   return `<div class="tw">
-    ${twBriefBand(jb, n)}
-    <div class="row between" style="align-items:flex-start;gap:12px;margin-top:16px"><div><div class="lbl" style="color:#0A63B0">Section ${n} of 5 · ${esc(sec.t)}</div>
-      <div class="h3" style="font-size:22px;margin-top:2px">How teams work together on this section <span class="illus tw-draft">Proposed, to validate</span></div>
-      <div class="sub" style="font-size:14px;margin-top:4px">The tasks below fill in this part of the brief. Agree with a role (👍) or challenge it (⚑). Drag a team to another column to propose a change; the proposed role stays greyed out where it was.</div></div></div>
-    <div class="tw-qs"><span class="lbl">What this section needs to know</span><ul>${twQs(n).map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
+    ${run ? twRunBand(jb, n) : twBriefBand(jb, n)}
+    <div class="row between" style="align-items:flex-start;gap:12px;margin-top:16px"><div><div class="lbl" style="color:#0A63B0">${run ? (ri <= 5 ? 'Stage ' + ri + ' of 5 · ' + esc(twStageName(ri)) : 'All stages') : 'Section ' + n + ' of 5 · ' + esc(sec.t)}</div>
+      <div class="h3" style="font-size:22px;margin-top:2px">${run ? 'Who does what while the journey runs' : 'How teams work together on this section'} <span class="illus tw-draft">Proposed, to validate</span></div>
+      <div class="sub" style="font-size:14px;margin-top:4px">${run ? 'Running a journey is continuous monitoring and tuning, owned by the audience team.' : 'The tasks below fill in this part of the brief.'} Agree with a role (👍) or challenge it (⚑). Drag a team to another column to propose a change; the proposed role stays greyed out where it was.</div></div></div>
+    ${run ? (goal ? `<div class="tw-qs"><span class="lbl">Stage goal in this journey</span><div style="margin-top:4px;font-size:14px">${esc(goal)}</div></div>` : '') : `<div class="tw-qs"><span class="lbl">What this section needs to know</span><ul>${twQs(n).map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>`}
     ${iss.length ? `<div class="tw-warn" role="alert">${ic('bell', 14)} Each task needs exactly one owner. ${esc(iss.map(r => r.a + ': ' + (r.o.length ? r.o.length + ' owners (' + r.o.join(', ') + ')' : 'no owner')).join(' · '))}</div>` : ''}
     <div class="tw-grid">
       <div class="tw-gh"><span>Task</span>${TW_GROUPS.map(([, l]) => `<span>${esc(l)}${l === 'Owns it' ? '<i>one team per task</i>' : ''}</span>`).join('')}<span>Not involved</span></div>
@@ -6672,14 +6704,14 @@ MODALS.Teams = {w: 1280, render(o){
 const twChalLine = c => [c.to ? 'Move to ' + TW_GL[c.to] : '', c.owner ? 'Owner: ' + c.owner : ''].filter(Boolean).join('; ') + (c.reason ? (c.to || c.owner ? '. ' : '') + 'Reason: ' + c.reason : '') + (c.why ? (c.to || c.owner || c.reason ? '. ' : '') + 'Why: ' + c.why : '');
 
 /* ---------- actions ---------- */
-const twN = () => MODAL && MODAL.name === 'Teams' ? +MODAL.opts.n : 0;
+const twN = () => MODAL && MODAL.name === 'Teams' ? twNorm(MODAL.opts.n) : 0;
 const twRe = () => { save(); rerenderModal(); refresh('setupboard'); };
 function twMove(k, g){
   const n = twN(); if (!n) return; const jb = jbCur(); const T = twState(jb, n); const D = twDefault(n)[k]; if (!D) return;
   if (g === D.g) delete T.mv[k]; else T.mv[k] = {g, act: '', by: twBy(), at: now()};
   delete T.ag[k]; twRe();
 }
-ACT.twOpen = t => { TW_CHAL = null; if (MODAL && MODAL.name === 'Teams') { MODAL.opts.n = +t.dataset.n; rerenderModal(); const m = $('#modal .mscroll'); if (m) m.scrollTop = 0; } else openModal('Teams', {n: +t.dataset.n}); };
+ACT.twOpen = t => { TW_CHAL = null; if (MODAL && MODAL.name === 'Teams') { MODAL.opts.n = twNorm(t.dataset.n); rerenderModal(); const m = $('#modal .mscroll'); if (m) m.scrollTop = 0; } else openModal('Teams', {n: twNorm(t.dataset.n)}); };
 ACT.twAgree = t => { const n = twN(); const T = twState(jbCur(), n); const k = t.dataset.t; if (T.ag[k]) delete T.ag[k]; else T.ag[k] = {by: twBy(), at: now()}; twRe(); };
 ACT.twChal = t => { TW_CHAL = t.dataset.t; rerenderModal(); requestAnimationFrame(() => { const a = $('[data-tw="why"]'); if (a) { a.scrollIntoView({block: 'center'}); a.focus(); } }); };
 ACT.twChalX = () => { TW_CHAL = null; rerenderModal(); };
@@ -6701,7 +6733,7 @@ ACT.twCom = () => { const a = $('[data-tw="com"]'); const text = (a ? a.value : 
 ACT.twComDel = t => { const T = twState(jbCur(), twN()); T.cm = T.cm.filter(c => c.id !== t.dataset.id); twRe(); };
 ACT.twSave = t => { const n = +t.dataset.n; const jb = jbCur(); const T = twState(jb, n);
   const iss = twOwnerIssues(jb, n); T.saved = now();
-  record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + JB_SECS[n - 1].t, choice: twSummary(jb, n) || 'Saved with no changes to the proposed roles', type:'Teams'});
+  record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + twSetLbl(twSets().find(s => s.n === n) || {n, t: ''}), choice: twSummary(jb, n) || 'Saved with no changes to the proposed roles', type:'Teams'});
   twRe(); toast(iss.length ? 'Saved. Each task needs exactly one owner: check the warning.' : 'Saved to What we decided'); };
 
 /* Drag a chip to another lane (pointer events, so it works on touch screens and in hosted previews) */
@@ -6733,7 +6765,7 @@ document.addEventListener('pointerup', e => {
 /* ---------- Day 2 readout and exports: contested roles first ---------- */
 function teamsData(){
   return allJourneys().map(j => { const jb = jbState(j.id);
-    const secs = JB_SECS.map(s => { const n = s.n; const T = twState(jb, n); const now = twNow(jb, n); const D = twDefault(n);
+    const secs = twSets().map(s => { const n = s.n; const T = twState(jb, n); const now = twNow(jb, n); const D = twDefault(n);
       const rows = Object.keys(D).filter(k => now[k].g !== 'none' || D[k].g !== 'none').map(k => ({t: twLbl(k), g: now[k].g, act: '', def: D[k], mv: T.mv[k] || null, ag: T.ag[k] || null, ch: T.ch.filter(c => c.key === k)}));
       const contested = rows.filter(r => r.mv || r.ch.length); const agreed = rows.filter(r => !r.mv && !r.ch.length);
       return {s, contested, agreed, cm: T.cm, saved: T.saved, issues: twOwnerIssues(jb, n)}; });
@@ -6745,7 +6777,7 @@ const twAgreedBy = (rows, g) => rows.filter(r => r.g === g).map(r => r.t + (r.ac
 function teamsHtml(){
   const D = teamsData();
   return `<h2>How teams work together</h2><p>Proposed set-up roles, to validate. For each journey and brief section: contested roles first (challenges and proposed moves, with the reason), then the agreed roles, then comments. 👍 marks a role a table agreed with.</p>` +
-    D.map(J0 => `<h3>${esc(J0.j.name)}</h3>` + J0.secs.slice().sort((a, b) => (b.contested.length + b.cm.length) - (a.contested.length + a.cm.length)).map(x => `<h4>${x.s.n}. ${esc(x.s.t)}${x.saved ? ' (saved ' + esc(x.saved) + ')' : ''}</h4>
+    D.map(J0 => `<h3>${esc(J0.j.name)}</h3>` + J0.secs.slice().sort((a, b) => (b.contested.length + b.cm.length) - (a.contested.length + a.cm.length)).map(x => `<h4>${esc(twSetLbl(x.s))}${x.saved ? ' (saved ' + esc(x.saved) + ')' : ''}</h4>
       ${x.issues.length ? '<p style="color:#B42318"><b>Each task needs exactly one owner.</b></p>' : ''}
       ${x.contested.length ? `<p><b>Contested</b></p><ul>${x.contested.map(r => `<li>${esc(twContLine(r))}</li>`).join('')}</ul>` : ''}
       <table><tr>${TW_GROUPS.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr><tr>${TW_GROUPS.map(([g]) => `<td>${esc(twAgreedBy(x.agreed, g)) || '—'}</td>`).join('')}</tr></table>
@@ -6754,7 +6786,7 @@ function teamsHtml(){
 function teamsMd(){
   const D = teamsData();
   return `## How teams work together\n\nProposed set-up roles, to validate. Contested roles first, then agreed roles, then comments.\n\n` +
-    D.map(J0 => `### ${J0.j.name}\n\n` + J0.secs.slice().sort((a, b) => (b.contested.length + b.cm.length) - (a.contested.length + a.cm.length)).map(x => `**${x.s.n}. ${x.s.t}**${x.saved ? ' (saved ' + x.saved + ')' : ''}\n\n` +
+    D.map(J0 => `### ${J0.j.name}\n\n` + J0.secs.slice().sort((a, b) => (b.contested.length + b.cm.length) - (a.contested.length + a.cm.length)).map(x => `**${twSetLbl(x.s)}**${x.saved ? ' (saved ' + x.saved + ')' : ''}\n\n` +
       (x.issues.length ? '- Each task needs exactly one owner.\n' : '') +
       x.contested.map(r => `- Contested · ${twContLine(r)}`).join('\n') + (x.contested.length ? '\n' : '') +
       TW_GROUPS.map(([g, l]) => `- ${l}: ${twAgreedBy(x.agreed, g) || 'none'}`).join('\n') + '\n' +
@@ -6765,7 +6797,7 @@ function teamsDay2(){
   return `<h2 class="h3" style="font-size:18px;margin:26px 0 4px">How Teams Work Together</h2>
     <div class="sub" style="margin-bottom:12px">Proposed set-up roles, to validate. Contested roles first: challenges and proposed moves with the reason, then comments.</div>
     ${any ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(D.length, 3)},1fr);gap:14px">${D.map(J0 => `<div class="card"><div class="h3" style="font-size:15px">${esc(J0.j.name)}</div>
-      ${J0.secs.filter(x => x.contested.length || x.cm.length).map(x => `<div class="lbl" style="margin-top:10px">${x.s.n}. ${esc(x.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">
+      ${J0.secs.filter(x => x.contested.length || x.cm.length).map(x => `<div class="lbl" style="margin-top:10px">${esc(twSetLbl(x.s))}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">
         ${x.contested.map(r => `<li>${esc(twContLine(r))}</li>`).join('')}${x.cm.map(c => `<li><i>Comment:</i> ${esc(c.text)} <span class="muted">(${esc(c.by)})</span></li>`).join('')}</ul>`).join('') || '<div class="small muted" style="margin-top:8px">Proposed roles agreed as they are.</div>'}</div>`).join('')}</div>`
       : '<div class="card muted small">No challenges, proposed moves or comments yet. Open "See how teams work together" on any brief section.</div>'}`;
 }
@@ -7145,7 +7177,7 @@ const vTeam = j => jbState(j.id).team || teamName(audOfJ(j.id));
 /* Roles per brief section for one journey: agreed (👍), changed (moved), challenged */
 function vRoles(jid){
   const jb = jbState(jid);
-  const secs = JB_SECS.map(s => { const T = twState(jb, s.n); return {s, ag: Object.keys(T.ag).length, mv: Object.keys(T.mv).length, ch: T.ch.length, T}; });
+  const secs = twSets().map(s => { const T = twState(jb, s.n); return {s, ag: Object.keys(T.ag).length, mv: Object.keys(T.mv).length, ch: T.ch.length, T}; });
   return {secs, ag: secs.reduce((n, x) => n + x.ag, 0), mv: secs.reduce((n, x) => n + x.mv, 0), ch: secs.reduce((n, x) => n + x.ch, 0)};
 }
 /* Readiness: the Marketing Enablement answers. dot: ok (all Yes), part (some Partly), no (any No), none (not answered) */
@@ -7190,7 +7222,7 @@ const jDiffTop = (jid, n) => { const d = jDiff(jid); if (d.blank) return ['Built
 /* Still open, for one journey. key: what "Raise to leadership" is stored under (x.raise[key]) */
 function vOpen(jid){
   const j = J(jid); const jb = jbState(jid); const x = jx(jid); const out = [];
-  JB_SECS.forEach(s => twState(jb, s.n).ch.forEach(c => out.push({key:'ch:' + c.id, row:'tw:' + s.n + ':' + (c.key || c.team), kind:'Challenged role', t: s.t + ': ' + twLbl(c.key || c.team) + (twChalLine(c) ? ' · ' + twChalLine(c) : ''), dim:'People'})));
+  twSets().forEach(s => twState(jb, s.n).ch.forEach(c => out.push({key:'ch:' + c.id, row:'tw:' + s.n + ':' + (c.key || c.team), kind:'Challenged role', t: s.t + ': ' + twLbl(c.key || c.team) + (twChalLine(c) ? ' · ' + twChalLine(c) : ''), dim:'People'})));
   scList(jid).filter(c => c.st === 'split' || c.st === 'parked').forEach(c => out.push({key:'sc:' + c.id, row:'sc:' + jid + '.' + c.id, kind: c.st === 'split' ? 'Scenario split between teams' : 'Scenario parked', t: c.q + (c.rule ? ' · ' + c.rule : ''), dim:'Governance'}));
   const sp = jspec(jid); if (sp.openQ && !(x.oq || '').trim()) out.push({key:'oq', kind:'Open question', t: sp.openQ, dim:'Process'});
   (S.parking || []).filter(p => p.j === j.name || p.j === vName(j)).forEach(p => out.push({key:'pk:' + p.id, kind: p.kind === 'Question' ? 'Open question' : p.kind === 'Activation model' ? 'Activation model' : 'Parking lot', t: p.t, dim: p.kind === 'Activation model' ? 'Process' : 'Process'}));
@@ -7231,7 +7263,7 @@ function opBlocks(j){
   const ft = FT_ROWS.map(r => ({r, v: ftAns(audOfJ(j.id), r.id)})).filter(o => o.v.v === 'agree');
   const rolesAg = R.secs.filter(s => s.ag || s.mv);
   const D = (rolesAg.length || scAg.length || ft.length) ? `
-    ${rolesAg.length ? `<div class="op-sub">Roles</div><ul class="op-ul">${rolesAg.map(s => `<li>${esc(s.s.n + '. ' + s.s.t)}: ${s.ag ? s.ag + ' agreed' : ''}${s.ag && s.mv ? ', ' : ''}${s.mv ? s.mv + ' changed' : ''}</li>`).join('')}</ul>` : ''}
+    ${rolesAg.length ? `<div class="op-sub">Roles</div><ul class="op-ul">${rolesAg.map(s => `<li>${esc(twSetLbl(s.s))}: ${s.ag ? s.ag + ' agreed' : ''}${s.ag && s.mv ? ', ' : ''}${s.mv ? s.mv + ' changed' : ''}</li>`).join('')}</ul>` : ''}
     ${scAg.length ? `<div class="op-sub">Scenarios agreed</div><ul class="op-ul">${scAg.map(c => `<li><b>${esc(c.q)}</b> ${esc(scLine(c).filter(l => !/^Status/.test(l)).join(' · '))}</li>`).join('')}</ul>` : ''}
     ${ft.length ? `<div class="op-sub">From → To</div><ul class="op-ul">${ft.map(o => `<li>${esc(o.r.dim)}: ${esc(o.r.to)}${o.v.note ? ' · ' + esc(o.v.note) : ''}</li>`).join('')}</ul>` : ''}` : vEmpty();
   const must = jbMustBeTrue(j.id);
@@ -7242,7 +7274,7 @@ function opBlocks(j){
   // Plain-text version of C to F, the starting point when a team edits a block
   const T = {
     C: d.blank ? ['Built from blank: ' + d.n + ' steps across ' + d.st + ' stages'] : d.lines.map(l => l.k + ': ' + l.t),
-    D: rolesAg.map(s => 'Roles · ' + s.s.n + '. ' + s.s.t + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
+    D: rolesAg.map(s => 'Roles · ' + twSetLbl(s.s) + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
       .concat(scAg.map(c => 'Scenario agreed · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
       .concat(ft.map(o => 'From → To · ' + o.r.dim + ': ' + o.r.to + (o.v.note ? ' · ' + o.v.note : ''))),
     E: [].concat(...must.map(g => g.items.map(r => r.f.q + ' ' + r.v.join('; ')))),
@@ -7289,7 +7321,7 @@ function vSt(key, base){ const f = S.forum[key];
 function compareRows(){
   const cols = vCols(); const rows = [];
   // roles by brief section and task: a row for each team whose role any journey changed or challenged
-  JB_SECS.forEach(s => Object.keys(twDefault(s.n)).forEach(t => {
+  twSets().forEach(s => Object.keys(twDefault(s.n)).forEach(t => {
     const D = twDefault(s.n)[t];
     const cells = cols.map(c => { const jb = jbState(c.j.id); const T = twState(jb, s.n); const mv = T.mv[t]; const ch = T.ch.filter(z => z.key === t);
       if (ch.length) return {t:'Challenged: ' + ch.map(twChalLine).join('; '), v:'ch:' + ch.map(twChalLine).join(';'), hl: true};
@@ -7299,7 +7331,7 @@ function compareRows(){
     if (!cells.some(c => c.hl)) return;
     const got = cells.filter(c => !c.m); const kinds = new Set(got.map(c => c.v));
     const base = kinds.size > 1 || got.some(c => /^ch:/.test(c.v)) ? {t:'Split · to forum', c:'st-split', split: true} : got.length >= cols.length ? {t:'Agreed by the teams', c:'st-agreed', agreed: true} : {t: got.length + ' of ' + cols.length + ' answered', c:'st-notyet'};
-    rows.push({key:'tw:' + s.n + ':' + t, kind:'role', dim:'People', t: s.n + '. ' + s.t + ' · ' + twLbl(t), prop: TW_GL[D.g] + (D.act ? ' (' + D.act + ')' : ''), cells, st: vSt('tw:' + s.n + ':' + t, base)});
+    rows.push({key:'tw:' + s.n + ':' + t, kind:'role', dim:'People', t: twSetLbl(s) + ' · ' + twLbl(t), prop: TW_GL[D.g] + (D.act ? ' (' + D.act + ')' : ''), cells, st: vSt('tw:' + s.n + ':' + t, base)});
   }));
   // scenarios: one row per answered card, in its journey's column
   scAll().filter(scAnswered).forEach(c => { const key = 'sc:' + c.jid + '.' + c.id;
@@ -7373,7 +7405,7 @@ function vCompare(){
   const rows = compareRows(); const only = S.cmpAll ? false : true; const shown = only ? rows.filter(r => r.st.split || r.st.lead) : rows;
   const cols = vCols(); const fac = facOn(); const sel = fac ? shown.find(r => r.key === S.selCmp) : null;
   const reasons = {}; REASONS.forEach(r => reasons[r] = 0); AUDS.forEach(a => Object.values(S.raci[a] || {}).forEach(e => { if (e.state === 'challenged' && e.reason) reasons[e.reason]++; }));
-  vJ().forEach(j => { const jb = jbState(j.id); JB_SECS.forEach(s => twState(jb, s.n).ch.forEach(c => { const k = REASONS.find(r => new RegExp(r.split(' ')[0], 'i').test(c.why || '')); if (k) reasons[k]++; })); });
+  vJ().forEach(j => { const jb = jbState(j.id); twSets().forEach(s => twState(jb, s.n).ch.forEach(c => { const k = REASONS.find(r => new RegExp(r.split(' ')[0], 'i').test(c.why || '')); if (k) reasons[k]++; })); });
   const f = sel ? (S.forum[sel.key] || {}) : {};
   const draft = sel ? (S.forumDraft && S.forumDraft.key === sel.key ? S.forumDraft : (S.forumDraft = {key: sel.key, mode: f.mode || 'rule', text: f.text || '', decides: f.decides || ''})) : null;
   const opts = sel ? [...new Set(sel.cells.filter(c => !c.m).map(c => c.t))] : [];
@@ -7466,10 +7498,10 @@ function lrData(){
   const rolesAg = js.reduce((n, j) => n + vRoles(j.id).ag, 0); const scs = scAll(); const scA = scs.filter(scAnswered).length;
   // what held and what didn't
   const roles = [];
-  JB_SECS.forEach(s => Object.keys(twDefault(s.n)).forEach(t => { const D = twDefault(s.n)[t];
+  twSets().forEach(s => Object.keys(twDefault(s.n)).forEach(t => { const D = twDefault(s.n)[t];
     js.forEach(j => { const T = twState(jbState(j.id), s.n); const mv = T.mv[t]; const ch = T.ch.filter(c => c.key === t); const key = 'tw:' + s.n + ':' + t; const fo = S.forum[key] && S.forum[key].mode === 'rule';
-      if (mv || ch.length) roles.push({c: true, chip: fo ? 'forum' : 'cg', t: `${s.n}. ${s.t} · ${twLbl(t)}: ` + (mv ? `${vName(j)} moved it to ${TW_GL[mv.g]} (draft: ${TW_GL[D.g]})` : '') + (ch.length ? (mv ? '; ' : '') + vName(j) + ' challenged: ' + ch.map(twChalLine).join('; ') : '')});
-      else if (T.ag[t]) roles.push({c: false, chip:'agreed', t: `${s.n}. ${s.t} · ${twLbl(t)}: ${TW_GL[D.g]} (${vName(j)} agreed)`}); }); }));
+      if (mv || ch.length) roles.push({c: true, chip: fo ? 'forum' : 'cg', t: `${twSetLbl(s)} · ${twLbl(t)}: ` + (mv ? `${vName(j)} moved it to ${TW_GL[mv.g]} (draft: ${TW_GL[D.g]})` : '') + (ch.length ? (mv ? '; ' : '') + vName(j) + ' challenged: ' + ch.map(twChalLine).join('; ') : '')});
+      else if (T.ag[t]) roles.push({c: false, chip:'agreed', t: `${twSetLbl(s)} · ${twLbl(t)}: ${TW_GL[D.g]} (${vName(j)} agreed)`}); }); }));
   roles.sort((a, b) => (b.c ? 1 : 0) - (a.c ? 1 : 0));
   const am = [];
   js.forEach(j => jDiff(j.id).lines.filter(l => l.am).forEach(l => am.push(vName(j) + ' · ' + l.k + ': ' + l.t)));

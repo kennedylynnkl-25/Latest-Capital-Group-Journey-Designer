@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 78 (Dec 11: the journey view has a Who does what while it runs bar that opens the run and refine roles, stage by stage, to agree or challenge.) Rollback: `git apply -R --exclude='dist/*' patches/0078-Run-and-refine-who-does-what.patch`
+
 Patch 77 (Dec 11: See how teams work together says Proposed, to validate instead of Draft, and the Who puts in box is removed.) Rollback: `git apply -R --exclude='dist/*' patches/0077-Teams-proposed-no-who-puts-in.patch`
 
 Patch 76 (Dec 11: removed the Terms and Libraries buttons and the Compare and Log tabs, made the Parking lot one box to park items, and added every parking lot item to the leadership readout.) Rollback: `git apply -R --exclude='dist/*' patches/0076-Remove-terms-libraries-compare-log-simpler-parking.patch`

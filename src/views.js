@@ -18,7 +18,7 @@ const vTeam = j => jbState(j.id).team || teamName(audOfJ(j.id));
 /* Roles per brief section for one journey: agreed (👍), changed (moved), challenged */
 function vRoles(jid){
   const jb = jbState(jid);
-  const secs = JB_SECS.map(s => { const T = twState(jb, s.n); return {s, ag: Object.keys(T.ag).length, mv: Object.keys(T.mv).length, ch: T.ch.length, T}; });
+  const secs = twSets().map(s => { const T = twState(jb, s.n); return {s, ag: Object.keys(T.ag).length, mv: Object.keys(T.mv).length, ch: T.ch.length, T}; });
   return {secs, ag: secs.reduce((n, x) => n + x.ag, 0), mv: secs.reduce((n, x) => n + x.mv, 0), ch: secs.reduce((n, x) => n + x.ch, 0)};
 }
 /* Readiness: the Marketing Enablement answers. dot: ok (all Yes), part (some Partly), no (any No), none (not answered) */
@@ -63,7 +63,7 @@ const jDiffTop = (jid, n) => { const d = jDiff(jid); if (d.blank) return ['Built
 /* Still open, for one journey. key: what "Raise to leadership" is stored under (x.raise[key]) */
 function vOpen(jid){
   const j = J(jid); const jb = jbState(jid); const x = jx(jid); const out = [];
-  JB_SECS.forEach(s => twState(jb, s.n).ch.forEach(c => out.push({key:'ch:' + c.id, row:'tw:' + s.n + ':' + (c.key || c.team), kind:'Challenged role', t: s.t + ': ' + twLbl(c.key || c.team) + (twChalLine(c) ? ' · ' + twChalLine(c) : ''), dim:'People'})));
+  twSets().forEach(s => twState(jb, s.n).ch.forEach(c => out.push({key:'ch:' + c.id, row:'tw:' + s.n + ':' + (c.key || c.team), kind:'Challenged role', t: s.t + ': ' + twLbl(c.key || c.team) + (twChalLine(c) ? ' · ' + twChalLine(c) : ''), dim:'People'})));
   scList(jid).filter(c => c.st === 'split' || c.st === 'parked').forEach(c => out.push({key:'sc:' + c.id, row:'sc:' + jid + '.' + c.id, kind: c.st === 'split' ? 'Scenario split between teams' : 'Scenario parked', t: c.q + (c.rule ? ' · ' + c.rule : ''), dim:'Governance'}));
   const sp = jspec(jid); if (sp.openQ && !(x.oq || '').trim()) out.push({key:'oq', kind:'Open question', t: sp.openQ, dim:'Process'});
   (S.parking || []).filter(p => p.j === j.name || p.j === vName(j)).forEach(p => out.push({key:'pk:' + p.id, kind: p.kind === 'Question' ? 'Open question' : p.kind === 'Activation model' ? 'Activation model' : 'Parking lot', t: p.t, dim: p.kind === 'Activation model' ? 'Process' : 'Process'}));
@@ -104,7 +104,7 @@ function opBlocks(j){
   const ft = FT_ROWS.map(r => ({r, v: ftAns(audOfJ(j.id), r.id)})).filter(o => o.v.v === 'agree');
   const rolesAg = R.secs.filter(s => s.ag || s.mv);
   const D = (rolesAg.length || scAg.length || ft.length) ? `
-    ${rolesAg.length ? `<div class="op-sub">Roles</div><ul class="op-ul">${rolesAg.map(s => `<li>${esc(s.s.n + '. ' + s.s.t)}: ${s.ag ? s.ag + ' agreed' : ''}${s.ag && s.mv ? ', ' : ''}${s.mv ? s.mv + ' changed' : ''}</li>`).join('')}</ul>` : ''}
+    ${rolesAg.length ? `<div class="op-sub">Roles</div><ul class="op-ul">${rolesAg.map(s => `<li>${esc(twSetLbl(s.s))}: ${s.ag ? s.ag + ' agreed' : ''}${s.ag && s.mv ? ', ' : ''}${s.mv ? s.mv + ' changed' : ''}</li>`).join('')}</ul>` : ''}
     ${scAg.length ? `<div class="op-sub">Scenarios agreed</div><ul class="op-ul">${scAg.map(c => `<li><b>${esc(c.q)}</b> ${esc(scLine(c).filter(l => !/^Status/.test(l)).join(' · '))}</li>`).join('')}</ul>` : ''}
     ${ft.length ? `<div class="op-sub">From → To</div><ul class="op-ul">${ft.map(o => `<li>${esc(o.r.dim)}: ${esc(o.r.to)}${o.v.note ? ' · ' + esc(o.v.note) : ''}</li>`).join('')}</ul>` : ''}` : vEmpty();
   const must = jbMustBeTrue(j.id);
@@ -115,7 +115,7 @@ function opBlocks(j){
   // Plain-text version of C to F, the starting point when a team edits a block
   const T = {
     C: d.blank ? ['Built from blank: ' + d.n + ' steps across ' + d.st + ' stages'] : d.lines.map(l => l.k + ': ' + l.t),
-    D: rolesAg.map(s => 'Roles · ' + s.s.n + '. ' + s.s.t + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
+    D: rolesAg.map(s => 'Roles · ' + twSetLbl(s.s) + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
       .concat(scAg.map(c => 'Scenario agreed · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
       .concat(ft.map(o => 'From → To · ' + o.r.dim + ': ' + o.r.to + (o.v.note ? ' · ' + o.v.note : ''))),
     E: [].concat(...must.map(g => g.items.map(r => r.f.q + ' ' + r.v.join('; ')))),
@@ -162,7 +162,7 @@ function vSt(key, base){ const f = S.forum[key];
 function compareRows(){
   const cols = vCols(); const rows = [];
   // roles by brief section and task: a row for each team whose role any journey changed or challenged
-  JB_SECS.forEach(s => Object.keys(twDefault(s.n)).forEach(t => {
+  twSets().forEach(s => Object.keys(twDefault(s.n)).forEach(t => {
     const D = twDefault(s.n)[t];
     const cells = cols.map(c => { const jb = jbState(c.j.id); const T = twState(jb, s.n); const mv = T.mv[t]; const ch = T.ch.filter(z => z.key === t);
       if (ch.length) return {t:'Challenged: ' + ch.map(twChalLine).join('; '), v:'ch:' + ch.map(twChalLine).join(';'), hl: true};
@@ -172,7 +172,7 @@ function compareRows(){
     if (!cells.some(c => c.hl)) return;
     const got = cells.filter(c => !c.m); const kinds = new Set(got.map(c => c.v));
     const base = kinds.size > 1 || got.some(c => /^ch:/.test(c.v)) ? {t:'Split · to forum', c:'st-split', split: true} : got.length >= cols.length ? {t:'Agreed by the teams', c:'st-agreed', agreed: true} : {t: got.length + ' of ' + cols.length + ' answered', c:'st-notyet'};
-    rows.push({key:'tw:' + s.n + ':' + t, kind:'role', dim:'People', t: s.n + '. ' + s.t + ' · ' + twLbl(t), prop: TW_GL[D.g] + (D.act ? ' (' + D.act + ')' : ''), cells, st: vSt('tw:' + s.n + ':' + t, base)});
+    rows.push({key:'tw:' + s.n + ':' + t, kind:'role', dim:'People', t: twSetLbl(s) + ' · ' + twLbl(t), prop: TW_GL[D.g] + (D.act ? ' (' + D.act + ')' : ''), cells, st: vSt('tw:' + s.n + ':' + t, base)});
   }));
   // scenarios: one row per answered card, in its journey's column
   scAll().filter(scAnswered).forEach(c => { const key = 'sc:' + c.jid + '.' + c.id;
@@ -246,7 +246,7 @@ function vCompare(){
   const rows = compareRows(); const only = S.cmpAll ? false : true; const shown = only ? rows.filter(r => r.st.split || r.st.lead) : rows;
   const cols = vCols(); const fac = facOn(); const sel = fac ? shown.find(r => r.key === S.selCmp) : null;
   const reasons = {}; REASONS.forEach(r => reasons[r] = 0); AUDS.forEach(a => Object.values(S.raci[a] || {}).forEach(e => { if (e.state === 'challenged' && e.reason) reasons[e.reason]++; }));
-  vJ().forEach(j => { const jb = jbState(j.id); JB_SECS.forEach(s => twState(jb, s.n).ch.forEach(c => { const k = REASONS.find(r => new RegExp(r.split(' ')[0], 'i').test(c.why || '')); if (k) reasons[k]++; })); });
+  vJ().forEach(j => { const jb = jbState(j.id); twSets().forEach(s => twState(jb, s.n).ch.forEach(c => { const k = REASONS.find(r => new RegExp(r.split(' ')[0], 'i').test(c.why || '')); if (k) reasons[k]++; })); });
   const f = sel ? (S.forum[sel.key] || {}) : {};
   const draft = sel ? (S.forumDraft && S.forumDraft.key === sel.key ? S.forumDraft : (S.forumDraft = {key: sel.key, mode: f.mode || 'rule', text: f.text || '', decides: f.decides || ''})) : null;
   const opts = sel ? [...new Set(sel.cells.filter(c => !c.m).map(c => c.t))] : [];
@@ -339,10 +339,10 @@ function lrData(){
   const rolesAg = js.reduce((n, j) => n + vRoles(j.id).ag, 0); const scs = scAll(); const scA = scs.filter(scAnswered).length;
   // what held and what didn't
   const roles = [];
-  JB_SECS.forEach(s => Object.keys(twDefault(s.n)).forEach(t => { const D = twDefault(s.n)[t];
+  twSets().forEach(s => Object.keys(twDefault(s.n)).forEach(t => { const D = twDefault(s.n)[t];
     js.forEach(j => { const T = twState(jbState(j.id), s.n); const mv = T.mv[t]; const ch = T.ch.filter(c => c.key === t); const key = 'tw:' + s.n + ':' + t; const fo = S.forum[key] && S.forum[key].mode === 'rule';
-      if (mv || ch.length) roles.push({c: true, chip: fo ? 'forum' : 'cg', t: `${s.n}. ${s.t} · ${twLbl(t)}: ` + (mv ? `${vName(j)} moved it to ${TW_GL[mv.g]} (draft: ${TW_GL[D.g]})` : '') + (ch.length ? (mv ? '; ' : '') + vName(j) + ' challenged: ' + ch.map(twChalLine).join('; ') : '')});
-      else if (T.ag[t]) roles.push({c: false, chip:'agreed', t: `${s.n}. ${s.t} · ${twLbl(t)}: ${TW_GL[D.g]} (${vName(j)} agreed)`}); }); }));
+      if (mv || ch.length) roles.push({c: true, chip: fo ? 'forum' : 'cg', t: `${twSetLbl(s)} · ${twLbl(t)}: ` + (mv ? `${vName(j)} moved it to ${TW_GL[mv.g]} (draft: ${TW_GL[D.g]})` : '') + (ch.length ? (mv ? '; ' : '') + vName(j) + ' challenged: ' + ch.map(twChalLine).join('; ') : '')});
+      else if (T.ag[t]) roles.push({c: false, chip:'agreed', t: `${twSetLbl(s)} · ${twLbl(t)}: ${TW_GL[D.g]} (${vName(j)} agreed)`}); }); }));
   roles.sort((a, b) => (b.c ? 1 : 0) - (a.c ? 1 : 0));
   const am = [];
   js.forEach(j => jDiff(j.id).lines.filter(l => l.am).forEach(l => am.push(vName(j) + ' · ' + l.k + ': ' + l.t)));
