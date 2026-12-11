@@ -1,0 +1,75 @@
+From 4a9630f080d9bb5a36318e4477c5328f98f4fb11 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 20:01:35 +0000
+Subject: [PATCH] Designed Journey Output: no Checks
+
+The 'Checks: All pass' item is gone from the top strip of Designed Journey Output.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 2 +-
+ docs/guide.html | 6 ++++++
+ src/views.js    | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 2d8ea6c..5a32280 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 115 (Dec 11: Removed the Checks item from the Designed Journey Output summary strip. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0115-No-checks-strip.patch`
++
+ Patch 114 (Dec 11: Removed the 'Changed' badge from step cards, the step panel header and the roles table status column. Edits are still tracked for the readouts. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0114-No-changed-tag.patch`
+ 
+ Patch 113 (Dec 11: Added an 'Add this as an entry point' checkbox to the step panel; the entry point dropdown shows only when ticked and drops its 'Not an entry point' option. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0113-Entry-checkbox.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 7f1dc4c..b3c1e92 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -7417,7 +7417,7 @@ ACT.opEdReset = t => { const x = jx(t.dataset.j); if (!x.opEd) return; const was
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+ function opHeader(j){
+   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+-  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
++  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
+ }
+ function outputSection(j, x){
+   const bl = opBlocks(j);
+diff --git a/docs/guide.html b/docs/guide.html
+index fa12dad..21f65ad 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>115. No Checks on the output</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0115</p>
++<ul>
++<li>Designed Journey Output no longer shows 'Checks: All pass'.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0115-No-checks-strip.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>114. No Changed tags</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0114</p>
+ <ul>
+diff --git a/src/views.js b/src/views.js
+index a2f131c..a1ffa38 100644
+--- a/src/views.js
++++ b/src/views.js
+@@ -140,7 +140,7 @@ ACT.opEdReset = t => { const x = jx(t.dataset.j); if (!x.opEd) return; const was
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+ function opHeader(j){
+   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+-  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Checks', ch ? ch + ' to fix' : 'All pass'], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
++  return `<div class="op-strip">${[['Journey', vName(j)], ['Accountable team', vTeam(j)], ['Type', jb.type || '—'], ['Size', jb.size || '—'], ['Brief', jbApproval(jb)], ['Last saved', x.saved || 'Not saved yet']].map(([l, v]) => `<div><span class="lbl">${l}</span><b class="${l === 'Checks' ? (ch ? 'sv-bad' : 'sv-ok') : ''}">${esc(v)}</b></div>`).join('')}</div>`;
+ }
+ function outputSection(j, x){
+   const bl = opBlocks(j);
+-- 
+2.43.0
+

@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 115 (Dec 11: Removed the Checks item from the Designed Journey Output summary strip. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0115-No-checks-strip.patch`
+
 Patch 114 (Dec 11: Removed the 'Changed' badge from step cards, the step panel header and the roles table status column. Edits are still tracked for the readouts. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0114-No-changed-tag.patch`
 
 Patch 113 (Dec 11: Added an 'Add this as an entry point' checkbox to the step panel; the entry point dropdown shows only when ticked and drops its 'Not an entry point' option. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0113-Entry-checkbox.patch`
