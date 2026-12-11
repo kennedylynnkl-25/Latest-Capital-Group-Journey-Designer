@@ -51,7 +51,7 @@ function homeJourneys(){
     <div style="text-align:center;margin-top:40px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
 function homeStages(){
-  const row = (l, f) => `<div class="hm-aml">${l}</div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
+  const row = (l, f) => `<div class="hm-aml">${l} <span class="hm-amx">(example)</span></div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
   return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Five stages, every journey.</span></div>
     <p class="hm-lead">The stages describe the team's work; the journeys show what a person experiences at each one.</p>
     <div class="hm-am"><span></span>${HOME_STAGES.map(g => `<div class="hm-amh" style="background:${g.c}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div>`).join('')}

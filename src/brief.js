@@ -259,20 +259,43 @@ function jbEntryNote(jid, a){
   const rows = (a.v || []).map(v => { const n = tagged.filter(s => s.ep === v).length; return `<span class="jb-ep ${n ? 'on' : ''}">${esc(v)} · ${n ? n + ' card' + (n === 1 ? '' : 's') : 'not on the map yet'}</span>`; });
   return `<div class="jb-epn"><span class="small muted">Each entry point you pick here can be tagged on a card in the journey (open a card, then Entry point).</span>${rows.length ? `<div class="jb-eps">${rows.join('')}</div>` : ''}</div>`;
 }
+/* Patch 91: answered questions read as text on the page, with Edit to open the boxes and pickers.
+   JB_ED holds the questions open for editing in the section on screen; an unanswered question opens itself. */
+let JB_ED = new Set(); let JB_ED_KEY = '';
+const jbEdKey = jid => jid + '|' + (jx(jid).jbSec || 1);
+function jbEdSync(jid){ const k = jbEdKey(jid); if (k !== JB_ED_KEY) { JB_ED = new Set(); JB_ED_KEY = k; } }
+const jbList = vs => vs.length ? `<ul class="jb-rdl">${vs.map(v => `<li>${v}</li>`).join('')}</ul>` : '<span class="muted">Not answered</span>';
+function jbRead(jid, jb, f, a){
+  const add = v => esc(v) + (jbIsAdded(f, v) ? ` <span class="muted">(${esc(addedTag())})</span>` : '');
+  if (f.kind === 'text') return `<p class="jb-rdp">${esc(a.t || '')}</p>`;
+  if (f.kind === 'me') { const o = JB_ME.find(m => m.v === a.st) || {c: ''}; return `<div class="jb-rdp"><span class="jb-rdst jb-st-${o.c}"><span class="jb-dot"></span>${esc(a.st)}</span>${a.t && !f.noNote ? ' ' + esc(a.t) : ''}</div>`; }
+  if (f.kind === 'stages') { const x = jx(jid);
+    return `<table class="jb-rdt"><tr><th>Stage</th><th>Goal</th><th>Key message</th></tr>${x.stages.map((g, i) => `<tr><td style="border-left:3px solid ${g.c}"><b style="color:${g.c}">${i + 1}.</b> ${esc(tc(g.t))}</td><td>${esc(g.goal || '') || '<span class="muted">No goal yet</span>'}</td><td>${esc((a.m || {})[g.id] || '') || '<span class="muted">—</span>'}</td></tr>`).join('')}</table>`; }
+  if (f.kind === 'exit') { const b = jb.f.back || {v: []};
+    return `<div class="jb-rdg"><div><span class="lbl">Leaves when</span>${jbList((a.v || []).map(add))}</div><div><span class="lbl">${esc(JB_BACK.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div></div>`; }
+  if (f.kind === 'grid') return `<div class="jb-rdg jb-rdg4">${JB_RUN.map(r => { const b = jb.f[r.id] || {v: []}; return `<div><span class="lbl">${esc(r.l)}</span>${jbList((b.v || []).map(v => esc(v)))}</div>`; }).join('')}</div>`;
+  return jbList((a.v || []).map(add));
+}
 function jbField(jid, jb, f){
   const a = jb.f[f.id] = jb.f[f.id] || jbBlank(f);
-  return `<div class="jb-f ${f.kind === 'me' ? 'jb-me' : ''} ${f.kind && !['text', 'me'].includes(f.kind) ? 'jb-wide' : ''} ${f.opt ? 'jb-opt' : ''}">
-    <div class="jb-fq"><span>${esc(f.q)}</span>${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}</div>
-    ${jbInput(jid, jb, f, a)}
+  if (!jbAnswered(jb, f)) JB_ED.add(f.id);
+  const ed = JB_ED.has(f.id);
+  return `<div class="jb-f ${f.kind === 'me' ? 'jb-me' : ''} ${f.kind && !['text', 'me'].includes(f.kind) ? 'jb-wide' : ''} ${f.opt ? 'jb-opt' : ''} ${ed ? 'jb-editing' : 'jb-read'}" data-jbf="${f.id}">
+    <div class="jb-fq"><span>${esc(f.q)}</span><span class="row" style="gap:8px;flex:none">${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}${ed ? (jbAnswered(jb, f) ? `<button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="${f.id}">Done</button>` : '') : `<button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="${f.id}">${ic('edit', 12)} Edit</button>`}</span></div>
+    ${ed ? jbInput(jid, jb, f, a) : jbRead(jid, jb, f, a)}
     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
     ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
-    <div class="jb-fb"><span></span>
-      <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>
+    ${ed ? `<div class="jb-fb"><span></span>
+      <label class="jb-ai"><input type="checkbox" ${a.ai ? 'checked' : ''} data-act-change="jbAi" data-f="${f.id}"> AI could pre-fill this</label></div>` : a.ai ? '<div class="jb-fb"><span></span><span class="jb-aitag">AI could pre-fill this</span></div>' : ''}
   </div>`;
 }
+ACT.jbEd = t => { JB_ED.add(t.dataset.f); refresh('setupboard'); };
+ACT.jbEdDone = t => { JB_ED.delete(t.dataset.f); MS_OPEN = null; JB_OTHER = null; refresh('setupboard'); };
 
 function jbHead(j, jb){
-  return `<div class="jb-head">
+  const need = !(jb.team && jb.type && jb.size); if (need) JB_ED.add('head');
+  if (!JB_ED.has('head')) return `<div class="jb-head jb-headrd"><div class="jb-hrd">${[['Journey name', jb.name || j.name], ['Accountable team', jb.team], ['Go-live date', jb.date ? new Date(jb.date + 'T00:00').toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) : ''], ['Status', jbApproval(jb)], ['Journey type', jb.type], ['Size', jb.size]].map(([l, v]) => `<div><span class="lbl">${l}</span><b>${esc(v || '') || '<span class="muted">Not set</span>'}</b></div>`).join('')}</div><button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="head">${ic('edit', 12)} Edit</button></div>`;
+  return `<div class="jb-head">${need ? '' : '<div class="row" style="justify-content:flex-end;margin:-6px 0 6px"><button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="head">Done</button></div>'}
     <div class="jb-hgrid">
       <label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="jbH" data-f="name" value="${esc(jb.name || j.name)}" placeholder="Name this journey"></label>
       <label class="field"><span class="lbl">Accountable team</span><select class="sel" data-act-change="jbH" data-f="team"><option value="">Choose…</option>${JB_ACCT.map(t => `<option ${jb.team === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
@@ -288,7 +311,7 @@ function jbHead(j, jb){
 
 function jbSection(j, x){
   const jb = jbState(j.id); const cur = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[cur - 1];
-  editBase('jb');
+  editBase('jb'); jbEdSync(j.id);
   const tot = JB_SECS.map(s => jbSecCount(jb, s)); const answered = tot.reduce((n, c) => n + c.a, 0), all = tot.reduce((n, c) => n + c.n, 0);
   const hid = sec.fields.filter(f => jbHidden(jb, f)).length;
   return `<div class="jb">${jbHead(j, jb)}
@@ -298,7 +321,7 @@ function jbSection(j, x){
         <span class="sx-dot">${d ? '✓' : s.n}</span><span class="sx-t">${esc(s.t)}</span><span class="sx-d">${c.a} of ${c.n} answered</span>${s.n === cur ? '<span class="sx-here">You are here</span>' : d ? '<span class="sx-st">Saved</span>' : ''}</button>`; }).join('')}</div>
     <div class="card ss-body">
       <div class="row between" style="align-items:flex-start;gap:16px;margin-bottom:6px"><div><div class="lbl" style="color:#0A63B0">Section ${sec.n} of 5</div><div class="h3" style="font-size:22px;margin-top:2px">${esc(sec.t)}</div>
-        <div class="sub" style="margin-top:4px;font-size:14px">Pick every answer that applies, or choose Other to add your own.${hid ? ' The optional question is hidden for a small journey.' : ''}</div></div>
+        <div class="sub" style="margin-top:4px;font-size:14px">Answers show on the page. Press Edit on a question to change it: pick every answer that applies, or choose Other to add your own.${hid ? ' The optional question is hidden for a small journey.' : ''}</div></div>
         ${typeof jbTeamsLink === 'function' ? jbTeamsLink(jb, sec.n) : ''}</div>
       <div class="jb-grid">${jbShown(jb, sec).map(f => jbField(j.id, jb, f)).join('')}</div>
       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
@@ -343,7 +366,7 @@ function jbAddOther(fid){
 ACT.jbOtherAdd = t => jbAddOther(t.dataset.f);
 document.addEventListener('keydown', e => { const t = e.target; if (!t.dataset || !t.dataset.jbOther) return;
   if (e.key === 'Enter') { e.preventDefault(); UNDO.user = 'click'; undoAct = 'jbOtherAdd'; jbAddOther(t.dataset.jbOther); UNDO.user = null; } else if (e.key === 'Escape') { e.stopImmediatePropagation(); JB_OTHER = null; refresh('setupboard'); } }, true);
-ACT.jbSave = () => { const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
+ACT.jbSave = () => { JB_ED = new Set(); const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
   jb.done = jb.done || {}; jb.done[n] = jb.done[n] ? null : now();
   if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
     editMark(); if (n < 5) { x.jbSec = n + 1; MS_OPEN = null; } toast('Section saved to What we decided'); }
