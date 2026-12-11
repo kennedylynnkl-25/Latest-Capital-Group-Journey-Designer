@@ -7,7 +7,7 @@
 'use strict';
 
 /* ---------- shared helpers ---------- */
-const VW_CHIP = {agreed:['Agreed by the teams', 'vc-ag'], forum:['Ruled by the forum', 'vc-fo'], alpha:['Alpha proposal', 'vc-al'], cg:['To confirm with CG', 'vc-cg']};
+const VW_CHIP = {agreed:['Agreed by the teams', 'vc-ag'], forum:['Ruled by the forum', 'vc-fo'], alpha:['Alpha proposal', 'vc-al'], cg:['To confirm', 'vc-cg']};
 const vChip = k => `<span class="vchip ${VW_CHIP[k][1]}">${VW_CHIP[k][0]}</span>`;
 const vChipMd = k => '[' + VW_CHIP[k][0] + ']';
 const vEmpty = () => '<div class="vw-empty">Nothing here yet</div>';
@@ -302,7 +302,7 @@ function vLog(){
     <div class="rp-sec"><span class="rp-st">Roles Status</span></div>
     <div class="rp-raci"><div style="flex:1"><div class="rp-bar">${[[k.agreedAll, '#0B2E59'], [k.forum, '#3B6EA8'], [inDisc, '#8FB0D4'], [k.parked, '#C9A35B'], [k.notyet, '#E3E7ED']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
       <div class="rp-legend">${[['#0B2E59', 'Agreed by every team', k.agreedAll], ['#3B6EA8', 'Changed or ruled by the forum', k.forum], ['#8FB0D4', 'In discussion', inDisc], ['#C9A35B', 'Parked', k.parked], ['#E3E7ED', 'Not yet discussed', k.notyet]].map(([c, l, n]) => `<span><i style="background:${c}"></i>${l} <b>${n}</b></span>`).join('')}</div>
-      <div class="rp-sub" style="margin-top:8px">${total} activities across setting up and running a journey. Owners stay proposed until CG validates them.</div></div></div>
+      <div class="rp-sub" style="margin-top:8px">${total} activities across setting up and running a journey. Owners stay proposed until your teams validate them.</div></div></div>
     <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expMd">Markdown</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up</button><button class="rp-link" data-act="restore">Restore</button>
       ${facOn() ? '<button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button>' : ''}</div>`;
 }
@@ -329,7 +329,7 @@ PAGES.compare = {w: 1440, title: 'What we decided', render(){ setTimeout(() => l
 
 /* =================== 3. LEADERSHIP READOUT =================== */
 const LR_DIMS = ['People', 'Process', 'Technology', 'Data', 'Governance', 'AI'];
-const LR_ME = {meAud: 'Data', meCh: 'Technology', meConsent: 'Data · confirm with CG Legal/Compliance', meTrack: 'Data'};
+const LR_ME = {meAud: 'Data', meCh: 'Technology', meConsent: 'Data · confirm with Legal/Compliance', meTrack: 'Data'};
 const LR_NEXT = [['Validate the agreed roles with each team\'s leadership', 'Audience team leads'], ['Confirm the stage names and activities', 'Marketing leadership'], ['Close the readiness gaps before build', 'Marketing Enablement']];
 const lrS = () => { S.lr = S.lr || {}; return S.lr; };
 const lrEd = () => { const L = lrS(); L.d = L.d || {}; return L.d; };
@@ -392,7 +392,7 @@ PAGES.readout = {
           <button class="btn ghost" data-act="lrPresent">Present</button><button class="btn ghost" data-act="roWord">${ic('download', 13)} Word</button><button class="btn ghost" data-act="lrPdf">${ic('download', 13)} PDF</button><button class="btn ghost" data-act="lrMd">${ic('download', 13)} Markdown</button></div></div>
       ${rv ? '' : '<div class="lr-wm">Draft · not reviewed</div>'}
       ${secs.map((s, i) => `<section class="lr-sec"><h2 class="lr-h"><span>${i + 1}</span>${esc(s.t)}</h2>${s.h}</section>`).join('')}
-      <div class="small muted" style="margin-top:20px">Teams only, no named individuals. Owners and dates are proposed until CG confirms them.</div></div>`;
+      <div class="small muted" style="margin-top:20px">Teams only, no named individuals. Owners and dates are proposed until confirmed.</div></div>`;
   },
   after(){
     $$('#readout [data-lr]').forEach(e => e.addEventListener('blur', () => { const k = e.dataset.lr, f = e.dataset.f, v = e.innerText.trim();
@@ -411,7 +411,7 @@ const lrCover = () => `Prepared for Capital Group by Alpha FMC · ${lrReviewed()
 function lrWordHtml(){
   const D = lrData(); let b = `<h1>Leadership readout</h1><p><b>${esc(lrCover())}</b></p>${lrReviewed() ? '' : '<p style="color:#A3195B"><b>Draft · not reviewed</b></p>'}`;
   b += lrSections(D, false).map((s, i) => `<h2>${i + 1}. ${esc(s.t)}</h2>${s.h.replace(/<span class="vchip [^"]*">([^<]*)<\/span>/g, '<i>[$1]</i> ')}`).join('');
-  return b + '<p><i>Teams only, no named individuals. Owners and dates are proposed until CG confirms them.</i></p>';
+  return b + '<p><i>Teams only, no named individuals. Owners and dates are proposed until confirmed.</i></p>';
 }
 function lrMd(){
   const D = lrData(); const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -425,7 +425,7 @@ function lrMd(){
     if (D.am.length) m += `### Activation model\n\nWhere the five stages and their activities didn't fit what teams built.\n\n` + D.am.map(t => `- ${vChipMd('cg')} ${t}`).join('\n') + '\n\n';
     if (D.ftc.length) m += `### From → To\n\n` + D.ftc.map(x => `- ${vChipMd('cg')} ${x.r.dim}: ${x.r.from} → ${x.r.to}. ${ftLine(x)}`).join('\n') + '\n\n'; }
   if (D.must.length) m += `## ${n++}. What must be true before build\n\n` + D.must.map(x => { const ed = lrEd()['me:' + x.f.id] || {}; return `- ${vChipMd('cg')} **${x.f.q}** (${x.dim}) ${x.js.join(' · ')}. Owner: ${ed.owner || 'Marketing Enablement'}. By: ${ed.when || 'TBC'}.`; }).join('\n') + '\n\n';
-  m += `## ${n++}. Defined roles and responsibilities (RACI)\n\nA = Accountable, R = Responsible, C = Consulted, I = Informed. Proposed, to validate with CG.\n\n` + twRolesMd();
+  m += `## ${n++}. Defined roles and responsibilities (RACI)\n\nA = Accountable, R = Responsible, C = Consulted, I = Informed. Proposed, to validate.\n\n` + twRolesMd();
   if ((S.parking || []).length) m += `## ${n++}. Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${AL(p.aud) || p.aud || ''}${p.j ? ', ' + p.j : ''})`).join('\n') + '\n\n';
   m += `## ${n++}. Next steps\n\n` + D.next.map(x => `- ${vChipMd('alpha')} ${x.t}. Owner: ${x.owner}. By: ${x.when}.`).join('\n') + '\n';
   return m;

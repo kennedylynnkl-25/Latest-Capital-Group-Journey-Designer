@@ -101,7 +101,7 @@ function flowSvg(jid){
   const lv = pfWrap(exN.length ? 'Always on: ' + (x.loop != null ? x.loop : ((aoSpec(jid) || {}).loop || '')) + '   Exits: ' + exN.join('; ') : 'Leaves when: ' + ((m.exits || '').split('\n').filter(Boolean).join('; ') || 'not set'), 13, 400, inner - 28);
   out += `<rect x="${PAD}" y="${y}" width="${inner}" height="${lv.length * 17 + 18}" rx="8" fill="#FBEFF3"/>` + pfText(PAD + 14, y + 22, lv, 13, 400, '#6D1F5F', '', 17);
   y += lv.length * 17 + 18 + 22;
-  out += pfText(PAD, y + 12, ['MAP Journey Designer  ·  ' + now() + '  ·  Illustrative, proposed owners. Not CG-validated.'], 11.5, 400, '#8A94A6');
+  out += pfText(PAD, y + 12, ['MAP Journey Designer  ·  ' + now() + '  ·  Illustrative, proposed owners. Not yet validated.'], 11.5, 400, '#8A94A6');
   const H = y + 12 + PAD;
   return {w: W, h: H, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#FFFFFF"/>${out}</svg>`};
 }

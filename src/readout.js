@@ -101,7 +101,7 @@ function journeyMd(J0, noRaci){   // noRaci: the Outputs download leaves out the
 }
 function fullReadoutMd(){
   const D = sessionData(); const L = D.lead; const c = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-  let m = `# MAP Journey Designer · session readout\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n_${shareNote()}_\n\n`;
+  let m = `# MAP Journey Designer · session readout\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is validated yet.\n\n_${shareNote()}_\n\n`;
   m += `## Decisions for leadership\n\n` + (L.lead.length ? L.lead.map((l, i) => `${i + 1}. **${l.t}** (${l.st}). Tables said: ${l.said}. Starting view: ${(S.rview || {})[l.t] || l.view || 'none'}. Owner (proposed): ${l.owner}. By: ${l.when}.`).join('\n') : 'None.') + '\n\n';
   m += `Agreed by the room: ${L.agreed.join('; ') || 'none'}\n\nRuled by the forum: ${L.ruled.join('; ') || 'none'}\n\n`;
   m += ftMd();
@@ -121,4 +121,4 @@ function fullReadoutMd(){
 ACT.expWord = () => download('MAP session readout.doc', wordDoc('MAP session readout', fullReadoutHtml('MAP Journey Designer · Session readout')), 'application/msword');
 ACT.expMd = () => download('MAP session readout for agents.md', fullReadoutMd(), 'text/markdown');
 ACT.outMd = () => { const D = sessionData(); const J0 = D.journeys.find(o => o.j.id === S.cur); if (!J0) { toast('Nothing to export yet'); return; }
-  download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n` + journeyMd(J0, true), 'text/markdown'); };
+  download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is validated yet.\n\n` + journeyMd(J0, true), 'text/markdown'); };

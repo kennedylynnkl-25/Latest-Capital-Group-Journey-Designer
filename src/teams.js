@@ -31,7 +31,7 @@ const TW_TASKS = [
   {id:'review', n:5, t:'Review and approve content and disclosures',            r:'input input does loop loop loop loop loop - own+ does'},
   {id:'agents', n:5, t:'Register and approve AI agents for this journey',       r:'does loop input does own input loop input input input -'},
   {id:'live',   n:5, t:'Approve go-live',                                       r:'own+ input does does loop input loop loop loop input -'}];
-/* Patch 78: running a journey, by activation stage (r1 to r5) and across all stages (r6). Proposed, to validate with CG. */
+/* Patch 78: running a journey, by activation stage (r1 to r5) and across all stages (r6). Proposed, to validate. */
 const TW_RUN = [
   {id:'rWatch',  n:'r1', t:'Watch AEP data, consent and delivery health',           r:'loop loop does does loop own+ loop loop loop loop does'},
   {id:'rHealth', n:'r1', t:'Monitor journey health, daily and weekly',              r:'own+ loop input does loop input loop input loop loop does'},
@@ -291,7 +291,7 @@ function twRolesHtml(o){
     return `<tr class="rt-part"><td colspan="6">${esc(title)}</td></tr>` + G.map(g => `<tr class="rt-grp"><td colspan="6">${esc(run ? g.s.t.replace('Run and refine · ', '') : g.s.n + '. ' + g.s.t)}</td></tr>` + g.tasks.map(r => `<tr class="${r.changes.length ? 'rt-chg' : ''}">
       <td class="rt-task">${esc(r.tk.t)}</td><td class="rt-own">${L(r.own)}${r.plus.length ? ' <span class="rt-plus">(A/R)</span>' : ''}</td><td>${L(r.does)}</td><td class="rt-in">${L(r.input)}</td><td class="rt-loop">${L(r.loop)}</td>
       <td class="rt-c">${r.changes.length ? r.changes.map(c => `<div>${esc(twChgLine(c))}</div>`).join('') : r.agreed ? `<span class="rt-ok">Agreed by ${r.agreed} table${r.agreed === 1 ? '' : 's'}</span>` : '<span class="rt-none">—</span>'}</td></tr>`).join('')).join(''); };
-  return `<div class="rt-note">RACI: A = Accountable (one per task), R = Responsible, C = Consulted, I = Informed. A/R = accountable and responsible. Proposed, to validate with CG. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}</div>
+  return `<div class="rt-note">RACI: A = Accountable (one per task), R = Responsible, C = Consulted, I = Informed. A/R = accountable and responsible. Proposed, to validate. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}</div>
     <table class="tbl rt"><thead><tr><th class="rt-th-task">Activity</th><th>A · Accountable</th><th>R · Responsible</th><th>C · Consulted</th><th>I · Informed</th><th class="rt-th-c">Changes proposed by the tables</th></tr></thead><tbody>
     ${part(false, 'Set up a journey · by brief section')}${part(true, 'Run and refine · by stage')}</tbody></table>`;
 }

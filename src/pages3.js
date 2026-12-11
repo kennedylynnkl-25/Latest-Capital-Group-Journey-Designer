@@ -72,7 +72,7 @@ const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).re
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
 ACT.decClear = () => ask('role answers, briefs and scenario answers stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
 function mdExport(){
-  let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
+  let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is validated yet.\n\n`;
   allJourneys().forEach(j => { m += `## ${j.name} · ${teamName(audOfJ(j.id))}\n\n`; stepsExport(j.id).forEach(s => { m += `- **${s.n} ${s.t}**${s.ty ? ' (' + s.ty + ')' : ''} · ${s.status}. ${s.roles}\n`; }); m += '\n'; });
   m += `\n## Decisions log\n\n` + S.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**`).join('\n') + `\n\n## Parking lot and open questions\n\n` + S.parking.map(p => `- ${p.t} (${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') + '\n';
   return m;
@@ -103,7 +103,7 @@ function fromTo(j){
 }
 function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
 ACT.briefDoc = t => { const j = J(t.dataset.j || S.cur); const a = audOfJ(j.id);
-  download('Joint brief - ' + j.name + '.doc', wordDoc('Joint brief · ' + j.name, briefHtml(j, a) + '<p><i>Exported ' + esc(now()) + '. Questions, options and who answers them are Alpha proposals for the Dec 14 onsite, not agreed with CG.</i></p>'), 'application/msword'); toast('Brief downloaded'); };
+  download('Joint brief - ' + j.name + '.doc', wordDoc('Joint brief · ' + j.name, briefHtml(j, a) + '<p><i>Exported ' + esc(now()) + '. Questions, options and who answers them are Alpha proposals for the Dec 14 onsite, not yet agreed.</i></p>'), 'application/msword'); toast('Brief downloaded'); };
 /* The leadership readout is in src/views.js (patch 54). */
 ACT.roPdf = () => { toast('Choose "Save as PDF" in the print dialog'); setTimeout(() => window.print(), 300); };
 

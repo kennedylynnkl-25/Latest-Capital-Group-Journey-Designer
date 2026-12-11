@@ -43,11 +43,11 @@ const ARCH_LAYERS = ['Signals', 'Identity & profile', 'Consent & preferences', '
 const ARCH_STATUS = {
   proposed:{label:'Proposed', hint:'Alpha view, not a CG decision'},
   planned:{label:'Planned', hint:'Not live yet'},
-  constraint:{label:'Current gap', hint:'Reported in discovery, not yet checked with CG'},
+  constraint:{label:'Current gap', hint:'Reported in discovery, not yet checked'},
   open:{label:'Open', hint:'Still to agree'}};
 const archNote = (layer, status, text) => ({layer, status, text});
 const ARCH_NOTES = [
-  archNote('Content & activation', 'planned', 'AEP is planned, not live yet. Timing is to be confirmed with CG.'),
+  archNote('Content & activation', 'planned', 'AEP is planned, not live yet. Timing is to be confirmed.'),
   archNote('Identity & profile', 'proposed', 'Party ID is the proposed identity anchor. Some audiences and websites still use older system IDs, and some current processes rely on workaround IDs. These carry over into the new platform so nothing breaks at switch-over.'),
   archNote('Identity & profile', 'proposed', 'When an unknown visitor becomes known (for example, by filling in a form for gated content), their recent anonymous activity can be joined to their profile.'),
   archNote('Identity & profile', 'open', "Who owns identity, matching rules and the move from today's setup is still to agree."),
@@ -55,10 +55,10 @@ const ARCH_NOTES = [
   archNote('Consent & preferences', 'open', "Until the central consent tool is ready, a light interim approach (for example, global opt-outs) is being discussed. The link between each person's consent and their existing identity must be kept during the move."),
   archNote('Audience & decisions', 'proposed', 'Journey-level decisions run in the journey tool. Firm-wide decisions sit with a central decisioning capability. How the two work together, and who settles conflicts, is still to agree.'),
   archNote('Audience & decisions', 'open', 'Who owns segments and journey rules, and how conflicts are handled, is still open.'),
-  archNote('Signals', 'constraint', 'Discovery found no shared list of signals and no single contact policy yet. To check with CG.'),
+  archNote('Signals', 'constraint', 'Discovery found no shared list of signals and no single contact policy yet. To check.'),
   archNote('Sales return', 'open', 'What Sales sends back, who owns it and how it connects to the journey are still to agree.'),
   archNote('Measurement', 'planned', "Retention: 30 days of anonymous activity for journeys, and 13 months of web activity for reporting. History can be brought across so profiles and reports don't start from zero."),
-  archNote('Measurement', 'constraint', "Discovery found that journey data doesn't yet reach reporting, that metrics are defined differently across teams, and that readouts lag. To check with CG."),
+  archNote('Measurement', 'constraint', "Discovery found that journey data doesn't yet reach reporting, that metrics are defined differently across teams, and that readouts lag. To check."),
   archNote('Measurement', 'proposed', "Agree a minimum signal from Sales and one shared set of journey metrics. Marketers use the analytics tool for quick self-serve views; long-term reporting stays in the firm's data platform. Exact fields and owners are still open."),
   archNote('Cross-cutting', 'constraint', 'During the move to new tools, two email systems may both send. Shared contact limits and suppression across them are not in place yet.'),
   archNote('Cross-cutting', 'proposed', "Buy standard platform capabilities and build distinctive decision logic and AI on top. CRM and master data stay the systems of record, and AEP doesn't replace them or the consent record. This is a recommendation, not a CG decision."),

@@ -49,7 +49,7 @@ Rules
 * Journey priority: Which journey goes first when one person is in two.
 * Suppression: Keeps someone out of a send or a journey, for example after they opt out.
 * Quiet period: A time when a journey holds its sends, for example during a live sales conversation.
-* Consent: The person's permission for how we contact them. Confirm with CG Legal/Compliance.
+* Consent: The person's permission for how we contact them. Confirm with Legal/Compliance.
 * Rule levels: Global rules apply everywhere, journey rules to one journey, and audience rules to one audience.
 
 Teams and roles
@@ -58,7 +58,7 @@ Teams and roles
 * Does the work: Carries out the activity.
 * Gives input: Is asked before it's done.
 * Kept in the loop: Is told once it's done.
-* Proposed, to validate: Every role shown is a proposal to check with CG, not a decision.
+* Proposed, to validate: Every role shown is a proposal for your teams to check, not a decision.
 * Agree / Move: How your table reacts to a proposed role. 👍 agrees with it. To challenge it, drag the team to another role on the same task, then add a reason and a comment if you want.
 * Move reasons: Decision right · Skills · Capacity · Tool access · Not how it works today.
 * Set-up roles: Who does each task to fill in the joint brief, grouped by brief section. Open them with "See how teams work together" in Set It Up.
@@ -101,7 +101,7 @@ Getting started
 * What am I looking at? A tool for designing an always-on journey, agreeing who does what, and testing it with stress-test questions. Each table works on one journey.
 * What is an always-on journey? A connected series of steps for one audience that runs all the time. What a person does decides their next step, so nothing waits for a send date. Results from stage 5 feed back into stage 1.
 * What is a campaign burst? A time-bound push, such as a product launch or an event topic, that runs inside an always-on journey for a set window and then stops. Add one with "+ Campaign burst" at the stage where it plugs in.
-* How is this different from how we work today? Today, campaigns are planned one at a time with a send date, several teams touch each journey and no one team owns the result, briefs look different every time, and success is counted in sends and opens. The proposal: always-on journeys that run on signals, with campaigns as bursts inside them; one audience team owns each journey and its result; one joint brief agreed before anything is built; and success measured in people and outcomes, with Sales results coming back. This is Alpha's proposed target, to confirm with CG.
+* How is this different from how we work today? Today, campaigns are planned one at a time with a send date, several teams touch each journey and no one team owns the result, briefs look different every time, and success is counted in sends and opens. The proposal: always-on journeys that run on signals, with campaigns as bursts inside them; one audience team owns each journey and its result; one joint brief agreed before anything is built; and success measured in people and outcomes, with Sales results coming back. This is Alpha's proposed target, for your teams to confirm.
 * What is the joint brief? One brief per journey, owned by the audience team and agreed with the teams who supply, build and approve it. It has five sections: Audience and signals, Goals and success, Content and channels, Rules and partners, and Approvals and AI. Fill it in under Set It Up.
 * Is any of this decided? No. The journeys are fictional examples, and owners, timings and rules are proposals for your table to agree or change.
 * Which journey is ours? The one for your audience team, shown on Home. You can also start a new one with "Create your own journey".
