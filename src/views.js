@@ -231,7 +231,7 @@ function vAcross(){
   const ftc = ftChallenged();
   return `<div class="card vx"><div class="h3">Across the journeys</div><div class="vx-g">
     <div><div class="op-sub">Candidates for shared rules</div>${shared.length ? `<ul class="op-ul">${shared.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : vEmpty()}</div>
-    <div><div class="op-sub">Where teams split · ${splits.length}</div>${splits.length ? `<ul class="op-ul">${splits.slice(0, 5).map(r => `<li>${esc(r.t)}</li>`).join('')}</ul><button class="lnk" data-act="dTab" data-v="compare">Open Compare →</button>` : vEmpty()}</div>
+    <div><div class="op-sub">Where teams split · ${splits.length}</div>${splits.length ? `<ul class="op-ul">${splits.slice(0, 5).map(r => `<li>${esc(r.t)}</li>`).join('')}</ul>` : vEmpty()}</div>
     <div><div class="op-sub">Readiness gaps in 2+ journeys</div>${gaps.length ? `<ul class="op-ul">${gaps.map(g => `<li><b>${esc(g.f.q)}</b> ${esc(g.js.map(vName).join(', '))}</li>`).join('')}</ul>` : vEmpty()}</div>
     <div><div class="op-sub">From → To rows challenged</div>${ftc.length ? `<ul class="op-ul">${ftc.map(x => `<li>${esc(x.r.dim)}: ${esc(x.r.to)} · ${esc(ftLine(x))}</li>`).join('')}</ul>` : vEmpty()}</div></div></div>`;
 }
@@ -308,7 +308,7 @@ function vLog(){
 ACT.logF = t => { S.logF[t.dataset.f] = t.value; save(); rerender(); };
 ACT.openLog = () => { S.dTab = 'log'; save(); go('decided'); rerender(); };
 
-const D_TABS = [['show', 'Show and tell'], ['compare', 'Compare'], ['log', 'Log']];
+const D_TABS = [['show', 'Show and tell']];   // patch 76: Compare and Log tabs removed; old links open Show and tell
 PAGES.decided = {
   w: 1440, title: 'What we decided',
   render(p){
@@ -319,13 +319,12 @@ PAGES.decided = {
       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer</div><h1 class="rp-h1">What We Decided</h1>
           <div class="rp-meta">${esc(new Date().toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'}))}<span>·</span>${rep.length} of 3 audience teams reporting<span>·</span><span class="vchip vc-cg">Draft for discussion</span></div></div>
         <div class="rp-actions">${facBar()}<button class="rp-btn primary" data-go="readout">Build the leadership readout →</button></div></div>
-      <div class="vw-tabs" role="tablist">${D_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="dTab" data-v="${k}">${l}</button>`).join('')}</div>
-      <div class="vw-body">${{show: vShow, compare: vCompare, log: vLog}[tab]()}</div></div></div>`;
+      <div class="vw-body">${vShow()}</div></div></div>`;
   }
 };
 ACT.dTab = t => { S.dTab = t.dataset.v; if (R.p && R.p.length) { R.p = []; history.replaceState(null, '', '#/decided'); } save(); if (R.name !== 'decided') go('decided'); else rerender(); };
-/* Old links: #/compare opens the Compare tab */
-PAGES.compare = {w: 1440, title: 'Compare', render(){ setTimeout(() => location.replace('#/decided/compare'), 0); return ''; }};
+/* Old links: #/compare opens What we decided */
+PAGES.compare = {w: 1440, title: 'What we decided', render(){ setTimeout(() => location.replace('#/decided'), 0); return ''; }};
 
 /* =================== 3. LEADERSHIP READOUT =================== */
 const LR_DIMS = ['People', 'Process', 'Technology', 'Data', 'Governance', 'AI'];
@@ -371,6 +370,9 @@ function lrSections(D, edit){
   if (held) out.push({id:'held', t:'What held and what didn\'t', h: held});
   if (D.must.length) out.push({id:'must', t:'What must be true before build', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:28%">What must be true</th><th>Dimension</th><th>Where it stands</th><th>Owner</th><th>By when</th></tr></thead><tbody>${D.must.map(m => { const ed = lrEd()['me:' + m.f.id] || {};
     return `<tr><td>${vChip('cg')}<div class="lr-strong">${esc(m.f.q)}</div></td><td>${esc(m.dim)}</td><td>${esc(m.js.join(' · '))}</td><td>${E('me:' + m.f.id, 'owner', ed.owner || 'Marketing Enablement', 'Owner')}</td><td>${E('me:' + m.f.id, 'when', ed.when || 'TBC', 'By when')}</td></tr>`; }).join('')}</tbody></table>`});
+  // patch 76: every parking lot item
+  const pk = S.parking || [];
+  if (pk.length) out.push({id:'park', t:'Parking lot', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:50%">Item</th><th>Audience team</th><th>Journey</th></tr></thead><tbody>${pk.map(p => `<tr><td><div class="lr-strong">${esc(p.t)}</div></td><td>${esc(AL(p.aud) || p.aud || '')}</td><td>${esc(p.j || '')}</td></tr>`).join('')}</tbody></table>`});
   out.push({id:'next', t:'Next steps', h: `<table class="tbl lr-tbl"><thead><tr><th>Step</th><th>Owner</th><th>By when</th>${edit ? '<th></th>' : ''}</tr></thead><tbody>${D.next.map(n => `<tr><td>${vChip('alpha')}<div class="lr-strong">${E('next:' + n.id, 't', n.t, 'Next step')}</div></td><td>${E('next:' + n.id, 'owner', n.owner, 'Owner')}</td><td>${E('next:' + n.id, 'when', n.when, 'By when')}</td>${edit ? `<td><button class="lnk" data-act="lrNextDel" data-id="${n.id}" aria-label="Delete this step">${ic('trash', 12)}</button></td>` : ''}</tr>`).join('')}</tbody></table>${edit ? '<button class="btn ghost sm noprint" style="margin-top:8px" data-act="lrNextAdd">+ Add a next step</button>' : ''}`});
   return out;
 }
@@ -421,6 +423,7 @@ function lrMd(){
     if (D.am.length) m += `### Activation model\n\nWhere the five stages and their activities didn't fit what teams built.\n\n` + D.am.map(t => `- ${vChipMd('cg')} ${t}`).join('\n') + '\n\n';
     if (D.ftc.length) m += `### From → To\n\n` + D.ftc.map(x => `- ${vChipMd('cg')} ${x.r.dim}: ${x.r.from} → ${x.r.to}. ${ftLine(x)}`).join('\n') + '\n\n'; }
   if (D.must.length) m += `## ${n++}. What must be true before build\n\n` + D.must.map(x => { const ed = lrEd()['me:' + x.f.id] || {}; return `- ${vChipMd('cg')} **${x.f.q}** (${x.dim}) ${x.js.join(' · ')}. Owner: ${ed.owner || 'Marketing Enablement'}. By: ${ed.when || 'TBC'}.`; }).join('\n') + '\n\n';
+  if ((S.parking || []).length) m += `## ${n++}. Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${AL(p.aud) || p.aud || ''}${p.j ? ', ' + p.j : ''})`).join('\n') + '\n\n';
   m += `## ${n++}. Next steps\n\n` + D.next.map(x => `- ${vChipMd('alpha')} ${x.t}. Owner: ${x.owner}. By: ${x.when}.`).join('\n') + '\n';
   return m;
 }

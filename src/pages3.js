@@ -348,18 +348,14 @@ function scorecard(){
   spans.forEach(s => s.onclick = () => set(s.textContent.trim()));
 }
 MODALS.Parking = {
-  w: 760,
+  w: 720,
   render(){
-    const d = S.parkDraft = S.parkDraft || {t:'', at:'Day 2'}; const fj = S.parkFilter || 'All';
-    const list = S.parking.filter(p => fj === 'All' || p.at === fj);
-    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot / open questions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot / Open Questions</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point or log a question so the table can keep moving.</div>
-      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
-      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:6px;margin-bottom:10px">${['Question', 'Point to park', 'Activation model'].map(x => `<span class="chip sm ${(d.kind || 'Question') === x ? 'on' : ''}" data-act="parkKind" data-v="${x}">${x === 'Question' ? 'An open question' : 'A point to park'}</span>`).join('')}</div>
-        <div class="field"><label>${(d.kind || 'Question') === 'Question' ? 'The question' : 'The point'}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
-        <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Add it</button></div></div>
-      <div class="row" style="gap:6px;margin:16px 0 8px"><span class="small muted">Show</span>${['All', 'Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm round ${fj === x ? 'on' : ''}" data-act="parkFilt" data-v="${x}">${x}</span>`).join('')}<span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
-      ${list.length ? list.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${p.kind === 'Question' ? 'Question' : 'Parked point'} · ${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
-        <select class="sel" style="width:auto;padding:4px 8px;font-size:12px" data-act-change="parkMove" data-id="${p.id}">${['Day 2', 'Later', 'Follow-up', 'Confirm with Legal and Compliance'].map(x => `<option ${p.at === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+    const d = S.parkDraft = S.parkDraft || {t:''};
+    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park anything the table can't settle now, so you can keep moving.</div>
+      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and goes into the leadership readout.</div>
+      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:8px"><input class="in" id="parkIn" style="flex:1" aria-label="Item to park" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"><button class="btn" data-act="parkAdd">Park it</button></div></div>
+      <div class="row" style="margin:16px 0 8px"><span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
+      ${S.parking.length ? S.parking.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
         <button class="lnk" style="color:#1D6B4F" data-act="parkDone" data-id="${p.id}">Resolved</button></div>`).join('') : '<div class="empty">Nothing here yet.</div>'}</div>`;
   },
   after(){ const i = $('#parkIn'); if (i) { i.addEventListener('input', () => S.parkDraft.t = i.value); i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.parkAdd(); }); } }
@@ -367,8 +363,8 @@ MODALS.Parking = {
 ACT.parkAt = t => { S.parkDraft.at = t.dataset.v; rerenderModal(); };
 ACT.parkKind = t => { S.parkDraft.kind = t.dataset.v; rerenderModal(); };
 ACT.parkFilt = t => { S.parkFilter = t.dataset.v; rerenderModal(); };
-ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the point first'); return; } const kind = d.kind || 'Question'; S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:d.at, kind});
-  record({screen:'Parking lot', what:d.t.trim(), choice:(kind === 'Question' ? 'Open question' : 'Parked') + ' · raise at ' + d.at, type:'Parking lot'}); S.parkDraft = {t:'', at:d.at, kind}; save(); rerender(); rerenderModal(); toast(kind === 'Question' ? 'Question logged' : 'Parked'); };
+ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the item first'); return; } S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:'Day 2', kind:'Point to park'});
+  record({screen:'Parking lot', what:d.t.trim(), choice:'Parked', type:'Parking lot'}); S.parkDraft = {t:''}; save(); rerender(); rerenderModal(); toast('Parked'); };
 ACT.parkMove = t => { const p = S.parking.find(x => x.id === t.dataset.id); p.at = t.value; save(); rerenderModal(); };
 ACT.parkDone = t => { const p = S.parking.find(x => x.id === t.dataset.id); S.parking = S.parking.filter(x => x.id !== t.dataset.id); record({screen:'Parking lot', what:p.t, choice:'Resolved and taken off the parking lot', type:'Parking lot'}); save(); rerenderModal(); toast('Taken off the parking lot'); };
 

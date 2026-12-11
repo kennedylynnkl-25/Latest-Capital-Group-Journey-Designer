@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 76 (Dec 11: removed the Terms and Libraries buttons and the Compare and Log tabs, made the Parking lot one box to park items, and added every parking lot item to the leadership readout.) Rollback: `git apply -R --exclude='dist/*' patches/0076-Remove-terms-libraries-compare-log-simpler-parking.patch`
+
 Patch 75 (Dec 11: See how teams work together now goes task by task, grouped by brief section, with a one joint brief header; every role on every task can be agreed with or challenged.) Rollback: `git apply -R --exclude='dist/*' patches/0075-Teams-by-core-task.patch`
 
 Patch 74 (Dec 11: the C to F blocks in Our journey on a page can be edited: Edit opens them as text, one point per line, and Go back to the generated version undoes it.) Rollback: `git apply -R --exclude='dist/*' patches/0074-Journey-on-a-page-editable.patch`

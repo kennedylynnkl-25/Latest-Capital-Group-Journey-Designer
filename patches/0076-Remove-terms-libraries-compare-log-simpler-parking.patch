@@ -1,0 +1,294 @@
+From e8de7f159a3865b42c9046fbc3b60d5970548f7b Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:21:06 +0000
+Subject: [PATCH] Remove Terms, Libraries, Compare and Log; simpler Parking lot
+ in the readout
+
+Ask anything now covers terms, so the Terms button (top bar) and the Libraries button (journey page) are removed. What we decided shows only Show and tell: the Compare and Log tabs are gone and old links open What we decided. The Parking lot is now just a place to park items: no question or point choice, no raise-at or filter buttons, one box and Park it. The top bar button reads Parking lot. Every parking lot item is listed in a new Parking lot section of the leadership readout (page, Present, Word and Markdown).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 42 ++++++++++++++++++++----------------------
+ docs/guide.html |  9 +++++++++
+ src/core.js     |  3 +--
+ src/designer.js |  2 +-
+ src/pages3.js   | 22 +++++++++-------------
+ src/views.js    | 15 +++++++++------
+ 7 files changed, 51 insertions(+), 44 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 86d1a8b..67f16b4 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 76 (Dec 11: removed the Terms and Libraries buttons and the Compare and Log tabs, made the Parking lot one box to park items, and added every parking lot item to the leadership readout.) Rollback: `git apply -R --exclude='dist/*' patches/0076-Remove-terms-libraries-compare-log-simpler-parking.patch`
++
+ Patch 75 (Dec 11: See how teams work together now goes task by task, grouped by brief section, with a one joint brief header; every role on every task can be agreed with or challenged.) Rollback: `git apply -R --exclude='dist/*' patches/0075-Teams-by-core-task.patch`
+ 
+ Patch 74 (Dec 11: the C to F blocks in Our journey on a page can be edited: Edit opens them as text, one point per line, and Go back to the generated version undoes it.) Rollback: `git apply -R --exclude='dist/*' patches/0074-Journey-on-a-page-editable.patch`
+diff --git a/dist/index.html b/dist/index.html
+index f8c3fc3..8faa35b 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -3354,8 +3354,7 @@ function header(active, opts){
+     </nav>
+     <div class="hright">
+       ${typeof undoBtns === 'function' ? undoBtns() : ''}
+-      <button class="hbtn" data-modal="Terms">${ic('book')}Terms</button>
+-      <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
++      <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot</button>
+       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
+       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
+       <span class="audpill team"><button data-act="openTeam" title="See who is on this audience team">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience team')}</button></span>
+@@ -4587,18 +4586,14 @@ function scorecard(){
+   spans.forEach(s => s.onclick = () => set(s.textContent.trim()));
+ }
+ MODALS.Parking = {
+-  w: 760,
++  w: 720,
+   render(){
+-    const d = S.parkDraft = S.parkDraft || {t:'', at:'Day 2'}; const fj = S.parkFilter || 'All';
+-    const list = S.parking.filter(p => fj === 'All' || p.at === fj);
+-    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot / open questions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot / Open Questions</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point or log a question so the table can keep moving.</div>
+-      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
+-      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:6px;margin-bottom:10px">${['Question', 'Point to park', 'Activation model'].map(x => `<span class="chip sm ${(d.kind || 'Question') === x ? 'on' : ''}" data-act="parkKind" data-v="${x}">${x === 'Question' ? 'An open question' : 'A point to park'}</span>`).join('')}</div>
+-        <div class="field"><label>${(d.kind || 'Question') === 'Question' ? 'The question' : 'The point'}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
+-        <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Add it</button></div></div>
+-      <div class="row" style="gap:6px;margin:16px 0 8px"><span class="small muted">Show</span>${['All', 'Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm round ${fj === x ? 'on' : ''}" data-act="parkFilt" data-v="${x}">${x}</span>`).join('')}<span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
+-      ${list.length ? list.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${p.kind === 'Question' ? 'Question' : 'Parked point'} · ${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
+-        <select class="sel" style="width:auto;padding:4px 8px;font-size:12px" data-act-change="parkMove" data-id="${p.id}">${['Day 2', 'Later', 'Follow-up', 'Confirm with Legal and Compliance'].map(x => `<option ${p.at === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
++    const d = S.parkDraft = S.parkDraft || {t:''};
++    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park anything the table can't settle now, so you can keep moving.</div>
++      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and goes into the leadership readout.</div>
++      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:8px"><input class="in" id="parkIn" style="flex:1" aria-label="Item to park" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"><button class="btn" data-act="parkAdd">Park it</button></div></div>
++      <div class="row" style="margin:16px 0 8px"><span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
++      ${S.parking.length ? S.parking.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
+         <button class="lnk" style="color:#1D6B4F" data-act="parkDone" data-id="${p.id}">Resolved</button></div>`).join('') : '<div class="empty">Nothing here yet.</div>'}</div>`;
+   },
+   after(){ const i = $('#parkIn'); if (i) { i.addEventListener('input', () => S.parkDraft.t = i.value); i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.parkAdd(); }); } }
+@@ -4606,8 +4601,8 @@ MODALS.Parking = {
+ ACT.parkAt = t => { S.parkDraft.at = t.dataset.v; rerenderModal(); };
+ ACT.parkKind = t => { S.parkDraft.kind = t.dataset.v; rerenderModal(); };
+ ACT.parkFilt = t => { S.parkFilter = t.dataset.v; rerenderModal(); };
+-ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the point first'); return; } const kind = d.kind || 'Question'; S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:d.at, kind});
+-  record({screen:'Parking lot', what:d.t.trim(), choice:(kind === 'Question' ? 'Open question' : 'Parked') + ' · raise at ' + d.at, type:'Parking lot'}); S.parkDraft = {t:'', at:d.at, kind}; save(); rerender(); rerenderModal(); toast(kind === 'Question' ? 'Question logged' : 'Parked'); };
++ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the item first'); return; } S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:'Day 2', kind:'Point to park'});
++  record({screen:'Parking lot', what:d.t.trim(), choice:'Parked', type:'Parking lot'}); S.parkDraft = {t:''}; save(); rerender(); rerenderModal(); toast('Parked'); };
+ ACT.parkMove = t => { const p = S.parking.find(x => x.id === t.dataset.id); p.at = t.value; save(); rerenderModal(); };
+ ACT.parkDone = t => { const p = S.parking.find(x => x.id === t.dataset.id); S.parking = S.parking.filter(x => x.id !== t.dataset.id); record({screen:'Parking lot', what:p.t, choice:'Resolved and taken off the parking lot', type:'Parking lot'}); save(); rerenderModal(); toast('Taken off the parking lot'); };
+ 
+@@ -5099,7 +5094,7 @@ PAGES.journey = {
+     const o = OUTCOME[j.from || j.id];
+     return header('journey') + `<div class="jw">
+       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+-        <div class="row" style="gap:8px"><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
++        <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+       ${region('prog', () => '')}
+       <div class="jsecs">
+         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
+@@ -7363,7 +7358,7 @@ function vAcross(){
+   const ftc = ftChallenged();
+   return `<div class="card vx"><div class="h3">Across the journeys</div><div class="vx-g">
+     <div><div class="op-sub">Candidates for shared rules</div>${shared.length ? `<ul class="op-ul">${shared.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : vEmpty()}</div>
+-    <div><div class="op-sub">Where teams split · ${splits.length}</div>${splits.length ? `<ul class="op-ul">${splits.slice(0, 5).map(r => `<li>${esc(r.t)}</li>`).join('')}</ul><button class="lnk" data-act="dTab" data-v="compare">Open Compare →</button>` : vEmpty()}</div>
++    <div><div class="op-sub">Where teams split · ${splits.length}</div>${splits.length ? `<ul class="op-ul">${splits.slice(0, 5).map(r => `<li>${esc(r.t)}</li>`).join('')}</ul>` : vEmpty()}</div>
+     <div><div class="op-sub">Readiness gaps in 2+ journeys</div>${gaps.length ? `<ul class="op-ul">${gaps.map(g => `<li><b>${esc(g.f.q)}</b> ${esc(g.js.map(vName).join(', '))}</li>`).join('')}</ul>` : vEmpty()}</div>
+     <div><div class="op-sub">From → To rows challenged</div>${ftc.length ? `<ul class="op-ul">${ftc.map(x => `<li>${esc(x.r.dim)}: ${esc(x.r.to)} · ${esc(ftLine(x))}</li>`).join('')}</ul>` : vEmpty()}</div></div></div>`;
+ }
+@@ -7440,7 +7435,7 @@ function vLog(){
+ ACT.logF = t => { S.logF[t.dataset.f] = t.value; save(); rerender(); };
+ ACT.openLog = () => { S.dTab = 'log'; save(); go('decided'); rerender(); };
+ 
+-const D_TABS = [['show', 'Show and tell'], ['compare', 'Compare'], ['log', 'Log']];
++const D_TABS = [['show', 'Show and tell']];   // patch 76: Compare and Log tabs removed; old links open Show and tell
+ PAGES.decided = {
+   w: 1440, title: 'What we decided',
+   render(p){
+@@ -7451,13 +7446,12 @@ PAGES.decided = {
+       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer</div><h1 class="rp-h1">What We Decided</h1>
+           <div class="rp-meta">${esc(new Date().toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'}))}<span>·</span>${rep.length} of 3 audience teams reporting<span>·</span><span class="vchip vc-cg">Draft for discussion</span></div></div>
+         <div class="rp-actions">${facBar()}<button class="rp-btn primary" data-go="readout">Build the leadership readout →</button></div></div>
+-      <div class="vw-tabs" role="tablist">${D_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="dTab" data-v="${k}">${l}</button>`).join('')}</div>
+-      <div class="vw-body">${{show: vShow, compare: vCompare, log: vLog}[tab]()}</div></div></div>`;
++      <div class="vw-body">${vShow()}</div></div></div>`;
+   }
+ };
+ ACT.dTab = t => { S.dTab = t.dataset.v; if (R.p && R.p.length) { R.p = []; history.replaceState(null, '', '#/decided'); } save(); if (R.name !== 'decided') go('decided'); else rerender(); };
+-/* Old links: #/compare opens the Compare tab */
+-PAGES.compare = {w: 1440, title: 'Compare', render(){ setTimeout(() => location.replace('#/decided/compare'), 0); return ''; }};
++/* Old links: #/compare opens What we decided */
++PAGES.compare = {w: 1440, title: 'What we decided', render(){ setTimeout(() => location.replace('#/decided'), 0); return ''; }};
+ 
+ /* =================== 3. LEADERSHIP READOUT =================== */
+ const LR_DIMS = ['People', 'Process', 'Technology', 'Data', 'Governance', 'AI'];
+@@ -7503,6 +7497,9 @@ function lrSections(D, edit){
+   if (held) out.push({id:'held', t:'What held and what didn\'t', h: held});
+   if (D.must.length) out.push({id:'must', t:'What must be true before build', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:28%">What must be true</th><th>Dimension</th><th>Where it stands</th><th>Owner</th><th>By when</th></tr></thead><tbody>${D.must.map(m => { const ed = lrEd()['me:' + m.f.id] || {};
+     return `<tr><td>${vChip('cg')}<div class="lr-strong">${esc(m.f.q)}</div></td><td>${esc(m.dim)}</td><td>${esc(m.js.join(' · '))}</td><td>${E('me:' + m.f.id, 'owner', ed.owner || 'Marketing Enablement', 'Owner')}</td><td>${E('me:' + m.f.id, 'when', ed.when || 'TBC', 'By when')}</td></tr>`; }).join('')}</tbody></table>`});
++  // patch 76: every parking lot item
++  const pk = S.parking || [];
++  if (pk.length) out.push({id:'park', t:'Parking lot', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:50%">Item</th><th>Audience team</th><th>Journey</th></tr></thead><tbody>${pk.map(p => `<tr><td><div class="lr-strong">${esc(p.t)}</div></td><td>${esc(AL(p.aud) || p.aud || '')}</td><td>${esc(p.j || '')}</td></tr>`).join('')}</tbody></table>`});
+   out.push({id:'next', t:'Next steps', h: `<table class="tbl lr-tbl"><thead><tr><th>Step</th><th>Owner</th><th>By when</th>${edit ? '<th></th>' : ''}</tr></thead><tbody>${D.next.map(n => `<tr><td>${vChip('alpha')}<div class="lr-strong">${E('next:' + n.id, 't', n.t, 'Next step')}</div></td><td>${E('next:' + n.id, 'owner', n.owner, 'Owner')}</td><td>${E('next:' + n.id, 'when', n.when, 'By when')}</td>${edit ? `<td><button class="lnk" data-act="lrNextDel" data-id="${n.id}" aria-label="Delete this step">${ic('trash', 12)}</button></td>` : ''}</tr>`).join('')}</tbody></table>${edit ? '<button class="btn ghost sm noprint" style="margin-top:8px" data-act="lrNextAdd">+ Add a next step</button>' : ''}`});
+   return out;
+ }
+@@ -7553,6 +7550,7 @@ function lrMd(){
+     if (D.am.length) m += `### Activation model\n\nWhere the five stages and their activities didn't fit what teams built.\n\n` + D.am.map(t => `- ${vChipMd('cg')} ${t}`).join('\n') + '\n\n';
+     if (D.ftc.length) m += `### From → To\n\n` + D.ftc.map(x => `- ${vChipMd('cg')} ${x.r.dim}: ${x.r.from} → ${x.r.to}. ${ftLine(x)}`).join('\n') + '\n\n'; }
+   if (D.must.length) m += `## ${n++}. What must be true before build\n\n` + D.must.map(x => { const ed = lrEd()['me:' + x.f.id] || {}; return `- ${vChipMd('cg')} **${x.f.q}** (${x.dim}) ${x.js.join(' · ')}. Owner: ${ed.owner || 'Marketing Enablement'}. By: ${ed.when || 'TBC'}.`; }).join('\n') + '\n\n';
++  if ((S.parking || []).length) m += `## ${n++}. Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${AL(p.aud) || p.aud || ''}${p.j ? ', ' + p.j : ''})`).join('\n') + '\n\n';
+   m += `## ${n++}. Next steps\n\n` + D.next.map(x => `- ${vChipMd('alpha')} ${x.t}. Owner: ${x.owner}. By: ${x.when}.`).join('\n') + '\n';
+   return m;
+ }
+diff --git a/docs/guide.html b/docs/guide.html
+index 0252bbb..f313a85 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,15 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>76. Fewer buttons; parking lot in the readout</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0076</p>
++<ul>
++<li>Terms (top bar) and Libraries (journey page) removed: Ask anything covers them.</li>
++<li>What we decided shows Show and tell only; Compare and Log tabs removed.</li>
++<li>Parking lot: one box and Park it. No question or point choice, no raise-at or filter buttons.</li>
++<li>The leadership readout has a Parking lot section listing every item, in the page, Present, Word and Markdown.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0076-Remove-terms-libraries-compare-log-simpler-parking.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>75. How teams work together: by core task</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0075</p>
+ <ul>
+diff --git a/src/core.js b/src/core.js
+index ba46856..305238a 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -326,8 +326,7 @@ function header(active, opts){
+     </nav>
+     <div class="hright">
+       ${typeof undoBtns === 'function' ? undoBtns() : ''}
+-      <button class="hbtn" data-modal="Terms">${ic('book')}Terms</button>
+-      <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
++      <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot</button>
+       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
+       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
+       <span class="audpill team"><button data-act="openTeam" title="See who is on this audience team">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience team')}</button></span>
+diff --git a/src/designer.js b/src/designer.js
+index 398a280..82acee2 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -480,7 +480,7 @@ PAGES.journey = {
+     const o = OUTCOME[j.from || j.id];
+     return header('journey') + `<div class="jw">
+       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
+-        <div class="row" style="gap:8px"><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
++        <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+       ${region('prog', () => '')}
+       <div class="jsecs">
+         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
+diff --git a/src/pages3.js b/src/pages3.js
+index 828b941..eedfae7 100644
+--- a/src/pages3.js
++++ b/src/pages3.js
+@@ -348,18 +348,14 @@ function scorecard(){
+   spans.forEach(s => s.onclick = () => set(s.textContent.trim()));
+ }
+ MODALS.Parking = {
+-  w: 760,
++  w: 720,
+   render(){
+-    const d = S.parkDraft = S.parkDraft || {t:'', at:'Day 2'}; const fj = S.parkFilter || 'All';
+-    const list = S.parking.filter(p => fj === 'All' || p.at === fj);
+-    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot / open questions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot / Open Questions</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point or log a question so the table can keep moving.</div>
+-      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
+-      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:6px;margin-bottom:10px">${['Question', 'Point to park', 'Activation model'].map(x => `<span class="chip sm ${(d.kind || 'Question') === x ? 'on' : ''}" data-act="parkKind" data-v="${x}">${x === 'Question' ? 'An open question' : 'A point to park'}</span>`).join('')}</div>
+-        <div class="field"><label>${(d.kind || 'Question') === 'Question' ? 'The question' : 'The point'}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
+-        <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Add it</button></div></div>
+-      <div class="row" style="gap:6px;margin:16px 0 8px"><span class="small muted">Show</span>${['All', 'Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm round ${fj === x ? 'on' : ''}" data-act="parkFilt" data-v="${x}">${x}</span>`).join('')}<span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
+-      ${list.length ? list.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${p.kind === 'Question' ? 'Question' : 'Parked point'} · ${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
+-        <select class="sel" style="width:auto;padding:4px 8px;font-size:12px" data-act-change="parkMove" data-id="${p.id}">${['Day 2', 'Later', 'Follow-up', 'Confirm with Legal and Compliance'].map(x => `<option ${p.at === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
++    const d = S.parkDraft = S.parkDraft || {t:''};
++    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park anything the table can't settle now, so you can keep moving.</div>
++      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and goes into the leadership readout.</div>
++      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:8px"><input class="in" id="parkIn" style="flex:1" aria-label="Item to park" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"><button class="btn" data-act="parkAdd">Park it</button></div></div>
++      <div class="row" style="margin:16px 0 8px"><span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
++      ${S.parking.length ? S.parking.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
+         <button class="lnk" style="color:#1D6B4F" data-act="parkDone" data-id="${p.id}">Resolved</button></div>`).join('') : '<div class="empty">Nothing here yet.</div>'}</div>`;
+   },
+   after(){ const i = $('#parkIn'); if (i) { i.addEventListener('input', () => S.parkDraft.t = i.value); i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.parkAdd(); }); } }
+@@ -367,8 +363,8 @@ MODALS.Parking = {
+ ACT.parkAt = t => { S.parkDraft.at = t.dataset.v; rerenderModal(); };
+ ACT.parkKind = t => { S.parkDraft.kind = t.dataset.v; rerenderModal(); };
+ ACT.parkFilt = t => { S.parkFilter = t.dataset.v; rerenderModal(); };
+-ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the point first'); return; } const kind = d.kind || 'Question'; S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:d.at, kind});
+-  record({screen:'Parking lot', what:d.t.trim(), choice:(kind === 'Question' ? 'Open question' : 'Parked') + ' · raise at ' + d.at, type:'Parking lot'}); S.parkDraft = {t:'', at:d.at, kind}; save(); rerender(); rerenderModal(); toast(kind === 'Question' ? 'Question logged' : 'Parked'); };
++ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the item first'); return; } S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:'Day 2', kind:'Point to park'});
++  record({screen:'Parking lot', what:d.t.trim(), choice:'Parked', type:'Parking lot'}); S.parkDraft = {t:''}; save(); rerender(); rerenderModal(); toast('Parked'); };
+ ACT.parkMove = t => { const p = S.parking.find(x => x.id === t.dataset.id); p.at = t.value; save(); rerenderModal(); };
+ ACT.parkDone = t => { const p = S.parking.find(x => x.id === t.dataset.id); S.parking = S.parking.filter(x => x.id !== t.dataset.id); record({screen:'Parking lot', what:p.t, choice:'Resolved and taken off the parking lot', type:'Parking lot'}); save(); rerenderModal(); toast('Taken off the parking lot'); };
+ 
+diff --git a/src/views.js b/src/views.js
+index 0310629..c4c6db0 100644
+--- a/src/views.js
++++ b/src/views.js
+@@ -231,7 +231,7 @@ function vAcross(){
+   const ftc = ftChallenged();
+   return `<div class="card vx"><div class="h3">Across the journeys</div><div class="vx-g">
+     <div><div class="op-sub">Candidates for shared rules</div>${shared.length ? `<ul class="op-ul">${shared.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : vEmpty()}</div>
+-    <div><div class="op-sub">Where teams split · ${splits.length}</div>${splits.length ? `<ul class="op-ul">${splits.slice(0, 5).map(r => `<li>${esc(r.t)}</li>`).join('')}</ul><button class="lnk" data-act="dTab" data-v="compare">Open Compare →</button>` : vEmpty()}</div>
++    <div><div class="op-sub">Where teams split · ${splits.length}</div>${splits.length ? `<ul class="op-ul">${splits.slice(0, 5).map(r => `<li>${esc(r.t)}</li>`).join('')}</ul>` : vEmpty()}</div>
+     <div><div class="op-sub">Readiness gaps in 2+ journeys</div>${gaps.length ? `<ul class="op-ul">${gaps.map(g => `<li><b>${esc(g.f.q)}</b> ${esc(g.js.map(vName).join(', '))}</li>`).join('')}</ul>` : vEmpty()}</div>
+     <div><div class="op-sub">From → To rows challenged</div>${ftc.length ? `<ul class="op-ul">${ftc.map(x => `<li>${esc(x.r.dim)}: ${esc(x.r.to)} · ${esc(ftLine(x))}</li>`).join('')}</ul>` : vEmpty()}</div></div></div>`;
+ }
+@@ -308,7 +308,7 @@ function vLog(){
+ ACT.logF = t => { S.logF[t.dataset.f] = t.value; save(); rerender(); };
+ ACT.openLog = () => { S.dTab = 'log'; save(); go('decided'); rerender(); };
+ 
+-const D_TABS = [['show', 'Show and tell'], ['compare', 'Compare'], ['log', 'Log']];
++const D_TABS = [['show', 'Show and tell']];   // patch 76: Compare and Log tabs removed; old links open Show and tell
+ PAGES.decided = {
+   w: 1440, title: 'What we decided',
+   render(p){
+@@ -319,13 +319,12 @@ PAGES.decided = {
+       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer</div><h1 class="rp-h1">What We Decided</h1>
+           <div class="rp-meta">${esc(new Date().toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'}))}<span>·</span>${rep.length} of 3 audience teams reporting<span>·</span><span class="vchip vc-cg">Draft for discussion</span></div></div>
+         <div class="rp-actions">${facBar()}<button class="rp-btn primary" data-go="readout">Build the leadership readout →</button></div></div>
+-      <div class="vw-tabs" role="tablist">${D_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="dTab" data-v="${k}">${l}</button>`).join('')}</div>
+-      <div class="vw-body">${{show: vShow, compare: vCompare, log: vLog}[tab]()}</div></div></div>`;
++      <div class="vw-body">${vShow()}</div></div></div>`;
+   }
+ };
+ ACT.dTab = t => { S.dTab = t.dataset.v; if (R.p && R.p.length) { R.p = []; history.replaceState(null, '', '#/decided'); } save(); if (R.name !== 'decided') go('decided'); else rerender(); };
+-/* Old links: #/compare opens the Compare tab */
+-PAGES.compare = {w: 1440, title: 'Compare', render(){ setTimeout(() => location.replace('#/decided/compare'), 0); return ''; }};
++/* Old links: #/compare opens What we decided */
++PAGES.compare = {w: 1440, title: 'What we decided', render(){ setTimeout(() => location.replace('#/decided'), 0); return ''; }};
+ 
+ /* =================== 3. LEADERSHIP READOUT =================== */
+ const LR_DIMS = ['People', 'Process', 'Technology', 'Data', 'Governance', 'AI'];
+@@ -371,6 +370,9 @@ function lrSections(D, edit){
+   if (held) out.push({id:'held', t:'What held and what didn\'t', h: held});
+   if (D.must.length) out.push({id:'must', t:'What must be true before build', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:28%">What must be true</th><th>Dimension</th><th>Where it stands</th><th>Owner</th><th>By when</th></tr></thead><tbody>${D.must.map(m => { const ed = lrEd()['me:' + m.f.id] || {};
+     return `<tr><td>${vChip('cg')}<div class="lr-strong">${esc(m.f.q)}</div></td><td>${esc(m.dim)}</td><td>${esc(m.js.join(' · '))}</td><td>${E('me:' + m.f.id, 'owner', ed.owner || 'Marketing Enablement', 'Owner')}</td><td>${E('me:' + m.f.id, 'when', ed.when || 'TBC', 'By when')}</td></tr>`; }).join('')}</tbody></table>`});
++  // patch 76: every parking lot item
++  const pk = S.parking || [];
++  if (pk.length) out.push({id:'park', t:'Parking lot', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:50%">Item</th><th>Audience team</th><th>Journey</th></tr></thead><tbody>${pk.map(p => `<tr><td><div class="lr-strong">${esc(p.t)}</div></td><td>${esc(AL(p.aud) || p.aud || '')}</td><td>${esc(p.j || '')}</td></tr>`).join('')}</tbody></table>`});
+   out.push({id:'next', t:'Next steps', h: `<table class="tbl lr-tbl"><thead><tr><th>Step</th><th>Owner</th><th>By when</th>${edit ? '<th></th>' : ''}</tr></thead><tbody>${D.next.map(n => `<tr><td>${vChip('alpha')}<div class="lr-strong">${E('next:' + n.id, 't', n.t, 'Next step')}</div></td><td>${E('next:' + n.id, 'owner', n.owner, 'Owner')}</td><td>${E('next:' + n.id, 'when', n.when, 'By when')}</td>${edit ? `<td><button class="lnk" data-act="lrNextDel" data-id="${n.id}" aria-label="Delete this step">${ic('trash', 12)}</button></td>` : ''}</tr>`).join('')}</tbody></table>${edit ? '<button class="btn ghost sm noprint" style="margin-top:8px" data-act="lrNextAdd">+ Add a next step</button>' : ''}`});
+   return out;
+ }
+@@ -421,6 +423,7 @@ function lrMd(){
+     if (D.am.length) m += `### Activation model\n\nWhere the five stages and their activities didn't fit what teams built.\n\n` + D.am.map(t => `- ${vChipMd('cg')} ${t}`).join('\n') + '\n\n';
+     if (D.ftc.length) m += `### From → To\n\n` + D.ftc.map(x => `- ${vChipMd('cg')} ${x.r.dim}: ${x.r.from} → ${x.r.to}. ${ftLine(x)}`).join('\n') + '\n\n'; }
+   if (D.must.length) m += `## ${n++}. What must be true before build\n\n` + D.must.map(x => { const ed = lrEd()['me:' + x.f.id] || {}; return `- ${vChipMd('cg')} **${x.f.q}** (${x.dim}) ${x.js.join(' · ')}. Owner: ${ed.owner || 'Marketing Enablement'}. By: ${ed.when || 'TBC'}.`; }).join('\n') + '\n\n';
++  if ((S.parking || []).length) m += `## ${n++}. Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${AL(p.aud) || p.aud || ''}${p.j ? ', ' + p.j : ''})`).join('\n') + '\n\n';
+   m += `## ${n++}. Next steps\n\n` + D.next.map(x => `- ${vChipMd('alpha')} ${x.t}. Owner: ${x.owner}. By: ${x.when}.`).join('\n') + '\n';
+   return m;
+ }
+-- 
+2.43.0
+

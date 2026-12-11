@@ -480,7 +480,7 @@ PAGES.journey = {
     const o = OUTCOME[j.from || j.id];
     return header('journey') + `<div class="jw">
       <div class="row between" style="align-items:center;gap:16px"><div style="font-size:26px;font-weight:700;color:#0B2E59">${o ? `<span class="jout">Outcome ${o.n}${j.custom ? ' pattern' : ''}</span>` : ''}${esc(tc(j.name))}<span class="alwayson">● Always on</span></div>
-        <div class="row" style="gap:8px"><button class="btn ghost" data-modal="Libs">${ic('book', 13)} Libraries</button><button class="btn" data-act="jxSave">Save the journey</button></div></div>
+        <div class="row" style="gap:8px"><button class="btn" data-act="jxSave">Save the journey</button></div></div>
       ${region('prog', () => '')}
       <div class="jsecs">
         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
