@@ -1512,3 +1512,17 @@ summary,.fl-sum{cursor:pointer}
 .ft-dr{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-top:1px solid #E5E9F0;margin-top:8px}
 @media (max-width:1100px){.ft-row{grid-template-columns:1fr}.ft-arr{text-align:left}}
 .hm-h2row span.ft-tag{background:#F3ECF7;color:#6D1F5F;opacity:1;font-size:12px;font-weight:700}
+/* Patch 49: Facilitator switch, workshop mode, Saved journeys */
+.fac-bar{display:flex;gap:14px;align-items:center;margin-right:12px}
+.fac-sw{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#0B2E59;cursor:pointer;user-select:none}
+.fac-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.fac-tr{width:32px;height:18px;border-radius:9px;background:#C9D1DC;position:relative;transition:background .15s}
+.fac-tr i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.fac-sw input:checked + .fac-tr{background:#0A63B0}.fac-sw input:checked + .fac-tr i{left:16px}
+.fac-sw input:focus-visible + .fac-tr{outline:2px solid #0A63B0;outline-offset:2px}
+.hm-arch{font-size:13px;color:#C9D6E6;display:flex;gap:6px;align-items:center;cursor:pointer}
+.sv-wrap{background:#fff;border-radius:12px;overflow:auto}
+.sv-tbl td{vertical-align:middle;font-size:13px;color:#1F2937}.sv-tbl tr.sv-arch td{color:#9AA3B2}
+.sv-ok{color:#1D6B4F;font-weight:600}.sv-bad{color:#A3195B;font-weight:600}
+.sv-acts{white-space:nowrap}.sv-acts .lnk{margin-right:10px}
+.btn.danger{background:#A3195B;border-color:#A3195B;color:#fff}.btn.danger:disabled{opacity:.45}

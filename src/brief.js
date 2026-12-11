@@ -185,7 +185,7 @@ function jbCarry(jb, old){
   if (O.msg && O.msg.m) F.msg.m = Object.assign({}, O.msg.m);
 }
 /* Options typed under Other: "added in session" in the facilitator view, "added by the team" otherwise (patch for section 8) */
-const addedTag = () => (typeof facOn === 'function' && facOn()) ? 'added in session' : 'added in session';
+const addedTag = () => (typeof facOn === 'function' && facOn()) ? 'added in session' : 'added by the team';
 const jbAdded = fid => ((S.jbAdd || {})[fid] || []);
 const jbOpts = f => uniq([...jbBase(f), ...jbAdded(f.id)]);
 const jbIsAdded = (f, v) => !jbBase(f).includes(v);
@@ -271,7 +271,7 @@ function jbHead(j, jb){
       <label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="jbH" data-f="name" value="${esc(jb.name || j.name)}" placeholder="Name this journey"></label>
       <label class="field"><span class="lbl">Accountable team</span><select class="sel" data-act-change="jbH" data-f="team"><option value="">Choose…</option>${JB_ACCT.map(t => `<option ${jb.team === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
       <label class="field"><span class="lbl">Go-live date</span><input class="in" type="date" data-act-change="jbH" data-f="date" value="${esc(jb.date || '')}"></label>
-      <label class="field"><span class="lbl">Status</span><select class="sel" data-act-change="jbH" data-f="status">${JB_STATUS.map(t => `<option ${jb.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+      <label class="field"><span class="lbl">Status</span><select class="sel" data-act-change="jbH" data-f="status">${JB_STATUS.map(t => `<option ${jb.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${jb.status === 'Approved' && jb.apBy ? `<span class="small" style="color:#1D6B4F;margin-top:4px">${esc(jbApproval(jb))}</span>` : ''}</label></div>
     <div class="jb-h2">
       <div><div class="lbl">Journey type</div>
         <div class="jb-types" role="radiogroup" aria-label="Journey type">${JB_TYPES.map(t => `<button type="button" class="jb-type ${jb.type === t.v ? 'on' : ''}" role="radio" aria-checked="${jb.type === t.v}" data-act="jbType" data-v="${esc(t.v)}"><span class="jb-rad"></span><span><b>${esc(t.v)}</b><span>${esc(t.d)}</span></span></button>`).join('')}</div></div>
@@ -307,7 +307,9 @@ const jbCur = () => jbState(S.cur);
 const jbA = fid => { const jb = jbCur(); const f = JB_F[fid]; return jb.f[fid] = jb.f[fid] || jbBlank(f); };
 ACT.jbSec = t => { jxCur().jbSec = +t.dataset.n; MS_OPEN = null; JB_OTHER = null; save(); refresh('setupboard'); };
 ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' : t.dataset.v; jbRe(); };
-ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
+ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f;
+  if (f === 'status' && t.value === 'Approved' && jb.status !== 'Approved') { t.value = jb.status || 'Draft'; S.apDraft = null; openModal('Approve'); return; }
+  jb[f] = t.value;
   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
   jbRe(); };
 ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v; jbRe(); };
@@ -336,7 +338,7 @@ ACT.jbSave = () => { const x = jxCur(); const jb = jbCur(); const n = Math.min(M
   jbRe(); };
 
 /* ---------- exports ---------- */
-const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Size', jb.size], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jb.status]];
+const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Size', jb.size], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jbApproval(jb)]];
 function jbVal(f, a, jid){
   a = a || jbBlank(f);
   if (f.kind === 'text') return (a.t || '').trim();
@@ -381,7 +383,7 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
 /* A short summary of the brief, for the flow's one-line strip and the Outputs section */
 function jbSumRows(jid){
   const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
-  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status],
+  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jbApproval(jb)],
     ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
     ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);

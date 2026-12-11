@@ -25,7 +25,7 @@ PAGES.decided = {
     return header('decided') + `<div class="rp-wrap"><div class="rp-sheet">
       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer · Session Readout</div><h1 class="rp-h1">What We Decided</h1>
           <div class="rp-meta">${esc(now())}<span>·</span>${tables.length ? tables.map(a => esc(AL(a))).join(', ') : 'No tables have saved yet'}<span>·</span>Draft for discussion</div></div>
-        <div class="rp-actions"><button class="rp-btn primary" data-go="readout">Day 2 Readout</button></div></div>
+        <div class="rp-actions">${facBar()}<button class="rp-btn primary" data-go="readout">${wsOn() ? 'Day 2 Readout' : 'Leadership readout'}</button></div></div>
 
       <div class="rp-kpis" style="grid-template-columns:repeat(3,1fr)">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'roles settled'], [S.parking.length + ro.lead.length, 'Parked and open questions']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 
@@ -48,7 +48,7 @@ PAGES.decided = {
         <div class="rp-links"><button class="rp-btn primary" data-modal="Versions">Compare Audience Versions</button></div></div>
 
       <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expMd">Markdown for agents</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up (file)</button><button class="rp-link" data-act="restore">Restore from backup</button>
-        <button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button></div>
+        ${facOn() ? '<button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button>' : ''}</div>
     </div></div>`;
   }
 };
@@ -112,7 +112,6 @@ ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('C
 const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
 ACT.decClear = () => ask('role answers, briefs and scenario answers stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
-ACT.resetBlank = () => ask(SYNC.active() ? 'This clears every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '.' : 'This clears every answer, brief and decision saved in this browser. You can undo it while this page stays open.', 'Clear everything', () => { const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; save(); rerender(); toast('All answers cleared', {undo: true}); }, {title: 'Clear all answers?', label: 'clear all answers'});
 function mdExport(){
   let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
   allJourneys().forEach(j => { m += `## ${j.name} · ${teamName(audOfJ(j.id))}\n\n`; stepsExport(j.id).forEach(s => { m += `- **${s.n} ${s.t}**${s.ty ? ' (' + s.ty + ')' : ''} · ${s.status}. ${s.roles}\n`; }); m += '\n'; });
@@ -164,8 +163,8 @@ PAGES.readout = {
     const versions = allJourneys().map(j => jv(j.id, audOfJ(j.id)).saved ? 1 : 0);
     return `<div class="hdr noprint"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span><span style="font-size:15px;font-weight:600">Day 2 leadership readout</span><span style="color:#BFD3EA;font-size:13px">Generated from What we decided · ${esc(now())}</span>
       <div class="hright"><a class="hbtn" href="#/decided">${ic('back')} Back to What we decided</a></div></div>
-      <div class="wrap" id="readout"><div class="eyebrow">For Tuesday's leadership session</div>
-      <h1 class="title">Day 2 Readout</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
+      <div class="wrap" id="readout">${wsOn() ? '<div class="eyebrow">For Tuesday\'s leadership session</div>' : ''}
+      <h1 class="title">${wsOn() ? 'Day 2 Readout' : 'Leadership Readout'}</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
       <div class="sub">Everything links back to the step, scenario or role it came from. Owners are proposed at team level.</div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'roles agreed by every audience team'], [(() => { const l = scAll(); return l.filter(scAnswered).length + ' of ' + l.length; })(), 'Scenarios answered'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
       <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Team</h2>

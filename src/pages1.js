@@ -37,17 +37,17 @@ const HOME_WHY = [
   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
   ['What we want to avoid', ['Journeys not tied to activities, capabilities and KPIs don\'t change how work gets done.', 'Start with the two or three journeys that matter most to clients and to the business, not all of them at once.', 'Leaving out consultants, home offices and platform teams misses who really decides.', 'If Marketing and Sales disagree on when a prospect is ready, opportunities stall between teams.']]
 ];
-const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
+const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages'], ['saved', 'Saved journeys']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
 
 function homeJourneys(){
-  const custom = Object.values(S.custom || {});
+  const custom = Object.values(S.custom || {}).filter(c => !c.archived);
   const card = c => { const cur = S.cur === c.id;
     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
       <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
       <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
       <span class="hm-tl">What it tests · the scenario cards</span><span class="hm-tests">${homeTests(c.id)}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
-  return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
+  return `<div class="hm-h2row"><h2>The Journeys</h2><span>${WS.teamLine()}</span></div>
     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
       <a class="hm-card hm-new" href="#/create" data-act="newBlank"><span class="hm-ic hm-icn">${ic('plus', 16)}</span><span class="hm-ct">Create your own journey</span>
         <span class="hm-cd">Start blank for a use case the three journeys don't cover. Fill in the brief, draft the journey from it, then add stages and steps and save what you decide.</span>
@@ -57,8 +57,8 @@ function homeJourneys(){
         <span class="hm-ct">${esc(c.name)}</span><span class="hm-cd">${esc(c.blurb)}</span>
         <span class="row" style="gap:16px;margin-top:auto;padding-top:14px"><a class="hm-go" style="padding:0" href="#/setup/${c.id}">Set it up ${ic('arrow', 13)}</a><a class="hm-go" style="padding:0" href="#/journey/${c.id}">Journey ${ic('arrow', 13)}</a></span></div>`).join('')}</div>` : ''}
     <div class="hm-lbl" style="margin-top:40px">How the designer works</div>
-    <div class="hm-how">${HOME_HOW.map(([i, n, t, d]) => `<div><span class="hm-hn"><span>${ic(i, 14)}</span>${n}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
-    <div class="hm-note">One 90-minute session per journey. Each table is one audience team. The Alpha driver taps for the room and saves each decision as it is made.</div>
+    <div class="hm-how">${HOME_HOW.map(([i, n, t, d]) => `<div><span class="hm-hn"><span>${ic(i, 14)}</span>${wsOn() ? n : n.split(' · ')[0]}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
+    ${wsOn() ? '<div class="hm-note">One 90-minute session per journey. Each table is one audience team. The Alpha driver taps for the room and saves each decision as it is made.</div>' : ''}
     <div style="text-align:center;margin-top:16px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
 function homeStages(){
@@ -76,13 +76,13 @@ function homeStages(){
 PAGES.home = {
   w: 1100, maxW: Infinity, title: 'Home',
   render(p){
-    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages'}[(p || [])[0]]; if (want) S.homeTab = want;
+    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages', saved:'saved'}[(p || [])[0]]; if (want) S.homeTab = want;
     const tab = HOME_TABS.some(t => t[0] === S.homeTab) ? S.homeTab : 'journeys';
-    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages}[tab]();
+    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages, saved: homeSaved}[tab]();
     return `<div class="hm"><div class="hm-in">
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/compare">${ic('users', 14)} Facilitator view</a><a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
-      <div class="hm-hero"><div class="hm-eye">Marketing Activation Program · On-site Dec 14–15</div><h1>Journey Designer</h1>
+      <div class="hm-hero"><div class="hm-eye">${esc(WS.eyebrow())}</div><h1>Journey Designer</h1>
         <p>Design and stress-test three always-on journey outcomes, or create your own. Each journey belongs to one audience team. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
       <div class="hm-tabs" role="tablist">${HOME_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="homeTab" data-v="${k}">${l}</button>`).join('')}</div>
       <div class="hm-body">${body}</div>

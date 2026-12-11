@@ -78,7 +78,7 @@ function scCard(jid, s, n){
   return `<div class="sc-card ${s.st ? 'st-' + s.st : ''}" data-sc="${esc(s.id)}">
     <div class="row between" style="gap:10px;align-items:flex-start"><span class="sc-n">${n}</span>
       <textarea class="sc-q" rows="1" aria-label="Scenario ${n}" placeholder="Describe the scenario" data-act-change="scF" data-f="q" ${D}>${esc(s.q || '')}</textarea>
-      ${s.add || !s.seed ? '<span class="sc-tag">' + esc(addedTag()) + '</span>' : ''}
+      ${!s.seed && !s.copied ? '<span class="sc-tag">' + esc(addedTag()) + '</span>' : ''}
       <button class="lnk" data-act="scDel" ${D} title="Delete this scenario" aria-label="Delete scenario ${n}">${ic('trash', 12)}</button></div>
     <div class="sc-grid">
       <div class="field"><span class="lbl">Which journey leads?</span><div class="chips">${lead.map(v => `<span class="chip sm ${s.lead === v ? 'on' : ''}" role="button" tabindex="0" data-act="scLead" data-v="${esc(v)}" ${D}>${esc(v)}</span>`).join('')}</div>
@@ -109,9 +109,9 @@ ACT.scDel = t => { const {j, id} = t.dataset; const c = scList(j).find(x => x.id
 const scLine = c => [scLead(c) ? 'Leads: ' + scLead(c) : '', c.who ? 'Decides: ' + c.who : '', c.sees ? 'Sees: ' + c.sees : '', c.rule ? 'Rule: ' + c.rule : '', c.st ? 'Status: ' + scStLbl(c.st) : ''].filter(Boolean).concat(scAnswered(c) || c.lead || c.who || c.sees ? [] : ['Not answered']);
 function scHtml(jid){
   const l = scList(jid); const c = scCounts(jid);
-  return `<h3>Stress-test scenarios (${c.a} of ${c.n} answered)</h3>` + (l.length ? `<table><tr><th style="width:36%">Scenario</th><th>Which journey leads</th><th>Who decides</th><th>What the person sees</th><th>The rule</th><th>Status</th></tr>${l.map(s => `<tr><td>${esc(s.q)}${s.seed ? '' : ' <i>(' + esc(addedTag()) + ')</i>'}</td><td>${esc(scLead(s))}</td><td>${esc(s.who || '')}</td><td>${esc(s.sees || '')}</td><td>${esc(s.rule || '')}</td><td>${esc(scStLbl(s.st) || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>');
+  return `<h3>Stress-test scenarios (${c.a} of ${c.n} answered)</h3>` + (l.length ? `<table><tr><th style="width:36%">Scenario</th><th>Which journey leads</th><th>Who decides</th><th>What the person sees</th><th>The rule</th><th>Status</th></tr>${l.map(s => `<tr><td>${esc(s.q)}${s.seed || s.copied ? '' : ' <i>(' + esc(addedTag()) + ')</i>'}</td><td>${esc(scLead(s))}</td><td>${esc(s.who || '')}</td><td>${esc(s.sees || '')}</td><td>${esc(s.rule || '')}</td><td>${esc(scStLbl(s.st) || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>');
 }
 function scMd(jid){
   const l = scList(jid); const c = scCounts(jid);
-  return `### Stress-test scenarios (${c.a} of ${c.n} answered)\n\n` + (l.map((s, i) => `${i + 1}. **${s.q || 'Untitled scenario'}**${s.seed ? '' : ' (' + addedTag() + ')'} ${scLine(s).join(' · ')}`).join('\n') || 'None.') + '\n\n';
+  return `### Stress-test scenarios (${c.a} of ${c.n} answered)\n\n` + (l.map((s, i) => `${i + 1}. **${s.q || 'Untitled scenario'}**${s.seed || s.copied ? '' : ' (' + addedTag() + ')'} ${scLine(s).join(' · ')}`).join('\n') || 'None.') + '\n\n';
 }

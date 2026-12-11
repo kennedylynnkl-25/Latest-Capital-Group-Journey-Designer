@@ -75,7 +75,7 @@ function tc(s){
 }
 
 /* ---------- journeys ---------- */
-const allJourneys = () => [...Object.values(JOURNEYS), ...Object.values(S.custom || {})];
+const allJourneys = () => [...Object.values(JOURNEYS), ...Object.values(S.custom || {}).filter(c => !c.archived)];   // archived journeys drop out of the readouts
 const J = id => JOURNEYS[id] || (S.custom || {})[id] || JOURNEYS.u2k;
 const audOf = () => S.aud;
 const AL = a => AUD_LABEL[a] || a;

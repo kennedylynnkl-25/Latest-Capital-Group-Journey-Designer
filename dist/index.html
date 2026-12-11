@@ -1522,6 +1522,20 @@ summary,.fl-sum{cursor:pointer}
 .ft-dr{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-top:1px solid #E5E9F0;margin-top:8px}
 @media (max-width:1100px){.ft-row{grid-template-columns:1fr}.ft-arr{text-align:left}}
 .hm-h2row span.ft-tag{background:#F3ECF7;color:#6D1F5F;opacity:1;font-size:12px;font-weight:700}
+/* Patch 49: Facilitator switch, workshop mode, Saved journeys */
+.fac-bar{display:flex;gap:14px;align-items:center;margin-right:12px}
+.fac-sw{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#0B2E59;cursor:pointer;user-select:none}
+.fac-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.fac-tr{width:32px;height:18px;border-radius:9px;background:#C9D1DC;position:relative;transition:background .15s}
+.fac-tr i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.fac-sw input:checked + .fac-tr{background:#0A63B0}.fac-sw input:checked + .fac-tr i{left:16px}
+.fac-sw input:focus-visible + .fac-tr{outline:2px solid #0A63B0;outline-offset:2px}
+.hm-arch{font-size:13px;color:#C9D6E6;display:flex;gap:6px;align-items:center;cursor:pointer}
+.sv-wrap{background:#fff;border-radius:12px;overflow:auto}
+.sv-tbl td{vertical-align:middle;font-size:13px;color:#1F2937}.sv-tbl tr.sv-arch td{color:#9AA3B2}
+.sv-ok{color:#1D6B4F;font-weight:600}.sv-bad{color:#A3195B;font-weight:600}
+.sv-acts{white-space:nowrap}.sv-acts .lnk{margin-right:10px}
+.btn.danger{background:#A3195B;border-color:#A3195B;color:#fff}.btn.danger:disabled{opacity:.45}
 
 </style>
 </head>
@@ -2902,7 +2916,7 @@ function tc(s){
 }
 
 /* ---------- journeys ---------- */
-const allJourneys = () => [...Object.values(JOURNEYS), ...Object.values(S.custom || {})];
+const allJourneys = () => [...Object.values(JOURNEYS), ...Object.values(S.custom || {}).filter(c => !c.archived)];   // archived journeys drop out of the readouts
 const J = id => JOURNEYS[id] || (S.custom || {})[id] || JOURNEYS.u2k;
 const audOf = () => S.aud;
 const AL = a => AUD_LABEL[a] || a;
@@ -3339,17 +3353,17 @@ const HOME_WHY = [
   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
   ['What we want to avoid', ['Journeys not tied to activities, capabilities and KPIs don\'t change how work gets done.', 'Start with the two or three journeys that matter most to clients and to the business, not all of them at once.', 'Leaving out consultants, home offices and platform teams misses who really decides.', 'If Marketing and Sales disagree on when a prospect is ready, opportunities stall between teams.']]
 ];
-const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
+const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages'], ['saved', 'Saved journeys']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
 
 function homeJourneys(){
-  const custom = Object.values(S.custom || {});
+  const custom = Object.values(S.custom || {}).filter(c => !c.archived);
   const card = c => { const cur = S.cur === c.id;
     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
       <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
       <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
       <span class="hm-tl">What it tests · the scenario cards</span><span class="hm-tests">${homeTests(c.id)}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
-  return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
+  return `<div class="hm-h2row"><h2>The Journeys</h2><span>${WS.teamLine()}</span></div>
     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
       <a class="hm-card hm-new" href="#/create" data-act="newBlank"><span class="hm-ic hm-icn">${ic('plus', 16)}</span><span class="hm-ct">Create your own journey</span>
         <span class="hm-cd">Start blank for a use case the three journeys don't cover. Fill in the brief, draft the journey from it, then add stages and steps and save what you decide.</span>
@@ -3359,8 +3373,8 @@ function homeJourneys(){
         <span class="hm-ct">${esc(c.name)}</span><span class="hm-cd">${esc(c.blurb)}</span>
         <span class="row" style="gap:16px;margin-top:auto;padding-top:14px"><a class="hm-go" style="padding:0" href="#/setup/${c.id}">Set it up ${ic('arrow', 13)}</a><a class="hm-go" style="padding:0" href="#/journey/${c.id}">Journey ${ic('arrow', 13)}</a></span></div>`).join('')}</div>` : ''}
     <div class="hm-lbl" style="margin-top:40px">How the designer works</div>
-    <div class="hm-how">${HOME_HOW.map(([i, n, t, d]) => `<div><span class="hm-hn"><span>${ic(i, 14)}</span>${n}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
-    <div class="hm-note">One 90-minute session per journey. Each table is one audience team. The Alpha driver taps for the room and saves each decision as it is made.</div>
+    <div class="hm-how">${HOME_HOW.map(([i, n, t, d]) => `<div><span class="hm-hn"><span>${ic(i, 14)}</span>${wsOn() ? n : n.split(' · ')[0]}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
+    ${wsOn() ? '<div class="hm-note">One 90-minute session per journey. Each table is one audience team. The Alpha driver taps for the room and saves each decision as it is made.</div>' : ''}
     <div style="text-align:center;margin-top:16px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
 function homeStages(){
@@ -3378,13 +3392,13 @@ function homeStages(){
 PAGES.home = {
   w: 1100, maxW: Infinity, title: 'Home',
   render(p){
-    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages'}[(p || [])[0]]; if (want) S.homeTab = want;
+    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages', saved:'saved'}[(p || [])[0]]; if (want) S.homeTab = want;
     const tab = HOME_TABS.some(t => t[0] === S.homeTab) ? S.homeTab : 'journeys';
-    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages}[tab]();
+    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages, saved: homeSaved}[tab]();
     return `<div class="hm"><div class="hm-in">
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/compare">${ic('users', 14)} Facilitator view</a><a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
-      <div class="hm-hero"><div class="hm-eye">Marketing Activation Program · On-site Dec 14–15</div><h1>Journey Designer</h1>
+      <div class="hm-hero"><div class="hm-eye">${esc(WS.eyebrow())}</div><h1>Journey Designer</h1>
         <p>Design and stress-test three always-on journey outcomes, or create your own. Each journey belongs to one audience team. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
       <div class="hm-tabs" role="tablist">${HOME_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="homeTab" data-v="${k}">${l}</button>`).join('')}</div>
       <div class="hm-body">${body}</div>
@@ -4125,7 +4139,7 @@ PAGES.decided = {
     return header('decided') + `<div class="rp-wrap"><div class="rp-sheet">
       <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer · Session Readout</div><h1 class="rp-h1">What We Decided</h1>
           <div class="rp-meta">${esc(now())}<span>·</span>${tables.length ? tables.map(a => esc(AL(a))).join(', ') : 'No tables have saved yet'}<span>·</span>Draft for discussion</div></div>
-        <div class="rp-actions"><button class="rp-btn primary" data-go="readout">Day 2 Readout</button></div></div>
+        <div class="rp-actions">${facBar()}<button class="rp-btn primary" data-go="readout">${wsOn() ? 'Day 2 Readout' : 'Leadership readout'}</button></div></div>
 
       <div class="rp-kpis" style="grid-template-columns:repeat(3,1fr)">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'roles settled'], [S.parking.length + ro.lead.length, 'Parked and open questions']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 
@@ -4148,7 +4162,7 @@ PAGES.decided = {
         <div class="rp-links"><button class="rp-btn primary" data-modal="Versions">Compare Audience Versions</button></div></div>
 
       <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Full readout (Word)</button><button class="rp-link" data-act="expMd">Markdown for agents</button><button class="rp-link" data-act="backup" title="Every answer on this laptop, as one file">Back up (file)</button><button class="rp-link" data-act="restore">Restore from backup</button>
-        <button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button></div>
+        ${facOn() ? '<button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button>' : ''}</div>
     </div></div>`;
   }
 };
@@ -4212,7 +4226,6 @@ ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('C
 const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
 ACT.decClear = () => ask('role answers, briefs and scenario answers stay. You can undo this.', 'Clear the log', () => { S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared', {undo: true}); }, {title: 'Clear the decisions log?', label: 'clear the log'});
-ACT.resetBlank = () => ask(SYNC.active() ? 'This clears every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '.' : 'This clears every answer, brief and decision saved in this browser. You can undo it while this page stays open.', 'Clear everything', () => { const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; save(); rerender(); toast('All answers cleared', {undo: true}); }, {title: 'Clear all answers?', label: 'clear all answers'});
 function mdExport(){
   let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n`;
   allJourneys().forEach(j => { m += `## ${j.name} · ${teamName(audOfJ(j.id))}\n\n`; stepsExport(j.id).forEach(s => { m += `- **${s.n} ${s.t}**${s.ty ? ' (' + s.ty + ')' : ''} · ${s.status}. ${s.roles}\n`; }); m += '\n'; });
@@ -4264,8 +4277,8 @@ PAGES.readout = {
     const versions = allJourneys().map(j => jv(j.id, audOfJ(j.id)).saved ? 1 : 0);
     return `<div class="hdr noprint"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span><span style="font-size:15px;font-weight:600">Day 2 leadership readout</span><span style="color:#BFD3EA;font-size:13px">Generated from What we decided · ${esc(now())}</span>
       <div class="hright"><a class="hbtn" href="#/decided">${ic('back')} Back to What we decided</a></div></div>
-      <div class="wrap" id="readout"><div class="eyebrow">For Tuesday's leadership session</div>
-      <h1 class="title">Day 2 Readout</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
+      <div class="wrap" id="readout">${wsOn() ? '<div class="eyebrow">For Tuesday\'s leadership session</div>' : ''}
+      <h1 class="title">${wsOn() ? 'Day 2 Readout' : 'Leadership Readout'}</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
       <div class="sub">Everything links back to the step, scenario or role it came from. Owners are proposed at team level.</div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'roles agreed by every audience team'], [(() => { const l = scAll(); return l.filter(scAnswered).length + ' of ' + l.length; })(), 'Scenarios answered'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
       <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Team</h2>
@@ -5800,7 +5813,7 @@ function jbCarry(jb, old){
   if (O.msg && O.msg.m) F.msg.m = Object.assign({}, O.msg.m);
 }
 /* Options typed under Other: "added in session" in the facilitator view, "added by the team" otherwise (patch for section 8) */
-const addedTag = () => (typeof facOn === 'function' && facOn()) ? 'added in session' : 'added in session';
+const addedTag = () => (typeof facOn === 'function' && facOn()) ? 'added in session' : 'added by the team';
 const jbAdded = fid => ((S.jbAdd || {})[fid] || []);
 const jbOpts = f => uniq([...jbBase(f), ...jbAdded(f.id)]);
 const jbIsAdded = (f, v) => !jbBase(f).includes(v);
@@ -5886,7 +5899,7 @@ function jbHead(j, jb){
       <label class="field"><span class="lbl">Journey name</span><input class="in" data-act-change="jbH" data-f="name" value="${esc(jb.name || j.name)}" placeholder="Name this journey"></label>
       <label class="field"><span class="lbl">Accountable team</span><select class="sel" data-act-change="jbH" data-f="team"><option value="">Choose…</option>${JB_ACCT.map(t => `<option ${jb.team === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
       <label class="field"><span class="lbl">Go-live date</span><input class="in" type="date" data-act-change="jbH" data-f="date" value="${esc(jb.date || '')}"></label>
-      <label class="field"><span class="lbl">Status</span><select class="sel" data-act-change="jbH" data-f="status">${JB_STATUS.map(t => `<option ${jb.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+      <label class="field"><span class="lbl">Status</span><select class="sel" data-act-change="jbH" data-f="status">${JB_STATUS.map(t => `<option ${jb.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${jb.status === 'Approved' && jb.apBy ? `<span class="small" style="color:#1D6B4F;margin-top:4px">${esc(jbApproval(jb))}</span>` : ''}</label></div>
     <div class="jb-h2">
       <div><div class="lbl">Journey type</div>
         <div class="jb-types" role="radiogroup" aria-label="Journey type">${JB_TYPES.map(t => `<button type="button" class="jb-type ${jb.type === t.v ? 'on' : ''}" role="radio" aria-checked="${jb.type === t.v}" data-act="jbType" data-v="${esc(t.v)}"><span class="jb-rad"></span><span><b>${esc(t.v)}</b><span>${esc(t.d)}</span></span></button>`).join('')}</div></div>
@@ -5922,7 +5935,9 @@ const jbCur = () => jbState(S.cur);
 const jbA = fid => { const jb = jbCur(); const f = JB_F[fid]; return jb.f[fid] = jb.f[fid] || jbBlank(f); };
 ACT.jbSec = t => { jxCur().jbSec = +t.dataset.n; MS_OPEN = null; JB_OTHER = null; save(); refresh('setupboard'); };
 ACT.jbType = t => { const jb = jbCur(); jb.type = jb.type === t.dataset.v ? '' : t.dataset.v; jbRe(); };
-ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f; jb[f] = t.value;
+ACT.jbH = t => { const jb = jbCur(); const f = t.dataset.f;
+  if (f === 'status' && t.value === 'Approved' && jb.status !== 'Approved') { t.value = jb.status || 'Draft'; S.apDraft = null; openModal('Approve'); return; }
+  jb[f] = t.value;
   if (f === 'name') { const c = (S.custom || {})[S.cur]; if (c && t.value.trim()) c.name = t.value.trim(); jbNames(); save(); rerender(); return; }
   jbRe(); };
 ACT.jbSize = t => { const jb = jbCur(); jb.size = jb.size === t.dataset.v ? '' : t.dataset.v; jbRe(); };
@@ -5951,7 +5966,7 @@ ACT.jbSave = () => { const x = jxCur(); const jb = jbCur(); const n = Math.min(M
   jbRe(); };
 
 /* ---------- exports ---------- */
-const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Size', jb.size], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jb.status]];
+const jbHeadRows = (j, jb) => [['Journey name', jb.name || j.name], ['Journey type', jb.type], ['Size', jb.size], ['Accountable team', jb.team], ['Go-live date', jb.date], ['Status', jbApproval(jb)]];
 function jbVal(f, a, jid){
   a = a || jbBlank(f);
   if (f.kind === 'text') return (a.t || '').trim();
@@ -5996,7 +6011,7 @@ PAGES.brief = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout
 /* A short summary of the brief, for the flow's one-line strip and the Outputs section */
 function jbSumRows(jid){
   const jb = jbState(jid); const v = id => jbVal(JB_F[id], jb.f[id], jid).replace(/; /g, ', ');
-  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jb.status],
+  return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jbApproval(jb)],
     ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
     ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
@@ -6225,7 +6240,7 @@ function scCard(jid, s, n){
   return `<div class="sc-card ${s.st ? 'st-' + s.st : ''}" data-sc="${esc(s.id)}">
     <div class="row between" style="gap:10px;align-items:flex-start"><span class="sc-n">${n}</span>
       <textarea class="sc-q" rows="1" aria-label="Scenario ${n}" placeholder="Describe the scenario" data-act-change="scF" data-f="q" ${D}>${esc(s.q || '')}</textarea>
-      ${s.add || !s.seed ? '<span class="sc-tag">' + esc(addedTag()) + '</span>' : ''}
+      ${!s.seed && !s.copied ? '<span class="sc-tag">' + esc(addedTag()) + '</span>' : ''}
       <button class="lnk" data-act="scDel" ${D} title="Delete this scenario" aria-label="Delete scenario ${n}">${ic('trash', 12)}</button></div>
     <div class="sc-grid">
       <div class="field"><span class="lbl">Which journey leads?</span><div class="chips">${lead.map(v => `<span class="chip sm ${s.lead === v ? 'on' : ''}" role="button" tabindex="0" data-act="scLead" data-v="${esc(v)}" ${D}>${esc(v)}</span>`).join('')}</div>
@@ -6256,11 +6271,11 @@ ACT.scDel = t => { const {j, id} = t.dataset; const c = scList(j).find(x => x.id
 const scLine = c => [scLead(c) ? 'Leads: ' + scLead(c) : '', c.who ? 'Decides: ' + c.who : '', c.sees ? 'Sees: ' + c.sees : '', c.rule ? 'Rule: ' + c.rule : '', c.st ? 'Status: ' + scStLbl(c.st) : ''].filter(Boolean).concat(scAnswered(c) || c.lead || c.who || c.sees ? [] : ['Not answered']);
 function scHtml(jid){
   const l = scList(jid); const c = scCounts(jid);
-  return `<h3>Stress-test scenarios (${c.a} of ${c.n} answered)</h3>` + (l.length ? `<table><tr><th style="width:36%">Scenario</th><th>Which journey leads</th><th>Who decides</th><th>What the person sees</th><th>The rule</th><th>Status</th></tr>${l.map(s => `<tr><td>${esc(s.q)}${s.seed ? '' : ' <i>(' + esc(addedTag()) + ')</i>'}</td><td>${esc(scLead(s))}</td><td>${esc(s.who || '')}</td><td>${esc(s.sees || '')}</td><td>${esc(s.rule || '')}</td><td>${esc(scStLbl(s.st) || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>');
+  return `<h3>Stress-test scenarios (${c.a} of ${c.n} answered)</h3>` + (l.length ? `<table><tr><th style="width:36%">Scenario</th><th>Which journey leads</th><th>Who decides</th><th>What the person sees</th><th>The rule</th><th>Status</th></tr>${l.map(s => `<tr><td>${esc(s.q)}${s.seed || s.copied ? '' : ' <i>(' + esc(addedTag()) + ')</i>'}</td><td>${esc(scLead(s))}</td><td>${esc(s.who || '')}</td><td>${esc(s.sees || '')}</td><td>${esc(s.rule || '')}</td><td>${esc(scStLbl(s.st) || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>');
 }
 function scMd(jid){
   const l = scList(jid); const c = scCounts(jid);
-  return `### Stress-test scenarios (${c.a} of ${c.n} answered)\n\n` + (l.map((s, i) => `${i + 1}. **${s.q || 'Untitled scenario'}**${s.seed ? '' : ' (' + addedTag() + ')'} ${scLine(s).join(' · ')}`).join('\n') || 'None.') + '\n\n';
+  return `### Stress-test scenarios (${c.a} of ${c.n} answered)\n\n` + (l.map((s, i) => `${i + 1}. **${s.q || 'Untitled scenario'}**${s.seed || s.copied ? '' : ' (' + addedTag() + ')'} ${scLine(s).join(' · ')}`).join('\n') || 'None.') + '\n\n';
 }
 
 /* MAP Journey Designer · From → To (patch 48). The Home tab that replaces "Where This Goes".
@@ -6328,6 +6343,95 @@ function ftBlock(){
   const L = ftChallenged();
   return `<div class="card ft-dis"><div class="h3">From → To: where teams disagree</div>${L.length ? L.map(x => `<div class="ft-dr"><span class="ft-dim">${esc(x.r.dim)}</span><div><div class="small muted">${esc(x.r.from)} → <b style="color:#0B2E59">${esc(x.r.to)}</b></div><div style="font-size:14px;margin-top:3px">${esc(ftLine(x))}</div></div></div>`).join('') : '<div class="small muted" style="margin-top:8px">Nothing here yet. Challenges on the From → To tab appear here.</div>'}</div>`;
 }
+
+/* MAP Journey Designer · a tool CG can keep (patch 49).
+   - Saved journeys: a Home tab listing every journey with its team, brief status, type, last edit and checks.
+     Open, Make a copy, Archive (journeys a team made; restorable behind "Show archived") and a "What changed" note.
+   - The Facilitator switch (this laptop only) and Workshop mode (synced; on by default until Dec 16).
+     With workshop mode off, onsite wording (dates, timings, "tables", the Alpha driver) is hidden or reworded.
+   - Clear all answers sits behind the Facilitator switch and asks the person to type CLEAR, with "Back up first".
+   - Approving a brief asks who approved it and when. */
+'use strict';
+
+/* ---------- Facilitator switch and workshop mode ---------- */
+const FAC_KEY = 'mapjd-facilitator';
+const facOn = () => { try { return localStorage.getItem(FAC_KEY) === '1'; } catch (e) { return false; } };
+ACT.facTog = () => { try { localStorage.setItem(FAC_KEY, facOn() ? '0' : '1'); } catch (e) {} rerender(); toast(facOn() ? 'Facilitator switch on, on this laptop only' : 'Facilitator switch off'); };
+const WS_UNTIL = new Date(2026, 11, 16);   // Dec 16: after the onsite, the tool reads as CG's own
+const wsOn = () => { const c = (S.cfg || {}).workshop; return c != null ? !!c : Date.now() < WS_UNTIL.getTime(); };
+ACT.wsTog = () => { S.cfg = S.cfg || {}; S.cfg.workshop = !wsOn();
+  record({screen:'What we decided', aud:'All', j:'All journeys', what:'Workshop mode', choice: wsOn() ? 'On' : 'Off', type:'Setting'}); rerender(); toast(wsOn() ? 'Workshop mode on' : 'Workshop mode off: onsite wording is hidden'); };
+/* Wording that only makes sense in the room */
+const WS = {
+  teamLine: () => wsOn() ? 'Each table is one audience team, working its own journey.' : 'Each journey belongs to one audience team.',
+  eyebrow: () => wsOn() ? 'Marketing Activation Program · On-site Dec 14–15' : 'Marketing Activation Program',
+};
+function facBar(){
+  const f = facOn();
+  return `<div class="fac-bar"><label class="fac-sw"><input type="checkbox" ${f ? 'checked' : ''} data-act-change="facTog"><span class="fac-tr"><i></i></span>Facilitator</label>
+    ${f ? `<label class="fac-sw"><input type="checkbox" ${wsOn() ? 'checked' : ''} data-act-change="wsTog"><span class="fac-tr"><i></i></span>Workshop mode</label>` : ''}</div>`;
+}
+
+/* ---------- Clear all answers: type CLEAR ---------- */
+MODALS.Clear = {
+  w: 560,
+  render(){
+    const shared = typeof SYNC !== 'undefined' && SYNC.active();
+    return `<div style="padding:26px 28px"><div class="h3" style="font-size:20px">Clear all answers?</div>
+      <p class="sub" style="margin:8px 0 14px">${shared ? 'This clears every answer, brief and decision for every team in shared session ' + esc(SYNC.conf.room) + '.' : 'This clears every answer, brief and decision saved in this browser.'} Back up first if you might need them.</p>
+      <label class="field"><span class="lbl">Type CLEAR to confirm</span><input class="in" id="clearIn" autocomplete="off" aria-label="Type CLEAR to confirm"></label>
+      <div class="row" style="gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="backup">Back up first</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn danger" id="clearGo" data-act="clearGo" disabled>Clear all answers</button></div></div>`;
+  },
+  after(){ const i = $('#clearIn'), b = $('#clearGo'); if (i) { i.focus(); i.addEventListener('input', () => { b.disabled = i.value.trim() !== 'CLEAR'; }); i.addEventListener('keydown', e => { if (e.key === 'Enter' && !b.disabled) ACT.clearGo(); }); } }
+};
+ACT.resetBlank = () => { if (!facOn()) { toast('Turn on the Facilitator switch on What we decided to clear answers'); return; } openModal('Clear'); };
+ACT.clearGo = () => { const i = $('#clearIn'); if (!i || i.value.trim() !== 'CLEAR') return;
+  const a = S.aud; const fresh = seedState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); S.aud = a; closeModal(); save(); rerender(); toast('All answers cleared', {undo: true}); };
+
+/* ---------- approving a brief ---------- */
+MODALS.Approve = {
+  w: 520,
+  render(){ const jb = jbCur(); const d = S.apDraft = S.apDraft || {by: jb.apBy || '', at: jb.apAt || fileDate(new Date())};
+    return `<div style="padding:26px 28px"><div class="h3" style="font-size:20px">Approve this brief</div><p class="sub" style="margin:6px 0 14px">Who approved it, and when? Both show on the brief and in the exports. You can change the status back later.</p>
+      <label class="field"><span class="lbl">Approved by (team)</span><select class="sel" data-act-change="apF" data-f="by"><option value="">Pick a team…</option>${uniq(JB_ACCT.concat(TEAMS)).map(t => `<option ${d.by === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label class="field" style="margin-top:10px"><span class="lbl">Date</span><input class="in" type="date" data-act-change="apF" data-f="at" value="${esc(d.at)}"></label>
+      <div class="row" style="gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="apSave" ${d.by && d.at ? '' : 'disabled'}>Approve</button></div></div>`; }
+};
+ACT.apF = t => { S.apDraft[t.dataset.f] = t.value; rerenderModal(); };
+ACT.apSave = () => { const d = S.apDraft; if (!d || !d.by || !d.at) return; const jb = jbCur(); jb.status = 'Approved'; jb.apBy = d.by; jb.apAt = d.at; S.apDraft = null;
+  record({screen:'Set it up', what: J(S.cur).name + ' · brief status', choice:'Approved by ' + d.by + ' on ' + d.at, type:'Brief saved'});
+  closeModal(); jbRe(); rerender(); toast('Brief approved'); };
+const jbApproval = jb => jb.status === 'Approved' && jb.apBy ? 'Approved by ' + jb.apBy + (jb.apAt ? ' on ' + jb.apAt : '') : (jb.status || 'Draft');
+
+/* ---------- Saved journeys ---------- */
+const jxEdited = jid => { const x = (S.jx || {})[jid]; const t = x && (x.rev || 0); return t ? new Date(t).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : (x && x.saved) || 'Not edited yet'; };
+function homeSaved(){
+  const show = !!S.showArch; const all = [...Object.values(JOURNEYS), ...Object.values(S.custom || {})];
+  const rows = all.filter(j => show || !j.archived);
+  const nArch = all.filter(j => j.archived).length;
+  return `<div class="hm-h2row"><h2>Saved journeys</h2><label class="hm-arch"><input type="checkbox" ${show ? 'checked' : ''} data-act-change="archTog"> Show archived${nArch ? ' (' + nArch + ')' : ''}</label></div>
+    <div class="sv-wrap"><table class="tbl sv-tbl"><thead><tr><th>Journey</th><th>Accountable team</th><th>Brief</th><th>Type</th><th>Last edited</th><th>Checks</th><th style="width:22%">What changed</th><th></th></tr></thead><tbody>
+      ${rows.map(j => { const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+        return `<tr class="${j.archived ? 'sv-arch' : ''}"><td><b>${esc(jb.name || j.name)}</b>${j.archived ? ' <span class="badge">Archived</span>' : ''}${j.custom && j.copyOf ? `<div class="small muted">Copy of ${esc(j.copyOf)}</div>` : ''}</td>
+          <td>${esc(jb.team || teamName(audOfJ(j.id)))}</td><td>${esc(jbApproval(jb))}</td><td>${esc(jb.type || '—')}</td><td>${esc(jxEdited(j.id))}</td>
+          <td>${ch ? `<span class="sv-bad">${ch} to fix</span>` : '<span class="sv-ok">All pass</span>'}</td>
+          <td><input class="in" style="font-size:13px;padding:5px 8px" placeholder="What changed" aria-label="What changed in ${esc(j.name)}" data-act-change="vNote" data-j="${j.id}" value="${esc(x.vnote || '')}"></td>
+          <td class="sv-acts"><a class="lnk" href="#/journey/${j.id}" data-act="setAud" data-aud="${esc(audOfJ(j.id))}" data-to="journey/${j.id}">Open</a><button class="lnk" data-act="jCopy" data-j="${j.id}">Make a copy</button>${j.custom ? `<button class="lnk" data-act="jArch" data-j="${j.id}">${j.archived ? 'Restore' : 'Archive'}</button>` : ''}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="hm-src">Every journey saved in this ${typeof SYNC !== 'undefined' && SYNC.active() ? 'shared session' : 'browser'}. The three examples can be copied but not archived.</div>`;
+}
+ACT.archTog = () => { S.showArch = !S.showArch; save(); rerender(); };
+ACT.vNote = t => { const x = jx(t.dataset.j); x.vnote = t.value; x.rev = Date.now(); save(); };
+ACT.jArch = t => { const c = (S.custom || {})[t.dataset.j]; if (!c) return; c.archived = !c.archived; if (c.archived && S.cur === c.id) S.cur = 'u2k';
+  record({screen:'Home', j: c.name, what:'Journey ' + (c.archived ? 'archived' : 'restored'), choice: c.name, type:'Journey version'}); rerender(); toast(c.archived ? 'Archived. Show archived to restore it.' : 'Restored', {undo: true}); };
+ACT.jCopy = t => {
+  const src = t.dataset.j; const j = J(src); const id = 'c' + uid(); const jb0 = jbState(src);
+  const def = Object.assign(clone(j), {id, custom:true, from: j.from || (JOURNEYS[src] ? src : null), name: 'Copy of ' + (jb0.name || j.name), team: audOfJ(src), badge:'Your own', copyOf: jb0.name || j.name, archived:false});
+  S.custom = S.custom || {}; S.custom[id] = def;
+  const x = clone(jx(src)); x.sel = null; x.rev = Date.now(); x.vnote = ''; if (x.jb) x.jb.name = def.name; S.jx[id] = x;
+  scList(src).forEach((c, i) => scSet(id, 'c' + uid() + i, {q: c.q, lead: c.lead || '', leadO: c.leadO || '', who: c.who || '', sees: c.sees || '', rule: c.rule || '', st: c.st || '', o: i + 1, copied: 1}, true));
+  record({screen:'Home', j: def.name, what:'Journey copied', choice:'From ' + (jb0.name || j.name), type:'Journey created'});
+  save(); toast('Copy made: ' + def.name); rerender(); };
 
 /* MAP Journey Designer · See how teams work together (Dec 11).
    Roles are not shown on the brief. Each brief section has a button that opens this view: four lanes (Owns it, Does the
@@ -6908,7 +7012,7 @@ const SYNC = (() => {
      answer (S.cross) are shared too. A journey is sent only once someone has edited it on some laptop (it carries
      a "rev" stamp from undo.js), so a laptop that merely opened a journey never overwrites a table's work with the
      proposed version. If two laptops edit the same journey, the later save wins for that journey. */
-  const DEPTH = {raci: 2, ov: 2, sc: 2, ft: 2, forum: 1, briefs: 1, agents: 1, custom: 1, hub: 1, oq: 1, jbAdd: 1, optAdd: 1};
+  const DEPTH = {raci: 2, ov: 2, sc: 2, ft: 2, cfg: 1, forum: 1, briefs: 1, agents: 1, custom: 1, hub: 1, oq: 1, jbAdd: 1, optAdd: 1};
   const JX_LOCAL = ['sel', 'sstep', 'jbSec'];   // which box is open: stays on each laptop
   const jxOut = x => { const o = {}; Object.keys(x).forEach(k => { if (!JX_LOCAL.includes(k)) o[k] = x[k]; }); return o; };
   const crossSet = c => !!(c && (c.lead || c.sees || c.rule || c.note || c.saved));
@@ -6955,7 +7059,7 @@ const SYNC = (() => {
     if (value == null) delete o[k]; else o[k] = value;
   }
   function emptyShared(){
-    S.raci = {}; S.ov = {}; S.sc = {}; S.ft = {}; AUDS.forEach(a => { S.raci[a] = {}; S.ov[a] = {}; });
+    S.raci = {}; S.ov = {}; S.sc = {}; S.ft = {}; S.cfg = {}; AUDS.forEach(a => { S.raci[a] = {}; S.ov[a] = {}; });
     S.forum = {}; S.briefs = {}; S.agents = {}; S.custom = {}; S.hub = {}; S.dec = []; S.parking = [];
     S.jx = {}; S.oq = {}; delete S.cross;
   }
