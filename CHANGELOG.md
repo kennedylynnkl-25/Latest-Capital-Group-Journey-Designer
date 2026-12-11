@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 112 (Dec 11: Added Channel (brief's channels first) and Audience (the brief's audience list) multi-selects to step and entry cards; shown on the card and in exported step lines. (Rollback: revert this patch; saved picks stay on steps but are not shown.) Rollback: `git apply -R --exclude='dist/*' patches/0112-Step-channel-audience.patch`
+
 Patch 111 (Dec 11: Entry point and Signal get 'Other…' (Signal becomes a dropdown of the journey's signals); an Other entry point no longer has to be in the brief. Stress test section removed from The Journey; its counts removed from the team cards, status and leadership headline; KB entries removed. Saved stress answers are kept and still listed where shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0111-Other-options-no-stress.patch`
 
 Patch 110 (Dec 11: Removed the Action line from step cards, the step editor (no longer required) and exported step lines; KB term removed. Saved action text is kept but not shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0110-No-action.patch`

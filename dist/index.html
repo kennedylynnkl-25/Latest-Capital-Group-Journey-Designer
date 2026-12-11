@@ -4824,7 +4824,7 @@ function jx(jid){
 }
 /* A step or stage someone added and left blank (no name, nothing filled in, still marked Changed) is not kept: it goes as
    soon as another box is open, and any left from before goes when the app loads. Nothing is added by the app itself. */
-const stepSig = s => JSON.stringify(['kind', 'trg', 'act', 'q', 'wait', 'where', 'what', 'often', 'look', 'go', 'tools', 'legal', 't', 'ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz', 'status'].map(f => s[f] === undefined ? null : s[f]));
+const stepSig = s => JSON.stringify(['kind', 'trg', 'chan', 'who', 'act', 'q', 'wait', 'where', 'what', 'often', 'look', 'go', 'tools', 'legal', 't', 'ty', 'person', 'work', 'sin', 'out', 'ch', 'dec', 'does', 'say', 'raci', 'ai', 'mc', 'mm', 'tag', 'br', 'dz', 'status'].map(f => s[f] === undefined ? null : s[f]));
 // blank = nothing at all changed since it was added (steps from before this rule: no name, nothing filled in, no teams picked)
 const blankStep = s => !!s.added && (s.pristine ? s.pristine === stepSig(s)
   : !String(s.t || '').trim() && !s.trg && !s.act && !s.q && !s.where && !s.what && !s.work && !s.person && !s.sin && !s.out && !s.br && !s.dz && !(s.does || []).length && !(s.say || []).length && (s.status || 'changed') === 'changed');
@@ -4962,7 +4962,7 @@ function drawDecLinks(){
 /* One line per node, for exports */
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
-  if (hasTA(s)) return `Signal: ${s.trg || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+  if (hasTA(s)) return `Signal: ${s.trg || '(missing)'}.${s.chan ? ' Channel: ' + s.chan + '.' : ''}${s.who ? ' Audience: ' + s.who + '.' : ''}${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ')' : ''}. ${go}`;
   if (k === 'exit') return 'Exit: ' + (s.where || '');
   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
@@ -4971,6 +4971,9 @@ function nodeLine(x, s){
 }
 /* Entry points: a step is tagged with one of the entry points picked in the brief (section 1) */
 const jbEntryList = x => { const jid = (x && Object.keys(S.jx || {}).find(k => S.jx[k] === x)) || S.cur; return ((jbState(jid).f.in || {}).v) || []; };
+const splitSemi = v => String(v || '').split(/;\s*/).filter(Boolean);
+/* Channel options: the channels picked in this journey's brief first, then the rest of the brief's channel list */
+const chanOpts = () => { const f = (jbState(S.cur).f.ch || {}).v || []; const base = JB_F.ch.opts.Channels || []; return uniq([...f.filter(v => base.includes(v)), ...base]); };
 function epField(s){
   const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
   const other = kindOf(s) === 'entry' && (s.epOther || (cur && !ins.includes(cur)));
@@ -5007,7 +5010,7 @@ function nodeBox(x, s){
     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
-      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span></div>`}
+      : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span>${s.chan ? `<span><i>Channel:</i> ${esc(s.chan)}</span>` : ''}${s.who ? `<span><i>Audience:</i> ${esc(s.who)}</span>` : ''}</div>`}
     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
 }
 const stepCard = nodeBox;
@@ -5090,7 +5093,8 @@ function stepEditorPanel(x){
   else if (k === 'review') body = `${ndIn(s, 't', 'Title', 'e.g., Journey readout')}<div class="small muted" style="margin-bottom:8px">The team's step, not the person's.</div>
       <div class="field">${msBox('ndMs', 'often', REVIEW_OFTEN, s.often ? s.often.split(/;\s*/) : [], 'Team review (how often)', 'nd-often')}</div>
       ${ndIn(s, 'look', 'Look at (what to review)', 'e.g., What worked, what to change')}`;
-  const pills = ['step', 'entry', 'review'].includes(k) ? `<div class="field">${msBox('ndMs', 'tools', toolOpts(), chs, 'Technology & data', 'nd-tools')}</div>${ndIn(s, 'ai', 'How AI could assist (optional)', 'e.g., Suggests the next best content')}` : '';
+  const ca = ['step', 'entry'].includes(k) ? `<div class="field">${msBox('ndMs', 'chan', chanOpts(), splitSemi(s.chan), 'Channel', 'nd-chan')}</div><div class="field">${msBox('ndMs', 'who', JB_F.aud.opts, splitSemi(s.who), 'Audience', 'nd-who')}</div>` : '';
+  const pills = ['step', 'entry', 'review'].includes(k) ? `${ca}<div class="field">${msBox('ndMs', 'tools', toolOpts(), chs, 'Technology & data', 'nd-tools')}</div>${ndIn(s, 'ai', 'How AI could assist (optional)', 'e.g., Suggests the next best content')}` : '';
   return `<div class="card dz-ed">
     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
       <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
