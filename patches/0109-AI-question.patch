@@ -1,0 +1,189 @@
+From a01f26c25d967e7d21e1ce9570c4e9028aab9237 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 19:39:36 +0000
+Subject: [PATCH] Brief: simpler AI question
+
+Approvals and AI now asks 'Where can AI plug in to help?'. The 'who checks the work' answers are gone; saved picks of them are cleared once.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 17 +++++++++--------
+ docs/guide.html |  6 ++++++
+ src/brief.js    | 17 +++++++++--------
+ 4 files changed, 26 insertions(+), 16 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 7048dee..ebec757 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 109 (Dec 11: AI question reworded; 'Checked by' options removed (saved picks cleared once, flag jb.aq); brief summary label is now 'Where AI can help' and drafted steps no longer say who checks AI. (Rollback: revert this patch; cleared picks are not restored.) Rollback: `git apply -R --exclude='dist/*' patches/0109-AI-question.patch`
++
+ Patch 108 (Dec 11: Sales question reworded; options are now when-statements only ('Back from Sales' removed). Saved picks are mapped once (flag jb.sq) and the drafted journey uses the new wording. (Rollback: revert this patch; mapped picks keep the new wording.) Rollback: `git apply -R --exclude='dist/*' patches/0108-Sales-question.patch`
+ 
+ Patch 107 (Dec 11: Rules question reworded to 'What rules do we need to set in place?'. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0107-Rules-question.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 49369d0..08436ff 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5875,8 +5875,8 @@ const JB_SECS = [
+     {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
+   {n:5, t:'Approvals and AI', fields:[
+     {id:'approve', q:'Who needs to approve it?', legal:true, opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead', 'Marketing leadership']},
+-    {id:'aiHelp', q:'Where can AI help, and who checks the work?',
+-     opts:{'AI could':['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
++    {id:'aiHelp', q:'Where can AI plug in to help?',
++     opts:['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief']},
+     {id:'run', kind:'grid', q:'Who runs it after launch?'},
+     {id:'signoff', q:'Who signs off on this brief?', opts:['Advisor audience team lead', 'Institutional audience team lead', 'SRG audience team lead', 'Content lead', 'Sales lead', 'Marketing leadership']}]}
+ ];
+@@ -5905,7 +5905,7 @@ const JB_START = {
+     meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
+     rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
+     meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions', 'Content teams', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
+   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
+     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff'],
+@@ -5918,7 +5918,7 @@ const JB_START = {
+     meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
+     rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['When they ask to talk', 'When a key firm or account engages'],
+     meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
+   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
+     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates'],
+@@ -5931,7 +5931,7 @@ const JB_START = {
+     meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
+     rules:['Goes first over other journeys', 'Sales approves every send'], sales:['From the start: Sales leads throughout'],
+     meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions', 'Sales', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions'],
+     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
+ };
+ /* Dec 11 v2: options renamed to the deck's wording, so a brief written before keeps its answers */
+@@ -5953,7 +5953,8 @@ const JB_NOPROV = ['Content teams', 'Product marketing', 'Audience team', 'Sales
+ function jbNoProv(jb){ if (!jb || jb.np) return jb; const c = jb.f && jb.f.content; if (c && c.v) c.v = c.v.filter(v => !JB_NOPROV.includes(v)); jb.np = 1; return jb; }
+ const JB_SALESMAP = {'Asks to talk':'When they ask to talk', 'Asks for a call or reads 3+ pieces on a topic':'When they ask for a call or read 3+ pieces on a topic', 'High engagement':'When engagement is high', 'Key firm or account':'When a key firm or account engages', 'Sales leads throughout':'From the start: Sales leads throughout', 'Followed up':'', 'Meeting held':'', 'Next step agreed':'', 'Not a fit':'', 'Not now':''};
+ function jbSalesQ(jb){ if (!jb || jb.sq) return jb; const c = jb.f && jb.f.sales; if (c && c.v) c.v = uniq(c.v.map(v => v in JB_SALESMAP ? JB_SALESMAP[v] : v).filter(Boolean)); jb.sq = 1; return jb; }
+-function jbState(jid){ const x = jx(jid); return jbSalesQ(jbNoProv(jbS12(x, jbState0(jid)))); }
++function jbAiQ(jb){ if (!jb || jb.aq) return jb; const c = jb.f && jb.f.aiHelp; if (c && c.v) c.v = c.v.filter(v => !['Audience team', 'Content teams', 'Sales', 'Compliance'].includes(v)); jb.aq = 1; return jb; }
++function jbState(jid){ const x = jx(jid); return jbAiQ(jbSalesQ(jbNoProv(jbS12(x, jbState0(jid))))); }
+ function jbState0(jid){
+   const x = jx(jid); if (x.jb && x.jb.v === 5) { jbInvite(jid, x.jb); return x.jb; }
+   if (x.jb && x.jb.v === 4) { jbUp5(jid, x.jb); jbInvite(jid, x.jb); return x.jb; }
+@@ -6243,7 +6244,7 @@ function jbSumRows(jid){
+   return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jbApproval(jb)],
+     ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
+     ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
+-    ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
++    ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['Where AI can help', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
+ }
+ 
+ /* ---------- Dec 11: draft the journey from the brief ----------
+@@ -6303,7 +6304,7 @@ function jbDraft(jid){
+   const bursts = V('bursts');
+   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
+   const salesWhen = V('sales').filter(v => jbBase(F('sales')).includes(v)), salesBack = [];
+-  const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
++  const aiCould = V('aiHelp').filter(v => jbBase(F('aiHelp')).includes(v)), aiBy = [];
+   const content = V('content').filter(v => jbBase(F('content')).includes(v)); const msg = (jb.f.msg || {}).m || {};
+   const missing = [];
+   if (!ins.length) missing.push('the entry point (section 1)');
+diff --git a/docs/guide.html b/docs/guide.html
+index ceed225..23a03ed 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>109. Simpler AI question</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0109</p>
++<ul>
++<li>'Where can AI plug in to help?' lists only what AI can do.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0109-AI-question.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>108. Simpler Sales question</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0108</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 5b7845a..8dbf2a0 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -62,8 +62,8 @@ const JB_SECS = [
+     {id:'meTrack', kind:'me', me:'Marketing Enablement, with I&A', q:'Can we measure success today?'}]},
+   {n:5, t:'Approvals and AI', fields:[
+     {id:'approve', q:'Who needs to approve it?', legal:true, opts:['Compliance review of content', 'Required disclosures', 'Legal review', 'Audience team lead', 'Marketing leadership']},
+-    {id:'aiHelp', q:'Where can AI help, and who checks the work?',
+-     opts:{'AI could':['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief'], 'Checked by':['Audience team', 'Content teams', 'Sales', 'Compliance']}},
++    {id:'aiHelp', q:'Where can AI plug in to help?',
++     opts:['Suggest the next best content', 'Draft content versions', 'Draft the recap', 'Summarize Q&A or feedback', 'Draft answers to follow-up questions', 'Spot where people drop off', 'Pre-fill the brief']},
+     {id:'run', kind:'grid', q:'Who runs it after launch?'},
+     {id:'signoff', q:'Who signs off on this brief?', opts:['Advisor audience team lead', 'Institutional audience team lead', 'SRG audience team lead', 'Content lead', 'Sales lead', 'Marketing leadership']}]}
+ ];
+@@ -92,7 +92,7 @@ const JB_START = {
+     meCh:{st:'Partly, needs work', t:'Email and web ready; paid audiences need set-up'},
+     rules:['Contact limits', 'Events and meetings go first', 'Who should never get it'], sales:['Asks for a call or reads 3+ pieces on a topic', 'Followed up', 'Meeting held', 'Not a fit'],
+     meConsent:{st:'Partly, needs work', t:'Web tracking consent still being set up'}, meTrack:{st:'No, needs work', t:'Ready-to-talk signals not tracked yet'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions', 'Content teams', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
+   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
+     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff'],
+@@ -105,7 +105,7 @@ const JB_START = {
+     meCh:{st:'Partly, needs work', t:'Email and events ready; recap needs set-up'},
+     rules:['Goes first while the event is live', 'Contact limits', 'Clients get the client invite'], sales:['When they ask to talk', 'When a key firm or account engages'],
+     meConsent:{st:'Partly, needs work', t:'Email consent in place; rules set by hand today'}, meTrack:{st:'Yes, ready', t:'Registrations and attendance by person'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback'],
+     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
+   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
+     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates'],
+@@ -118,7 +118,7 @@ const JB_START = {
+     meCh:{st:'Partly, needs work', t:'Email ready; Sales alerts need set-up'},
+     rules:['Goes first over other journeys', 'Sales approves every send'], sales:['From the start: Sales leads throughout'],
+     meConsent:{st:'Partly, needs work', t:'CRM contacts; hold rule set by hand'}, meTrack:{st:'No, needs work', t:'Outcome not recorded in CRM yet'},
+-    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions', 'Sales', 'Compliance'],
++    approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft answers to follow-up questions'],
+     runWatch:['Sales', 'I&A'], runContent:['Product marketing'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['SRG audience team lead', 'Sales lead']}}
+ };
+ /* Dec 11 v2: options renamed to the deck's wording, so a brief written before keeps its answers */
+@@ -140,7 +140,8 @@ const JB_NOPROV = ['Content teams', 'Product marketing', 'Audience team', 'Sales
+ function jbNoProv(jb){ if (!jb || jb.np) return jb; const c = jb.f && jb.f.content; if (c && c.v) c.v = c.v.filter(v => !JB_NOPROV.includes(v)); jb.np = 1; return jb; }
+ const JB_SALESMAP = {'Asks to talk':'When they ask to talk', 'Asks for a call or reads 3+ pieces on a topic':'When they ask for a call or read 3+ pieces on a topic', 'High engagement':'When engagement is high', 'Key firm or account':'When a key firm or account engages', 'Sales leads throughout':'From the start: Sales leads throughout', 'Followed up':'', 'Meeting held':'', 'Next step agreed':'', 'Not a fit':'', 'Not now':''};
+ function jbSalesQ(jb){ if (!jb || jb.sq) return jb; const c = jb.f && jb.f.sales; if (c && c.v) c.v = uniq(c.v.map(v => v in JB_SALESMAP ? JB_SALESMAP[v] : v).filter(Boolean)); jb.sq = 1; return jb; }
+-function jbState(jid){ const x = jx(jid); return jbSalesQ(jbNoProv(jbS12(x, jbState0(jid)))); }
++function jbAiQ(jb){ if (!jb || jb.aq) return jb; const c = jb.f && jb.f.aiHelp; if (c && c.v) c.v = c.v.filter(v => !['Audience team', 'Content teams', 'Sales', 'Compliance'].includes(v)); jb.aq = 1; return jb; }
++function jbState(jid){ const x = jx(jid); return jbAiQ(jbSalesQ(jbNoProv(jbS12(x, jbState0(jid))))); }
+ function jbState0(jid){
+   const x = jx(jid); if (x.jb && x.jb.v === 5) { jbInvite(jid, x.jb); return x.jb; }
+   if (x.jb && x.jb.v === 4) { jbUp5(jid, x.jb); jbInvite(jid, x.jb); return x.jb; }
+@@ -430,7 +431,7 @@ function jbSumRows(jid){
+   return [['Accountable team', jb.team], ['Journey type', jb.type], ['Size', jb.size], ['Go-live', jb.date], ['Brief status', jbApproval(jb)],
+     ['Who it is for', v('aud')], ['Entry point', v('in')], ['Exit point, and coming back', v('out')], ['What moves them forward', v('move')], ['Why, and the problem it solves', v('why')],
+     ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')], ['Campaigns that plug in', v('bursts')],
+-    ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
++    ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['Where AI can help', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
+ }
+ 
+ /* ---------- Dec 11: draft the journey from the brief ----------
+@@ -490,7 +491,7 @@ function jbDraft(jid){
+   const bursts = V('bursts');
+   const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
+   const salesWhen = V('sales').filter(v => jbBase(F('sales')).includes(v)), salesBack = [];
+-  const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
++  const aiCould = V('aiHelp').filter(v => jbBase(F('aiHelp')).includes(v)), aiBy = [];
+   const content = V('content').filter(v => jbBase(F('content')).includes(v)); const msg = (jb.f.msg || {}).m || {};
+   const missing = [];
+   if (!ins.length) missing.push('the entry point (section 1)');
+-- 
+2.43.0
+
