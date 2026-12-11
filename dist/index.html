@@ -5875,8 +5875,7 @@ const JB_SECS = [
      opts:['Visits key web pages', 'Subscribes or downloads', 'Gets an event invite', 'Registers for an event', 'Attends or misses an event', 'Opens or clicks an email', 'Clicks a paid ad', 'Sales logs a meeting or request', 'Becomes a client']},
     {id:'out', kind:'exit', q:'What is the exit point, and can they come back?', illus:true,
      opts:['Reaches the goal', 'Sales takes over', 'An outcome from Sales', 'Asks to meet', 'Goes quiet for a set time', 'No opens in 6 months', 'No reply in 14 days', 'Not now: check again in 6 months', 'Opts out', 'Moves to another journey']},
-    {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'},
-    {id:'meAud', kind:'me', me:'Marketing Enablement', noNote:true, q:'Do we have the information to build this audience list today?'}]},
+    {id:'move', kind:'text', illus:true, q:"What moves people forward, and what if they don't respond?", ph:'The signals between steps, how long we wait, and the fallback step'}]},
   {n:3, t:'Content and channels', fields:[
     {id:'content', q:'What content is needed?',
      opts:['Existing approved content', 'Existing insights library', 'Subscribe page and welcome email', 'Event materials', 'A new recap per event', 'Answers to open questions', 'Content that needs updating', 'New content (sets the launch date)', 'Product and fund information']},
@@ -5916,7 +5915,6 @@ const JB_START = {
     aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates'],
     in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out'], back:['Yes, if they re-engage'],
     move:'Subscribes in 14 days, or a follow-up ad · Asks for a call or reads 3+ on a topic',
-    meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
     why:"Most readers stay anonymous, so we can't follow up. Advisors want practical content to use with clients.",
     act:['Subscribe to insights', 'Talk to Sales'], worked:['Insight subscribers', 'Meetings booked', 'Opt-outs stay low'],
     content:['Existing insights library', 'Subscribe page and welcome email'], ch:['Email', 'Website', 'Paid media', 'Sales alert', 'Every two weeks'],
@@ -5929,7 +5927,6 @@ const JB_START = {
     aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff'],
     in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out'], back:['Yes, at the next event or meeting'],
     move:'Registers in 7 days, or one reminder · Attends or not · Asks to talk in 14 days',
-    meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
     why:'Attendees rarely hear from us after events, so interest goes cold. They want the materials and a way to ask questions.',
     act:['Register for an event', 'Talk to a relationship manager'], worked:['Attendance', 'Meetings requested', 'Opt-outs stay low'],
     content:['Event materials', 'A new recap per event', 'Product marketing', 'Content teams'], ch:['Email', 'Events and webinars', 'Website', 'Social', 'Only when they act'],
@@ -5942,7 +5939,6 @@ const JB_START = {
     aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates'],
     in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months'], back:['Yes, at the next event or meeting'],
     move:'Meeting held · Engages with an update · Monthly outcome from Sales',
-    meAud:{st:'Partly, needs work', t:'CRM contacts and meeting status; outcome not recorded yet'},
     why:'Follow-up depends on who remembers to send it. Contacts should get the right materials before and after every meeting.',
     act:['Meet with Sales', 'Agree a next step'], worked:['Follow-ups sent on time', 'Next steps agreed', 'Opt-outs stay low'],
     content:['Existing approved content', 'Answers to open questions', 'Sales', 'Product marketing'], ch:['Email', 'Sales alert', 'Website', 'Only when they act', 'Monthly'],
@@ -6024,7 +6020,7 @@ function jbCarry(jb, old){
   keep('aud', 'aud', 'people'); keep('in', 'in'); keep('out', 'out'); keep('act', 'act'); keep('worked', 'worked'); keep('learn', 'learn', 'test');
   keep('content', 'content'); keep('ch', 'ch', 'freq'); keep('rules', 'rules'); keep('sales', 'sales', 'back'); keep('approve', 'approve'); keep('aiHelp', 'aiHelp', 'aiApprove'); keep('signoff', 'signoff');
   F.why.t = [(O.problem || {}).t, V('why').join('; ')].filter(Boolean).join(' ');
-  [['meAud', 'meAud'], ['meCh', 'meCh'], ['meConsent', 'meConsent'], ['meTrack', 'meTrack']].forEach(([n, o]) => { const v = V(o)[0] || ''; F[n].st = /^Yes/.test(v) ? 'Yes, ready' : /^Partly/.test(v) ? 'Partly, needs work' : /^No/.test(v) ? 'No, needs work' : ''; });
+  [['meCh', 'meCh'], ['meConsent', 'meConsent'], ['meTrack', 'meTrack']].forEach(([n, o]) => { const v = V(o)[0] || ''; F[n].st = /^Yes/.test(v) ? 'Yes, ready' : /^Partly/.test(v) ? 'Partly, needs work' : /^No/.test(v) ? 'No, needs work' : ''; });
   const m = (O.run || {}).m || {}; [['runWatch', 'watch'], ['runContent', 'content'], ['runStop', 'stop'], ['runOften', 'often']].forEach(([n, k]) => { if (m[k]) F[n].v = [m[k]]; });
   if (O.msg && O.msg.m) F.msg.m = Object.assign({}, O.msg.m);
 }
