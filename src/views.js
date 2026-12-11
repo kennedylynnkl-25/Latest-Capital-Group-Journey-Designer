@@ -166,7 +166,7 @@ function compareRows(){
     const D = twDefault(s.n)[t];
     const cells = cols.map(c => { const jb = jbState(c.j.id); const T = twState(jb, s.n); const mv = T.mv[t]; const ch = T.ch.filter(z => z.key === t);
       if (ch.length) return {t:'Challenged: ' + ch.map(twChalLine).join('; '), v:'ch:' + ch.map(twChalLine).join(';'), hl: true};
-      if (mv) return {t: TW_GL[mv.g] + (mv.act ? ' (' + mv.act + ')' : ''), v: mv.g + ':' + (mv.act || ''), hl: true};
+      if (mv) return {t: TW_GL[mv.g] + (mv.reason ? '. Reason: ' + mv.reason : '') + (mv.why ? '. Why: ' + mv.why : ''), v: mv.g + ':' + (mv.act || ''), hl: true};
       if (T.ag[t]) return {t:'Agree', v: D.g + ':' + (D.act || '')};
       return {t:'—', m: true}; });
     if (!cells.some(c => c.hl)) return;
@@ -341,7 +341,7 @@ function lrData(){
   const roles = [];
   twSets().forEach(s => Object.keys(twDefault(s.n)).forEach(t => { const D = twDefault(s.n)[t];
     js.forEach(j => { const T = twState(jbState(j.id), s.n); const mv = T.mv[t]; const ch = T.ch.filter(c => c.key === t); const key = 'tw:' + s.n + ':' + t; const fo = S.forum[key] && S.forum[key].mode === 'rule';
-      if (mv || ch.length) roles.push({c: true, chip: fo ? 'forum' : 'cg', t: `${twSetLbl(s)} · ${twLbl(t)}: ` + (mv ? `${vName(j)} moved it to ${TW_GL[mv.g]} (draft: ${TW_GL[D.g]})` : '') + (ch.length ? (mv ? '; ' : '') + vName(j) + ' challenged: ' + ch.map(twChalLine).join('; ') : '')});
+      if (mv || ch.length) roles.push({c: true, chip: fo ? 'forum' : 'cg', t: `${twSetLbl(s)} · ${twLbl(t)}: ` + (mv ? `${vName(j)} moved it to ${TW_GL[mv.g]} (proposed: ${TW_GL[D.g]})${mv.reason ? '. Reason: ' + mv.reason : ''}${mv.why ? '. Why: ' + mv.why : ''}` : '') + (ch.length ? (mv ? '; ' : '') + vName(j) + ' challenged: ' + ch.map(twChalLine).join('; ') : '')});
       else if (T.ag[t]) roles.push({c: false, chip:'agreed', t: `${twSetLbl(s)} · ${twLbl(t)}: ${TW_GL[D.g]} (${vName(j)} agreed)`}); }); }));
   roles.sort((a, b) => (b.c ? 1 : 0) - (a.c ? 1 : 0));
   const am = [];

@@ -1716,3 +1716,4 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .tw-jb-run{grid-template-columns:repeat(6,1fr)}
 .tw-runlink{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F9;border:1px solid #E3E8EF;border-radius:10px;padding:10px 14px;margin:10px 0}
 .tw-runlink b{display:block;font-size:14px;color:#0B2E59}.tw-runlink span{font-size:12.5px;color:#5A6B80}
+.tw-why{width:100%;font-size:11.5px;color:#3A4B60;font-style:italic;line-height:1.35}.tw-mvform{margin-top:4px}
