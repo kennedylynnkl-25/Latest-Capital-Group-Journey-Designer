@@ -1,0 +1,73 @@
+From c033d74095aeb914e3c04c44589ebd71659aabbf Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 19:20:44 +0000
+Subject: [PATCH] Brief: entry point note and pills removed
+
+Under What is the entry point?, removes the line about tagging entry points on cards and the yellow pills showing how many cards carry each one, in both the read and edit views.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 1 -
+ docs/guide.html | 6 ++++++
+ src/brief.js    | 1 -
+ 4 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index fa30aab..4cad69d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 102 (Dec 11: The entry point question no longer shows the tagging note or the yellow card-count pills. (Rollback: revert patches/0102.) Rollback: `git apply -R --exclude='dist/*' patches/0102-Entry-note-removed.patch`
++
+ Patch 101 (Dec 11: AI could pre-fill this checkboxes removed from the brief and its exports. (Rollback: revert patches/0101.) Rollback: `git apply -R --exclude='dist/*' patches/0101-No-AI-prefill.patch`
+ 
+ Patch 100 (Dec 11: Ask anything note: Answers come only from the Terms and the FAQ and may not be perfect. (Rollback: revert patches/0100.) Rollback: `git apply -R --exclude='dist/*' patches/0100-Ask-note.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 29b545d..add49c6 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -6096,7 +6096,6 @@ function jbField(jid, jb, f){
+     <div class="jb-fq"><span>${esc(f.q)}</span><span class="row" style="gap:8px;flex:none">${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}${ed ? (jbAnswered(jb, f) ? `<button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="${f.id}">Done</button>` : '') : `<button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="${f.id}">${ic('edit', 12)} Edit</button>`}</span></div>
+     ${ed ? jbInput(jid, jb, f, a) : jbRead(jid, jb, f, a)}
+     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
+-    ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
+   </div>`;
+ }
+ ACT.jbEd = t => { JB_ED.add(t.dataset.f); refresh('setupboard'); };
+diff --git a/docs/guide.html b/docs/guide.html
+index b5d5bfa..5e47fef 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>102. Entry point note removed</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0102</p>
++<ul>
++<li>What is the entry point? shows just the answer, with no tagging note or yellow pills.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0102-Entry-note-removed.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>101. No AI pre-fill checkboxes</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0101</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 918804c..754b5b3 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -284,7 +284,6 @@ function jbField(jid, jb, f){
+     <div class="jb-fq"><span>${esc(f.q)}</span><span class="row" style="gap:8px;flex:none">${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}${ed ? (jbAnswered(jb, f) ? `<button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="${f.id}">Done</button>` : '') : `<button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="${f.id}">${ic('edit', 12)} Edit</button>`}</span></div>
+     ${ed ? jbInput(jid, jb, f, a) : jbRead(jid, jb, f, a)}
+     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
+-    ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
+   </div>`;
+ }
+ ACT.jbEd = t => { JB_ED.add(t.dataset.f); refresh('setupboard'); };
+-- 
+2.43.0
+

@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 102 (Dec 11: The entry point question no longer shows the tagging note or the yellow card-count pills. (Rollback: revert patches/0102.) Rollback: `git apply -R --exclude='dist/*' patches/0102-Entry-note-removed.patch`
+
 Patch 101 (Dec 11: AI could pre-fill this checkboxes removed from the brief and its exports. (Rollback: revert patches/0101.) Rollback: `git apply -R --exclude='dist/*' patches/0101-No-AI-prefill.patch`
 
 Patch 100 (Dec 11: Ask anything note: Answers come only from the Terms and the FAQ and may not be perfect. (Rollback: revert patches/0100.) Rollback: `git apply -R --exclude='dist/*' patches/0100-Ask-note.patch`

@@ -284,7 +284,6 @@ function jbField(jid, jb, f){
     <div class="jb-fq"><span>${esc(f.q)}</span><span class="row" style="gap:8px;flex:none">${f.kind === 'me' ? `<span class="jb-mtag">${esc(f.me)}</span>` : ''}${f.illus ? illus() : ''}${ed ? (jbAnswered(jb, f) ? `<button type="button" class="btn ghost sm jb-edb" data-act="jbEdDone" data-f="${f.id}">Done</button>` : '') : `<button type="button" class="btn ghost sm jb-edb" data-act="jbEd" data-f="${f.id}">${ic('edit', 12)} Edit</button>`}</span></div>
     ${ed ? jbInput(jid, jb, f, a) : jbRead(jid, jb, f, a)}
     ${f.legal ? `<div class="jb-note">${legalNote()}</div>` : ''}
-    ${f.id === 'in' ? jbEntryNote(jid, a) : ''}
   </div>`;
 }
 ACT.jbEd = t => { JB_ED.add(t.dataset.f); refresh('setupboard'); };
