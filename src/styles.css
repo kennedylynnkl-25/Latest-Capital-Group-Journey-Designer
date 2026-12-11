@@ -1738,3 +1738,5 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .rt-plus{display:inline;font-weight:500;font-size:11px;color:#5A6B80}
 .rt-in{color:#3A4B60}
 .rt-c div+div{margin-top:3px}
+.tbl.rt .rt-th-task{width:24%}.tbl.rt .rt-th-c{width:20%}
+.rt-in,.rt-loop{font-size:12px}

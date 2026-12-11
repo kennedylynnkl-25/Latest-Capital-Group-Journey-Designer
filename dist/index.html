@@ -1748,6 +1748,8 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .rt-plus{display:inline;font-weight:500;font-size:11px;color:#5A6B80}
 .rt-in{color:#3A4B60}
 .rt-c div+div{margin-top:3px}
+.tbl.rt .rt-th-task{width:24%}.tbl.rt .rt-th-c{width:20%}
+.rt-in,.rt-loop{font-size:12px}
 
 </style>
 </head>
@@ -6853,20 +6855,23 @@ function twRoleRows(){
     const agreed = js.filter(j => { const T = twState(jbState(j.id), s.n); return TW_TEAMS.some(team => T.ag[twK(tk.id, team)]); }).length;
     return {tk, own: by('own'), plus: TW_TEAMS.filter(team => D[twK(tk.id, team)].plus), does: by('does'), input: by('input'), loop: by('loop'), changes, agreed}; })}));
 }
-const twChgLine = c => `${vName(c.j)}: ${c.team} from ${TW_GL[c.from]} to ${TW_GL[c.to]}${c.reason ? ' · ' + c.reason : ''}${c.why ? ' · ' + c.why : ''}`;
+/* Readouts only (patch 81): the roles mapped to RACI letters */
+const TW_RACI = {own: 'A', does: 'R', input: 'C', loop: 'I', none: 'no role'};
+const TW_RACI_L = {own: 'Accountable', does: 'Responsible', input: 'Consulted', loop: 'Informed', none: 'No role'};
+const twChgLine = c => `${vName(c.j)}: ${c.team} from ${TW_RACI[c.from]} to ${TW_RACI[c.to]}${c.reason ? ' · ' + c.reason : ''}${c.why ? ' · ' + c.why : ''}`;
 function twRolesHtml(o){
-  o = o || {}; const lead = !!o.lead; const R = twRoleRows(); const n = R.reduce((a, g) => a + g.tasks.reduce((b, t) => b + t.changes.length, 0), 0);
-  const cols = lead ? 4 : 5; const L = a => esc(a.join(', ') || '—');
+  o = o || {}; const R = twRoleRows(); const n = R.reduce((a, g) => a + g.tasks.reduce((b, t) => b + t.changes.length, 0), 0);
+  const L = a => esc(a.join(', ') || '—');
   const part = (run, title) => { const G = R.filter(g => g.run === run);
-    return `<tr class="rt-part"><td colspan="${cols}">${esc(title)}</td></tr>` + G.map(g => `<tr class="rt-grp"><td colspan="${cols}">${esc(run ? g.s.t.replace('Run and refine · ', '') : g.s.n + '. ' + g.s.t)}</td></tr>` + g.tasks.map(r => `<tr class="${r.changes.length ? 'rt-chg' : ''}">
-      <td class="rt-task">${esc(r.tk.t)}</td><td class="rt-own">${L(r.own)}${r.plus.length ? ' <span class="rt-plus">· does it too</span>' : ''}</td><td>${L(r.does)}</td>${lead ? '' : `<td class="rt-in">${L(r.input)}</td>`}
+    return `<tr class="rt-part"><td colspan="6">${esc(title)}</td></tr>` + G.map(g => `<tr class="rt-grp"><td colspan="6">${esc(run ? g.s.t.replace('Run and refine · ', '') : g.s.n + '. ' + g.s.t)}</td></tr>` + g.tasks.map(r => `<tr class="${r.changes.length ? 'rt-chg' : ''}">
+      <td class="rt-task">${esc(r.tk.t)}</td><td class="rt-own">${L(r.own)}${r.plus.length ? ' <span class="rt-plus">(A/R)</span>' : ''}</td><td>${L(r.does)}</td><td class="rt-in">${L(r.input)}</td><td class="rt-loop">${L(r.loop)}</td>
       <td class="rt-c">${r.changes.length ? r.changes.map(c => `<div>${esc(twChgLine(c))}</div>`).join('') : r.agreed ? `<span class="rt-ok">Agreed by ${r.agreed} table${r.agreed === 1 ? '' : 's'}</span>` : '<span class="rt-none">—</span>'}</td></tr>`).join('')).join(''); };
-  return `<div class="rt-note">Proposed roles, to validate. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}${lead ? ' Who gives input and who is kept in the loop: see What we decided.' : ' Teams kept in the loop are in the exports.'}</div>
-    <table class="tbl rt ${lead ? 'rt-lead' : ''}"><thead><tr><th class="rt-th-task">Task</th><th>Owns it</th><th>Does the work</th>${lead ? '' : '<th>Gives input</th>'}<th class="rt-th-c">What tables changed</th></tr></thead><tbody>
-    ${part(false, 'Setting up the journey · by brief section')}${part(true, 'Running the journey · by stage')}</tbody></table>`;
+  return `<div class="rt-note">RACI: A = Accountable (one per task), R = Responsible, C = Consulted, I = Informed. A/R = accountable and responsible. Proposed, to validate with CG. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}</div>
+    <table class="tbl rt"><thead><tr><th class="rt-th-task">Activity</th><th>A · Accountable</th><th>R · Responsible</th><th>C · Consulted</th><th>I · Informed</th><th class="rt-th-c">Changes proposed by the tables</th></tr></thead><tbody>
+    ${part(false, 'Set up a journey · by brief section')}${part(true, 'Run and refine · by stage')}</tbody></table>`;
 }
 function twRolesMd(){
-  return twRoleRows().map(g => `### ${twSetLbl(g.s)}\n\n` + g.tasks.map(r => `- **${r.tk.t}**: ${r.own.join(', ')} owns it${r.plus.length ? ' and does the work' : ''}. Does the work: ${r.does.join(', ') || 'none'}. Gives input: ${r.input.join(', ') || 'none'}. Kept in the loop: ${r.loop.join(', ') || 'none'}.` + (r.changes.length ? ' Changes: ' + r.changes.map(twChgLine).join('; ') + '.' : '')).join('\n')).join('\n\n') + '\n\n';
+  return twRoleRows().map(g => `### ${twSetLbl(g.s)}\n\n| Activity | A | R | C | I | Changes |\n|---|---|---|---|---|---|\n` + g.tasks.map(r => `| ${r.tk.t} | ${r.own.join(', ')}${r.plus.length ? ' (A/R)' : ''} | ${r.does.join(', ') || '—'} | ${r.input.join(', ') || '—'} | ${r.loop.join(', ') || '—'} | ${r.changes.map(twChgLine).join('; ').replace(/\|/g, '/') || '—'} |`).join('\n')).join('\n\n') + '\n\n';
 }
 
 /* MAP Journey Designer · full session readout (Dec 9 update).
@@ -7464,7 +7469,7 @@ function vAcross(){
 function vShow(){
   return `<div class="row between" style="margin:4px 0 12px"><div class="sub">One tile per journey. Open one to see its page.</div><button class="btn" data-act="stPresent">Present the journeys</button></div>
     <div class="st-grid">${vJ().map(vTile).join('')}</div>${vAcross()}
-    <div class="rt-wrap"><div class="h3" style="font-size:18px">Who does what</div><div class="sub" style="margin:2px 0 10px">Every task to set up and run a journey, with the team that owns it and the changes the tables proposed.</div>${twRolesHtml()}</div>`;
+    <div class="rt-wrap"><div class="h3" style="font-size:18px">Defined roles and responsibilities (RACI)</div><div class="sub" style="margin:2px 0 10px">Every activity to set up and run a journey, mapped across the RACI, with the changes the tables proposed.</div>${twRolesHtml()}</div>`;
 }
 ACT.stPresent = () => present(vJ().map(j => { const bl = opBlocks(j); return `<div class="pr-h">${esc(vTeam(j))}</div><h2 class="pr-t">${esc(vName(j))}</h2><div class="pr-two"><div>${bl[0].h}</div><div>${bl.slice(1).map(b => `<div class="op-sub">${esc(b.t)}</div>${b.h}`).join('')}</div></div>`; }), 'Show and tell');
 
@@ -7597,7 +7602,7 @@ function lrSections(D, edit){
   if (held) out.push({id:'held', t:'What held and what didn\'t', h: held});
   if (D.must.length) out.push({id:'must', t:'What must be true before build', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:28%">What must be true</th><th>Dimension</th><th>Where it stands</th><th>Owner</th><th>By when</th></tr></thead><tbody>${D.must.map(m => { const ed = lrEd()['me:' + m.f.id] || {};
     return `<tr><td>${vChip('cg')}<div class="lr-strong">${esc(m.f.q)}</div></td><td>${esc(m.dim)}</td><td>${esc(m.js.join(' · '))}</td><td>${E('me:' + m.f.id, 'owner', ed.owner || 'Marketing Enablement', 'Owner')}</td><td>${E('me:' + m.f.id, 'when', ed.when || 'TBC', 'By when')}</td></tr>`; }).join('')}</tbody></table>`});
-  out.push({id:'roles', t:'Who does what', h: twRolesHtml({lead: true})});
+  out.push({id:'roles', t:'Defined roles and responsibilities (RACI)', h: twRolesHtml()});
   // patch 76: every parking lot item
   const pk = S.parking || [];
   if (pk.length) out.push({id:'park', t:'Parking lot', h: `<table class="tbl lr-tbl"><thead><tr><th style="width:50%">Item</th><th>Audience team</th><th>Journey</th></tr></thead><tbody>${pk.map(p => `<tr><td><div class="lr-strong">${esc(p.t)}</div></td><td>${esc(AL(p.aud) || p.aud || '')}</td><td>${esc(p.j || '')}</td></tr>`).join('')}</tbody></table>`});
@@ -7651,7 +7656,7 @@ function lrMd(){
     if (D.am.length) m += `### Activation model\n\nWhere the five stages and their activities didn't fit what teams built.\n\n` + D.am.map(t => `- ${vChipMd('cg')} ${t}`).join('\n') + '\n\n';
     if (D.ftc.length) m += `### From → To\n\n` + D.ftc.map(x => `- ${vChipMd('cg')} ${x.r.dim}: ${x.r.from} → ${x.r.to}. ${ftLine(x)}`).join('\n') + '\n\n'; }
   if (D.must.length) m += `## ${n++}. What must be true before build\n\n` + D.must.map(x => { const ed = lrEd()['me:' + x.f.id] || {}; return `- ${vChipMd('cg')} **${x.f.q}** (${x.dim}) ${x.js.join(' · ')}. Owner: ${ed.owner || 'Marketing Enablement'}. By: ${ed.when || 'TBC'}.`; }).join('\n') + '\n\n';
-  m += `## ${n++}. Who does what\n\nProposed roles, to validate.\n\n` + twRolesMd();
+  m += `## ${n++}. Defined roles and responsibilities (RACI)\n\nA = Accountable, R = Responsible, C = Consulted, I = Informed. Proposed, to validate with CG.\n\n` + twRolesMd();
   if ((S.parking || []).length) m += `## ${n++}. Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${AL(p.aud) || p.aud || ''}${p.j ? ', ' + p.j : ''})`).join('\n') + '\n\n';
   m += `## ${n++}. Next steps\n\n` + D.next.map(x => `- ${vChipMd('alpha')} ${x.t}. Owner: ${x.owner}. By: ${x.when}.`).join('\n') + '\n';
   return m;

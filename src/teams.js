@@ -280,18 +280,21 @@ function twRoleRows(){
     const agreed = js.filter(j => { const T = twState(jbState(j.id), s.n); return TW_TEAMS.some(team => T.ag[twK(tk.id, team)]); }).length;
     return {tk, own: by('own'), plus: TW_TEAMS.filter(team => D[twK(tk.id, team)].plus), does: by('does'), input: by('input'), loop: by('loop'), changes, agreed}; })}));
 }
-const twChgLine = c => `${vName(c.j)}: ${c.team} from ${TW_GL[c.from]} to ${TW_GL[c.to]}${c.reason ? ' · ' + c.reason : ''}${c.why ? ' · ' + c.why : ''}`;
+/* Readouts only (patch 81): the roles mapped to RACI letters */
+const TW_RACI = {own: 'A', does: 'R', input: 'C', loop: 'I', none: 'no role'};
+const TW_RACI_L = {own: 'Accountable', does: 'Responsible', input: 'Consulted', loop: 'Informed', none: 'No role'};
+const twChgLine = c => `${vName(c.j)}: ${c.team} from ${TW_RACI[c.from]} to ${TW_RACI[c.to]}${c.reason ? ' · ' + c.reason : ''}${c.why ? ' · ' + c.why : ''}`;
 function twRolesHtml(o){
-  o = o || {}; const lead = !!o.lead; const R = twRoleRows(); const n = R.reduce((a, g) => a + g.tasks.reduce((b, t) => b + t.changes.length, 0), 0);
-  const cols = lead ? 4 : 5; const L = a => esc(a.join(', ') || '—');
+  o = o || {}; const R = twRoleRows(); const n = R.reduce((a, g) => a + g.tasks.reduce((b, t) => b + t.changes.length, 0), 0);
+  const L = a => esc(a.join(', ') || '—');
   const part = (run, title) => { const G = R.filter(g => g.run === run);
-    return `<tr class="rt-part"><td colspan="${cols}">${esc(title)}</td></tr>` + G.map(g => `<tr class="rt-grp"><td colspan="${cols}">${esc(run ? g.s.t.replace('Run and refine · ', '') : g.s.n + '. ' + g.s.t)}</td></tr>` + g.tasks.map(r => `<tr class="${r.changes.length ? 'rt-chg' : ''}">
-      <td class="rt-task">${esc(r.tk.t)}</td><td class="rt-own">${L(r.own)}${r.plus.length ? ' <span class="rt-plus">· does it too</span>' : ''}</td><td>${L(r.does)}</td>${lead ? '' : `<td class="rt-in">${L(r.input)}</td>`}
+    return `<tr class="rt-part"><td colspan="6">${esc(title)}</td></tr>` + G.map(g => `<tr class="rt-grp"><td colspan="6">${esc(run ? g.s.t.replace('Run and refine · ', '') : g.s.n + '. ' + g.s.t)}</td></tr>` + g.tasks.map(r => `<tr class="${r.changes.length ? 'rt-chg' : ''}">
+      <td class="rt-task">${esc(r.tk.t)}</td><td class="rt-own">${L(r.own)}${r.plus.length ? ' <span class="rt-plus">(A/R)</span>' : ''}</td><td>${L(r.does)}</td><td class="rt-in">${L(r.input)}</td><td class="rt-loop">${L(r.loop)}</td>
       <td class="rt-c">${r.changes.length ? r.changes.map(c => `<div>${esc(twChgLine(c))}</div>`).join('') : r.agreed ? `<span class="rt-ok">Agreed by ${r.agreed} table${r.agreed === 1 ? '' : 's'}</span>` : '<span class="rt-none">—</span>'}</td></tr>`).join('')).join(''); };
-  return `<div class="rt-note">Proposed roles, to validate. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}${lead ? ' Who gives input and who is kept in the loop: see What we decided.' : ' Teams kept in the loop are in the exports.'}</div>
-    <table class="tbl rt ${lead ? 'rt-lead' : ''}"><thead><tr><th class="rt-th-task">Task</th><th>Owns it</th><th>Does the work</th>${lead ? '' : '<th>Gives input</th>'}<th class="rt-th-c">What tables changed</th></tr></thead><tbody>
-    ${part(false, 'Setting up the journey · by brief section')}${part(true, 'Running the journey · by stage')}</tbody></table>`;
+  return `<div class="rt-note">RACI: A = Accountable (one per task), R = Responsible, C = Consulted, I = Informed. A/R = accountable and responsible. Proposed, to validate with CG. ${n ? n + ' change' + (n === 1 ? '' : 's') + ' proposed by the tables, highlighted.' : 'No changes proposed yet.'}</div>
+    <table class="tbl rt"><thead><tr><th class="rt-th-task">Activity</th><th>A · Accountable</th><th>R · Responsible</th><th>C · Consulted</th><th>I · Informed</th><th class="rt-th-c">Changes proposed by the tables</th></tr></thead><tbody>
+    ${part(false, 'Set up a journey · by brief section')}${part(true, 'Run and refine · by stage')}</tbody></table>`;
 }
 function twRolesMd(){
-  return twRoleRows().map(g => `### ${twSetLbl(g.s)}\n\n` + g.tasks.map(r => `- **${r.tk.t}**: ${r.own.join(', ')} owns it${r.plus.length ? ' and does the work' : ''}. Does the work: ${r.does.join(', ') || 'none'}. Gives input: ${r.input.join(', ') || 'none'}. Kept in the loop: ${r.loop.join(', ') || 'none'}.` + (r.changes.length ? ' Changes: ' + r.changes.map(twChgLine).join('; ') + '.' : '')).join('\n')).join('\n\n') + '\n\n';
+  return twRoleRows().map(g => `### ${twSetLbl(g.s)}\n\n| Activity | A | R | C | I | Changes |\n|---|---|---|---|---|---|\n` + g.tasks.map(r => `| ${r.tk.t} | ${r.own.join(', ')}${r.plus.length ? ' (A/R)' : ''} | ${r.does.join(', ') || '—'} | ${r.input.join(', ') || '—'} | ${r.loop.join(', ') || '—'} | ${r.changes.map(twChgLine).join('; ').replace(/\|/g, '/') || '—'} |`).join('\n')).join('\n\n') + '\n\n';
 }

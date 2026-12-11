@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 81 (Dec 11: Readouts: Who does what is now Defined roles and responsibilities (RACI), with A/R/C/I columns and changes written as from R to I. Readouts only. (Rollback: revert patches/0081.) Rollback: `git apply -R --exclude='dist/*' patches/0081-Readouts-RACI-roles.patch`
+
 Patch 80 (Dec 11: What we decided and the leadership readout have a compact Who does what table: owner, who does the work and each table's changes, by brief section and by stage.) Rollback: `git apply -R --exclude='dist/*' patches/0080-Who-does-what-in-readouts.patch`
 
 Patch 79 (Dec 11: the challenge flag is gone: moving a team is the challenge, and a comment box opens after each move.) Rollback: `git apply -R --exclude='dist/*' patches/0079-Move-is-the-challenge.patch`
