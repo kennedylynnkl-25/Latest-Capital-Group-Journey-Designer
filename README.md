@@ -13,6 +13,8 @@ The three example journeys, the joint brief and the team roles now follow the al
 - **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
 - Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
 
+- **Draft the journey from the brief** (patch 37, `src/brief.js`): one button builds the map from the brief's answers; a new journey starts empty. Outcomes and the home page cards match the three journeys.
+
 Details and rollback notes: `CHANGELOG-2026-12-11-always-on-journeys.md`, `CHANGELOG-2026-12-11-joint-brief-18.md`, `CHANGELOG-2026-12-11-teams-work-together.md` and `CHANGELOG.md`.
 
 ## Dec 10 update: Set It Up is the joint brief

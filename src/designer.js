@@ -93,9 +93,7 @@ const defaultStages = jid => { const sp = jid ? aoSpec(jid) : null; return STAGE
 function proposedSteps(jid){
   const ao = aoSpec(jid);
   if (ao) return ao.nodes.map(aoNode);
-  const sp = jspec(jid);
-  const run = sp.steps.map(mkStep);
-  return run.map(s => Object.assign(s, {key: 'r' + s.id, status:'proposed'}));   // Dec 10: the joint brief replaces the set-up steps
+  return [];   // Dec 11: a journey a team creates starts empty; "Draft the journey from the brief" fills it
 }
 /* Dec 11: journeys move to the always-on model (trigger + action steps, decisions, exits, bursts, team reviews).
    The three examples are reseeded from the new versions; a custom journey keeps its steps, converted as closely as possible. */
@@ -438,9 +436,15 @@ function flowStrip(j){
 }
 ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) return; S.flSum = !S.flSum; save(); rerender(); };
 ACT.ssSel2 = t => { onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
+/* Dec 11: the draft bar above the map. An empty journey gets a bigger prompt. */
+function jdBar(x){
+  const empty = !x.steps.filter(s => !jdBlank(s)).length;
+  return `<div class="jd-bar ${empty ? 'empty' : ''}"><div><b>${empty ? 'This journey has no cards yet.' : 'Start from the brief'}</b><span>${empty ? 'Fill in the brief, then draft the journey from it. Or add cards to any stage below.' : 'Draft cards from the brief\'s answers: entry points, the ask, follow-up, Sales, exits and the team review.'}${x.drafted ? ' Last drafted ' + esc(x.drafted) + '.' : ''}</span></div>${jbDraftBtn(empty)}</div>`;
+}
 function flowSection(j, x){
   const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
+    ${jdBar(x)}
     ${region('board', () => runBoard(j, jxCur()))}
     <div class="dz-two">
       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>

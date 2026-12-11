@@ -9,9 +9,9 @@ const AUD_LABEL = {Advisor:'Advisor',Institutional:'Institutional',SRG:'Strategi
 /* Each journey belongs to one audience team */
 const JAUD = {u2k:'Advisor', event:'Institutional', sales:'SRG'};
 const OUTCOME = {
-  u2k:{n:1, t:'Unknown visitors become known, and known advisors keep engaging'},
-  event:{n:2, t:'Event invitations turn into attendance and months of follow-up'},
-  sales:{n:3, t:'Sales conversations start sooner, and results flow back to Sales'}
+  u2k:{n:1, t:'Unknown readers subscribe and become known, then stay engaged until they are ready to talk'},
+  event:{n:2, t:'Every event turns registrations into attendance, and attendance into conversations'},
+  sales:{n:3, t:'Every Sales meeting gets prep and follow-up until there is an outcome'}
 };
 function audOfJ(jid){ return JAUD[jid] || (((typeof S !== 'undefined' && S && S.custom) || {})[jid] || {}).team || (typeof S !== 'undefined' && S && S.aud) || 'Advisor'; }
 function jOfAud(a){ return Object.keys(JAUD).find(k => JAUD[k] === a); }
@@ -318,11 +318,11 @@ const STEP_CH = {
 const JOURNEYS = {
   u2k: {
     id:'u2k', num:1, session:1, name:'Content-to-Known', badge:'Reach', icon:'users', kind:'Nurture',
-    blurb:'Paid media and content bring people in. A short sign-up that asks only for an email (to read the full outlook) makes them known, before we ask them to create an account. They then move through our own channels until they are ready for a Sales connection.',
-    tests:['What changes once AEP runs it','How rules handle audience overlap'],
-    example:'Example: market outlook and account sign-up', briefTitle:'Content-to-Known: market outlook to account',
-    kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
-    diamonds:['Signs up with an email to read more?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
+    blurb:"Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they're ready to talk.",
+    tests:['What counts as ready to talk, and how fast Sales follows up','When people who stop opening move to the monthly newsletter'],
+    example:'Example: insights subscription and content series', briefTitle:'Content-to-Known: insights subscription',
+    kpis:['Time from brief to live','Reach in target audiences','Subscribe rate (unknown to known)','Welcome opens, topics picked','Ready-to-talk signals, Sales follow-ups','What changed after each readout'],
+    diamonds:['Subscribes to insights?','Ready to talk?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
     nodes:{
       n1:{t:'Engage with market outlook content', d:'Outlook articles on the web, paid media and social bring readers in. Nobody is known yet.', kind:'Transactional', status:'agreed'},
@@ -362,11 +362,11 @@ const JOURNEYS = {
   },
   event: {
     id:'event', num:2, session:2, name:'Event Follow-Up', badge:'Consistency', icon:'building', kind:'Transactional',
-    blurb:'One always-on journey that every event plugs into. Registering or attending is the way in, then months of follow-up alongside Sales. The flagship client event is one campaign burst inside it.',
-    tests:['Any event feeding one follow-up journey','A campaign burst inside always-on'],
-    example:'Example: flagship client event', briefTitle:'Event Follow-Up: flagship client event',
-    kpis:['Time from brief to live','Invited and registered','Registered to attended','Time to first follow-up','Engagement after the event, meetings booked',"Attendee to meeting, next year's invite list"],
-    diamonds:['Attended or watched?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
+    blurb:'One always-on journey runs after every event. Registering and attending set the path: reminders, the recording for anyone who missed it, and a relationship manager follow-up for anyone who asks.',
+    tests:['Who follows up when an attendee asks for a meeting','What people who missed the event get, and how fast'],
+    example:'Example: any webinar, conference or roadshow', briefTitle:'Event Follow-Up: after every event',
+    kpis:['Time from brief to live','People invited','Invited to registered','Registered to attended, recordings sent','Questions and meeting requests, follow-up in 2 days','What changed for the next event'],
+    diamonds:['Registered?','Attended?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 3'}, overlap:3,
     nodes:{
       n1:{t:'Registers for any event', d:'Registration for any client event or webinar is the way in.', kind:'Transactional', status:'agreed'},
@@ -405,12 +405,12 @@ const JOURNEYS = {
     creative:[['Thank-you note','Thanks for joining us','Watch the recording'],['Session recap','The three ideas worth keeping','Read the recap'],['Topic nurture (2)','More on what you came for','Book a meeting']]
   },
   sales: {
-    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Transactional',
-    blurb:'Marketing runs a journey in sync with the Sales conversation: a view of what the firm has read before the meeting, follow-up after it, and meeting notes that feed back in and start the next journey.',
-    tests:['How Marketing stays in sync with a sales conversation','Meeting notes feeding back into new journeys'],
-    example:'Example: after a meeting with a Sales contact', briefTitle:'Meeting Follow-Up: after a meeting',
-    kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
-    diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
+    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Nurture',
+    blurb:'Sales logs a meeting in CRM and the journey takes over: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, and ongoing updates until Sales records an outcome.',
+    tests:['How fast Sales logs meetings and outcomes in CRM','What Marketing may send while a conversation is live'],
+    example:'Example: any meeting Sales logs in CRM', briefTitle:'Meeting Follow-Up: after a Sales meeting',
+    kpis:['Time from brief to live','Meetings logged in CRM','Packs sent before the meeting','Follow-up sent while the meeting is fresh','Outcomes recorded: next step, not now, still open','Sales feedback acted on'],
+    diamonds:['Meeting held?','Outcome from Sales?'], reached:'Booked', tacticIf:'if in J1',
     tactic:{t:'Also in Unknown to known?', s:'Pops up as overlap 5'}, overlap:5,
     nodes:{
       n1:{t:'Meets their Sales contact', d:'A meeting with a Sales contact is where it starts.', kind:'Transactional', status:'agreed', tag:'SALES'},

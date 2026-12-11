@@ -235,7 +235,7 @@ function jbSection(j, x){
       <div class="jb-grid">${jbShown(jb, sec).map(f => jbField(j.id, jb, f)).join('')}</div>
       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
-          ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
+          ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `${jbDraftBtn(true)}<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
     <div class="small muted" style="margin-top:10px">Example answers are fictional and illustrative. Timings and rules are placeholders.</div></div>`;
 }
 
@@ -322,3 +322,132 @@ function jbSumRows(jid){
     ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')],
     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
 }
+
+/* ---------- Dec 11: draft the journey from the brief ----------
+   Turns the brief's answers into cards on the five stages: entry points from "What is the entry point?", a decision on
+   "What do we want people to do?" with a reminder for people who don't act, a welcome, an ongoing series at the agreed
+   frequency, a "Ready to talk?" decision and a Sales alert when Sales is involved, exits from "What is the exit point?",
+   and the team review in stage 5 from "Who runs it after launch?". Channels pick the tools, "Where can AI help" fills the
+   AI help, and the optional key messages go into the actions. Empty stage goals get one from the brief.
+   Cards someone already wrote are only replaced after they say so; Undo brings them back. Timings are illustrative. */
+const JD_IN = {
+  'Visits key web pages':['Web visit', 'Visits key pages on our site', 'Show the content, invite the next step'],
+  'Subscribes or downloads':['Subscribes or downloads', 'Subscribes or downloads', 'Send what they asked for'],
+  'Registers for an event':['Event registration', 'Registers for an event', 'Confirm, add a calendar hold'],
+  'Attends or misses an event':['Event attendance', 'Attends or misses an event', 'Thank-you, or the recording if they missed it'],
+  'Opens or clicks an email':['Email click', 'Opens or clicks an email', 'Next piece on that topic'],
+  'Clicks a paid ad':['Paid ad', 'Clicks a paid ad', 'Land them on the content'],
+  'Sales logs a meeting or request':['Meeting logged', 'Sales logs it in CRM', 'Start the journey'],
+  'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
+/* what we ask them to do: [step title, action, decision question, trigger once they do it] */
+const JD_ACT = {
+  'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],
+  'Read or download content':['Offer the content', 'Offer the full piece to read or download', 'Reads or downloads?', 'Reads or downloads'],
+  'Register for an event':['Event invite', 'Invite them to register', 'Registers?', 'Registers'],
+  'Book a meeting':['Invite to book a meeting', 'Offer a meeting time', 'Books a meeting?', 'Books a meeting'],
+  'Talk to Sales':['Offer a conversation', 'Invite them to talk to Sales', 'Asks to talk?', 'Asks to talk'],
+  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research']};
+const JD_EXIT = {
+  'Reaches the goal':'Reaches the goal, moves to their usual nurture', 'Sales takes over':'Sales takes over and follows up',
+  'Goes quiet for a set time':'No response in 6 months → monthly newsletter', 'Opts out':'Opts out, all sends stop', 'Moves to another journey':'Moves to a higher-priority journey'};
+const JD_TOOLS = {'Email':['AJO', 'Email'], 'Website':['AEM'], 'Paid media':['Paid media'], 'Social':['Paid social'], 'Events and webinars':['Event platform'], 'Sales alert':['Salesforce'], 'Direct mail':['Direct mail']};
+const JD_OFTEN = {'Up to weekly':'A week since the last message', 'Every two weeks':'2 weeks since the last message', 'Monthly':'A month since the last message', 'Only when they act':'Engages with the last message'};
+const JD_AI = {'Draft content versions':'Drafts versions for the team to check', 'Suggest the next best content':'Suggests the next best content',
+  'Spot where people drop off':'Spots where people drop off', 'Summarize Q&A or feedback':'Summarizes what they asked, for Sales to check'};
+const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
+  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales']};
+const jdLow = v => v ? v.charAt(0).toLowerCase() + v.slice(1) : v;
+
+/* A card that is still the starting blank (or the old "New step" placeholder) can be replaced without asking */
+const jdBlank = s => blankStep(s) || (!s.kind && /^(new step)?$/i.test(String(s.t || '').trim()) && !s.trg && !s.act && !s.work && !s.sin && !s.out && !(s.does || []).length);
+
+function jbDraft(jid){
+  const jb = jbState(jid); const x = jx(jid);
+  const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
+  const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
+  const ins = V('in'), outs = V('out'), acts = V('act'), worked = V('worked');
+  const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
+  const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
+  const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
+  const content = grp('content', 'Content'); const msg = (jb.f.msg || {}).m || {};
+  const missing = [];
+  if (!ins.length) missing.push('the entry point (section 1)');
+  if (!outs.length) missing.push('the exit point (section 1)');
+  if (!acts.length) missing.push('what we want people to do (section 2)');
+  if (!chs.length) missing.push('the channels (section 3)');
+  // five stages to draft into: keep the journey's own, add the standard ones that are missing
+  const st = x.stages.slice(0, 5); const dflt = defaultStages();
+  while (st.length < 5) { const g = Object.assign({}, dflt[st.length], {id: Math.max(5, ...x.stages.map(y => y.id), ...st.map(y => y.id)) + 1, goal:'', added:true}); st.push(g); }
+  const S1 = st[0].id, S2 = st[1].id, S3 = st[2].id, S4 = st[3].id, S5 = st[4].id;
+  const tools = (...want) => uniq(chs.filter(c => !want.length || want.includes(c)).flatMap(c => JD_TOOLS[c] || [c]));
+  const ai = k => aiCould.includes(k) ? JD_AI[k] + (aiBy.length ? ' (checked by ' + aiBy.join(', ') + ')' : '') : '';
+  const withMsg = (a, g) => (msg[g] || '').trim() ? a + '. Message: ' + msg[g].trim() : a;
+  const N = []; const add = (key, stg, kind, t, p, q, go, ex) => { N.push([key, stg, kind, t, p, q, go || [], ex]); return key; };
+  // what we ask them to do: the first answer that is not a Sales conversation, which stage 4 handles
+  const salesActs = ['Talk to Sales', 'Book a meeting'];
+  const done = uniq(ins.flatMap(v => JD_DONE[v] || []));   // what the entry point already means they did
+  const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
+  const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
+  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over');
+  const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
+  // exits
+  const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
+  // stage 1: entry points
+  const askK = 'k1', wel = 'k4', series = 'k5';
+  (ins.length ? ins : ['']).forEach((v, i) => { const d = JD_IN[v] || [v || 'Entry point', v, 'Start the journey'];
+    const tl = v === 'Clicks a paid ad' ? tools('Paid media', 'Social') : v === 'Visits key web pages' ? tools('Website') : /event/i.test(v) ? uniq(['Event platform', ...tools('Email')]) : /Sales/.test(v) ? ['Salesforce'] : tools('Email', 'Website');
+    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl}); });
+  const quiet = exitKey['Goes quiet for a set time'];
+  if (A) {   // stage 2: ask them to act; people who don't act get one reminder, then go quiet
+    add(askK, S2, 'step', A[0], 'Engages with the first message', withMsg(A[1], S2), [['', 'k2']], {tools: tools('Email', 'Website'), ai: ai('Draft content versions')});
+    add('k2', S2, 'decision', A[2], 'watch for 14 days', '', [['Yes', wel], ['No', 'k3']]);
+    add('k3', S2, 'step', 'Reminder', "Didn't act in 14 days", 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: tools('Email', 'Paid media', 'Social')});
+  } else     // the entry point already did what we ask: stage 2 confirms and notes their interests
+    add(askK, S2, 'step', 'Confirm and tailor', 'Enters the journey', withMsg('Confirm what happens next, note their interests', S2), [['', wel]], {tools: salesLed ? ['Salesforce', ...tools('Email')] : tools('Email', 'Website'), ai: ai('Draft content versions')});
+  // stage 3: welcome, or the first follow-up
+  add(wel, S3, 'step', A ? 'Welcome' : 'First follow-up', A ? A[3] : 'A day after they enter', withMsg(A ? 'Welcome them and confirm what comes next' : 'Send what they need next', S3), [['', series]], {tools: tools('Email', 'Website'), ai: ai('Draft content versions'), legal: true});
+  // stage 4: the ongoing series, a "Ready to talk?" decision and the Sales alert
+  const seriesGo = [];
+  if (sales) seriesGo.push(['', 'k6'], ...(salesLed ? [['', 'k7']] : [])); else if (exitKey['Reaches the goal']) seriesGo.push(['', exitKey['Reaches the goal']]);
+  if (quiet) seriesGo.push(['', quiet]);
+  add(series, S4, 'step', 'Ongoing content', JD_OFTEN[often] || '2 weeks since the last message',
+    withMsg("Next piece they'd like" + (content.length ? ', from ' + content.map(jdLow).join(', ') : ''), S4), seriesGo, {tools: tools('Email', 'Website'), ai: ai('Suggest the next best content')});
+  if (sales && salesLed) {   // Sales leads: wait for the outcome Sales records, and tell Sales when someone engages
+    const back = salesBack.length ? salesBack.map(jdLow).join(', ') : 'next step agreed, not now';
+    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ['Not yet', series]]);
+    add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+  } else if (sales) {
+    const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
+    add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
+    add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
+      exitKey['Sales takes over'] ? [['', exitKey['Sales takes over']]] : exitKey['Reaches the goal'] ? [['', exitKey['Reaches the goal']]] : [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
+  }
+  Object.entries(exitKey).forEach(([o, k]) => add(k, S4, 'exit', JD_EXIT[o] || o));
+  // stage 5: the team review
+  const runOften = V('runOften')[0] || (/event/i.test(ins.join(' ')) ? 'After each event' : 'Monthly');
+  const watch = V('runWatch'); const look = 'What worked, what to change' + (worked.length ? ': ' + worked.map(jdLow).join(', ') : '');
+  add('k9', S5, 'review', 'Journey readout' + (watch.length ? ' · ' + watch.join(', ') : ''), runOften, look, [], {tools: ['CJA'], ai: ai('Spot where people drop off')});
+  // stage goals, only where empty
+  const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
+    sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
+  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.';
+  return {nodes: N, stages: st, goals, loop, missing, main};
+}
+function jbDraftApply(jid){
+  const x = jx(jid); const d = jbDraft(jid); const pre = 'd' + uid().slice(-4) + '_';
+  const keyMap = k => pre + k;
+  d.stages.forEach(g => { if (!x.stages.includes(g)) x.stages.push(g); });
+  d.stages.forEach((g, i) => { if (!String(g.goal || '').trim()) g.goal = d.goals[i]; });
+  const nodes = d.nodes.map(a => { const n = aoNode(a); n.key = n.id = keyMap(a[0]); n.go = n.go.map(l => ({l: l.l, to: keyMap(l.to)})); n.status = 'proposed'; n.drafted = true; return n; });
+  x.steps = nodes; x.sel = null; if (x.loop == null || !String(x.loop).trim()) x.loop = d.loop; x.drafted = now();
+  record({screen:'Journey', what: J(jid).name + ' · drafted from the brief', choice: nodes.length + ' cards across ' + d.stages.length + ' stages. ' + (d.main ? 'Asks people to ' + jdLow(d.main) + '.' : 'The entry point is the ask.') + (d.missing.length ? ' Placeholders for ' + d.missing.join(', ') + '.' : ''), type:'Journey drafted'});
+  return d;
+}
+ACT.jxDraft = () => {
+  const jid = S.cur; const x = jx(jid); const mine = x.steps.filter(s => !jdBlank(s)).length;
+  const go = () => { undoAct = 'jxDraft'; const d = jbDraftApply(jid); onlySec('flow'); S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after();
+    toast(d.missing.length ? 'Journey drafted. Answer ' + d.missing.join(', ') + ' in the brief, then draft again to fill the placeholders.' : 'Journey drafted from the brief. Check each card, edit it, then save the journey.', {undo: true}); };
+  if (!mine) { go(); return; }
+  ask(`The journey already has ${mine} card${mine === 1 ? '' : 's'}. Drafting from the brief replaces them with new cards. Stage names stay, empty goals are filled in, and you can undo this.`, 'Replace with a draft', go, {title: 'Draft the journey from the brief?', label: 'draft from the brief', safe: true});
+};
+const jbDraftBtn = (lg, label) => `<button class="btn ${lg ? 'lg' : 'sm'} jd-btn" data-act="jxDraft">${ic('spark', lg ? 14 : 12)} ${esc(label || 'Draft the journey from the brief')}</button>`;

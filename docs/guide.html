@@ -297,6 +297,14 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>37. Draft the Journey From the Brief</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0037</p>
+<ul>
+<li>"Draft the journey from the brief" (end of brief section 5, and above the map) turns the answers into cards on the five stages that pass the journey checks. It asks before replacing cards; Undo brings them back.</li>
+<li>A new journey starts with an empty map and a prompt to draft it. Add stages and steps as before, then Save the journey.</li>
+<li>Outcomes, home page cards, what each journey tests and stage measures now match the three always-on journeys.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0037-Draft-journey-from-brief.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>36. No Entry Point Marker</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0036</p>
 <ul>

@@ -1,0 +1,839 @@
+From a434270c0ba20174d59a40eb8216757242d062f4 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 01:05:15 +0000
+Subject: [PATCH] Draft the journey from the brief; outcomes and home page
+ match the three journeys
+
+Adds a Draft the journey from the brief button (brief section 5 and above the map) that turns the
+brief's answers into cards that pass the journey checks. It asks before replacing cards and can be
+undone. New journeys start empty. Outcomes, home page cards, tests, stage measures and journey
+summaries now match Content-to-Known, Event Follow-Up and Meeting Follow-Up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |   2 +
+ README.md       |   2 +
+ dist/index.html | 251 +++++++++++++++++++++++++++++++++++++-----------
+ docs/guide.html |   8 ++
+ src/brief.js    | 131 ++++++++++++++++++++++++-
+ src/data.js     |  38 ++++----
+ src/designer.js |  10 +-
+ src/model.js    |  30 +++---
+ src/pages1.js   |  32 +++---
+ src/styles.css  |   8 ++
+ src/undo.js     |   2 +-
+ 11 files changed, 404 insertions(+), 110 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 866782e..31cb1c2 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 37 (Dec 11: draft the journey from the brief, outcomes and home page): a new "Draft the journey from the brief" button sits at the end of brief section 5 and above the journey map. It turns the brief's answers into cards across the five stages: entry points, the ask with a decision and one reminder, a welcome or first follow-up, an ongoing series at the agreed frequency, a "Ready to talk?" decision and Sales alert (or "Outcome from Sales?" when Sales leads), exits, and the stage 5 team review. Channels pick the tools, AI answers fill the AI help, optional key messages go into the actions, and empty stage goals and the always-on note are filled in. If the map already has cards, it asks first; Undo brings them back. Missing answers are named in the message. A journey you create now starts empty instead of five blank "New step" cards. The outcomes, home page cards, "What it tests", stage measures and journey summaries now match Content-to-Known, Event Follow-Up and Meeting Follow-Up. Rollback: `git apply -R --exclude='dist/*' patches/0037-Draft-journey-from-brief.patch`
++
+ Patch 36 (Dec 11: no entry point marker): entry-point cards no longer show the yellow "Entry point" tag, the "Start ▶" marker or the yellow edge; they look like any other step. Exports no longer start their line with "Entry point." The card type is still kept (the editor's Kind picker, the "+ Entry point" button, the journey check for at least one entry point, and the Type column in downloads). Patch file: `patches/0036-Remove-entry-point-marker.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0036-Remove-entry-point-marker.patch`, then `python3 build.py`.
+ 
+ Patch 35 (Dec 11: Where the journeys meet removed): removed the "Where the journeys meet" page (one advisor, three journeys, one week), its link under each journey, its copy on the facilitator compare page, and the "Across the journeys" section in the readouts. Old #/across links open the journey. A saved answer stays in the session data but is not shown. Patch file: `patches/0035-Remove-where-the-journeys-meet.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0035-Remove-where-the-journeys-meet.patch`, then `python3 build.py`.
+diff --git a/README.md b/README.md
+index 0b7c568..7568bbc 100644
+--- a/README.md
++++ b/README.md
+@@ -13,6 +13,8 @@ The three example journeys, the joint brief and the team roles now follow the al
+ - **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
+ - Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
+ 
++- **Draft the journey from the brief** (patch 37, `src/brief.js`): one button builds the map from the brief's answers; a new journey starts empty. Outcomes and the home page cards match the three journeys.
++
+ Details and rollback notes: `CHANGELOG-2026-12-11-always-on-journeys.md`, `CHANGELOG-2026-12-11-joint-brief-18.md`, `CHANGELOG-2026-12-11-teams-work-together.md` and `CHANGELOG.md`.
+ 
+ ## Dec 10 update: Set It Up is the joint brief
+diff --git a/dist/index.html b/dist/index.html
+index b32f62f..d54386d 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1463,6 +1463,14 @@ summary,.fl-sum{cursor:pointer}
+ .tw-ctag{flex:none;font-size:11px;font-weight:700;color:#7A4F00;background:#FFF1C2;border-radius:6px;padding:1px 6px}
+ .tw-foot{margin-top:16px;padding-top:12px;border-top:1px solid #E3E7EE;align-items:center}
+ .tw{padding:26px 30px 22px}
++/* Dec 11: draft the journey from the brief */
++.jd-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#F3F7FC;border:1px solid #D6E2F0;border-radius:10px;padding:10px 14px;margin-bottom:12px}
++.jd-bar b{display:block;color:#0B2E59;font-size:14px}
++.jd-bar span{font-size:13px;color:#5B6472;line-height:19px}
++.jd-bar.empty{background:#FFF9E8;border-color:#F0D98A;padding:16px 18px}
++.jd-bar.empty b{font-size:16px}
++.jd-btn{white-space:nowrap}
++.hm-co{display:block;font-size:15px;line-height:1.4;font-weight:600;color:#0A63B0;margin-top:6px}
+ 
+ </style>
+ </head>
+@@ -1497,9 +1505,9 @@ const AUD_LABEL = {Advisor:'Advisor',Institutional:'Institutional',SRG:'Strategi
+ /* Each journey belongs to one audience team */
+ const JAUD = {u2k:'Advisor', event:'Institutional', sales:'SRG'};
+ const OUTCOME = {
+-  u2k:{n:1, t:'Unknown visitors become known, and known advisors keep engaging'},
+-  event:{n:2, t:'Event invitations turn into attendance and months of follow-up'},
+-  sales:{n:3, t:'Sales conversations start sooner, and results flow back to Sales'}
++  u2k:{n:1, t:'Unknown readers subscribe and become known, then stay engaged until they are ready to talk'},
++  event:{n:2, t:'Every event turns registrations into attendance, and attendance into conversations'},
++  sales:{n:3, t:'Every Sales meeting gets prep and follow-up until there is an outcome'}
+ };
+ function audOfJ(jid){ return JAUD[jid] || (((typeof S !== 'undefined' && S && S.custom) || {})[jid] || {}).team || (typeof S !== 'undefined' && S && S.aud) || 'Advisor'; }
+ function jOfAud(a){ return Object.keys(JAUD).find(k => JAUD[k] === a); }
+@@ -1806,11 +1814,11 @@ const STEP_CH = {
+ const JOURNEYS = {
+   u2k: {
+     id:'u2k', num:1, session:1, name:'Content-to-Known', badge:'Reach', icon:'users', kind:'Nurture',
+-    blurb:'Paid media and content bring people in. A short sign-up that asks only for an email (to read the full outlook) makes them known, before we ask them to create an account. They then move through our own channels until they are ready for a Sales connection.',
+-    tests:['What changes once AEP runs it','How rules handle audience overlap'],
+-    example:'Example: market outlook and account sign-up', briefTitle:'Content-to-Known: market outlook to account',
+-    kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
+-    diamonds:['Signs up with an email to read more?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
++    blurb:"Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they're ready to talk.",
++    tests:['What counts as ready to talk, and how fast Sales follows up','When people who stop opening move to the monthly newsletter'],
++    example:'Example: insights subscription and content series', briefTitle:'Content-to-Known: insights subscription',
++    kpis:['Time from brief to live','Reach in target audiences','Subscribe rate (unknown to known)','Welcome opens, topics picked','Ready-to-talk signals, Sales follow-ups','What changed after each readout'],
++    diamonds:['Subscribes to insights?','Ready to talk?'], reached:'Reached', tacticIf:'if in J3',
+     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
+     nodes:{
+       n1:{t:'Engage with market outlook content', d:'Outlook articles on the web, paid media and social bring readers in. Nobody is known yet.', kind:'Transactional', status:'agreed'},
+@@ -1850,11 +1858,11 @@ const JOURNEYS = {
+   },
+   event: {
+     id:'event', num:2, session:2, name:'Event Follow-Up', badge:'Consistency', icon:'building', kind:'Transactional',
+-    blurb:'One always-on journey that every event plugs into. Registering or attending is the way in, then months of follow-up alongside Sales. The flagship client event is one campaign burst inside it.',
+-    tests:['Any event feeding one follow-up journey','A campaign burst inside always-on'],
+-    example:'Example: flagship client event', briefTitle:'Event Follow-Up: flagship client event',
+-    kpis:['Time from brief to live','Invited and registered','Registered to attended','Time to first follow-up','Engagement after the event, meetings booked',"Attendee to meeting, next year's invite list"],
+-    diamonds:['Attended or watched?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
++    blurb:'One always-on journey runs after every event. Registering and attending set the path: reminders, the recording for anyone who missed it, and a relationship manager follow-up for anyone who asks.',
++    tests:['Who follows up when an attendee asks for a meeting','What people who missed the event get, and how fast'],
++    example:'Example: any webinar, conference or roadshow', briefTitle:'Event Follow-Up: after every event',
++    kpis:['Time from brief to live','People invited','Invited to registered','Registered to attended, recordings sent','Questions and meeting requests, follow-up in 2 days','What changed for the next event'],
++    diamonds:['Registered?','Attended?'], reached:'Reached', tacticIf:'if in J3',
+     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 3'}, overlap:3,
+     nodes:{
+       n1:{t:'Registers for any event', d:'Registration for any client event or webinar is the way in.', kind:'Transactional', status:'agreed'},
+@@ -1893,12 +1901,12 @@ const JOURNEYS = {
+     creative:[['Thank-you note','Thanks for joining us','Watch the recording'],['Session recap','The three ideas worth keeping','Read the recap'],['Topic nurture (2)','More on what you came for','Book a meeting']]
+   },
+   sales: {
+-    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Transactional',
+-    blurb:'Marketing runs a journey in sync with the Sales conversation: a view of what the firm has read before the meeting, follow-up after it, and meeting notes that feed back in and start the next journey.',
+-    tests:['How Marketing stays in sync with a sales conversation','Meeting notes feeding back into new journeys'],
+-    example:'Example: after a meeting with a Sales contact', briefTitle:'Meeting Follow-Up: after a meeting',
+-    kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
+-    diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
++    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Nurture',
++    blurb:'Sales logs a meeting in CRM and the journey takes over: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, and ongoing updates until Sales records an outcome.',
++    tests:['How fast Sales logs meetings and outcomes in CRM','What Marketing may send while a conversation is live'],
++    example:'Example: any meeting Sales logs in CRM', briefTitle:'Meeting Follow-Up: after a Sales meeting',
++    kpis:['Time from brief to live','Meetings logged in CRM','Packs sent before the meeting','Follow-up sent while the meeting is fresh','Outcomes recorded: next step, not now, still open','Sales feedback acted on'],
++    diamonds:['Meeting held?','Outcome from Sales?'], reached:'Booked', tacticIf:'if in J1',
+     tactic:{t:'Also in Unknown to known?', s:'Pops up as overlap 5'}, overlap:5,
+     nodes:{
+       n1:{t:'Meets their Sales contact', d:'A meeting with a Sales contact is where it starts.', kind:'Transactional', status:'agreed', tag:'SALES'},
+@@ -2492,12 +2500,12 @@ const JSPEC = {
+   u2k: {
+     type:'Transactional, then nurture', typeD:'The person engages and registers (transactional), then we nurture (nurture).',
+     audience:'Advisors, known and unknown',
+-    purpose:'Turn anonymous visitors into known, consented contacts, then nurture them until they are ready for Sales.',
++    purpose:'Turn readers of our insights into known subscribers, then build interest until they are ready to talk to Sales.',
+     tags:['Digital engagement: unknown to known, registration, first-time engagement, new profile orientation', 'Sales / specialist engagement: connect to sales'],
+-    start:'An anonymous visitor engages with topic content from paid media, search or social.',
+-    exits:['Sales accepts the lead', 'The person unsubscribes or withdraws consent', 'No engagement for an agreed period (e.g., 60 days)', 'The person moves to a higher-priority journey'],
+-    channels:'Paid media, search, social, website, gated content, email, retargeting, sales alert',
+-    example:'A product or market theme (e.g., ETFs, to be decided)',
++    start:'Someone in a target audience sees a paid social ad or searches our topics, and lands on our insights.',
++    exits:['Ready to talk: Sales follows up on their topics', 'No opens in 6 months: moves to the monthly newsletter', 'Unsubscribes or withdraws consent'],
++    channels:'Paid social, search, website, email, follow-up ads, Sales follow-up',
++    example:'Insights subscription and an ongoing content series',
+     settle:[
+       ['Outcome', 'What "known" means (email and consent, or a matched identity). Success = unknown-to-known rate, engaged known contacts, Sales-accepted leads.'],
+       ['Audience and triggers', 'What counts as an engaged unknown visitor (e.g., two topic visits in a week). Entry, exit and the hand-over from the pull part to the push part.'],
+@@ -2528,12 +2536,12 @@ const JSPEC = {
+   event: {
+     type:'Transactional, then nurture', typeD:'The person registers (transactional), then we follow up for months (nurture).',
+     audience:'Institutional decision-makers and their advisers (e.g., plan sponsors and consultants), clients and prospects',
+-    purpose:'Use an event to build relationships that last beyond the day.',
++    purpose:'After every event, turn registrations into attendance and attendance into conversations.',
+     tags:['Events: pre-event promotion, registration, attendance, post-event follow-up', 'Sales / specialist engagement: connect to sales, opportunity management, engagement up to finals presentation'],
+-    start:'A person is invited, or registers through open promotion.',
+-    exits:['The follow-up period ends (e.g., 6 months)', 'Sales takes over', 'The person moves to another journey', 'The person unsubscribes'],
+-    channels:'Email, event platform, website, SMS reminders, webinars, sales outreach',
+-    example:'A flagship annual conference with a mix of in-person and virtual sessions',
++    start:'An event invite goes to people in the segment, or someone sees the event page.',
++    exits:['Not registered: back to their usual nurture', 'Asked a question or for a meeting: relationship manager follows up in 2 days', 'No question or meeting request: back to their usual nurture', 'Unsubscribes'],
++    channels:'Email, event platform, website, paid social, relationship manager follow-up',
++    example:'Any webinar, conference or roadshow (each one plugs in as a campaign burst)',
+     settle:[
+       ['Outcome', 'Attendance, follow-up engagement and meetings booked. For clients, retention. For prospects, opportunities.'],
+       ['Audience and triggers', 'Who is invited (a named list agreed with Sales, plus open promotion). How attendees and no-shows are split. How long follow-up runs.'],
+@@ -2564,12 +2572,12 @@ const JSPEC = {
+   sales: {
+     type:'Nurture', typeD:'Sales activity triggers it.',
+     audience:'Advisors with a recent sales touch (including firm or home-office contacts)',
+-    purpose:'Reinforce a sales conversation with relevant marketing, so the client sees one relationship.',
++    purpose:'Support every Sales meeting with prep and follow-up until Sales records an outcome, so the client sees one relationship.',
+     tags:['Sales / specialist engagement: post-meeting engagement, connect to sales, opportunity management', 'Digital engagement: cross-sell and upsell, next best action'],
+-    start:'A sales meeting or call logged in CRM, with topics discussed.',
+-    exits:['The next sales touch is booked', 'The deal closes or is lost', 'No engagement for an agreed period (e.g., 30 days)', 'Sales asks marketing to pause'],
+-    channels:'CRM, email, website, retargeting, sales alert, phone, meeting',
+-    example:'A follow-up after a meeting on a product or market topic',
++    start:'Sales logs a meeting in CRM.',
++    exits:['Next step agreed: moves to onboarding', 'Not now: nurture, check in after 6 months', 'Sales asks Marketing to pause'],
++    channels:'CRM, email, website, Sales alert',
++    example:'Any meeting Sales logs in CRM',
+     settle:[
+       ['Outcome', 'The advisor takes the next step with Sales. Success = follow-up within the agreed window, engagement after the meeting, next meetings booked, conversion.'],
+       ['Audience and triggers', 'Which logged activities start the journey (meeting, call, event). How the topic is captured. When it ends.'],
+@@ -3233,22 +3241,22 @@ const BIND_HOOK = {};
+    window. One screen at a time: three tabs (The Journeys · Where This Goes · Activation Stages) replace the
+    long scroll from the dark hero into a white section. Copy is Kennedy's, from the fragment. */
+ const HOME_CARDS = [
+-  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Reach',
+-    t:'Unknown to known: unknown visitors become known, and known advisors keep engaging',
+-    d:'Transactional, then nurture. Anonymous visitors who engage with topic content register and give consent, then a nurture builds interest until they are ready for Sales.',
+-    tests:['What “known” means, and who owns people who stay unknown', 'The engagement level that sends a lead to Sales']},
+-  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Consistency',
+-    t:'Event follow-up: event invitations turn into attendance and months of follow-up',
+-    d:'Transactional, then nurture. An invitation or open promotion leads to registration and attendance, then months of follow-up that build relationships beyond the day.',
+-    tests:['Who leads follow-up once the event ends', 'Content cleared for one audience but not another']},
+-  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-ready',
+-    t:'Sales follow-up: sales conversations start sooner, and results flow back to Sales',
+-    d:'Nurture. A logged sales meeting or call starts it. Marketing reinforces the conversation with relevant content, so the client sees one relationship, and engagement flows back to the rep.',
+-    tests:['The Sales service level for logging activity', 'When marketing pauses for a live negotiation']}
++  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Unknown to known',
++    t:'Content-to-Known',
++    d:"Nurture. Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they ask for a call or read three or more pieces on a topic.",
++    tests:['What counts as ready to talk, and how fast Sales follows up', 'When people who stop opening move to the monthly newsletter']},
++  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Event follow-up',
++    t:'Event Follow-Up',
++    d:'Transactional, then nurture. Each event plugs in as a campaign burst. Registering and attending set the path: reminders, the recording for anyone who missed it, a same-day thank-you, and a relationship manager follow-up for anyone who asks.',
++    tests:['Who follows up when an attendee asks for a meeting', 'What people who missed the event get, and how fast']},
++  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-led',
++    t:'Meeting Follow-Up',
++    d:'Nurture, led by Sales. A meeting logged in CRM starts it: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, then ongoing updates until Sales records an outcome.',
++    tests:['How fast Sales logs meetings and outcomes in CRM', 'What Marketing may send while a conversation is live']}
+ ];
+ const HOME_HOW = [
+-  ['edit', '1 · 10 min', 'Walk the set-up and the journey', 'Pick a journey, set it up step by step, then the flow stage by stage.'],
+-  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Edit steps, challenge who decides, resolve overlaps as they pop up.'],
++  ['edit', '1 · 10 min', 'Walk the brief and the journey', 'Pick a journey, walk the brief section by section, then the flow stage by stage.'],
++  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Fill in the brief, draft the journey from it, then add or edit stages and steps.'],
+   ['gauge', '3 · 15 min', 'See it running', 'An example Marketing Hub view, three months in. Decide who acts on each signal.'],
+   ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
+   ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
+@@ -3266,13 +3274,13 @@ function homeJourneys(){
+   const card = c => { const cur = S.cur === c.id;
+     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
+       <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}<span class="hm-tag">${esc(c.tag)}</span></i>${esc(c.pod.split(' · ')[1])}</span></span>
+-      <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
++      <span class="hm-ct">${esc(c.t)}</span>${OUTCOME[c.id] ? `<span class="hm-co">${esc(OUTCOME[c.id].t)}</span>` : ''}<span class="hm-cd">${esc(c.d)}</span>
+       <span class="hm-tl">What it tests</span><span class="hm-tests">${c.tests.map(x => `<span>${esc(x)}</span>`).join('')}</span>
+       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
+   return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
+     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
+       <a class="hm-card hm-new" href="#/create" data-act="newBlank"><span class="hm-ic hm-icn">${ic('plus', 16)}</span><span class="hm-ct">Create your own journey</span>
+-        <span class="hm-cd">Start blank for a use case the three journeys don't cover. Pick who it is for, tailor it with drop-downs, then build the flow and save what you decide.</span>
++        <span class="hm-cd">Start blank for a use case the three journeys don't cover. Fill in the brief, draft the journey from it, then add stages and steps and save what you decide.</span>
+         <span class="hm-go">Start building ${ic('arrow', 15)}</span></a></div>
+     ${custom.length ? `<div class="hm-lbl" style="margin-top:28px">Your own journeys</div><div class="hm-cards">${custom.map(c => `
+       <div class="hm-card hm-own"><span class="hm-ch"><span class="badge st-forum">${esc(c.kind)}</span><button class="lnk" style="margin-left:auto;color:#A3195B;font-size:12px" data-act="delCustom" data-id="${c.id}">Delete</button></span>
+@@ -4711,9 +4719,7 @@ const defaultStages = jid => { const sp = jid ? aoSpec(jid) : null; return STAGE
+ function proposedSteps(jid){
+   const ao = aoSpec(jid);
+   if (ao) return ao.nodes.map(aoNode);
+-  const sp = jspec(jid);
+-  const run = sp.steps.map(mkStep);
+-  return run.map(s => Object.assign(s, {key: 'r' + s.id, status:'proposed'}));   // Dec 10: the joint brief replaces the set-up steps
++  return [];   // Dec 11: a journey a team creates starts empty; "Draft the journey from the brief" fills it
+ }
+ /* Dec 11: journeys move to the always-on model (trigger + action steps, decisions, exits, bursts, team reviews).
+    The three examples are reseeded from the new versions; a custom journey keeps its steps, converted as closely as possible. */
+@@ -5056,9 +5062,15 @@ function flowStrip(j){
+ }
+ ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) return; S.flSum = !S.flSum; save(); rerender(); };
+ ACT.ssSel2 = t => { onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
++/* Dec 11: the draft bar above the map. An empty journey gets a bigger prompt. */
++function jdBar(x){
++  const empty = !x.steps.filter(s => !jdBlank(s)).length;
++  return `<div class="jd-bar ${empty ? 'empty' : ''}"><div><b>${empty ? 'This journey has no cards yet.' : 'Start from the brief'}</b><span>${empty ? 'Fill in the brief, then draft the journey from it. Or add cards to any stage below.' : 'Draft cards from the brief\'s answers: entry points, the ask, follow-up, Sales, exits and the team review.'}${x.drafted ? ' Last drafted ' + esc(x.drafted) + '.' : ''}</span></div>${jbDraftBtn(empty)}</div>`;
++}
+ function flowSection(j, x){
+   const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
+   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
++    ${jdBar(x)}
+     ${region('board', () => runBoard(j, jxCur()))}
+     <div class="dz-two">
+       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
+@@ -5874,7 +5886,7 @@ function jbSection(j, x){
+       <div class="jb-grid">${jbShown(jb, sec).map(f => jbField(j.id, jb, f)).join('')}</div>
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+-          ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
++          ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `${jbDraftBtn(true)}<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
+     <div class="small muted" style="margin-top:10px">Example answers are fictional and illustrative. Timings and rules are placeholders.</div></div>`;
+ }
+ 
+@@ -5962,6 +5974,135 @@ function jbSumRows(jid){
+     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
+ }
+ 
++/* ---------- Dec 11: draft the journey from the brief ----------
++   Turns the brief's answers into cards on the five stages: entry points from "What is the entry point?", a decision on
++   "What do we want people to do?" with a reminder for people who don't act, a welcome, an ongoing series at the agreed
++   frequency, a "Ready to talk?" decision and a Sales alert when Sales is involved, exits from "What is the exit point?",
++   and the team review in stage 5 from "Who runs it after launch?". Channels pick the tools, "Where can AI help" fills the
++   AI help, and the optional key messages go into the actions. Empty stage goals get one from the brief.
++   Cards someone already wrote are only replaced after they say so; Undo brings them back. Timings are illustrative. */
++const JD_IN = {
++  'Visits key web pages':['Web visit', 'Visits key pages on our site', 'Show the content, invite the next step'],
++  'Subscribes or downloads':['Subscribes or downloads', 'Subscribes or downloads', 'Send what they asked for'],
++  'Registers for an event':['Event registration', 'Registers for an event', 'Confirm, add a calendar hold'],
++  'Attends or misses an event':['Event attendance', 'Attends or misses an event', 'Thank-you, or the recording if they missed it'],
++  'Opens or clicks an email':['Email click', 'Opens or clicks an email', 'Next piece on that topic'],
++  'Clicks a paid ad':['Paid ad', 'Clicks a paid ad', 'Land them on the content'],
++  'Sales logs a meeting or request':['Meeting logged', 'Sales logs it in CRM', 'Start the journey'],
++  'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
++/* what we ask them to do: [step title, action, decision question, trigger once they do it] */
++const JD_ACT = {
++  'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],
++  'Read or download content':['Offer the content', 'Offer the full piece to read or download', 'Reads or downloads?', 'Reads or downloads'],
++  'Register for an event':['Event invite', 'Invite them to register', 'Registers?', 'Registers'],
++  'Book a meeting':['Invite to book a meeting', 'Offer a meeting time', 'Books a meeting?', 'Books a meeting'],
++  'Talk to Sales':['Offer a conversation', 'Invite them to talk to Sales', 'Asks to talk?', 'Asks to talk'],
++  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research']};
++const JD_EXIT = {
++  'Reaches the goal':'Reaches the goal, moves to their usual nurture', 'Sales takes over':'Sales takes over and follows up',
++  'Goes quiet for a set time':'No response in 6 months → monthly newsletter', 'Opts out':'Opts out, all sends stop', 'Moves to another journey':'Moves to a higher-priority journey'};
++const JD_TOOLS = {'Email':['AJO', 'Email'], 'Website':['AEM'], 'Paid media':['Paid media'], 'Social':['Paid social'], 'Events and webinars':['Event platform'], 'Sales alert':['Salesforce'], 'Direct mail':['Direct mail']};
++const JD_OFTEN = {'Up to weekly':'A week since the last message', 'Every two weeks':'2 weeks since the last message', 'Monthly':'A month since the last message', 'Only when they act':'Engages with the last message'};
++const JD_AI = {'Draft content versions':'Drafts versions for the team to check', 'Suggest the next best content':'Suggests the next best content',
++  'Spot where people drop off':'Spots where people drop off', 'Summarize Q&A or feedback':'Summarizes what they asked, for Sales to check'};
++const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
++  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales']};
++const jdLow = v => v ? v.charAt(0).toLowerCase() + v.slice(1) : v;
++
++/* A card that is still the starting blank (or the old "New step" placeholder) can be replaced without asking */
++const jdBlank = s => blankStep(s) || (!s.kind && /^(new step)?$/i.test(String(s.t || '').trim()) && !s.trg && !s.act && !s.work && !s.sin && !s.out && !(s.does || []).length);
++
++function jbDraft(jid){
++  const jb = jbState(jid); const x = jx(jid);
++  const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
++  const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
++  const ins = V('in'), outs = V('out'), acts = V('act'), worked = V('worked');
++  const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
++  const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
++  const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
++  const content = grp('content', 'Content'); const msg = (jb.f.msg || {}).m || {};
++  const missing = [];
++  if (!ins.length) missing.push('the entry point (section 1)');
++  if (!outs.length) missing.push('the exit point (section 1)');
++  if (!acts.length) missing.push('what we want people to do (section 2)');
++  if (!chs.length) missing.push('the channels (section 3)');
++  // five stages to draft into: keep the journey's own, add the standard ones that are missing
++  const st = x.stages.slice(0, 5); const dflt = defaultStages();
++  while (st.length < 5) { const g = Object.assign({}, dflt[st.length], {id: Math.max(5, ...x.stages.map(y => y.id), ...st.map(y => y.id)) + 1, goal:'', added:true}); st.push(g); }
++  const S1 = st[0].id, S2 = st[1].id, S3 = st[2].id, S4 = st[3].id, S5 = st[4].id;
++  const tools = (...want) => uniq(chs.filter(c => !want.length || want.includes(c)).flatMap(c => JD_TOOLS[c] || [c]));
++  const ai = k => aiCould.includes(k) ? JD_AI[k] + (aiBy.length ? ' (checked by ' + aiBy.join(', ') + ')' : '') : '';
++  const withMsg = (a, g) => (msg[g] || '').trim() ? a + '. Message: ' + msg[g].trim() : a;
++  const N = []; const add = (key, stg, kind, t, p, q, go, ex) => { N.push([key, stg, kind, t, p, q, go || [], ex]); return key; };
++  // what we ask them to do: the first answer that is not a Sales conversation, which stage 4 handles
++  const salesActs = ['Talk to Sales', 'Book a meeting'];
++  const done = uniq(ins.flatMap(v => JD_DONE[v] || []));   // what the entry point already means they did
++  const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
++  const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
++  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over');
++  const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
++  // exits
++  const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
++  // stage 1: entry points
++  const askK = 'k1', wel = 'k4', series = 'k5';
++  (ins.length ? ins : ['']).forEach((v, i) => { const d = JD_IN[v] || [v || 'Entry point', v, 'Start the journey'];
++    const tl = v === 'Clicks a paid ad' ? tools('Paid media', 'Social') : v === 'Visits key web pages' ? tools('Website') : /event/i.test(v) ? uniq(['Event platform', ...tools('Email')]) : /Sales/.test(v) ? ['Salesforce'] : tools('Email', 'Website');
++    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl}); });
++  const quiet = exitKey['Goes quiet for a set time'];
++  if (A) {   // stage 2: ask them to act; people who don't act get one reminder, then go quiet
++    add(askK, S2, 'step', A[0], 'Engages with the first message', withMsg(A[1], S2), [['', 'k2']], {tools: tools('Email', 'Website'), ai: ai('Draft content versions')});
++    add('k2', S2, 'decision', A[2], 'watch for 14 days', '', [['Yes', wel], ['No', 'k3']]);
++    add('k3', S2, 'step', 'Reminder', "Didn't act in 14 days", 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: tools('Email', 'Paid media', 'Social')});
++  } else     // the entry point already did what we ask: stage 2 confirms and notes their interests
++    add(askK, S2, 'step', 'Confirm and tailor', 'Enters the journey', withMsg('Confirm what happens next, note their interests', S2), [['', wel]], {tools: salesLed ? ['Salesforce', ...tools('Email')] : tools('Email', 'Website'), ai: ai('Draft content versions')});
++  // stage 3: welcome, or the first follow-up
++  add(wel, S3, 'step', A ? 'Welcome' : 'First follow-up', A ? A[3] : 'A day after they enter', withMsg(A ? 'Welcome them and confirm what comes next' : 'Send what they need next', S3), [['', series]], {tools: tools('Email', 'Website'), ai: ai('Draft content versions'), legal: true});
++  // stage 4: the ongoing series, a "Ready to talk?" decision and the Sales alert
++  const seriesGo = [];
++  if (sales) seriesGo.push(['', 'k6'], ...(salesLed ? [['', 'k7']] : [])); else if (exitKey['Reaches the goal']) seriesGo.push(['', exitKey['Reaches the goal']]);
++  if (quiet) seriesGo.push(['', quiet]);
++  add(series, S4, 'step', 'Ongoing content', JD_OFTEN[often] || '2 weeks since the last message',
++    withMsg("Next piece they'd like" + (content.length ? ', from ' + content.map(jdLow).join(', ') : ''), S4), seriesGo, {tools: tools('Email', 'Website'), ai: ai('Suggest the next best content')});
++  if (sales && salesLed) {   // Sales leads: wait for the outcome Sales records, and tell Sales when someone engages
++    const back = salesBack.length ? salesBack.map(jdLow).join(', ') : 'next step agreed, not now';
++    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ['Not yet', series]]);
++    add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
++  } else if (sales) {
++    const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
++    add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
++    add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
++      exitKey['Sales takes over'] ? [['', exitKey['Sales takes over']]] : exitKey['Reaches the goal'] ? [['', exitKey['Reaches the goal']]] : [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
++  }
++  Object.entries(exitKey).forEach(([o, k]) => add(k, S4, 'exit', JD_EXIT[o] || o));
++  // stage 5: the team review
++  const runOften = V('runOften')[0] || (/event/i.test(ins.join(' ')) ? 'After each event' : 'Monthly');
++  const watch = V('runWatch'); const look = 'What worked, what to change' + (worked.length ? ': ' + worked.map(jdLow).join(', ') : '');
++  add('k9', S5, 'review', 'Journey readout' + (watch.length ? ' · ' + watch.join(', ') : ''), runOften, look, [], {tools: ['CJA'], ai: ai('Spot where people drop off')});
++  // stage goals, only where empty
++  const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
++    sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
++  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.';
++  return {nodes: N, stages: st, goals, loop, missing, main};
++}
++function jbDraftApply(jid){
++  const x = jx(jid); const d = jbDraft(jid); const pre = 'd' + uid().slice(-4) + '_';
++  const keyMap = k => pre + k;
++  d.stages.forEach(g => { if (!x.stages.includes(g)) x.stages.push(g); });
++  d.stages.forEach((g, i) => { if (!String(g.goal || '').trim()) g.goal = d.goals[i]; });
++  const nodes = d.nodes.map(a => { const n = aoNode(a); n.key = n.id = keyMap(a[0]); n.go = n.go.map(l => ({l: l.l, to: keyMap(l.to)})); n.status = 'proposed'; n.drafted = true; return n; });
++  x.steps = nodes; x.sel = null; if (x.loop == null || !String(x.loop).trim()) x.loop = d.loop; x.drafted = now();
++  record({screen:'Journey', what: J(jid).name + ' · drafted from the brief', choice: nodes.length + ' cards across ' + d.stages.length + ' stages. ' + (d.main ? 'Asks people to ' + jdLow(d.main) + '.' : 'The entry point is the ask.') + (d.missing.length ? ' Placeholders for ' + d.missing.join(', ') + '.' : ''), type:'Journey drafted'});
++  return d;
++}
++ACT.jxDraft = () => {
++  const jid = S.cur; const x = jx(jid); const mine = x.steps.filter(s => !jdBlank(s)).length;
++  const go = () => { undoAct = 'jxDraft'; const d = jbDraftApply(jid); onlySec('flow'); S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after();
++    toast(d.missing.length ? 'Journey drafted. Answer ' + d.missing.join(', ') + ' in the brief, then draft again to fill the placeholders.' : 'Journey drafted from the brief. Check each card, edit it, then save the journey.', {undo: true}); };
++  if (!mine) { go(); return; }
++  ask(`The journey already has ${mine} card${mine === 1 ? '' : 's'}. Drafting from the brief replaces them with new cards. Stage names stay, empty goals are filled in, and you can undo this.`, 'Replace with a draft', go, {title: 'Draft the journey from the brief?', label: 'draft from the brief', safe: true});
++};
++const jbDraftBtn = (lg, label) => `<button class="btn ${lg ? 'lg' : 'sm'} jd-btn" data-act="jxDraft">${ic('spark', lg ? 14 : 12)} ${esc(label || 'Draft the journey from the brief')}</button>`;
++
+ /* MAP Journey Designer · See how teams work together (Dec 11).
+    Roles are not shown on the brief. Each brief section has a button that opens this view: four lanes (Owns it, Does the
+    work, Gives input, Kept in the loop) holding team chips, pre-filled from the draft set-up roles. People can agree with a
+@@ -6302,7 +6443,7 @@ function undoContent(){
+   const o = {}; Object.keys(S).forEach(k => { if (!UI_TOP.has(k)) o[k] = S[k]; });
+   return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' || k === 'jbSec' || k === 'rev' ? undefined : v);   // rev: the shared-session edit stamp, not content
+ }
+-const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
++const UNDO_LBL = {jxDraft:'draft from the brief', jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+   jbTog:'brief answer', twAgree:'agree with a role', twChalAdd:'challenge a role', twChalDel:'remove challenge', twUnmove:'undo a proposed move', twMove:'propose a move', twAct:'owner activity', twCom:'comment', twComDel:'remove comment', twSave:'save team roles', jbSt:'readiness status', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indAgree:'agree', indChalDel:'remove challenge', indIdeaAdd:'idea', indIdeaDel:'remove idea'};
+diff --git a/docs/guide.html b/docs/guide.html
+index 19795b9..1503d5d 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,14 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>37. Draft the Journey From the Brief</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0037</p>
++<ul>
++<li>"Draft the journey from the brief" (end of brief section 5, and above the map) turns the answers into cards on the five stages that pass the journey checks. It asks before replacing cards; Undo brings them back.</li>
++<li>A new journey starts with an empty map and a prompt to draft it. Add stages and steps as before, then Save the journey.</li>
++<li>Outcomes, home page cards, what each journey tests and stage measures now match the three always-on journeys.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0037-Draft-journey-from-brief.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>36. No Entry Point Marker</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0036</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 6346e90..5e6cc72 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -235,7 +235,7 @@ function jbSection(j, x){
+       <div class="jb-grid">${jbShown(jb, sec).map(f => jbField(j.id, jb, f)).join('')}</div>
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+-          ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
++          ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `${jbDraftBtn(true)}<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
+     <div class="small muted" style="margin-top:10px">Example answers are fictional and illustrative. Timings and rules are placeholders.</div></div>`;
+ }
+ 
+@@ -322,3 +322,132 @@ function jbSumRows(jid){
+     ['What we want people to do', v('act')], ['How we will know it is working', v('worked')], ['Content', v('content')], ['Channels and how often', v('ch')],
+     ['Rules', v('rules')], ['Sales', v('sales')], ['Approvals', v('approve')], ['AI help and who checks', v('aiHelp')], ['Runs it after launch', v('run')], ['Signs off', v('signoff')]].filter(a => a[1]);
+ }
++
++/* ---------- Dec 11: draft the journey from the brief ----------
++   Turns the brief's answers into cards on the five stages: entry points from "What is the entry point?", a decision on
++   "What do we want people to do?" with a reminder for people who don't act, a welcome, an ongoing series at the agreed
++   frequency, a "Ready to talk?" decision and a Sales alert when Sales is involved, exits from "What is the exit point?",
++   and the team review in stage 5 from "Who runs it after launch?". Channels pick the tools, "Where can AI help" fills the
++   AI help, and the optional key messages go into the actions. Empty stage goals get one from the brief.
++   Cards someone already wrote are only replaced after they say so; Undo brings them back. Timings are illustrative. */
++const JD_IN = {
++  'Visits key web pages':['Web visit', 'Visits key pages on our site', 'Show the content, invite the next step'],
++  'Subscribes or downloads':['Subscribes or downloads', 'Subscribes or downloads', 'Send what they asked for'],
++  'Registers for an event':['Event registration', 'Registers for an event', 'Confirm, add a calendar hold'],
++  'Attends or misses an event':['Event attendance', 'Attends or misses an event', 'Thank-you, or the recording if they missed it'],
++  'Opens or clicks an email':['Email click', 'Opens or clicks an email', 'Next piece on that topic'],
++  'Clicks a paid ad':['Paid ad', 'Clicks a paid ad', 'Land them on the content'],
++  'Sales logs a meeting or request':['Meeting logged', 'Sales logs it in CRM', 'Start the journey'],
++  'Becomes a client':['New client', 'Becomes a client', 'Send the welcome']};
++/* what we ask them to do: [step title, action, decision question, trigger once they do it] */
++const JD_ACT = {
++  'Subscribe':['Invite to subscribe', 'Invite them to subscribe', 'Subscribes?', 'Subscribes'],
++  'Read or download content':['Offer the content', 'Offer the full piece to read or download', 'Reads or downloads?', 'Reads or downloads'],
++  'Register for an event':['Event invite', 'Invite them to register', 'Registers?', 'Registers'],
++  'Book a meeting':['Invite to book a meeting', 'Offer a meeting time', 'Books a meeting?', 'Books a meeting'],
++  'Talk to Sales':['Offer a conversation', 'Invite them to talk to Sales', 'Asks to talk?', 'Asks to talk'],
++  'Request research':['Offer research', 'Invite them to request research', 'Requests research?', 'Requests research']};
++const JD_EXIT = {
++  'Reaches the goal':'Reaches the goal, moves to their usual nurture', 'Sales takes over':'Sales takes over and follows up',
++  'Goes quiet for a set time':'No response in 6 months → monthly newsletter', 'Opts out':'Opts out, all sends stop', 'Moves to another journey':'Moves to a higher-priority journey'};
++const JD_TOOLS = {'Email':['AJO', 'Email'], 'Website':['AEM'], 'Paid media':['Paid media'], 'Social':['Paid social'], 'Events and webinars':['Event platform'], 'Sales alert':['Salesforce'], 'Direct mail':['Direct mail']};
++const JD_OFTEN = {'Up to weekly':'A week since the last message', 'Every two weeks':'2 weeks since the last message', 'Monthly':'A month since the last message', 'Only when they act':'Engages with the last message'};
++const JD_AI = {'Draft content versions':'Drafts versions for the team to check', 'Suggest the next best content':'Suggests the next best content',
++  'Spot where people drop off':'Spots where people drop off', 'Summarize Q&A or feedback':'Summarizes what they asked, for Sales to check'};
++const JD_DONE = {'Subscribes or downloads':['Subscribe', 'Read or download content'], 'Registers for an event':['Register for an event'], 'Attends or misses an event':['Register for an event'],
++  'Sales logs a meeting or request':['Book a meeting', 'Talk to Sales']};
++const jdLow = v => v ? v.charAt(0).toLowerCase() + v.slice(1) : v;
++
++/* A card that is still the starting blank (or the old "New step" placeholder) can be replaced without asking */
++const jdBlank = s => blankStep(s) || (!s.kind && /^(new step)?$/i.test(String(s.t || '').trim()) && !s.trg && !s.act && !s.work && !s.sin && !s.out && !(s.does || []).length);
++
++function jbDraft(jid){
++  const jb = jbState(jid); const x = jx(jid);
++  const V = id => ((jb.f[id] || {}).v || []); const F = id => JB_F[id]; const grp = (id, g) => { const o = F(id).opts; const base = o && !Array.isArray(o) ? o[g] || [] : []; return V(id).filter(v => base.includes(v)); };
++  const other = id => { const all = jbBase(F(id)); return V(id).filter(v => !all.includes(v)); };
++  const ins = V('in'), outs = V('out'), acts = V('act'), worked = V('worked');
++  const chs = grp('ch', 'Channels').concat(other('ch')), often = grp('ch', 'How often')[0] || '';
++  const salesWhen = grp('sales', 'Sales gets involved when'), salesBack = grp('sales', 'Back from Sales');
++  const aiCould = grp('aiHelp', 'AI could'), aiBy = grp('aiHelp', 'Checked by');
++  const content = grp('content', 'Content'); const msg = (jb.f.msg || {}).m || {};
++  const missing = [];
++  if (!ins.length) missing.push('the entry point (section 1)');
++  if (!outs.length) missing.push('the exit point (section 1)');
++  if (!acts.length) missing.push('what we want people to do (section 2)');
++  if (!chs.length) missing.push('the channels (section 3)');
++  // five stages to draft into: keep the journey's own, add the standard ones that are missing
++  const st = x.stages.slice(0, 5); const dflt = defaultStages();
++  while (st.length < 5) { const g = Object.assign({}, dflt[st.length], {id: Math.max(5, ...x.stages.map(y => y.id), ...st.map(y => y.id)) + 1, goal:'', added:true}); st.push(g); }
++  const S1 = st[0].id, S2 = st[1].id, S3 = st[2].id, S4 = st[3].id, S5 = st[4].id;
++  const tools = (...want) => uniq(chs.filter(c => !want.length || want.includes(c)).flatMap(c => JD_TOOLS[c] || [c]));
++  const ai = k => aiCould.includes(k) ? JD_AI[k] + (aiBy.length ? ' (checked by ' + aiBy.join(', ') + ')' : '') : '';
++  const withMsg = (a, g) => (msg[g] || '').trim() ? a + '. Message: ' + msg[g].trim() : a;
++  const N = []; const add = (key, stg, kind, t, p, q, go, ex) => { N.push([key, stg, kind, t, p, q, go || [], ex]); return key; };
++  // what we ask them to do: the first answer that is not a Sales conversation, which stage 4 handles
++  const salesActs = ['Talk to Sales', 'Book a meeting'];
++  const done = uniq(ins.flatMap(v => JD_DONE[v] || []));   // what the entry point already means they did
++  const main = acts.find(a => !salesActs.includes(a) && !done.includes(a)) || (acts.length ? '' : 'Read or download content');   // a Sales conversation is stage 4's job
++  const A = main ? JD_ACT[main] || ['Invite them to ' + jdLow(main), 'Invite them to ' + jdLow(main), main + '?', main] : null;
++  const sales = salesWhen.length || acts.some(a => salesActs.includes(a)) || chs.includes('Sales alert') || outs.includes('Sales takes over');
++  const salesLed = salesWhen.includes('Sales leads throughout') || ins.includes('Sales logs a meeting or request');
++  // exits
++  const exitKey = {}; (outs.length ? outs : ['Reaches the goal']).forEach((o, i) => { exitKey[o] = 'x' + (i + 1); });
++  // stage 1: entry points
++  const askK = 'k1', wel = 'k4', series = 'k5';
++  (ins.length ? ins : ['']).forEach((v, i) => { const d = JD_IN[v] || [v || 'Entry point', v, 'Start the journey'];
++    const tl = v === 'Clicks a paid ad' ? tools('Paid media', 'Social') : v === 'Visits key web pages' ? tools('Website') : /event/i.test(v) ? uniq(['Event platform', ...tools('Email')]) : /Sales/.test(v) ? ['Salesforce'] : tools('Email', 'Website');
++    add('e' + (i + 1), S1, 'entry', d[0], d[1], withMsg(d[2], S1), [['', askK]], {tools: tl}); });
++  const quiet = exitKey['Goes quiet for a set time'];
++  if (A) {   // stage 2: ask them to act; people who don't act get one reminder, then go quiet
++    add(askK, S2, 'step', A[0], 'Engages with the first message', withMsg(A[1], S2), [['', 'k2']], {tools: tools('Email', 'Website'), ai: ai('Draft content versions')});
++    add('k2', S2, 'decision', A[2], 'watch for 14 days', '', [['Yes', wel], ['No', 'k3']]);
++    add('k3', S2, 'step', 'Reminder', "Didn't act in 14 days", 'One reminder' + (chs[0] ? ' by ' + jdLow(chs[0]) : ''), quiet ? [['', quiet]] : [], {tools: tools('Email', 'Paid media', 'Social')});
++  } else     // the entry point already did what we ask: stage 2 confirms and notes their interests
++    add(askK, S2, 'step', 'Confirm and tailor', 'Enters the journey', withMsg('Confirm what happens next, note their interests', S2), [['', wel]], {tools: salesLed ? ['Salesforce', ...tools('Email')] : tools('Email', 'Website'), ai: ai('Draft content versions')});
++  // stage 3: welcome, or the first follow-up
++  add(wel, S3, 'step', A ? 'Welcome' : 'First follow-up', A ? A[3] : 'A day after they enter', withMsg(A ? 'Welcome them and confirm what comes next' : 'Send what they need next', S3), [['', series]], {tools: tools('Email', 'Website'), ai: ai('Draft content versions'), legal: true});
++  // stage 4: the ongoing series, a "Ready to talk?" decision and the Sales alert
++  const seriesGo = [];
++  if (sales) seriesGo.push(['', 'k6'], ...(salesLed ? [['', 'k7']] : [])); else if (exitKey['Reaches the goal']) seriesGo.push(['', exitKey['Reaches the goal']]);
++  if (quiet) seriesGo.push(['', quiet]);
++  add(series, S4, 'step', 'Ongoing content', JD_OFTEN[often] || '2 weeks since the last message',
++    withMsg("Next piece they'd like" + (content.length ? ', from ' + content.map(jdLow).join(', ') : ''), S4), seriesGo, {tools: tools('Email', 'Website'), ai: ai('Suggest the next best content')});
++  if (sales && salesLed) {   // Sales leads: wait for the outcome Sales records, and tell Sales when someone engages
++    const back = salesBack.length ? salesBack.map(jdLow).join(', ') : 'next step agreed, not now';
++    add('k6', S4, 'decision', 'Outcome from Sales?', 'Sales updates CRM (' + back + '), checked monthly', '', [['Yes', exitKey['Reaches the goal'] || exitKey['Sales takes over'] || Object.values(exitKey)[0]], ['Not yet', series]]);
++    add('k7', S4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
++  } else if (sales) {
++    const sigs = salesWhen.filter(v => v !== 'Sales leads throughout').map(jdLow);
++    add('k6', S4, 'decision', 'Ready to talk?', (sigs.length ? sigs.join(' or ') : 'asks to talk') + ', checked weekly', '', [['Yes', 'k7'], ['Not yet', series]]);
++    add('k7', S4, 'step', 'Sales alert', 'Ready to talk', 'Alert Sales with what they engaged with' + (salesBack.length ? '. Sales reports back: ' + salesBack.map(jdLow).join(', ') : ''),
++      exitKey['Sales takes over'] ? [['', exitKey['Sales takes over']]] : exitKey['Reaches the goal'] ? [['', exitKey['Reaches the goal']]] : [], {tools: ['Salesforce'], ai: ai('Summarize Q&A or feedback')});
++  }
++  Object.entries(exitKey).forEach(([o, k]) => add(k, S4, 'exit', JD_EXIT[o] || o));
++  // stage 5: the team review
++  const runOften = V('runOften')[0] || (/event/i.test(ins.join(' ')) ? 'After each event' : 'Monthly');
++  const watch = V('runWatch'); const look = 'What worked, what to change' + (worked.length ? ': ' + worked.map(jdLow).join(', ') : '');
++  add('k9', S5, 'review', 'Journey readout' + (watch.length ? ' · ' + watch.join(', ') : ''), runOften, look, [], {tools: ['CJA'], ai: ai('Spot where people drop off')});
++  // stage goals, only where empty
++  const goals = [V('aud').length ? 'Reach the people this journey is for' : 'Reach the right people', A ? 'Get them to ' + jdLow(main) : 'Confirm what they want and tailor it', 'Welcome them and confirm what comes next',
++    sales ? "Build interest until they're ready to talk" : 'Keep them engaged', 'Learn what works and improve it'];
++  const loop = 'Runs every day for anyone who enters. The ' + jdLow(runOften === 'After each event' ? 'review after each event' : runOften + ' review') + ' reshapes the audience, content and rules.';
++  return {nodes: N, stages: st, goals, loop, missing, main};
++}
++function jbDraftApply(jid){
++  const x = jx(jid); const d = jbDraft(jid); const pre = 'd' + uid().slice(-4) + '_';
++  const keyMap = k => pre + k;
++  d.stages.forEach(g => { if (!x.stages.includes(g)) x.stages.push(g); });
++  d.stages.forEach((g, i) => { if (!String(g.goal || '').trim()) g.goal = d.goals[i]; });
++  const nodes = d.nodes.map(a => { const n = aoNode(a); n.key = n.id = keyMap(a[0]); n.go = n.go.map(l => ({l: l.l, to: keyMap(l.to)})); n.status = 'proposed'; n.drafted = true; return n; });
++  x.steps = nodes; x.sel = null; if (x.loop == null || !String(x.loop).trim()) x.loop = d.loop; x.drafted = now();
++  record({screen:'Journey', what: J(jid).name + ' · drafted from the brief', choice: nodes.length + ' cards across ' + d.stages.length + ' stages. ' + (d.main ? 'Asks people to ' + jdLow(d.main) + '.' : 'The entry point is the ask.') + (d.missing.length ? ' Placeholders for ' + d.missing.join(', ') + '.' : ''), type:'Journey drafted'});
++  return d;
++}
++ACT.jxDraft = () => {
++  const jid = S.cur; const x = jx(jid); const mine = x.steps.filter(s => !jdBlank(s)).length;
++  const go = () => { undoAct = 'jxDraft'; const d = jbDraftApply(jid); onlySec('flow'); S.jump = 'sec-flow'; save(); rerender(); PAGES.journey.after();
++    toast(d.missing.length ? 'Journey drafted. Answer ' + d.missing.join(', ') + ' in the brief, then draft again to fill the placeholders.' : 'Journey drafted from the brief. Check each card, edit it, then save the journey.', {undo: true}); };
++  if (!mine) { go(); return; }
++  ask(`The journey already has ${mine} card${mine === 1 ? '' : 's'}. Drafting from the brief replaces them with new cards. Stage names stay, empty goals are filled in, and you can undo this.`, 'Replace with a draft', go, {title: 'Draft the journey from the brief?', label: 'draft from the brief', safe: true});
++};
++const jbDraftBtn = (lg, label) => `<button class="btn ${lg ? 'lg' : 'sm'} jd-btn" data-act="jxDraft">${ic('spark', lg ? 14 : 12)} ${esc(label || 'Draft the journey from the brief')}</button>`;
+diff --git a/src/data.js b/src/data.js
+index d5c2396..a97588e 100644
+--- a/src/data.js
++++ b/src/data.js
+@@ -9,9 +9,9 @@ const AUD_LABEL = {Advisor:'Advisor',Institutional:'Institutional',SRG:'Strategi
+ /* Each journey belongs to one audience team */
+ const JAUD = {u2k:'Advisor', event:'Institutional', sales:'SRG'};
+ const OUTCOME = {
+-  u2k:{n:1, t:'Unknown visitors become known, and known advisors keep engaging'},
+-  event:{n:2, t:'Event invitations turn into attendance and months of follow-up'},
+-  sales:{n:3, t:'Sales conversations start sooner, and results flow back to Sales'}
++  u2k:{n:1, t:'Unknown readers subscribe and become known, then stay engaged until they are ready to talk'},
++  event:{n:2, t:'Every event turns registrations into attendance, and attendance into conversations'},
++  sales:{n:3, t:'Every Sales meeting gets prep and follow-up until there is an outcome'}
+ };
+ function audOfJ(jid){ return JAUD[jid] || (((typeof S !== 'undefined' && S && S.custom) || {})[jid] || {}).team || (typeof S !== 'undefined' && S && S.aud) || 'Advisor'; }
+ function jOfAud(a){ return Object.keys(JAUD).find(k => JAUD[k] === a); }
+@@ -318,11 +318,11 @@ const STEP_CH = {
+ const JOURNEYS = {
+   u2k: {
+     id:'u2k', num:1, session:1, name:'Content-to-Known', badge:'Reach', icon:'users', kind:'Nurture',
+-    blurb:'Paid media and content bring people in. A short sign-up that asks only for an email (to read the full outlook) makes them known, before we ask them to create an account. They then move through our own channels until they are ready for a Sales connection.',
+-    tests:['What changes once AEP runs it','How rules handle audience overlap'],
+-    example:'Example: market outlook and account sign-up', briefTitle:'Content-to-Known: market outlook to account',
+-    kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
+-    diamonds:['Signs up with an email to read more?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
++    blurb:"Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they're ready to talk.",
++    tests:['What counts as ready to talk, and how fast Sales follows up','When people who stop opening move to the monthly newsletter'],
++    example:'Example: insights subscription and content series', briefTitle:'Content-to-Known: insights subscription',
++    kpis:['Time from brief to live','Reach in target audiences','Subscribe rate (unknown to known)','Welcome opens, topics picked','Ready-to-talk signals, Sales follow-ups','What changed after each readout'],
++    diamonds:['Subscribes to insights?','Ready to talk?'], reached:'Reached', tacticIf:'if in J3',
+     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
+     nodes:{
+       n1:{t:'Engage with market outlook content', d:'Outlook articles on the web, paid media and social bring readers in. Nobody is known yet.', kind:'Transactional', status:'agreed'},
+@@ -362,11 +362,11 @@ const JOURNEYS = {
+   },
+   event: {
+     id:'event', num:2, session:2, name:'Event Follow-Up', badge:'Consistency', icon:'building', kind:'Transactional',
+-    blurb:'One always-on journey that every event plugs into. Registering or attending is the way in, then months of follow-up alongside Sales. The flagship client event is one campaign burst inside it.',
+-    tests:['Any event feeding one follow-up journey','A campaign burst inside always-on'],
+-    example:'Example: flagship client event', briefTitle:'Event Follow-Up: flagship client event',
+-    kpis:['Time from brief to live','Invited and registered','Registered to attended','Time to first follow-up','Engagement after the event, meetings booked',"Attendee to meeting, next year's invite list"],
+-    diamonds:['Attended or watched?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
++    blurb:'One always-on journey runs after every event. Registering and attending set the path: reminders, the recording for anyone who missed it, and a relationship manager follow-up for anyone who asks.',
++    tests:['Who follows up when an attendee asks for a meeting','What people who missed the event get, and how fast'],
++    example:'Example: any webinar, conference or roadshow', briefTitle:'Event Follow-Up: after every event',
++    kpis:['Time from brief to live','People invited','Invited to registered','Registered to attended, recordings sent','Questions and meeting requests, follow-up in 2 days','What changed for the next event'],
++    diamonds:['Registered?','Attended?'], reached:'Reached', tacticIf:'if in J3',
+     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 3'}, overlap:3,
+     nodes:{
+       n1:{t:'Registers for any event', d:'Registration for any client event or webinar is the way in.', kind:'Transactional', status:'agreed'},
+@@ -405,12 +405,12 @@ const JOURNEYS = {
+     creative:[['Thank-you note','Thanks for joining us','Watch the recording'],['Session recap','The three ideas worth keeping','Read the recap'],['Topic nurture (2)','More on what you came for','Book a meeting']]
+   },
+   sales: {
+-    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Transactional',
+-    blurb:'Marketing runs a journey in sync with the Sales conversation: a view of what the firm has read before the meeting, follow-up after it, and meeting notes that feed back in and start the next journey.',
+-    tests:['How Marketing stays in sync with a sales conversation','Meeting notes feeding back into new journeys'],
+-    example:'Example: after a meeting with a Sales contact', briefTitle:'Meeting Follow-Up: after a meeting',
+-    kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
+-    diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
++    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Nurture',
++    blurb:'Sales logs a meeting in CRM and the journey takes over: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, and ongoing updates until Sales records an outcome.',
++    tests:['How fast Sales logs meetings and outcomes in CRM','What Marketing may send while a conversation is live'],
++    example:'Example: any meeting Sales logs in CRM', briefTitle:'Meeting Follow-Up: after a Sales meeting',
++    kpis:['Time from brief to live','Meetings logged in CRM','Packs sent before the meeting','Follow-up sent while the meeting is fresh','Outcomes recorded: next step, not now, still open','Sales feedback acted on'],
++    diamonds:['Meeting held?','Outcome from Sales?'], reached:'Booked', tacticIf:'if in J1',
+     tactic:{t:'Also in Unknown to known?', s:'Pops up as overlap 5'}, overlap:5,
+     nodes:{
+       n1:{t:'Meets their Sales contact', d:'A meeting with a Sales contact is where it starts.', kind:'Transactional', status:'agreed', tag:'SALES'},
+diff --git a/src/designer.js b/src/designer.js
+index c1c2321..647ade0 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -93,9 +93,7 @@ const defaultStages = jid => { const sp = jid ? aoSpec(jid) : null; return STAGE
+ function proposedSteps(jid){
+   const ao = aoSpec(jid);
+   if (ao) return ao.nodes.map(aoNode);
+-  const sp = jspec(jid);
+-  const run = sp.steps.map(mkStep);
+-  return run.map(s => Object.assign(s, {key: 'r' + s.id, status:'proposed'}));   // Dec 10: the joint brief replaces the set-up steps
++  return [];   // Dec 11: a journey a team creates starts empty; "Draft the journey from the brief" fills it
+ }
+ /* Dec 11: journeys move to the always-on model (trigger + action steps, decisions, exits, bursts, team reviews).
+    The three examples are reseeded from the new versions; a custom journey keeps its steps, converted as closely as possible. */
+@@ -438,9 +436,15 @@ function flowStrip(j){
+ }
+ ACT.flSumTog = (t, e) => { if (e && e.target.closest('[data-act="ssSel2"]')) return; S.flSum = !S.flSum; save(); rerender(); };
+ ACT.ssSel2 = t => { onlySec('setup'); S.jump = 'sec-setup'; save(); rerender(); PAGES.journey.after(); };
++/* Dec 11: the draft bar above the map. An empty journey gets a bigger prompt. */
++function jdBar(x){
++  const empty = !x.steps.filter(s => !jdBlank(s)).length;
++  return `<div class="jd-bar ${empty ? 'empty' : ''}"><div><b>${empty ? 'This journey has no cards yet.' : 'Start from the brief'}</b><span>${empty ? 'Fill in the brief, then draft the journey from it. Or add cards to any stage below.' : 'Draft cards from the brief\'s answers: entry points, the ask, follow-up, Sales, exits and the team review.'}${x.drafted ? ' Last drafted ' + esc(x.drafted) + '.' : ''}</span></div>${jbDraftBtn(empty)}</div>`;
++}
+ function flowSection(j, x){
+   const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
+   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
++    ${jdBar(x)}
+     ${region('board', () => runBoard(j, jxCur()))}
+     <div class="dz-two">
+       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
+diff --git a/src/model.js b/src/model.js
+index cef7c42..2eaf3f2 100644
+--- a/src/model.js
++++ b/src/model.js
+@@ -82,12 +82,12 @@ const JSPEC = {
+   u2k: {
+     type:'Transactional, then nurture', typeD:'The person engages and registers (transactional), then we nurture (nurture).',
+     audience:'Advisors, known and unknown',
+-    purpose:'Turn anonymous visitors into known, consented contacts, then nurture them until they are ready for Sales.',
++    purpose:'Turn readers of our insights into known subscribers, then build interest until they are ready to talk to Sales.',
+     tags:['Digital engagement: unknown to known, registration, first-time engagement, new profile orientation', 'Sales / specialist engagement: connect to sales'],
+-    start:'An anonymous visitor engages with topic content from paid media, search or social.',
+-    exits:['Sales accepts the lead', 'The person unsubscribes or withdraws consent', 'No engagement for an agreed period (e.g., 60 days)', 'The person moves to a higher-priority journey'],
+-    channels:'Paid media, search, social, website, gated content, email, retargeting, sales alert',
+-    example:'A product or market theme (e.g., ETFs, to be decided)',
++    start:'Someone in a target audience sees a paid social ad or searches our topics, and lands on our insights.',
++    exits:['Ready to talk: Sales follows up on their topics', 'No opens in 6 months: moves to the monthly newsletter', 'Unsubscribes or withdraws consent'],
++    channels:'Paid social, search, website, email, follow-up ads, Sales follow-up',
++    example:'Insights subscription and an ongoing content series',
+     settle:[
+       ['Outcome', 'What "known" means (email and consent, or a matched identity). Success = unknown-to-known rate, engaged known contacts, Sales-accepted leads.'],
+       ['Audience and triggers', 'What counts as an engaged unknown visitor (e.g., two topic visits in a week). Entry, exit and the hand-over from the pull part to the push part.'],
+@@ -118,12 +118,12 @@ const JSPEC = {
+   event: {
+     type:'Transactional, then nurture', typeD:'The person registers (transactional), then we follow up for months (nurture).',
+     audience:'Institutional decision-makers and their advisers (e.g., plan sponsors and consultants), clients and prospects',
+-    purpose:'Use an event to build relationships that last beyond the day.',
++    purpose:'After every event, turn registrations into attendance and attendance into conversations.',
+     tags:['Events: pre-event promotion, registration, attendance, post-event follow-up', 'Sales / specialist engagement: connect to sales, opportunity management, engagement up to finals presentation'],
+-    start:'A person is invited, or registers through open promotion.',
+-    exits:['The follow-up period ends (e.g., 6 months)', 'Sales takes over', 'The person moves to another journey', 'The person unsubscribes'],
+-    channels:'Email, event platform, website, SMS reminders, webinars, sales outreach',
+-    example:'A flagship annual conference with a mix of in-person and virtual sessions',
++    start:'An event invite goes to people in the segment, or someone sees the event page.',
++    exits:['Not registered: back to their usual nurture', 'Asked a question or for a meeting: relationship manager follows up in 2 days', 'No question or meeting request: back to their usual nurture', 'Unsubscribes'],
++    channels:'Email, event platform, website, paid social, relationship manager follow-up',
++    example:'Any webinar, conference or roadshow (each one plugs in as a campaign burst)',
+     settle:[
+       ['Outcome', 'Attendance, follow-up engagement and meetings booked. For clients, retention. For prospects, opportunities.'],
+       ['Audience and triggers', 'Who is invited (a named list agreed with Sales, plus open promotion). How attendees and no-shows are split. How long follow-up runs.'],
+@@ -154,12 +154,12 @@ const JSPEC = {
+   sales: {
+     type:'Nurture', typeD:'Sales activity triggers it.',
+     audience:'Advisors with a recent sales touch (including firm or home-office contacts)',
+-    purpose:'Reinforce a sales conversation with relevant marketing, so the client sees one relationship.',
++    purpose:'Support every Sales meeting with prep and follow-up until Sales records an outcome, so the client sees one relationship.',
+     tags:['Sales / specialist engagement: post-meeting engagement, connect to sales, opportunity management', 'Digital engagement: cross-sell and upsell, next best action'],
+-    start:'A sales meeting or call logged in CRM, with topics discussed.',
+-    exits:['The next sales touch is booked', 'The deal closes or is lost', 'No engagement for an agreed period (e.g., 30 days)', 'Sales asks marketing to pause'],
+-    channels:'CRM, email, website, retargeting, sales alert, phone, meeting',
+-    example:'A follow-up after a meeting on a product or market topic',
++    start:'Sales logs a meeting in CRM.',
++    exits:['Next step agreed: moves to onboarding', 'Not now: nurture, check in after 6 months', 'Sales asks Marketing to pause'],
++    channels:'CRM, email, website, Sales alert',
++    example:'Any meeting Sales logs in CRM',
+     settle:[
+       ['Outcome', 'The advisor takes the next step with Sales. Success = follow-up within the agreed window, engagement after the meeting, next meetings booked, conversion.'],
+       ['Audience and triggers', 'Which logged activities start the journey (meeting, call, event). How the topic is captured. When it ends.'],
+diff --git a/src/pages1.js b/src/pages1.js
+index e5425fb..e533b80 100644
+--- a/src/pages1.js
++++ b/src/pages1.js
+@@ -6,22 +6,22 @@
+    window. One screen at a time: three tabs (The Journeys · Where This Goes · Activation Stages) replace the
+    long scroll from the dark hero into a white section. Copy is Kennedy's, from the fragment. */
+ const HOME_CARDS = [
+-  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Reach',
+-    t:'Unknown to known: unknown visitors become known, and known advisors keep engaging',
+-    d:'Transactional, then nurture. Anonymous visitors who engage with topic content register and give consent, then a nurture builds interest until they are ready for Sales.',
+-    tests:['What “known” means, and who owns people who stay unknown', 'The engagement level that sends a lead to Sales']},
+-  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Consistency',
+-    t:'Event follow-up: event invitations turn into attendance and months of follow-up',
+-    d:'Transactional, then nurture. An invitation or open promotion leads to registration and attendance, then months of follow-up that build relationships beyond the day.',
+-    tests:['Who leads follow-up once the event ends', 'Content cleared for one audience but not another']},
+-  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-ready',
+-    t:'Sales follow-up: sales conversations start sooner, and results flow back to Sales',
+-    d:'Nurture. A logged sales meeting or call starts it. Marketing reinforces the conversation with relevant content, so the client sees one relationship, and engagement flows back to the rep.',
+-    tests:['The Sales service level for logging activity', 'When marketing pauses for a live negotiation']}
++  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Unknown to known',
++    t:'Content-to-Known',
++    d:"Nurture. Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they ask for a call or read three or more pieces on a topic.",
++    tests:['What counts as ready to talk, and how fast Sales follows up', 'When people who stop opening move to the monthly newsletter']},
++  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Event follow-up',
++    t:'Event Follow-Up',
++    d:'Transactional, then nurture. Each event plugs in as a campaign burst. Registering and attending set the path: reminders, the recording for anyone who missed it, a same-day thank-you, and a relationship manager follow-up for anyone who asks.',
++    tests:['Who follows up when an attendee asks for a meeting', 'What people who missed the event get, and how fast']},
++  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-led',
++    t:'Meeting Follow-Up',
++    d:'Nurture, led by Sales. A meeting logged in CRM starts it: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, then ongoing updates until Sales records an outcome.',
++    tests:['How fast Sales logs meetings and outcomes in CRM', 'What Marketing may send while a conversation is live']}
+ ];
+ const HOME_HOW = [
+-  ['edit', '1 · 10 min', 'Walk the set-up and the journey', 'Pick a journey, set it up step by step, then the flow stage by stage.'],
+-  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Edit steps, challenge who decides, resolve overlaps as they pop up.'],
++  ['edit', '1 · 10 min', 'Walk the brief and the journey', 'Pick a journey, walk the brief section by section, then the flow stage by stage.'],
++  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Fill in the brief, draft the journey from it, then add or edit stages and steps.'],
+   ['gauge', '3 · 15 min', 'See it running', 'An example Marketing Hub view, three months in. Decide who acts on each signal.'],
+   ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
+   ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
+@@ -39,13 +39,13 @@ function homeJourneys(){
+   const card = c => { const cur = S.cur === c.id;
+     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
+       <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}<span class="hm-tag">${esc(c.tag)}</span></i>${esc(c.pod.split(' · ')[1])}</span></span>
+-      <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
++      <span class="hm-ct">${esc(c.t)}</span>${OUTCOME[c.id] ? `<span class="hm-co">${esc(OUTCOME[c.id].t)}</span>` : ''}<span class="hm-cd">${esc(c.d)}</span>
+       <span class="hm-tl">What it tests</span><span class="hm-tests">${c.tests.map(x => `<span>${esc(x)}</span>`).join('')}</span>
+       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
+   return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
+     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
+       <a class="hm-card hm-new" href="#/create" data-act="newBlank"><span class="hm-ic hm-icn">${ic('plus', 16)}</span><span class="hm-ct">Create your own journey</span>
+-        <span class="hm-cd">Start blank for a use case the three journeys don't cover. Pick who it is for, tailor it with drop-downs, then build the flow and save what you decide.</span>
++        <span class="hm-cd">Start blank for a use case the three journeys don't cover. Fill in the brief, draft the journey from it, then add stages and steps and save what you decide.</span>
+         <span class="hm-go">Start building ${ic('arrow', 15)}</span></a></div>
+     ${custom.length ? `<div class="hm-lbl" style="margin-top:28px">Your own journeys</div><div class="hm-cards">${custom.map(c => `
+       <div class="hm-card hm-own"><span class="hm-ch"><span class="badge st-forum">${esc(c.kind)}</span><button class="lnk" style="margin-left:auto;color:#A3195B;font-size:12px" data-act="delCustom" data-id="${c.id}">Delete</button></span>
+diff --git a/src/styles.css b/src/styles.css
+index 55f041f..9edd8dd 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1453,3 +1453,11 @@ summary,.fl-sum{cursor:pointer}
+ .tw-ctag{flex:none;font-size:11px;font-weight:700;color:#7A4F00;background:#FFF1C2;border-radius:6px;padding:1px 6px}
+ .tw-foot{margin-top:16px;padding-top:12px;border-top:1px solid #E3E7EE;align-items:center}
+ .tw{padding:26px 30px 22px}
++/* Dec 11: draft the journey from the brief */
++.jd-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#F3F7FC;border:1px solid #D6E2F0;border-radius:10px;padding:10px 14px;margin-bottom:12px}
++.jd-bar b{display:block;color:#0B2E59;font-size:14px}
++.jd-bar span{font-size:13px;color:#5B6472;line-height:19px}
++.jd-bar.empty{background:#FFF9E8;border-color:#F0D98A;padding:16px 18px}
++.jd-bar.empty b{font-size:16px}
++.jd-btn{white-space:nowrap}
++.hm-co{display:block;font-size:15px;line-height:1.4;font-weight:600;color:#0A63B0;margin-top:6px}
+diff --git a/src/undo.js b/src/undo.js
+index 2c39e5d..c93ddf8 100644
+--- a/src/undo.js
++++ b/src/undo.js
+@@ -12,7 +12,7 @@ function undoContent(){
+   const o = {}; Object.keys(S).forEach(k => { if (!UI_TOP.has(k)) o[k] = S[k]; });
+   return JSON.stringify(o, (k, v) => k === 'sel' || k === 'sstep' || k === 'jbSec' || k === 'rev' ? undefined : v);   // rev: the shared-session edit stamp, not content
+ }
+-const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
++const UNDO_LBL = {jxDraft:'draft from the brief', jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
+   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
+   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
+   jbTog:'brief answer', twAgree:'agree with a role', twChalAdd:'challenge a role', twChalDel:'remove challenge', twUnmove:'undo a proposed move', twMove:'propose a move', twAct:'owner activity', twCom:'comment', twComDel:'remove comment', twSave:'save team roles', jbSt:'readiness status', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indAgree:'agree', indChalDel:'remove challenge', indIdeaAdd:'idea', indIdeaDel:'remove idea'};
+-- 
+2.43.0
+

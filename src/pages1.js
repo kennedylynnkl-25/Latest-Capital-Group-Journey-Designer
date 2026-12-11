@@ -6,22 +6,22 @@
    window. One screen at a time: three tabs (The Journeys · Where This Goes · Activation Stages) replace the
    long scroll from the dark hero into a white section. Copy is Kennedy's, from the fragment. */
 const HOME_CARDS = [
-  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Reach',
-    t:'Unknown to known: unknown visitors become known, and known advisors keep engaging',
-    d:'Transactional, then nurture. Anonymous visitors who engage with topic content register and give consent, then a nurture builds interest until they are ready for Sales.',
-    tests:['What “known” means, and who owns people who stay unknown', 'The engagement level that sends a lead to Sales']},
-  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Consistency',
-    t:'Event follow-up: event invitations turn into attendance and months of follow-up',
-    d:'Transactional, then nurture. An invitation or open promotion leads to registration and attendance, then months of follow-up that build relationships beyond the day.',
-    tests:['Who leads follow-up once the event ends', 'Content cleared for one audience but not another']},
-  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-ready',
-    t:'Sales follow-up: sales conversations start sooner, and results flow back to Sales',
-    d:'Nurture. A logged sales meeting or call starts it. Marketing reinforces the conversation with relevant content, so the client sees one relationship, and engagement flows back to the rep.',
-    tests:['The Sales service level for logging activity', 'When marketing pauses for a live negotiation']}
+  {id:'u2k', aud:'Advisor', icon:'users', pod:'Outcome 1 · Advisor audience team', tag:'Unknown to known',
+    t:'Content-to-Known',
+    d:"Nurture. Paid social and search bring people to our insights. Subscribing makes them known, a welcome learns their interests, and an ongoing content series runs until they ask for a call or read three or more pieces on a topic.",
+    tests:['What counts as ready to talk, and how fast Sales follows up', 'When people who stop opening move to the monthly newsletter']},
+  {id:'event', aud:'Institutional', icon:'building', pod:'Outcome 2 · Institutional audience team', tag:'Event follow-up',
+    t:'Event Follow-Up',
+    d:'Transactional, then nurture. Each event plugs in as a campaign burst. Registering and attending set the path: reminders, the recording for anyone who missed it, a same-day thank-you, and a relationship manager follow-up for anyone who asks.',
+    tests:['Who follows up when an attendee asks for a meeting', 'What people who missed the event get, and how fast']},
+  {id:'sales', aud:'SRG', icon:'calendar', pod:'Outcome 3 · SRG audience team', tag:'Sales-led',
+    t:'Meeting Follow-Up',
+    d:'Nurture, led by Sales. A meeting logged in CRM starts it: a pre-meeting pack Sales chose, follow-up while the meeting is fresh, then ongoing updates until Sales records an outcome.',
+    tests:['How fast Sales logs meetings and outcomes in CRM', 'What Marketing may send while a conversation is live']}
 ];
 const HOME_HOW = [
-  ['edit', '1 · 10 min', 'Walk the set-up and the journey', 'Pick a journey, set it up step by step, then the flow stage by stage.'],
-  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Edit steps, challenge who decides, resolve overlaps as they pop up.'],
+  ['edit', '1 · 10 min', 'Walk the brief and the journey', 'Pick a journey, walk the brief section by section, then the flow stage by stage.'],
+  ['check', '2 · 40 min', 'Adapt it for your audience team', 'Fill in the brief, draft the journey from it, then add or edit stages and steps.'],
   ['gauge', '3 · 15 min', 'See it running', 'An example Marketing Hub view, three months in. Decide who acts on each signal.'],
   ['share', '4 · 15 min', 'Compare the journeys', 'Where audience teams split, the leadership forum rules or parks it.'],
   ['bookmark', '5 · 10 min', 'What we decided', 'Each audience team saves its journey. We review and export them together.']
@@ -39,13 +39,13 @@ function homeJourneys(){
   const card = c => { const cur = S.cur === c.id;
     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
       <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}<span class="hm-tag">${esc(c.tag)}</span></i>${esc(c.pod.split(' · ')[1])}</span></span>
-      <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
+      <span class="hm-ct">${esc(c.t)}</span>${OUTCOME[c.id] ? `<span class="hm-co">${esc(OUTCOME[c.id].t)}</span>` : ''}<span class="hm-cd">${esc(c.d)}</span>
       <span class="hm-tl">What it tests</span><span class="hm-tests">${c.tests.map(x => `<span>${esc(x)}</span>`).join('')}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
   return `<div class="hm-h2row"><h2>The Journeys</h2><span>Each table is one audience team, working its own journey.</span></div>
     <div class="hm-cards">${HOME_CARDS.map(card).join('')}
       <a class="hm-card hm-new" href="#/create" data-act="newBlank"><span class="hm-ic hm-icn">${ic('plus', 16)}</span><span class="hm-ct">Create your own journey</span>
-        <span class="hm-cd">Start blank for a use case the three journeys don't cover. Pick who it is for, tailor it with drop-downs, then build the flow and save what you decide.</span>
+        <span class="hm-cd">Start blank for a use case the three journeys don't cover. Fill in the brief, draft the journey from it, then add stages and steps and save what you decide.</span>
         <span class="hm-go">Start building ${ic('arrow', 15)}</span></a></div>
     ${custom.length ? `<div class="hm-lbl" style="margin-top:28px">Your own journeys</div><div class="hm-cards">${custom.map(c => `
       <div class="hm-card hm-own"><span class="hm-ch"><span class="badge st-forum">${esc(c.kind)}</span><button class="lnk" style="margin-left:auto;color:#A3195B;font-size:12px" data-act="delCustom" data-id="${c.id}">Delete</button></span>
