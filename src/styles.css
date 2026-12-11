@@ -1400,3 +1400,20 @@ summary,.fl-sum{cursor:pointer}
 .ov-marks{top:6px;right:24px}
 .nd-adds{flex-direction:row!important;justify-content:center;gap:4px}
 .nd-adds .lbl{width:100%;text-align:center}
+/* Dec 11 brief: header row, readiness status, who runs it */
+.jb-h2{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;margin-top:14px}
+.jb-h2 .jb-types{margin-top:6px}
+.jb-sizes{grid-template-columns:repeat(3,1fr)}
+.jb-st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.jb-stb{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #C9D1DC;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#1F2937;cursor:pointer}
+.jb-stb .jb-dot{width:10px;height:10px;border-radius:50%;background:#C9D1DC}
+.jb-st-ok .jb-dot{background:#1D8A4F}.jb-st-part .jb-dot{background:#E0A100}.jb-st-no .jb-dot{background:#D92D20}
+.jb-st-ok.on{border-color:#1D8A4F;background:#E7F6EE;color:#14532D}
+.jb-st-part.on{border-color:#E0A100;background:#FFF5D6;color:#6B4A00}
+.jb-st-no.on{border-color:#D92D20;background:#FDECEA;color:#7A1A12}
+.jb-stn{width:100%}
+.jb-run{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.jb-runp .lbl{display:block;margin-bottom:4px}
+.jb-runi{margin-top:4px}
+.jb-fq .illus{margin-left:6px;flex:none}
+@media (max-width:1100px){.jb-run{grid-template-columns:1fr 1fr}.jb-h2{grid-template-columns:1fr}}

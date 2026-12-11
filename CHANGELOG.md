@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
 Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Patch 30 (Dec 11: joint brief, 18 questions) has its own change log: `CHANGELOG-2026-12-11-joint-brief-18.md`. Patch file: `patches/0030-Joint-brief-18-questions.patch`.
+
 Patch 29 (Dec 11: always-on journey map) has its own change log: `CHANGELOG-2026-12-11-always-on-journeys.md`. Patch file: `patches/0029-Always-on-journey-map.patch`.
 
 Patch 28 (Dec 10: roles table removed): removed the Full Roles Table pop-up and buttons, the Roles (.csv) export, the roles tables in the Word and Markdown readouts, and the A/R/C/I letter keys. Patch file: `patches/0028-Remove-the-roles-table.patch`.

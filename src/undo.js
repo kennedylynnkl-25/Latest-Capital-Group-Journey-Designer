@@ -15,7 +15,7 @@ function undoContent(){
 const UNDO_LBL = {jxDel:'delete step', jxDelK:'delete step', stDel:'delete stage', stDelK:'delete stage', jxAdd:'add step', stAdd:'add stage', dzAdd:'add decision', dzDel:'remove decision',
   jxMove:'move step', stMove:'move stage', drop:'move step', jxConfirm:'confirm roles', jxForum:'send to forum', ssSave:'save step', edCancel:'cancel', jxSave:'save journey',
   jxReset:'back to proposed', askYes:'', jxDec:'who decides', jxTog:'team change', jxPick:'step change', jxF:'step change', auSeg:'audience change', tlTog:'tailoring change', tlSel:'tailoring change',
-  jbTog:'brief answer', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indAgree:'agree', indChalDel:'remove challenge', indIdeaAdd:'idea', indIdeaDel:'remove idea'};
+  jbTog:'brief answer', jbSt:'readiness status', jbBy:'answered by', jbChalAdd:'challenge', jbChalDel:'remove challenge', jbAi:'AI pre-fill', jbOtherAdd:'add option', jbType:'journey type', jbSize:'journey size', jbText:'brief answer', jbRow:'brief answer', jbH:'brief header', jbSave:'save section', indChalAdd:'challenge', indAgree:'agree', indChalDel:'remove challenge', indIdeaAdd:'idea', indIdeaDel:'remove idea'};
 let undoAct = '';   // what the last change was, for Undo's message (a confirmed dialog names its own)
 ['click', 'change', 'input', 'drop'].forEach(type => window.addEventListener(type, e => {
   UNDO.user = type; const a = e.target && e.target.closest && e.target.closest('[data-act],[data-act-change]');
