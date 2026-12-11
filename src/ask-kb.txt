@@ -29,7 +29,6 @@ Building a journey
 * Team review: The step in stage 5 where the team looks at results and decides what to change.
 * Always-on loop: The arrow from stage 5 back to stage 1. Results reshape the audience, content and rules.
 * Journey checks: A card that's missing something gets a red dashed outline and a "Needs …" note, for example a step with no signal or action.
-* Progress chips: Set It Up and The Journey each show a chip for every part, with a ✓ when it's done. Designed Journey Output has none: it is the output.
 * Where you left off: When you open a journey, all three sections start shut and the one you used last is flagged. A new journey shows Start here.
 * Technology & data pill: The orange tag on a step. It shows the tools and data the step could use.
 * AI pill: The green tag on a step. It shows where an agent could help, and who answers for it.
@@ -102,7 +101,7 @@ Getting started
 * What am I looking at? A tool for designing an always-on journey, agreeing who does what, and testing it with scenarios. Each table works on one journey.
 * Is any of this decided? No. The journeys are fictional examples, and owners, timings and rules are proposals for your table to agree or change.
 * Which journey is ours? The one for your audience team, shown on Home. You can also start a new one with "Create your own journey".
-* Where do I start? Open your journey. It shows three sections, with chips for what's done and what's left. Start with Set It Up (the joint brief), then The Journey. Next time, open the section flagged Where you left off.
+* Where do I start? Open your journey. It shows three sections, shut. Start with Set It Up (the joint brief), then The Journey. Next time, open the section flagged Where you left off.
 * Can I break anything? No. Undo (top bar, or Ctrl+Z / ⌘Z) reverses any change, Cancel drops unsaved edits, and "Start this journey again" resets the example.
 
 Building the journey
@@ -117,7 +116,7 @@ Building the journey
 
 The brief
 
-* Do we have to answer every question? There are 20 questions plus 2 optional ones, which hide on Small journeys. Answer what you can: the chips on Set It Up show what's left, and gaps are fine to leave.
+* Do we have to answer every question? There are 20 questions plus 2 optional ones, which hide on Small journeys. Answer what you can, and gaps are fine to leave. Each brief section shows how many of its questions are answered.
 * Our answer isn't in the list. Choose Other and type it. It's saved with your journey.
 * Who answers the Marketing Enablement questions? Give your best view as a table. Partly and No answers become "What must be true".
 * What does "AI could pre-fill this" mean? Tick it if you think an agent could draft that answer for you to check.

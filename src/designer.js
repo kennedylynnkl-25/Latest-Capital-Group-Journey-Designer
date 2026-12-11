@@ -480,11 +480,11 @@ function leftOff(id, jid){
   return `<span class="sec-left">⚑ Where you left off${b ? ' · ' + esc(b.n + '. ' + b.t) : ''}</span>`;
 }
 function section(id, n, title, sub, body, extra){
-  const open = secs()[id]; const jid = S.cur; const p = secProg(id, jid);
+  const open = secs()[id]; const jid = S.cur;   // patch 90: no progress pills (secProg kept for reuse)
   return `<section class="sec ${open ? 'open' : ''} ${!open && jx(jid).leftSec === id ? 'sec-isleft' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
       <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span>${open ? '<span class="sec-here">You are here</span>' : leftOff(id, jid)}<span class="sec-sub">${sub}</span>
       <span class="sec-chev sec-chev-r">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
-    ${open ? `<div class="sec-b">${body()}</div>` : !p ? '' : `<div class="sec-parts">${p.parts.map(q => `<span class="sec-part ${q.ok ? 'ok' : ''}">${q.ok ? '✓ ' : ''}${esc(q.l)} <b>${esc(q.v)}</b></span>`).join('')}</div>`}</section>`;
+    ${open ? `<div class="sec-b">${body()}</div>` : ''}</section>`;
 }
 /* Sections open one at a time (opening one closes the others), so the page stays short. */
 const onlySec = id => { const o = secs(); Object.keys(o).forEach(k => o[k] = k === id); };

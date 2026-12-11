@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 90 (Dec 11: Journey page no longer shows progress pills under the sections. (Rollback: revert patches/0090.) Rollback: `git apply -R --exclude='dist/*' patches/0090-No-progress-pills.patch`
+
 Patch 89 (Dec 11: Journey page shows Journey Name: before the name; percentages removed, progress chips kept as counts. (Rollback: revert patches/0089.) Rollback: `git apply -R --exclude='dist/*' patches/0089-Journey-name-no-pct.patch`
 
 Patch 88 (Dec 11: Journey page no longer shows the Outcome badge before the journey name. (Rollback: revert patches/0088.) Rollback: `git apply -R --exclude='dist/*' patches/0088-No-outcome-badge.patch`
