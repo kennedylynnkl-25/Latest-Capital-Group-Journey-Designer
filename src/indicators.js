@@ -98,7 +98,11 @@ const indIdeas = (x, k, kind) => (x.indIdea || []).filter(c => (k == null || c.k
 const stepAi = s => !!(s.ai && !/^none/i.test(s.ai));
 /* What each pill shows for a step, or null when the step has none */
 function indStepInfo(jid, x, s){
-  const g = stageOf(x, s.st); if (!g || s.added || !prefilled(jid, g)) return null;
+  const g = stageOf(x, s.st); if (!g) return null;
+  if (s.kind) { if (!['step', 'entry', 'review'].includes(s.kind)) return null;
+    const T = (s.tools || []).filter(Boolean); if (!T.length && !(s.ai || '').trim()) return null;
+    return {g, tech: T.length ? T : null, data: null, ai: (s.ai || '').trim() ? s.ai : null}; }
+  if (s.added || !prefilled(jid, g)) return null;
   const tools = uniq((s.does || []).flatMap(t => stepTools(s, t, jid)));
   return {g, tech: tools.length ? tools : null, data: stageLayers(jid, g).length ? stageLayers(jid, g) : null, ai: stepAi(s) ? s.ai : null};
 }

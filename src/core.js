@@ -209,7 +209,10 @@ function go(path){ if (('#/' + path) === location.hash) render(); else location.
 const PAGES = {};      // name -> {w, render(p), after?(p)}
 let regions = {};
 function region(name, fn){ regions[name] = fn; return `<div data-region="${name}">${fn()}</div>`; }
-function refresh(...names){ names.forEach(n => { const el = $(`[data-region="${n}"]`); if (el && regions[n]) el.innerHTML = regions[n](); }); fit(); if (typeof undoSync === 'function') { undoSync(); undoButtons(); } }
+/* A field that loses focus while its region is being redrawn fires "change" mid-redraw; that redraw waits its turn. */
+let REFRESHING = 0;
+function refresh(...names){ if (REFRESHING) { setTimeout(() => refresh(...names), 0); return; }
+  REFRESHING++; try { names.forEach(n => { const el = $(`[data-region="${n}"]`); if (el && regions[n]) el.innerHTML = regions[n](); }); } finally { REFRESHING--; } fit(); if (typeof undoSync === 'function') { undoSync(); undoButtons(); } }
 
 function render(keepScroll){
   if (typeof jbNames === 'function') jbNames();

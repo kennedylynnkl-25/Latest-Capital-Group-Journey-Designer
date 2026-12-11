@@ -297,6 +297,17 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>29. Always-On Journey Map</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0029</p>
+<ul>
+<li><b>Five stages with a goal each.</b> Click a goal to change it for this journey.</li>
+<li><b>Trigger and action on every step.</b> The trigger is what happened; the action is what the journey does next. Both are needed to save, and a trigger can't be a calendar date.</li>
+<li><b>Card types.</b> Step, Entry point, Decision (diamond with at least two paths), Exit, Campaign burst, and Team review (stage 5 only). Add them with the buttons under each stage; drag cards to move them.</li>
+<li><b>Journey checks</b> above the map say what is missing: an entry point, an exit, a stage 5 team review, or details on a card.</li>
+<li><b>Always on loop and Journey overlaps.</b> The teal loop runs from stage 5 back to stage 1. The overlaps band lists where this journey meets another journey or a burst, with a numbered marker on each card it touches.</li>
+<li><b>Other in every pick-many list.</b> Type your own option; it stays for the session, tagged "added in session".</li>
+<li>The three examples are now Content-to-Known, Event Follow-Up and Meeting Follow-Up. Rollback: <code>git apply -R --exclude='dist/*' patches/0029-Always-on-journey-map.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>28. Roles Table Removed</h2>
 <p class="gd-meta">Dec 10, 2026 · Patch 0028</p>
 <ul>

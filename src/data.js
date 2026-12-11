@@ -123,7 +123,7 @@ const BRIEF_START = {
     audience:"US financial advisors who read the market outlook, including people we don't know yet who arrive from the web, paid media and social. Segments: RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors [to confirm].",
     entry:'Reads two outlook pieces in 30 days, or signs up with an email to read the full outlook.',
     exit:'Goal reached: creates an account and finishes the nurture. Sales steps in: an engagement alert moves them to Sales follow-up. No response: no opens or visits for 60 days [to confirm].',
-    overlaps:'Sales Follow-Up and Event Follow-Up. A live product launch goes first. After a logged sales touch, Sales Follow-Up goes first. Otherwise this journey runs.',
+    overlaps:'Meeting Follow-Up and Event Follow-Up. A live product launch goes first. After a logged sales touch, Meeting Follow-Up goes first. Otherwise this journey runs.',
     content:'Outlook articles and a five-minute summary (content teams, already exist). Sign-up prompt and welcome email (to write). Three nurture emails, built from approved outlook modules where possible.',
     versions:'One version each for RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors [to confirm].',
     channels:'Web and email first. Paid media and social bring readers in. At most one marketing email a week, sent when each person is ready rather than on a fixed day.',
@@ -140,7 +140,7 @@ const BRIEF_START = {
     audience:'Plan sponsors and investment consultants, clients and prospects, in priority coverage, who register for or attend a client event.',
     entry:'Registers for or attends any client event, from the event platform. People who attended and people who registered but missed it get different follow-up.',
     exit:'Goal reached: a meeting is booked. Sales steps in: an RFP or due diligence starts, and Sales takes the relationship over. No response: 90 days after the event.',
-    overlaps:'Sales Follow-Up and Unknown to Known. During an event window, event follow-up goes first for people who registered. An active RFP overrides it.',
+    overlaps:'Meeting Follow-Up and Content-to-Known. During an event window, event follow-up goes first for people who registered. An active RFP overrides it.',
     content:'Invitation, agenda and logistics (events team). Thank-you note and recording email (already exist). Session recaps and topic nurture (content teams, new for each event).',
     versions:'Consultants get a plan-level summary. Plan sponsors get the session recap.',
     channels:'Events, then email and web. Relationship managers can send a personal note first. At most one marketing email a week. Logistics emails are separate.',
@@ -157,7 +157,7 @@ const BRIEF_START = {
     audience:'Contacts at enterprise clients (broker-dealers, platforms and home offices) that an SRG relationship lead has met, limited to priority-tier firms [to confirm].',
     entry:'An SRG meeting logged in Salesforce with a usable topic.',
     exit:'Goal reached: the next meeting is booked. Sales steps in: the SRG lead asks to stop. No response: no engagement after 60 days.',
-    overlaps:'Unknown to Known and Event Follow-Up. After a logged meeting, this journey goes first for a set number of days [to confirm], and other nurture for that contact pauses. Advisors at the same firm who are in a wholesaler follow-up stay there.',
+    overlaps:'Content-to-Known and Event Follow-Up. After a logged meeting, this journey goes first for a set number of days [to confirm], and other nurture for that contact pauses. Advisors at the same firm who are in a wholesaler follow-up stay there.',
     content:'A meeting recap template (to write) and topic pieces matched to the meeting topic (content teams, mostly already exist).',
     versions:'Some broker-dealers and platforms need firm-approved versions [to confirm with Compliance & Legal].',
     channels:'A logged meeting starts it. A recap by email within two days, then topic pieces by email and web. At most one marketing email a week. The SRG lead\'s own emails are separate.',
@@ -317,10 +317,10 @@ const STEP_CH = {
 /* The worked journeys */
 const JOURNEYS = {
   u2k: {
-    id:'u2k', num:1, session:1, name:'Unknown to Known', badge:'Reach', icon:'users', kind:'Transactional',
+    id:'u2k', num:1, session:1, name:'Content-to-Known', badge:'Reach', icon:'users', kind:'Nurture',
     blurb:'Paid media and content bring people in. A short sign-up that asks only for an email (to read the full outlook) makes them known, before we ask them to create an account. They then move through our own channels until they are ready for a Sales connection.',
     tests:['What changes once AEP runs it','How rules handle audience overlap'],
-    example:'Example: market outlook and account sign-up', briefTitle:'Unknown to Known: market outlook to account',
+    example:'Example: market outlook and account sign-up', briefTitle:'Content-to-Known: market outlook to account',
     kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
     diamonds:['Signs up with an email to read more?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
@@ -405,10 +405,10 @@ const JOURNEYS = {
     creative:[['Thank-you note','Thanks for joining us','Watch the recording'],['Session recap','The three ideas worth keeping','Read the recap'],['Topic nurture (2)','More on what you came for','Book a meeting']]
   },
   sales: {
-    id:'sales', num:3, session:3, name:'Sales Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Transactional',
+    id:'sales', num:3, session:3, name:'Meeting Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Transactional',
     blurb:'Marketing runs a journey in sync with the Sales conversation: a view of what the firm has read before the meeting, follow-up after it, and meeting notes that feed back in and start the next journey.',
     tests:['How Marketing stays in sync with a sales conversation','Meeting notes feeding back into new journeys'],
-    example:'Example: after a meeting with a Sales contact', briefTitle:'Sales Follow-Up: after a meeting',
+    example:'Example: after a meeting with a Sales contact', briefTitle:'Meeting Follow-Up: after a meeting',
     kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
     diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
     tactic:{t:'Also in Unknown to known?', s:'Pops up as overlap 5'}, overlap:5,
@@ -857,7 +857,7 @@ const OV_DEC = {
   2:{ask:'Sales is mid-conversation and the person just created an account. Whose messages go out this week?',
     opts:[
       {t:'Sales follow-up leads', d:'The welcome still confirms the registration. The outlook nurture and event invite wait until follow-up ends.', rule:'Journey priority', hold:['Outlook nurture email','Event invitation']},
-      {t:'Unknown to Known leads', d:'Welcome and nurture send. Sales follow-up pauses for the week.', rule:'Journey priority', hold:['Follow-up content, second email','Event invitation']},
+      {t:'Content-to-Known leads', d:'Welcome and nurture send. Sales follow-up pauses for the week.', rule:'Journey priority', hold:['Follow-up content, second email','Event invitation']},
       {t:'Fold it into Sales follow-up', d:'One message: the second Sales follow-up confirms the registration. No separate welcome or nurture.', rule:'Suppression', hold:['Welcome email','Outlook nurture email','Follow-up content, second email','Event invitation'], add:[['Thu','sales','Follow-up with account welcome']]},
       {t:'Cap at one email a week', d:'Both journeys keep running, but only the top send each week goes. The welcome is exempt as a confirmation.', rule:'Frequency cap', hold:['Outlook nurture email','Follow-up content, second email','Event invitation']}],
     owners:[['Sales','Owns the live conversation'],['Advisor audience team','Owns the journey the person just joined'],['Marketing Operations','Runs orchestration across journeys'],['Leadership forum','Sets cross-journey priority']]},

@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
 Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
 Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
 Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
+Patch 29 (Dec 11: always-on journey map) has its own change log: `CHANGELOG-2026-12-11-always-on-journeys.md`. Patch file: `patches/0029-Always-on-journey-map.patch`.
+
 Patch 28 (Dec 10: roles table removed): removed the Full Roles Table pop-up and buttons, the Roles (.csv) export, the roles tables in the Word and Markdown readouts, and the A/R/C/I letter keys. Patch file: `patches/0028-Remove-the-roles-table.patch`.
 
 Patch 27 (Dec 10: no row numbers): removed every mention of rows and row numbers from the app and exports, including the Role rows picker in the editors and the Row columns in the readouts and downloads. Patch file: `patches/0027-No-row-numbers.patch`.

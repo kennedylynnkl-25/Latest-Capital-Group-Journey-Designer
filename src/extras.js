@@ -71,11 +71,11 @@ function flowSvg(jid){
     const steps = x.steps.filter(s => s.st === g.id);
     steps.forEach((s, k) => {
       if (k) { out += `<line x1="${cx + CW / 2}" y1="${cy}" x2="${cx + CW / 2}" y2="${cy + 16}" stroke="#5B6472" stroke-width="2"/><path d="M${cx + CW / 2 - 5} ${cy + 12} L${cx + CW / 2} ${cy + 18} L${cx + CW / 2 + 5} ${cy + 12}" fill="#5B6472"/>`; cy += 20; }
-      const meta = [stepNum(x, s), s.ty && JTYPES[s.ty] ? JTYPES[s.ty].n : '', s.status !== 'proposed' ? ST_LBL[s.status][0] : ''].filter(Boolean).join('  ');
+      const meta = [s.kind ? (hasTA(s) || s.kind === 'review' ? stepNum(x, s) + '  ' : '') + NODE_KINDS[s.kind].l : stepNum(x, s), s.ty && JTYPES[s.ty] ? JTYPES[s.ty].n : '', s.status !== 'proposed' ? ST_LBL[s.status][0] : ''].filter(Boolean).join('  ');
       const tl = pfWrap(s.t || 'New step', 14, 700, CW - 24, 3);
-      const line = s.ph === 'setup' ? s.work : (s.person && s.person !== 'No visible step' ? s.person : s.work);
-      const pl = line ? pfWrap(line, 11.5, 400, CW - 24, 3) : [];
-      const dl = pfWrap('Decides: ' + (s.dec === DECIDES_OPEN ? 'Open' : s.dec || 'No one yet'), 11.5, 600, CW - 24, 2);
+      const line = s.kind ? nodeLine(x, s) : s.ph === 'setup' ? s.work : (s.person && s.person !== 'No visible step' ? s.person : s.work);
+      const pl = line ? pfWrap(line, 11.5, 400, CW - 24, s.kind ? 6 : 3) : [];
+      const dl = s.kind ? [] : pfWrap('Decides: ' + (s.dec === DECIDES_OPEN ? 'Open' : s.dec || 'No one yet'), 11.5, 600, CW - 24, 2);
       const h = 12 + 14 + tl.length * 18 + (pl.length ? pl.length * 15 + 4 : 0) + dl.length * 15 + 10;
       out += `<rect x="${cx}" y="${cy}" width="${CW}" height="${h}" rx="8" fill="#FFFFFF" stroke="${s.status === 'confirmed' ? '#1D6B4F' : '#C9D1DC'}" stroke-width="${s.status === 'confirmed' ? 2 : 1}"/>`;
       let ty = cy + 20; out += pfText(cx + 12, ty, [meta], 11, 600, '#5B6472'); ty += 18;
@@ -97,7 +97,8 @@ function flowSvg(jid){
     bottom = Math.max(bottom, cy);
   });
   y = bottom + 24;
-  const lv = pfWrap('Leaves when: ' + ((m.exits || '').split('\n').filter(Boolean).join('; ') || 'not set'), 13, 400, inner - 28);
+  const exN = x.steps.filter(s => s.kind === 'exit').map(s => s.where);
+  const lv = pfWrap(exN.length ? 'Always on: ' + (x.loop != null ? x.loop : ((aoSpec(jid) || {}).loop || '')) + '   Exits: ' + exN.join('; ') : 'Leaves when: ' + ((m.exits || '').split('\n').filter(Boolean).join('; ') || 'not set'), 13, 400, inner - 28);
   out += `<rect x="${PAD}" y="${y}" width="${inner}" height="${lv.length * 17 + 18}" rx="8" fill="#FBEFF3"/>` + pfText(PAD + 14, y + 22, lv, 13, 400, '#6D1F5F', '', 17);
   y += lv.length * 17 + 18 + 22;
   out += pfText(PAD, y + 12, ['MAP Journey Designer  ·  ' + now() + '  ·  Illustrative, proposed owners. Not CG-validated.'], 11.5, 400, '#8A94A6');

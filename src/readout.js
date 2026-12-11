@@ -10,19 +10,22 @@ function sessionData(){
     const steps = ordered(x).map(s => ({
       n: stepNum(x, s), ph: s.ph, stage: s.ph === 'setup' ? 'Set it up' : ((stageOf(x, s.st) || {}).t || ''),
       t: s.t || 'New step', ty: s.ty && JTYPES[s.ty] ? JTYPES[s.ty].n : '',
-      what: s.ph === 'setup' ? s.work : [s.person && s.person !== 'No visible step' ? s.person : '', s.work].filter(Boolean).join(' · '),
-      signal: [s.sin ? 'In: ' + s.sin : '', s.out ? 'Out: ' + s.out : ''].filter(Boolean).join(' · '), channels: s.ch || '',
+      kind: s.kind ? NODE_KINDS[s.kind].l : '', line: s.kind ? nodeLine(x, s) : '',
+      what: s.kind ? nodeLine(x, s) : s.ph === 'setup' ? s.work : [s.person && s.person !== 'No visible step' ? s.person : '', s.work].filter(Boolean).join(' · '),
+      signal: s.kind ? (s.trg ? 'Trigger: ' + s.trg : '') : [s.sin ? 'In: ' + s.sin : '', s.out ? 'Out: ' + s.out : ''].filter(Boolean).join(' · '), channels: s.ch || '',
       dec: s.dec === DECIDES_OPEN ? 'Open' : (s.dec || ''), does: s.does || [], say: s.say || [], ai: s.ai || '',
       measure: [s.mc, s.mm].filter(Boolean).join(': '), tag: s.tag || '', raci: (s.raci || []).map(rowShort).join(', '),
       status: (ST_LBL[s.status] || ST_LBL.proposed)[0], decision: branchOf(s), added: !!s.added, tools: toolsStepLine(s, j.id),
       checks: s.ph === 'setup' ? ((x.chk || {})[s.key] || []).filter(Boolean).length + ' of ' + (s.raci || []).length : ''
     }));
     const kp = (JOURNEYS[j.from || j.id] || {}).kpis || [];
-    const stages = x.stages.map((g, i) => ({n: i + 1, t: g.t, sub: g.sub || '', kpi: g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : ''), dec: g.dec || '', covers: g.covers || '', added: !!g.added}));
+    const stages = x.stages.map((g, i) => ({n: i + 1, t: g.t, goal: g.goal || '', sub: g.sub || '', kpi: g.kpi != null ? g.kpi : (g.id <= 5 ? kp[g.id] || '' : ''), dec: g.dec || '', covers: g.covers || '', added: !!g.added}));
     const ov = OVERLAPS.map(o => ({o, ans: (S.ov[a] || {})[o.id]})).filter(r => r.ans && (r.ans.q1 || r.ans.q2 || r.ans.scope || r.ans.note || r.ans.status));
     const hub = (S.hub || {})[a];
     return {j, a, pod: teamName(a), outcome: OUTCOME[j.from || j.id], audience: audSummary(j.id), people: au.people || [], known: au.known || [],
       tailor: t, sum: m, done: x.done || {}, saved: x.saved, steps, stages,
+      overlaps: (x.ov || []).slice().sort((p, q) => p.n - q.n).map(o => ({n: o.n, with: o.with || '', what: o.what || '', rule: o.rule || '', at: (o.at || []).map(k => nodeName(x.steps.find(y => y.key === k))).filter(Boolean)})),
+      loop: x.loop != null ? x.loop : ((aoSpec(j.id) || {}).loop || ''),
       whatifs: (sp.whatifs || []).map((w, i) => ({q: w, a: (x.wi || {})[i] || ''})), openQ: sp.openQ ? {q: sp.openQ, a: x.oq || ''} : null,
       ov, hub: hub && (hub.picks || []).length ? {picks: hub.picks.map(id => (HUB_FEATURES.find(f => f.id === id) || {t: id}).t), note: hub.note || '', saved: hub.savedAt} : null};
   });
