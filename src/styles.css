@@ -1711,3 +1711,5 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .tw-row .tw-tray .tw-chip:not(.ghost){opacity:.75}
 .tw-chip.open{border-color:#E0A100;box-shadow:0 0 0 2px #FFE7A3}
 .tw-fgrid{grid-template-columns:1fr 1fr 1fr}
+.tw-jb{grid-template-columns:1fr}
+.tw-row .tw-chip .tw-note{order:3;flex-basis:100%;background:none;padding:0;font-weight:500}.tw-row .tw-chip .tw-btns{order:2}

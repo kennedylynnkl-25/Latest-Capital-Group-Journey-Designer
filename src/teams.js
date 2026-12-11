@@ -76,9 +76,9 @@ function twChip(jb, n, k, p){
   return `<div class="tw-chip ${ag ? 'ag' : ''} ${ch.length ? 'chal' : ''} ${p.mv ? 'moved' : ''} ${team === 'AI agents' ? 'ai' : ''} ${TW_CHAL === k ? 'open' : ''}" data-tw-team="${esc(k)}" tabindex="0" title="Drag to another column to propose a change">
     <span class="tw-name">${esc(team)}</span>${p.plus ? '<span class="tw-note">and does the work</span>' : ''}
     ${p.mv ? `<span class="tw-prop">Proposed by ${esc(p.mv.by || 'a table')}</span>` : ''}
-    <span class="tw-btns"><button class="tw-b ${ag ? 'on' : ''}" data-act="twAgree" data-t="${esc(k)}" title="${ag ? 'Agreed. Click to undo' : 'Agree with this role'}" aria-label="Agree with ${esc(team)}'s role" aria-pressed="${!!ag}">👍</button><button class="tw-b ${ch.length ? 'on' : ''}" data-act="twChal" data-t="${esc(k)}" title="Challenge this role" aria-label="Challenge ${esc(team)}'s role">⚑${ch.length ? ' ' + ch.length : ''}</button>${p.mv ? `<button class="tw-b" data-act="twUnmove" data-t="${esc(k)}" title="Put it back where the draft has it" aria-label="Undo the move of ${esc(team)}">↺</button>` : ''}</span></div>`;
+    <span class="tw-btns"><button class="tw-b ${ag ? 'on' : ''}" data-act="twAgree" data-t="${esc(k)}" title="${ag ? 'Agreed. Click to undo' : 'Agree with this role'}" aria-label="Agree with ${esc(team)}'s role" aria-pressed="${!!ag}">👍</button><button class="tw-b ${ch.length ? 'on' : ''}" data-act="twChal" data-t="${esc(k)}" title="Challenge this role" aria-label="Challenge ${esc(team)}'s role">⚑${ch.length ? ' ' + ch.length : ''}</button>${p.mv ? `<button class="tw-b" data-act="twUnmove" data-t="${esc(k)}" title="Put it back where it was proposed" aria-label="Undo the move of ${esc(team)}">↺</button>` : ''}</span></div>`;
 }
-const twGhost = (k, D) => `<div class="tw-chip ghost" aria-label="${esc(twSplit(k).team)}, in the draft here">${esc(twSplit(k).team)}<span class="tw-prop">Draft</span></div>`;
+const twGhost = (k, D) => `<div class="tw-chip ghost" aria-label="${esc(twSplit(k).team)}, proposed here">${esc(twSplit(k).team)}<span class="tw-prop">Proposed</span></div>`;
 function twCell(jb, n, tk, g, now, D){
   const ks = TW_TEAMS.map(team => twK(tk.id, team));
   const here = ks.filter(k => now[k].g === g); const ghosts = ks.filter(k => D[k].g === g && now[k].g !== g);
@@ -96,11 +96,9 @@ function twChalForm(jb, n, k){
 }
 /* The joint brief at the top: one brief, five sections, every team putting in */
 function twBriefBand(jb, n){
-  const who = TW_TEAMS.filter(team => TW_TASKS.some(tk => { const c = tk.r.split(' ')[TW_TEAMS.indexOf(team)]; return c && c !== '-' && c !== 'loop'; }));
   return `<div class="tw-jb"><div class="tw-jb-in"><div class="tw-jb-eye">One joint brief · ${esc(vName ? vName(J(S.cur)) : J(S.cur).name)}</div>
       <div class="tw-jb-t">Every team works from the same brief</div>
-      <div class="tw-jb-secs">${JB_SECS.map(s => { const c = twSummary(jb, s.n); return `<button type="button" class="tw-jb-s ${s.n === n ? 'on' : ''}" data-act="twOpen" data-n="${s.n}" aria-pressed="${s.n === n}"><b>${s.n}</b> ${esc(s.t)}<span>${twTasks(s.n).length} tasks${c ? ' · ' + esc(c) : ''}</span></button>`; }).join('')}</div></div>
-    <div class="tw-jb-who"><div class="lbl">Who puts in</div><div class="tw-jb-chips">${who.map(team => `<span class="tw-jb-c ${team === 'Audience team' ? 'own' : ''}">${esc(team)}${team === 'Audience team' ? ' <i>owns the brief</i>' : ''}</span>`).join('')}</div></div></div>`;
+      <div class="tw-jb-secs">${JB_SECS.map(s => { const c = twSummary(jb, s.n); return `<button type="button" class="tw-jb-s ${s.n === n ? 'on' : ''}" data-act="twOpen" data-n="${s.n}" aria-pressed="${s.n === n}"><b>${s.n}</b> ${esc(s.t)}<span>${twTasks(s.n).length} tasks${c ? ' · ' + esc(c) : ''}</span></button>`; }).join('')}</div></div></div>`;
 }
 MODALS.Teams = {w: 1280, render(o){
   const n = JB_SECS[+o.n - 1] ? +o.n : (o.n = 1); const jb = jbCur(); const sec = JB_SECS[n - 1]; const T = twState(jb, n); const now = twNow(jb, n); const D = twDefault(n);
@@ -108,8 +106,8 @@ MODALS.Teams = {w: 1280, render(o){
   return `<div class="tw">
     ${twBriefBand(jb, n)}
     <div class="row between" style="align-items:flex-start;gap:12px;margin-top:16px"><div><div class="lbl" style="color:#0A63B0">Section ${n} of 5 · ${esc(sec.t)}</div>
-      <div class="h3" style="font-size:22px;margin-top:2px">How teams work together on this section <span class="illus tw-draft">Draft, to validate</span></div>
-      <div class="sub" style="font-size:14px;margin-top:4px">The tasks below fill in this part of the brief. Agree with a role (👍) or challenge it (⚑). Drag a team to another column to propose a change; the draft stays greyed out where it was.</div></div></div>
+      <div class="h3" style="font-size:22px;margin-top:2px">How teams work together on this section <span class="illus tw-draft">Proposed, to validate</span></div>
+      <div class="sub" style="font-size:14px;margin-top:4px">The tasks below fill in this part of the brief. Agree with a role (👍) or challenge it (⚑). Drag a team to another column to propose a change; the proposed role stays greyed out where it was.</div></div></div>
     <div class="tw-qs"><span class="lbl">What this section needs to know</span><ul>${twQs(n).map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
     ${iss.length ? `<div class="tw-warn" role="alert">${ic('bell', 14)} Each task needs exactly one owner. ${esc(iss.map(r => r.a + ': ' + (r.o.length ? r.o.length + ' owners (' + r.o.join(', ') + ')' : 'no owner')).join(' · '))}</div>` : ''}
     <div class="tw-grid">
@@ -156,7 +154,7 @@ ACT.twCom = () => { const a = $('[data-tw="com"]'); const text = (a ? a.value : 
 ACT.twComDel = t => { const T = twState(jbCur(), twN()); T.cm = T.cm.filter(c => c.id !== t.dataset.id); twRe(); };
 ACT.twSave = t => { const n = +t.dataset.n; const jb = jbCur(); const T = twState(jb, n);
   const iss = twOwnerIssues(jb, n); T.saved = now();
-  record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + JB_SECS[n - 1].t, choice: twSummary(jb, n) || 'Saved with no changes to the draft roles', type:'Teams'});
+  record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + JB_SECS[n - 1].t, choice: twSummary(jb, n) || 'Saved with no changes to the proposed roles', type:'Teams'});
   twRe(); toast(iss.length ? 'Saved. Each task needs exactly one owner: check the warning.' : 'Saved to What we decided'); };
 
 /* Drag a chip to another lane (pointer events, so it works on touch screens and in hosted previews) */
@@ -195,11 +193,11 @@ function teamsData(){
     return {j, secs, n: secs.reduce((k, x) => k + x.contested.length + x.cm.length, 0)}; }).sort((a, b) => b.n - a.n);
 }
 const twRoleLine = r => `${r.t}: ${TW_GL[r.g]}${r.act ? ' (' + r.act + ')' : ''}`;
-const twContLine = r => `${r.t}: ${r.mv ? `proposed for ${TW_GL[r.g]}${r.act ? ' (' + r.act + ')' : ''} by ${r.mv.by || 'a table'}, draft has ${TW_GL[r.def.g]}${r.def.act ? ' (' + r.def.act + ')' : ''}` : 'stays in ' + TW_GL[r.g]}` + r.ch.map(c => `. Challenge (${c.by || 'a table'}): ${twChalLine(c)}`).join('');
+const twContLine = r => `${r.t}: ${r.mv ? `proposed for ${TW_GL[r.g]}${r.act ? ' (' + r.act + ')' : ''} by ${r.mv.by || 'a table'}, proposed role was ${TW_GL[r.def.g]}${r.def.act ? ' (' + r.def.act + ')' : ''}` : 'stays in ' + TW_GL[r.g]}` + r.ch.map(c => `. Challenge (${c.by || 'a table'}): ${twChalLine(c)}`).join('');
 const twAgreedBy = (rows, g) => rows.filter(r => r.g === g).map(r => r.t + (r.act ? ' (' + r.act + ')' : '') + (r.ag ? ' 👍' : '')).join(', ');
 function teamsHtml(){
   const D = teamsData();
-  return `<h2>How teams work together</h2><p>Draft set-up roles, to validate. For each journey and brief section: contested roles first (challenges and proposed moves, with the reason), then the agreed roles, then comments. 👍 marks a role a table agreed with.</p>` +
+  return `<h2>How teams work together</h2><p>Proposed set-up roles, to validate. For each journey and brief section: contested roles first (challenges and proposed moves, with the reason), then the agreed roles, then comments. 👍 marks a role a table agreed with.</p>` +
     D.map(J0 => `<h3>${esc(J0.j.name)}</h3>` + J0.secs.slice().sort((a, b) => (b.contested.length + b.cm.length) - (a.contested.length + a.cm.length)).map(x => `<h4>${x.s.n}. ${esc(x.s.t)}${x.saved ? ' (saved ' + esc(x.saved) + ')' : ''}</h4>
       ${x.issues.length ? '<p style="color:#B42318"><b>Each task needs exactly one owner.</b></p>' : ''}
       ${x.contested.length ? `<p><b>Contested</b></p><ul>${x.contested.map(r => `<li>${esc(twContLine(r))}</li>`).join('')}</ul>` : ''}
@@ -208,7 +206,7 @@ function teamsHtml(){
 }
 function teamsMd(){
   const D = teamsData();
-  return `## How teams work together\n\nDraft set-up roles, to validate. Contested roles first, then agreed roles, then comments.\n\n` +
+  return `## How teams work together\n\nProposed set-up roles, to validate. Contested roles first, then agreed roles, then comments.\n\n` +
     D.map(J0 => `### ${J0.j.name}\n\n` + J0.secs.slice().sort((a, b) => (b.contested.length + b.cm.length) - (a.contested.length + a.cm.length)).map(x => `**${x.s.n}. ${x.s.t}**${x.saved ? ' (saved ' + x.saved + ')' : ''}\n\n` +
       (x.issues.length ? '- Each task needs exactly one owner.\n' : '') +
       x.contested.map(r => `- Contested · ${twContLine(r)}`).join('\n') + (x.contested.length ? '\n' : '') +
@@ -218,9 +216,9 @@ function teamsMd(){
 function teamsDay2(){
   const D = teamsData(); const any = D.some(J0 => J0.n);
   return `<h2 class="h3" style="font-size:18px;margin:26px 0 4px">How Teams Work Together</h2>
-    <div class="sub" style="margin-bottom:12px">Draft set-up roles, to validate. Contested roles first: challenges and proposed moves with the reason, then comments.</div>
+    <div class="sub" style="margin-bottom:12px">Proposed set-up roles, to validate. Contested roles first: challenges and proposed moves with the reason, then comments.</div>
     ${any ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(D.length, 3)},1fr);gap:14px">${D.map(J0 => `<div class="card"><div class="h3" style="font-size:15px">${esc(J0.j.name)}</div>
       ${J0.secs.filter(x => x.contested.length || x.cm.length).map(x => `<div class="lbl" style="margin-top:10px">${x.s.n}. ${esc(x.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">
-        ${x.contested.map(r => `<li>${esc(twContLine(r))}</li>`).join('')}${x.cm.map(c => `<li><i>Comment:</i> ${esc(c.text)} <span class="muted">(${esc(c.by)})</span></li>`).join('')}</ul>`).join('') || '<div class="small muted" style="margin-top:8px">Draft roles agreed as they are.</div>'}</div>`).join('')}</div>`
+        ${x.contested.map(r => `<li>${esc(twContLine(r))}</li>`).join('')}${x.cm.map(c => `<li><i>Comment:</i> ${esc(c.text)} <span class="muted">(${esc(c.by)})</span></li>`).join('')}</ul>`).join('') || '<div class="small muted" style="margin-top:8px">Proposed roles agreed as they are.</div>'}</div>`).join('')}</div>`
       : '<div class="card muted small">No challenges, proposed moves or comments yet. Open "See how teams work together" on any brief section.</div>'}`;
 }
