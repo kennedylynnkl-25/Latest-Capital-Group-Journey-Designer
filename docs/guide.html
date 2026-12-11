@@ -297,10 +297,16 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>83. Team roles in the right section</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0083</p>
+<ul>
+<li>Set It Up shows Team roles reviewed, e.g. 0 of 5, and counts it in its %.</li><li>The Journey shows Run roles reviewed, e.g. 0 of 6.</li><li>Our journey on a page: Set It Up %, The Journey %, Journey saved.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0083-Progress-roles-in-place.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>82. % complete and where you left off</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0082</p>
 <ul>
-<li>Set It Up: % of required brief questions answered, with each of the five brief sections.</li><li>The Journey: % of journey checks and cards with details done.</li><li>Our journey on a page: average of brief, journey checks, team roles saved and journey saved.</li><li>Opening a journey shows all three sections shut, with a ⚑ Where you left off flag (and the brief section, for Set It Up). A new journey shows Start here.</li>
+<li>Set It Up: % of required brief questions answered, with each of the five brief sections.</li><li>The Journey: % of journey checks and cards with details done.</li><li>Our journey on a page: average of Set It Up, The Journey and journey saved. Team roles count in the section they belong to (patch 83).</li><li>Opening a journey shows all three sections shut, with a ⚑ Where you left off flag (and the brief section, for Set It Up). A new journey shows Start here.</li>
 <li>Rollback: <code>git apply -R --exclude='dist/*' patches/0082-Journey-progress-left-off.patch</code></li>
 </ul></section>
 <section class="gd-card"><h2>81. Defined roles and responsibilities (RACI)</h2>

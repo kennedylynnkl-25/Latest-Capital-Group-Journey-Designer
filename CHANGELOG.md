@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 83 (Dec 11: Progress: team roles move into Set It Up (brief sections) and The Journey (run and refine); Our journey on a page averages Set It Up, The Journey and Journey saved. (Rollback: revert patches/0083.) Rollback: `git apply -R --exclude='dist/*' patches/0083-Progress-roles-in-place.patch`
+
 Patch 82 (Dec 11: Journey page: each section shows % complete with a breakdown, and arriving at a journey shows all three shut with a Where you left off flag. (Rollback: revert patches/0082.) Rollback: `git apply -R --exclude='dist/*' patches/0082-Journey-progress-left-off.patch`
 
 Patch 81 (Dec 11: Readouts: Who does what is now Defined roles and responsibilities (RACI), with A/R/C/I columns and changes written as from R to I. Readouts only. (Rollback: revert patches/0081.) Rollback: `git apply -R --exclude='dist/*' patches/0081-Readouts-RACI-roles.patch`

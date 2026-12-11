@@ -462,16 +462,17 @@ const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if 
 const pctOf = (a, n) => n ? Math.round(100 * a / n) : 100;
 function secProg(id, jid){
   const x = jx(jid); const jb = jbState(jid);
+  // team roles sit with the section they belong to: brief-section roles in Set It Up, run-and-refine roles in The Journey
+  const roles = run => { const ss = twSets().filter(t => twIsRun(t.n) === run); const sv = ss.filter(t => twState(jb, t.n).saved).length; return {a: sv, n: ss.length, chip: {l: run ? 'Run roles reviewed' : 'Team roles reviewed', v: sv + ' of ' + ss.length, ok: sv >= ss.length}}; };
   if (id === 'setup') { const parts = JB_SECS.map(s => { const fs = jbShown(jb, s).filter(f => !f.opt); const a = fs.filter(f => jbAnswered(jb, f)).length; return {l: s.n + ' ' + s.t, a, n: fs.length}; });
-    const a = parts.reduce((k, p) => k + p.a, 0), n = parts.reduce((k, p) => k + p.n, 0);
-    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n}))}; }
-  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length;
+    const r = roles(false); const a = parts.reduce((k, p) => k + p.a, 0) + r.a, n = parts.reduce((k, p) => k + p.n, 0) + r.n;
+    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n})).concat([r.chip])}; }
+  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length; const r = roles(true);
     const checks = [['Entry point', N.some(s => kindOf(s) === 'entry')], ['Exit', N.some(s => kindOf(s) === 'exit')], ['Exits say where people go', !N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))], ['Team review in stage 5', N.some(s => kindOf(s) === 'review' && stageIx(x, s.st) === 5)]];
-    const a = checks.filter(c => c[1]).length + cards, n = checks.length + N.length;
-    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}])}; }
-  const b = secProg('setup', jid).pct, f = secProg('flow', jid).pct;
-  const sets = twSets(); const sv = sets.filter(s => twState(jb, s.n).saved).length; const r = pctOf(sv, sets.length); const saved = x.saved ? 100 : 0;
-  return {pct: Math.round((b + f + r + saved) / 4), parts: [{l: 'Brief', v: b + '%', ok: b === 100}, {l: 'Journey checks', v: f + '%', ok: f === 100}, {l: 'Team roles saved', v: sv + ' of ' + sets.length, ok: sv >= sets.length}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
+    const a = checks.filter(c => c[1]).length + cards + r.a, n = checks.length + N.length + r.n;
+    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}, r.chip])}; }
+  const su = secProg('setup', jid).pct, f = secProg('flow', jid).pct; const saved = x.saved ? 100 : 0;
+  return {pct: Math.round((su + f + saved) / 3), parts: [{l: 'Set It Up', v: su + '%', ok: su === 100}, {l: 'The Journey', v: f + '%', ok: f === 100}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
 }
 function leftOff(id, jid){
   const x = jx(jid); if (!x.leftSec) return id === 'setup' ? '<span class="sec-left start">Start here</span>' : '';

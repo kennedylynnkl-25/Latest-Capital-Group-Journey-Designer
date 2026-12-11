@@ -1,0 +1,114 @@
+From e29193c14988a4ab0970e96d7c7c7bf99f307132 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:47:02 +0000
+Subject: [PATCH] Progress: team roles count in Set It Up and The Journey
+
+Team roles reviewed (the five brief sections) now count toward Set It Up, and run roles reviewed (the six run-and-refine sets) toward The Journey. Our journey on a page is the average of Set It Up, The Journey and whether the journey is saved.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 17 +++++++++--------
+ docs/guide.html |  8 +++++++-
+ src/designer.js | 17 +++++++++--------
+ 4 files changed, 27 insertions(+), 17 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f11fa2d..9a05ab3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 83 (Dec 11: Progress: team roles move into Set It Up (brief sections) and The Journey (run and refine); Our journey on a page averages Set It Up, The Journey and Journey saved. (Rollback: revert patches/0083.) Rollback: `git apply -R --exclude='dist/*' patches/0083-Progress-roles-in-place.patch`
++
+ Patch 82 (Dec 11: Journey page: each section shows % complete with a breakdown, and arriving at a journey shows all three shut with a Where you left off flag. (Rollback: revert patches/0082.) Rollback: `git apply -R --exclude='dist/*' patches/0082-Journey-progress-left-off.patch`
+ 
+ Patch 81 (Dec 11: Readouts: Who does what is now Defined roles and responsibilities (RACI), with A/R/C/I columns and changes written as from R to I. Readouts only. (Rollback: revert patches/0081.) Rollback: `git apply -R --exclude='dist/*' patches/0081-Readouts-RACI-roles.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 0a7639e..b3656b7 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5121,16 +5121,17 @@ const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if
+ const pctOf = (a, n) => n ? Math.round(100 * a / n) : 100;
+ function secProg(id, jid){
+   const x = jx(jid); const jb = jbState(jid);
++  // team roles sit with the section they belong to: brief-section roles in Set It Up, run-and-refine roles in The Journey
++  const roles = run => { const ss = twSets().filter(t => twIsRun(t.n) === run); const sv = ss.filter(t => twState(jb, t.n).saved).length; return {a: sv, n: ss.length, chip: {l: run ? 'Run roles reviewed' : 'Team roles reviewed', v: sv + ' of ' + ss.length, ok: sv >= ss.length}}; };
+   if (id === 'setup') { const parts = JB_SECS.map(s => { const fs = jbShown(jb, s).filter(f => !f.opt); const a = fs.filter(f => jbAnswered(jb, f)).length; return {l: s.n + ' ' + s.t, a, n: fs.length}; });
+-    const a = parts.reduce((k, p) => k + p.a, 0), n = parts.reduce((k, p) => k + p.n, 0);
+-    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n}))}; }
+-  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length;
++    const r = roles(false); const a = parts.reduce((k, p) => k + p.a, 0) + r.a, n = parts.reduce((k, p) => k + p.n, 0) + r.n;
++    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n})).concat([r.chip])}; }
++  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length; const r = roles(true);
+     const checks = [['Entry point', N.some(s => kindOf(s) === 'entry')], ['Exit', N.some(s => kindOf(s) === 'exit')], ['Exits say where people go', !N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))], ['Team review in stage 5', N.some(s => kindOf(s) === 'review' && stageIx(x, s.st) === 5)]];
+-    const a = checks.filter(c => c[1]).length + cards, n = checks.length + N.length;
+-    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}])}; }
+-  const b = secProg('setup', jid).pct, f = secProg('flow', jid).pct;
+-  const sets = twSets(); const sv = sets.filter(s => twState(jb, s.n).saved).length; const r = pctOf(sv, sets.length); const saved = x.saved ? 100 : 0;
+-  return {pct: Math.round((b + f + r + saved) / 4), parts: [{l: 'Brief', v: b + '%', ok: b === 100}, {l: 'Journey checks', v: f + '%', ok: f === 100}, {l: 'Team roles saved', v: sv + ' of ' + sets.length, ok: sv >= sets.length}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
++    const a = checks.filter(c => c[1]).length + cards + r.a, n = checks.length + N.length + r.n;
++    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}, r.chip])}; }
++  const su = secProg('setup', jid).pct, f = secProg('flow', jid).pct; const saved = x.saved ? 100 : 0;
++  return {pct: Math.round((su + f + saved) / 3), parts: [{l: 'Set It Up', v: su + '%', ok: su === 100}, {l: 'The Journey', v: f + '%', ok: f === 100}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
+ }
+ function leftOff(id, jid){
+   const x = jx(jid); if (!x.leftSec) return id === 'setup' ? '<span class="sec-left start">Start here</span>' : '';
+diff --git a/docs/guide.html b/docs/guide.html
+index a9cf759..b997e88 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,10 +297,16 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>83. Team roles in the right section</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0083</p>
++<ul>
++<li>Set It Up shows Team roles reviewed, e.g. 0 of 5, and counts it in its %.</li><li>The Journey shows Run roles reviewed, e.g. 0 of 6.</li><li>Our journey on a page: Set It Up %, The Journey %, Journey saved.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0083-Progress-roles-in-place.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>82. % complete and where you left off</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0082</p>
+ <ul>
+-<li>Set It Up: % of required brief questions answered, with each of the five brief sections.</li><li>The Journey: % of journey checks and cards with details done.</li><li>Our journey on a page: average of brief, journey checks, team roles saved and journey saved.</li><li>Opening a journey shows all three sections shut, with a ⚑ Where you left off flag (and the brief section, for Set It Up). A new journey shows Start here.</li>
++<li>Set It Up: % of required brief questions answered, with each of the five brief sections.</li><li>The Journey: % of journey checks and cards with details done.</li><li>Our journey on a page: average of Set It Up, The Journey and journey saved. Team roles count in the section they belong to (patch 83).</li><li>Opening a journey shows all three sections shut, with a ⚑ Where you left off flag (and the brief section, for Set It Up). A new journey shows Start here.</li>
+ <li>Rollback: <code>git apply -R --exclude='dist/*' patches/0082-Journey-progress-left-off.patch</code></li>
+ </ul></section>
+ <section class="gd-card"><h2>81. Defined roles and responsibilities (RACI)</h2>
+diff --git a/src/designer.js b/src/designer.js
+index 0e772c7..6c43a19 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -462,16 +462,17 @@ const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if
+ const pctOf = (a, n) => n ? Math.round(100 * a / n) : 100;
+ function secProg(id, jid){
+   const x = jx(jid); const jb = jbState(jid);
++  // team roles sit with the section they belong to: brief-section roles in Set It Up, run-and-refine roles in The Journey
++  const roles = run => { const ss = twSets().filter(t => twIsRun(t.n) === run); const sv = ss.filter(t => twState(jb, t.n).saved).length; return {a: sv, n: ss.length, chip: {l: run ? 'Run roles reviewed' : 'Team roles reviewed', v: sv + ' of ' + ss.length, ok: sv >= ss.length}}; };
+   if (id === 'setup') { const parts = JB_SECS.map(s => { const fs = jbShown(jb, s).filter(f => !f.opt); const a = fs.filter(f => jbAnswered(jb, f)).length; return {l: s.n + ' ' + s.t, a, n: fs.length}; });
+-    const a = parts.reduce((k, p) => k + p.a, 0), n = parts.reduce((k, p) => k + p.n, 0);
+-    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n}))}; }
+-  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length;
++    const r = roles(false); const a = parts.reduce((k, p) => k + p.a, 0) + r.a, n = parts.reduce((k, p) => k + p.n, 0) + r.n;
++    return {pct: pctOf(a, n), parts: parts.map(p => ({l: p.l, v: pctOf(p.a, p.n) + '%', ok: p.a >= p.n})).concat([r.chip])}; }
++  if (id === 'flow') { const N = x.steps; const cards = N.filter(s => !nodeProblems(x, s).length).length; const r = roles(true);
+     const checks = [['Entry point', N.some(s => kindOf(s) === 'entry')], ['Exit', N.some(s => kindOf(s) === 'exit')], ['Exits say where people go', !N.some(s => /^\s*end\s*$/i.test(s.t || '') || /^\s*end\s*$/i.test(s.where || ''))], ['Team review in stage 5', N.some(s => kindOf(s) === 'review' && stageIx(x, s.st) === 5)]];
+-    const a = checks.filter(c => c[1]).length + cards, n = checks.length + N.length;
+-    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}])}; }
+-  const b = secProg('setup', jid).pct, f = secProg('flow', jid).pct;
+-  const sets = twSets(); const sv = sets.filter(s => twState(jb, s.n).saved).length; const r = pctOf(sv, sets.length); const saved = x.saved ? 100 : 0;
+-  return {pct: Math.round((b + f + r + saved) / 4), parts: [{l: 'Brief', v: b + '%', ok: b === 100}, {l: 'Journey checks', v: f + '%', ok: f === 100}, {l: 'Team roles saved', v: sv + ' of ' + sets.length, ok: sv >= sets.length}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
++    const a = checks.filter(c => c[1]).length + cards + r.a, n = checks.length + N.length + r.n;
++    return {pct: pctOf(a, n), parts: checks.map(([l, ok]) => ({l, v: ok ? 'Done' : 'To do', ok})).concat([{l: 'Cards with details', v: cards + ' of ' + N.length, ok: cards >= N.length}, r.chip])}; }
++  const su = secProg('setup', jid).pct, f = secProg('flow', jid).pct; const saved = x.saved ? 100 : 0;
++  return {pct: Math.round((su + f + saved) / 3), parts: [{l: 'Set It Up', v: su + '%', ok: su === 100}, {l: 'The Journey', v: f + '%', ok: f === 100}, {l: 'Journey saved', v: saved ? 'Done' : 'To do', ok: !!saved}]};
+ }
+ function leftOff(id, jid){
+   const x = jx(jid); if (!x.leftSec) return id === 'setup' ? '<span class="sec-left start">Start here</span>' : '';
+-- 
+2.43.0
+
