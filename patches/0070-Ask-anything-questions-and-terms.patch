@@ -1,0 +1,338 @@
+From 2c49fa679b8ead60feea193d6f9389535376d8dd Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:05:11 +0000
+Subject: [PATCH] Ask anything: sample questions, follow-ups and all terms
+
+Adds three tabs to the Ask anything panel: Chat, Sample questions (every FAQ question, grouped, click to ask) and All terms (the full glossary, grouped, with a search box). After each answer, the chat suggests up to three related questions based on the last question and answer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 86 +++++++++++++++++++++++++++++++++++++++++--------
+ docs/guide.html |  9 ++++++
+ src/ask.js      | 70 ++++++++++++++++++++++++++++++++--------
+ src/styles.css  | 16 +++++++++
+ 5 files changed, 157 insertions(+), 26 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 358e301..df91fdd 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 70 (Dec 11: Ask anything now has Sample questions and All terms tabs, and suggests up to three related questions after each answer.) Rollback: `git apply -R --exclude='dist/*' patches/0070-Ask-anything-questions-and-terms.patch`
++
+ Patch 69 (Dec 11: removed the Rules That Matter Most card under the journey map. Rules are still picked in the brief, section 4.) Rollback: `git apply -R --exclude='dist/*' patches/0069-Remove-rules-card.patch`
+ 
+ Patch 68 (Dec 11: updated four Ask anything FAQ and Terms lines to match the current screens: journey checks, entry points, AI could pre-fill this, and sharing.) Rollback: `git apply -R --exclude='dist/*' patches/0068-Ask-anything-FAQ-current.patch`
+diff --git a/dist/index.html b/dist/index.html
+index bce2eed..7108caa 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1650,6 +1650,22 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .ask-f{display:flex;gap:8px;align-items:flex-end;padding:12px 16px;border-top:1px solid #E3E8EF}
+ .ask-f textarea{flex:1;resize:none;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #C9D3DF;border-radius:10px}
+ @media print{.askbtn,#askp{display:none!important}}
++.ask-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid #E3E8EF}
++.ask-tabs button{font:inherit;font-size:13px;font-weight:600;color:#5A6B80;background:none;border:0;border-bottom:2px solid transparent;padding:6px 10px 8px;cursor:pointer}
++.ask-tabs button.on{color:#0B2E59;border-bottom-color:#0B2E59}
++#askp:not(.t-chat) .ask-f,#askp:not(.t-chat) .ask-note{display:none}
++#askp:not(.t-terms) .ask-find{display:none}
++.ask-find{padding:10px 16px 0}
++.ask-find input{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid #C9D3DF;border-radius:8px}
++.ask-sec{margin-bottom:6px}
++.ask-sech{font-size:11px;font-weight:700;color:#5A6B80;text-transform:uppercase;letter-spacing:.04em;margin:2px 0 6px}
++.ask-sec .ask-try,.ask-next .ask-try{margin-top:0}
++.ask-dl{margin:0;font-size:13px;line-height:1.45}
++.ask-dl dt{font-weight:700;color:#0B2E59;margin-top:8px}
++.ask-dl dd{margin:2px 0 0;color:#1B2A3D}
++.ask-next{margin-top:4px}
++.ask-more{margin-top:12px;font-size:12.5px;color:#5A6B80}
++.ask-link{font:inherit;background:none;border:0;padding:0;color:#0B5CAD;text-decoration:underline;cursor:pointer}
+ 
+ </style>
+ </head>
+@@ -7676,22 +7692,25 @@ ACT.syncCopy = () => { const l = SYNC.invite(); (navigator.clipboard ? navigator
+    On Netlify it asks /api/ask (netlify/functions/ask.mjs). Where that isn't
+    switched on (no ANTHROPIC_API_KEY, or the file opened from disk) it shows
+    the closest Terms and FAQ entries instead, and says so. */
+-const AQ = { msgs: [], busy: false, ai: null };
++const AQ = { msgs: [], busy: false, ai: null, tab: 'chat', find: '' };
+ const ASK_TRY = ['What is a signal?', 'How do I add a step?', 'What does Split mean?', 'Is any of this decided?'];
+ function askBtn(){ return `<button class="askbtn" data-act="askxOpen" aria-haspopup="dialog">${ic('help', 14)}Ask anything</button>`; }
+ 
+-/* Terms and FAQ as separate entries, for the fallback search */
++/* Terms and FAQ as separate entries: part (Terms or FAQ), section, head (the term or the question) and full text */
+ const ASK_ENTRIES = (() => {
+-  const out = []; let sec = '';
++  const out = []; let part = '', sec = '';
+   ASK_KB.split('\n').forEach(l => {
+-    const s = l.trim(); if (!s) return;
+-    if (!s.startsWith('*')) { sec = s.replace(/^\d+\.\s*/, ''); return; }
+-    const x = s.replace(/^\*\s*/, '');
+-    if (!/[:?.]/.test(x.slice(0, -1))) { sec = x; return; }   // "* AI", "* Tools on the pills" are headings
+-    out.push({sec, text: x});
++    let s = l.trim(); if (!s) return;
++    const bullet = s.startsWith('*'); s = s.replace(/^\*\s*/, '');
++    if (/^\d+\.\s/.test(s)) { part = /faq/i.test(s) ? 'FAQ' : 'Terms'; sec = ''; return; }
++    if (!bullet || (!/[:?]/.test(s) && s.split(/\s+/).length <= 4)) { sec = s; return; }   // "* AI", "* Tools on the pills" are headings
++    const m = part === 'FAQ' ? s.match(/^(.*?\?|.*?\.)\s+(.*)$/) : s.match(/^(.*?):\s*(.*)$/);
++    out.push({part, sec, head: m ? m[1] : s, body: m ? m[2] : '', text: s});
+   });
+   return out;
+ })();
++const ASK_FAQ = ASK_ENTRIES.filter(e => e.part === 'FAQ'), ASK_TERMS = ASK_ENTRIES.filter(e => e.part === 'Terms');
++const askGroup = list => list.reduce((g, e) => { (g[e.sec] = g[e.sec] || []).push(e); return g; }, {});
+ const ASK_STOP = new Set('a an and are as at be by can do does for from how i if in is it its of on or our the this to we what when where which who why with you your me my there they them their that than then have has get go mean means'.split(' '));
+ const askWords = s => (s.toLowerCase().match(/[a-z0-9&]+/g) || []).map(w => w.replace(/(ing|es|s)$/, '')).filter(w => w.length > 1 && !ASK_STOP.has(w));
+ function askLocal(q){
+@@ -7704,6 +7723,25 @@ function askLocal(q){
+   return scored.slice(0, 2).map(x => x.e);
+ }
+ 
++/* Up to three FAQ questions related to the last question and answer, skipping ones already asked */
++function askNext(){
++  const norm = s => askWords(s).join(' ');
++  const asked = new Set(AQ.msgs.filter(m => m.role === 'user').map(m => norm(m.text)));
++  const last = AQ.msgs.filter(m => m.role === 'user').slice(-1)[0]; if (!last) return [];
++  const ans = AQ.msgs.slice(-1)[0];
++  const qw = askWords(last.text), aw = askWords(ans && ans.role === 'assistant' ? ans.text : '');
++  const near = askLocal(last.text) || []; const secs = new Set(near.map(e => e.sec));
++  const same = ASK_FAQ.findIndex(e => norm(e.head) === norm(last.text));   // a sample question: stay near it
++  return ASK_FAQ.filter(e => !asked.has(norm(e.head))).map(e => {
++    const w = askWords(e.text); let sc = 0; const i = ASK_FAQ.indexOf(e);
++    if (same >= 0) { if (e.sec === ASK_FAQ[same].sec) sc += 6; if (i === same + 1) sc += 3; }
++    qw.forEach(x => { if (w.includes(x)) sc += 3; }); aw.forEach(x => { if (w.includes(x)) sc += 1; });
++    if (secs.has(e.sec)) sc += 2;
++    if (ans && ans.text.includes(e.body.slice(0, 40)) && e.body) sc -= 10;   // its answer is already showing
++    return {e, sc};
++  }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 3).map(x => x.e.head);
++}
++
+ function askPage(){
+   const parts = [];
+   const m = $('#modal .mbody'); if (m && m.innerText.trim()) parts.push('[Open pop-up]\n' + m.innerText.trim());
+@@ -7717,20 +7755,41 @@ function askEl(){
+   let p = $('#askp'); if (p) return p;
+   p = document.createElement('div'); p.id = 'askp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask anything');
+   p.innerHTML = `<div class="ask-hd"><b>${ic('help', 15)}Ask anything</b><button class="ask-x" data-act="askxClose" aria-label="Close">×</button></div>
++    <div class="ask-tabs" role="tablist">${[['chat', 'Chat'], ['questions', 'Sample questions'], ['terms', 'All terms']].map(([k, l]) => `<button type="button" role="tab" data-act="askxTab" data-v="${k}">${l}</button>`).join('')}</div>
+     <div class="ask-note">Answers come only from the Terms, the FAQ and what's on this page.</div>
++    <div class="ask-find"><input type="search" placeholder="Search the terms…" aria-label="Search the terms"></div>
+     <div class="ask-log" aria-live="polite"></div>
+     <form class="ask-f"><textarea rows="2" placeholder="Type a question…" aria-label="Your question" maxlength="1000"></textarea><button class="btn" type="submit">Ask</button></form>`;
+   document.body.appendChild(p);
+-  const f = $('.ask-f', p), ta = $('textarea', p);
++  const f = $('.ask-f', p), ta = $('textarea', p), fi = $('.ask-find input', p);
++  fi.addEventListener('input', () => { AQ.find = fi.value; askDraw(); });
+   f.addEventListener('submit', e => { e.preventDefault(); askSend(ta.value); });
+   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSend(ta.value); } if (e.key === 'Escape') ACT.askxClose(); });
+   return p;
+ }
++function askChips(qs){ return `<div class="ask-try">${qs.map(q => `<button type="button" data-act="askxTry" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>`; }
+ function askDraw(){
+-  const log = $('#askp .ask-log'); if (!log) return;
+-  log.innerHTML = (AQ.msgs.length ? '' : `<div class="ask-empty">Ask about a term, a button, or what to do next. For example:<div class="ask-try">${ASK_TRY.map(q => `<button type="button" data-act="askxTry" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`)
++  const p = $('#askp'), log = $('#askp .ask-log'); if (!log) return;
++  const tab = AQ.tab;
++  $$('.ask-tabs button', p).forEach(b => { const on = b.dataset.v === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
++  p.classList.toggle('t-chat', tab === 'chat'); p.classList.toggle('t-terms', tab === 'terms');
++  if (tab === 'questions') {
++    const g = askGroup(ASK_FAQ);
++    log.innerHTML = `<div class="ask-empty">Pick a question to ask it.</div>` + Object.keys(g).map(s => `<div class="ask-sec"><div class="ask-sech">${esc(s)}</div>${askChips(g[s].map(e => e.head))}</div>`).join('');
++    log.scrollTop = 0; return;
++  }
++  if (tab === 'terms') {
++    const fw = AQ.find.trim().toLowerCase();
++    const list = fw ? ASK_TERMS.filter(e => e.text.toLowerCase().includes(fw) || e.sec.toLowerCase().includes(fw)) : ASK_TERMS;
++    const g = askGroup(list);
++    log.innerHTML = (list.length ? '' : `<div class="ask-empty">No term matches "${esc(AQ.find)}".</div>`) + Object.keys(g).map(s => `<div class="ask-sec"><div class="ask-sech">${esc(s)}</div><dl class="ask-dl">${g[s].map(e => `<dt>${esc(e.head)}</dt><dd>${esc(e.body)}</dd>`).join('')}</dl></div>`).join('');
++    return;
++  }
++  const next = !AQ.busy && AQ.msgs.length ? askNext() : [];
++  log.innerHTML = (AQ.msgs.length ? '' : `<div class="ask-empty">Ask about a term, a button, or what to do next. For example:<div class="ask-try">${ASK_TRY.map(q => `<button type="button" data-act="askxTry" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div><div class="ask-more">See every <button type="button" class="ask-link" data-act="askxTab" data-v="questions">sample question</button> or the <button type="button" class="ask-link" data-act="askxTab" data-v="terms">full list of terms</button>.</div></div>`)
+     + AQ.msgs.map(m => `<div class="ask-m ${m.role}${m.local ? ' local' : ''}">${m.local ? '<div class="ask-tag">From the Terms and FAQ</div>' : ''}${esc(m.text).replace(/\n/g, '<br>')}</div>`).join('')
+-    + (AQ.busy ? '<div class="ask-m assistant ask-wait">Thinking…</div>' : '');
++    + (AQ.busy ? '<div class="ask-m assistant ask-wait">Thinking…</div>' : '')
++    + (next.length ? `<div class="ask-next"><div class="ask-sech">You could also ask</div>${askChips(next)}</div>` : '');
+   log.scrollTop = log.scrollHeight;
+ }
+ async function askSend(q){
+@@ -7760,7 +7819,8 @@ async function askSend(q){
+ }
+ ACT.askxOpen = () => { const p = askEl(); p.classList.add('on'); askDraw(); setTimeout(() => { const t = $('textarea', p); if (t) t.focus(); }, 30); };
+ ACT.askxClose = () => { const p = $('#askp'); if (p) p.classList.remove('on'); };
+-ACT.askxTry = t => askSend(t.dataset.v);
++ACT.askxTry = t => { AQ.tab = 'chat'; askSend(t.dataset.v); askDraw(); };
++ACT.askxTab = t => { AQ.tab = t.dataset.v; askDraw(); const el = AQ.tab === 'terms' ? $('#askp .ask-find input') : AQ.tab === 'chat' ? $('#askp textarea') : null; if (el) el.focus(); };
+ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#askp.on') && !e.defaultPrevented) ACT.askxClose(); });
+ 
+ </script>
+diff --git a/docs/guide.html b/docs/guide.html
+index bbf96d8..50995a0 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,15 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>70. Ask anything: sample questions and all terms</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0070</p>
++<ul>
++<li>New tabs in the panel: Chat, Sample questions and All terms.</li>
++<li>Sample questions lists every FAQ question by topic; clicking one asks it.</li>
++<li>All terms shows the full glossary by section, with a search box.</li>
++<li>After each answer, You could also ask suggests up to three related questions.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0070-Ask-anything-questions-and-terms.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>69. Rules card removed from the journey</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0069</p>
+ <ul>
+diff --git a/src/ask.js b/src/ask.js
+index f534864..c6f9d1a 100644
+--- a/src/ask.js
++++ b/src/ask.js
+@@ -4,22 +4,25 @@
+    On Netlify it asks /api/ask (netlify/functions/ask.mjs). Where that isn't
+    switched on (no ANTHROPIC_API_KEY, or the file opened from disk) it shows
+    the closest Terms and FAQ entries instead, and says so. */
+-const AQ = { msgs: [], busy: false, ai: null };
++const AQ = { msgs: [], busy: false, ai: null, tab: 'chat', find: '' };
+ const ASK_TRY = ['What is a signal?', 'How do I add a step?', 'What does Split mean?', 'Is any of this decided?'];
+ function askBtn(){ return `<button class="askbtn" data-act="askxOpen" aria-haspopup="dialog">${ic('help', 14)}Ask anything</button>`; }
+ 
+-/* Terms and FAQ as separate entries, for the fallback search */
++/* Terms and FAQ as separate entries: part (Terms or FAQ), section, head (the term or the question) and full text */
+ const ASK_ENTRIES = (() => {
+-  const out = []; let sec = '';
++  const out = []; let part = '', sec = '';
+   ASK_KB.split('\n').forEach(l => {
+-    const s = l.trim(); if (!s) return;
+-    if (!s.startsWith('*')) { sec = s.replace(/^\d+\.\s*/, ''); return; }
+-    const x = s.replace(/^\*\s*/, '');
+-    if (!/[:?.]/.test(x.slice(0, -1))) { sec = x; return; }   // "* AI", "* Tools on the pills" are headings
+-    out.push({sec, text: x});
++    let s = l.trim(); if (!s) return;
++    const bullet = s.startsWith('*'); s = s.replace(/^\*\s*/, '');
++    if (/^\d+\.\s/.test(s)) { part = /faq/i.test(s) ? 'FAQ' : 'Terms'; sec = ''; return; }
++    if (!bullet || (!/[:?]/.test(s) && s.split(/\s+/).length <= 4)) { sec = s; return; }   // "* AI", "* Tools on the pills" are headings
++    const m = part === 'FAQ' ? s.match(/^(.*?\?|.*?\.)\s+(.*)$/) : s.match(/^(.*?):\s*(.*)$/);
++    out.push({part, sec, head: m ? m[1] : s, body: m ? m[2] : '', text: s});
+   });
+   return out;
+ })();
++const ASK_FAQ = ASK_ENTRIES.filter(e => e.part === 'FAQ'), ASK_TERMS = ASK_ENTRIES.filter(e => e.part === 'Terms');
++const askGroup = list => list.reduce((g, e) => { (g[e.sec] = g[e.sec] || []).push(e); return g; }, {});
+ const ASK_STOP = new Set('a an and are as at be by can do does for from how i if in is it its of on or our the this to we what when where which who why with you your me my there they them their that than then have has get go mean means'.split(' '));
+ const askWords = s => (s.toLowerCase().match(/[a-z0-9&]+/g) || []).map(w => w.replace(/(ing|es|s)$/, '')).filter(w => w.length > 1 && !ASK_STOP.has(w));
+ function askLocal(q){
+@@ -32,6 +35,25 @@ function askLocal(q){
+   return scored.slice(0, 2).map(x => x.e);
+ }
+ 
++/* Up to three FAQ questions related to the last question and answer, skipping ones already asked */
++function askNext(){
++  const norm = s => askWords(s).join(' ');
++  const asked = new Set(AQ.msgs.filter(m => m.role === 'user').map(m => norm(m.text)));
++  const last = AQ.msgs.filter(m => m.role === 'user').slice(-1)[0]; if (!last) return [];
++  const ans = AQ.msgs.slice(-1)[0];
++  const qw = askWords(last.text), aw = askWords(ans && ans.role === 'assistant' ? ans.text : '');
++  const near = askLocal(last.text) || []; const secs = new Set(near.map(e => e.sec));
++  const same = ASK_FAQ.findIndex(e => norm(e.head) === norm(last.text));   // a sample question: stay near it
++  return ASK_FAQ.filter(e => !asked.has(norm(e.head))).map(e => {
++    const w = askWords(e.text); let sc = 0; const i = ASK_FAQ.indexOf(e);
++    if (same >= 0) { if (e.sec === ASK_FAQ[same].sec) sc += 6; if (i === same + 1) sc += 3; }
++    qw.forEach(x => { if (w.includes(x)) sc += 3; }); aw.forEach(x => { if (w.includes(x)) sc += 1; });
++    if (secs.has(e.sec)) sc += 2;
++    if (ans && ans.text.includes(e.body.slice(0, 40)) && e.body) sc -= 10;   // its answer is already showing
++    return {e, sc};
++  }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 3).map(x => x.e.head);
++}
++
+ function askPage(){
+   const parts = [];
+   const m = $('#modal .mbody'); if (m && m.innerText.trim()) parts.push('[Open pop-up]\n' + m.innerText.trim());
+@@ -45,20 +67,41 @@ function askEl(){
+   let p = $('#askp'); if (p) return p;
+   p = document.createElement('div'); p.id = 'askp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask anything');
+   p.innerHTML = `<div class="ask-hd"><b>${ic('help', 15)}Ask anything</b><button class="ask-x" data-act="askxClose" aria-label="Close">×</button></div>
++    <div class="ask-tabs" role="tablist">${[['chat', 'Chat'], ['questions', 'Sample questions'], ['terms', 'All terms']].map(([k, l]) => `<button type="button" role="tab" data-act="askxTab" data-v="${k}">${l}</button>`).join('')}</div>
+     <div class="ask-note">Answers come only from the Terms, the FAQ and what's on this page.</div>
++    <div class="ask-find"><input type="search" placeholder="Search the terms…" aria-label="Search the terms"></div>
+     <div class="ask-log" aria-live="polite"></div>
+     <form class="ask-f"><textarea rows="2" placeholder="Type a question…" aria-label="Your question" maxlength="1000"></textarea><button class="btn" type="submit">Ask</button></form>`;
+   document.body.appendChild(p);
+-  const f = $('.ask-f', p), ta = $('textarea', p);
++  const f = $('.ask-f', p), ta = $('textarea', p), fi = $('.ask-find input', p);
++  fi.addEventListener('input', () => { AQ.find = fi.value; askDraw(); });
+   f.addEventListener('submit', e => { e.preventDefault(); askSend(ta.value); });
+   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSend(ta.value); } if (e.key === 'Escape') ACT.askxClose(); });
+   return p;
+ }
++function askChips(qs){ return `<div class="ask-try">${qs.map(q => `<button type="button" data-act="askxTry" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>`; }
+ function askDraw(){
+-  const log = $('#askp .ask-log'); if (!log) return;
+-  log.innerHTML = (AQ.msgs.length ? '' : `<div class="ask-empty">Ask about a term, a button, or what to do next. For example:<div class="ask-try">${ASK_TRY.map(q => `<button type="button" data-act="askxTry" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`)
++  const p = $('#askp'), log = $('#askp .ask-log'); if (!log) return;
++  const tab = AQ.tab;
++  $$('.ask-tabs button', p).forEach(b => { const on = b.dataset.v === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
++  p.classList.toggle('t-chat', tab === 'chat'); p.classList.toggle('t-terms', tab === 'terms');
++  if (tab === 'questions') {
++    const g = askGroup(ASK_FAQ);
++    log.innerHTML = `<div class="ask-empty">Pick a question to ask it.</div>` + Object.keys(g).map(s => `<div class="ask-sec"><div class="ask-sech">${esc(s)}</div>${askChips(g[s].map(e => e.head))}</div>`).join('');
++    log.scrollTop = 0; return;
++  }
++  if (tab === 'terms') {
++    const fw = AQ.find.trim().toLowerCase();
++    const list = fw ? ASK_TERMS.filter(e => e.text.toLowerCase().includes(fw) || e.sec.toLowerCase().includes(fw)) : ASK_TERMS;
++    const g = askGroup(list);
++    log.innerHTML = (list.length ? '' : `<div class="ask-empty">No term matches "${esc(AQ.find)}".</div>`) + Object.keys(g).map(s => `<div class="ask-sec"><div class="ask-sech">${esc(s)}</div><dl class="ask-dl">${g[s].map(e => `<dt>${esc(e.head)}</dt><dd>${esc(e.body)}</dd>`).join('')}</dl></div>`).join('');
++    return;
++  }
++  const next = !AQ.busy && AQ.msgs.length ? askNext() : [];
++  log.innerHTML = (AQ.msgs.length ? '' : `<div class="ask-empty">Ask about a term, a button, or what to do next. For example:<div class="ask-try">${ASK_TRY.map(q => `<button type="button" data-act="askxTry" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div><div class="ask-more">See every <button type="button" class="ask-link" data-act="askxTab" data-v="questions">sample question</button> or the <button type="button" class="ask-link" data-act="askxTab" data-v="terms">full list of terms</button>.</div></div>`)
+     + AQ.msgs.map(m => `<div class="ask-m ${m.role}${m.local ? ' local' : ''}">${m.local ? '<div class="ask-tag">From the Terms and FAQ</div>' : ''}${esc(m.text).replace(/\n/g, '<br>')}</div>`).join('')
+-    + (AQ.busy ? '<div class="ask-m assistant ask-wait">Thinking…</div>' : '');
++    + (AQ.busy ? '<div class="ask-m assistant ask-wait">Thinking…</div>' : '')
++    + (next.length ? `<div class="ask-next"><div class="ask-sech">You could also ask</div>${askChips(next)}</div>` : '');
+   log.scrollTop = log.scrollHeight;
+ }
+ async function askSend(q){
+@@ -88,5 +131,6 @@ async function askSend(q){
+ }
+ ACT.askxOpen = () => { const p = askEl(); p.classList.add('on'); askDraw(); setTimeout(() => { const t = $('textarea', p); if (t) t.focus(); }, 30); };
+ ACT.askxClose = () => { const p = $('#askp'); if (p) p.classList.remove('on'); };
+-ACT.askxTry = t => askSend(t.dataset.v);
++ACT.askxTry = t => { AQ.tab = 'chat'; askSend(t.dataset.v); askDraw(); };
++ACT.askxTab = t => { AQ.tab = t.dataset.v; askDraw(); const el = AQ.tab === 'terms' ? $('#askp .ask-find input') : AQ.tab === 'chat' ? $('#askp textarea') : null; if (el) el.focus(); };
+ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#askp.on') && !e.defaultPrevented) ACT.askxClose(); });
+diff --git a/src/styles.css b/src/styles.css
+index be3124c..2e249fc 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1640,3 +1640,19 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .ask-f{display:flex;gap:8px;align-items:flex-end;padding:12px 16px;border-top:1px solid #E3E8EF}
+ .ask-f textarea{flex:1;resize:none;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #C9D3DF;border-radius:10px}
+ @media print{.askbtn,#askp{display:none!important}}
++.ask-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid #E3E8EF}
++.ask-tabs button{font:inherit;font-size:13px;font-weight:600;color:#5A6B80;background:none;border:0;border-bottom:2px solid transparent;padding:6px 10px 8px;cursor:pointer}
++.ask-tabs button.on{color:#0B2E59;border-bottom-color:#0B2E59}
++#askp:not(.t-chat) .ask-f,#askp:not(.t-chat) .ask-note{display:none}
++#askp:not(.t-terms) .ask-find{display:none}
++.ask-find{padding:10px 16px 0}
++.ask-find input{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid #C9D3DF;border-radius:8px}
++.ask-sec{margin-bottom:6px}
++.ask-sech{font-size:11px;font-weight:700;color:#5A6B80;text-transform:uppercase;letter-spacing:.04em;margin:2px 0 6px}
++.ask-sec .ask-try,.ask-next .ask-try{margin-top:0}
++.ask-dl{margin:0;font-size:13px;line-height:1.45}
++.ask-dl dt{font-weight:700;color:#0B2E59;margin-top:8px}
++.ask-dl dd{margin:2px 0 0;color:#1B2A3D}
++.ask-next{margin-top:4px}
++.ask-more{margin-top:12px;font-size:12.5px;color:#5A6B80}
++.ask-link{font:inherit;background:none;border:0;padding:0;color:#0B5CAD;text-decoration:underline;cursor:pointer}
+-- 
+2.43.0
+

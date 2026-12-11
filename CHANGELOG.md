@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 70 (Dec 11: Ask anything now has Sample questions and All terms tabs, and suggests up to three related questions after each answer.) Rollback: `git apply -R --exclude='dist/*' patches/0070-Ask-anything-questions-and-terms.patch`
+
 Patch 69 (Dec 11: removed the Rules That Matter Most card under the journey map. Rules are still picked in the brief, section 4.) Rollback: `git apply -R --exclude='dist/*' patches/0069-Remove-rules-card.patch`
 
 Patch 68 (Dec 11: updated four Ask anything FAQ and Terms lines to match the current screens: journey checks, entry points, AI could pre-fill this, and sharing.) Rollback: `git apply -R --exclude='dist/*' patches/0068-Ask-anything-FAQ-current.patch`
