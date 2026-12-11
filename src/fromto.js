@@ -1,5 +1,5 @@
 /* MAP Journey Designer · From → To (patch 48). The Home tab that replaces "Where This Goes".
-   Eight rows: where CG is today (from discovery and leadership sessions) and Alpha's proposed target, for your teams to confirm.
+   Eight rows: where CG is today (from discovery and leadership sessions) and the future state we're moving to.
    Each audience team agrees or challenges each row, with a comment. Answers live in S.ft[team][row id] and sync. */
 'use strict';
 
@@ -13,7 +13,7 @@ const FT_ROWS = [
   ['m1', 'Measurement', 'Success is counted in sends and opens', 'Success is measured in people and outcomes, with Sales results coming back'],
   ['a1', 'AI', 'AI use is ad hoc', 'Governed AI that drafts and recommends; people decide and approve']
 ].map(([id, dim, from, to]) => ({id, dim, from, to}));
-const FT_NOTE = "From: what we heard in discovery and leadership sessions. To: Alpha's proposed target, for your teams to confirm.";
+const FT_NOTE = "From: what we heard in discovery and leadership sessions. To: the future state we're moving to.";
 
 const ftAns = (a, id) => (((S.ft || {})[a] || {})[id]) || {};
 const ftSet = (a, id, patch) => { S.ft = S.ft || {}; S.ft[a] = S.ft[a] || {}; S.ft[a][id] = Object.assign({}, S.ft[a][id] || {}, patch); };

@@ -50,7 +50,7 @@ function fullReadoutHtml(title){
   const D = sessionData(); const L = D.lead;
   const kv = rows => `<table>${rows.filter(r => r[1]).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
   const list = (a, empty) => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p><i>${esc(empty)}</i></p>`;
-  let b = `<h1>${esc(title)}</h1><p>Exported ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p><p><i>${esc(shareNote())}</i></p>`;
+  let b = `<h1>${esc(title)}</h1><p>Exported ${esc(now())}. Illustrative journey blueprints for our always-on future state. Owners are proposed, not yet approved.</p><p><i>${esc(shareNote())}</i></p>`;
 
   b += `<h2>Summary</h2>` + kv([['roles agreed by every audience team', String(D.k.agreedAll)], ['Decisions for leadership', String(L.lead.length)],
     ['Journeys saved by their audience team', D.journeys.filter(x => x.saved).length + ' of ' + D.journeys.length], ['Decisions logged', String(D.dec.length)], ['Parking lot items', String(D.parking.length)]]);
