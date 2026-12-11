@@ -56,6 +56,7 @@ function fullReadoutHtml(title){
     ['Journeys saved by their audience team', D.journeys.filter(x => x.saved).length + ' of ' + D.journeys.length], ['Decisions logged', String(D.dec.length)], ['Parking lot items', String(D.parking.length)]]);
 
   b += `<h2>Decisions for leadership</h2>` + (L.lead.length ? `<table><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr>${L.lead.map((l, i) => `<tr><td>${i + 1}</td><td><b>${esc(l.t)}</b><br><i>${esc(l.st)}</i></td><td>${esc(l.said)}</td><td>${esc((S.rview || {})[l.t] || l.view || '')}</td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('')}</table>` : '<p><i>Nothing is split or parked. Every table agreed, or the forum ruled.</i></p>');
+  b += ftHtml();
   b += `<h2>What must be true</h2><p>Every Marketing Enablement answer of Partly or No, by journey and section.</p>` + jbMustHtml();
   if (typeof teamsHtml === 'function') b += teamsHtml();
   b += `<h3>Agreed by the room</h3>${list(L.agreed, 'Nothing agreed by all three audiences yet.')}<h3>Ruled by the forum</h3>${list(L.ruled, 'No rulings yet.')}`;
@@ -103,6 +104,7 @@ function fullReadoutMd(){
   let m = `# MAP Journey Designer · session readout\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n_${shareNote()}_\n\n`;
   m += `## Decisions for leadership\n\n` + (L.lead.length ? L.lead.map((l, i) => `${i + 1}. **${l.t}** (${l.st}). Tables said: ${l.said}. Starting view: ${(S.rview || {})[l.t] || l.view || 'none'}. Owner (proposed): ${l.owner}. By: ${l.when}.`).join('\n') : 'None.') + '\n\n';
   m += `Agreed by the room: ${L.agreed.join('; ') || 'none'}\n\nRuled by the forum: ${L.ruled.join('; ') || 'none'}\n\n`;
+  m += ftMd();
   m += `## What must be true\n\nEvery Marketing Enablement answer of Partly or No, by journey and section.\n\n` + jbMustMd();
   if (typeof teamsMd === 'function') m += teamsMd();
   D.journeys.forEach(J0 => { m += journeyMd(J0); });

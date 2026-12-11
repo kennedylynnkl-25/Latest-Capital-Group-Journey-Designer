@@ -37,7 +37,7 @@ const HOME_WHY = [
   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
   ['What we want to avoid', ['Journeys not tied to activities, capabilities and KPIs don\'t change how work gets done.', 'Start with the two or three journeys that matter most to clients and to the business, not all of them at once.', 'Leaving out consultants, home offices and platform teams misses who really decides.', 'If Marketing and Sales disagree on when a prospect is ready, opportunities stall between teams.']]
 ];
-const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'Where This Goes'], ['stages', 'Activation Stages']];
+const HOME_TABS = [['journeys', 'The Journeys'], ['path', 'From → To'], ['stages', 'Activation Stages']];   // patch 48: the middle tab (key kept, so old links open it) is From → To
 
 function homeJourneys(){
   const custom = Object.values(S.custom || {});
@@ -61,12 +61,6 @@ function homeJourneys(){
     <div class="hm-note">One 90-minute session per journey. Each table is one audience team. The Alpha driver taps for the room and saves each decision as it is made.</div>
     <div style="text-align:center;margin-top:16px"><a class="hm-ai" href="#/ai">${ic('spark', 15)} AI agents work in every journey: see what they do and how they will be governed</a></div>`;
 }
-function homePath(){
-  return `<div class="hm-h2row"><h2>Where This Goes</h2></div>
-    <div class="hm-path">${MATURITY.map((m, i) => `<div class="hm-pc ${i === 1 ? 'on' : ''}"><span class="hm-pk">${esc(m.k)}${i === 1 ? ' · what we design now' : ''}</span>${i < MATURITY.length - 1 ? '<span class="hm-parr">→</span>' : ''}
-      <b>${esc(m.t)}</b><p>${esc(m.d)}</p><div class="hm-pm"><span>Measured by</span>${esc(m.m)}</div></div>`).join('')}</div>
-    <div class="hm-cce">${esc(CCE_LINE)}</div>`;
-}
 function homeStages(){
   const row = (l, f) => `<div class="hm-aml">${l}</div>${HOME_STAGES.map(g => `<div class="hm-amc">${f(g)}</div>`).join('')}`;
   return `<div class="hm-h2row"><h2>Activation Stages</h2><span>Five stages, every journey.</span></div>
@@ -81,9 +75,10 @@ function homeStages(){
 }
 PAGES.home = {
   w: 1100, maxW: Infinity, title: 'Home',
-  render(){
+  render(p){
+    const want = {fromto:'path', path:'path', journeys:'journeys', stages:'stages'}[(p || [])[0]]; if (want) S.homeTab = want;
     const tab = HOME_TABS.some(t => t[0] === S.homeTab) ? S.homeTab : 'journeys';
-    const body = {journeys: homeJourneys, path: homePath, stages: homeStages}[tab]();
+    const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages}[tab]();
     return `<div class="hm"><div class="hm-in">
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/compare">${ic('users', 14)} Facilitator view</a><a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
@@ -96,7 +91,7 @@ PAGES.home = {
   },
   after(){ hydrateImgs($('#app')); }
 };
-ACT.homeTab = t => { S.homeTab = t.dataset.v; save(); rerender(); };
+ACT.homeTab = t => { S.homeTab = t.dataset.v; if (R.p && R.p.length) { R.p = []; history.replaceState(null, '', '#/home'); } save(); rerender(); };
 ACT.delCustom = t => { const id = t.dataset.id; const c = (S.custom || {})[id]; ask('Delete "' + (c ? c.name : 'this journey') + '" and everything saved for it? You can undo this.', 'Delete journey', () => { delete S.custom[id]; if (S.cur === id) S.cur = 'u2k'; save(); rerender(); toast('Journey deleted', {undo: true}); }, {title: 'Delete this journey?', label: 'delete journey'}); };
 
 /* =================== SET IT UP =================== */

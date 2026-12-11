@@ -32,6 +32,7 @@ PAGES.decided = {
       ${sec('01', 'What We Decided', saved.length ? `<button class="lnk" data-act="openLog">Full answer log</button>` : '')}
       <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Table</th><th>Position</th></tr></thead>
         <tbody>${heardRows || empty(3, 'Nothing decided yet. Agreements, edits, scenario answers and saved briefs appear here as tables work.')}</tbody></table>
+      <div style="margin-top:16px">${ftBlock()}</div>
 
       ${sec('02', 'Parking Lot / Open Questions', `<a data-modal="Parking">Add a question or point</a>`)}
       <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:12%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Type</th><th>Raise at</th><th>Raised by</th></tr></thead><tbody>
@@ -57,6 +58,7 @@ const HEARD = [
   {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(Role challenged|Set-up edit)$/.test(d.type)},
   {key:'forum', t:'Forum Rulings', d:'What the facilitator settled for every table.', c:'#0A63B0', m: d => /^Forum/.test(d.type || '')},
   {key:'scenario', t:'Scenarios', d:'Stress-test answers: which journey leads, who decides and the rule.', c:'#7A3FA0', m: d => d.type === 'Scenario'},
+  {key:'fromto', t:'From → To', d:'Where teams agree or challenge the proposed target state.', c:'#3B6EA8', m: d => d.type === 'From → To'},
   {key:'journey', t:'Journeys, Versions and Briefs', d:'What each audience team saved for its journey.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
   {key:'tools', t:'AI and the Marketing Hub', d:'Agent levels and the hub features teams want.', c:'#0E7C86', m: d => /^(AI decision|Hub features)$/.test(d.type)}
 ];
@@ -176,6 +178,7 @@ PAGES.readout = {
       ${(() => { const rows = allJourneys().map(j => ({j, g: jbMustBeTrue(j.id)})).filter(r => r.g.length);
         return rows.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(rows.length, 3)},1fr);gap:14px">${rows.map(r => `<div class="card"><div class="h3" style="font-size:15px">${esc(r.j.name)}</div>${r.g.map(g => `<div class="lbl" style="margin-top:10px">${g.s.n}. ${esc(g.s.t)}</div><ul style="font-size:13px;line-height:20px;padding-left:18px;margin:4px 0 0">${g.items.map(it => `<li><b>${esc(it.f.q)}</b> ${esc(it.v.join('; '))}</li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`
           : '<div class="card muted small">No Marketing Enablement answers of Partly or No. Answer them in each journey\'s brief.</div>'; })()}
+      <div style="margin-top:22px">${ftBlock()}</div>
       ${typeof teamsDay2 === 'function' ? teamsDay2() : ''}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">
         <div class="card"><div class="h3" style="font-size:15px">Agreed by the Room</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.agreed.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">Nothing agreed by all three audiences yet</li>'}</ul></div>

@@ -150,6 +150,12 @@ function compareRows(){
     const txt = scLine(c).filter(l => !/^Status:/.test(l)).join(' · ') || 'Answered';
     rows.push({key, t:'Scenario: ' + c.q, prop:'No proposal', cells: AUDS.map(a => jOfAud(a) === c.jid || (audOfJ(c.jid) === a && !JAUD[c.jid]) ? {t: txt} : {t:'Not this journey', m:true}), st, kind:'sc', c});
   });
+  /* Patch 48: From → To rows any team answered */
+  FT_ROWS.forEach(r => { const x = ftRowState(r); if (!x.by.length) return; const key = 'ft:' + r.id; const f = S.forum[key];
+    const vals = AUDS.map(a => ftAns(a, r.id)); const kinds = new Set(x.by.map(b => b.v));
+    const st = f && f.mode === 'rule' ? {t:'Ruled by the forum', c:'st-forum'} : f && f.mode === 'park' ? {t:'Parked · leadership', c:'st-parked'} : f && f.mode === 'data' ? {t:'Needs data first', c:'st-parked'}
+      : kinds.size > 1 ? {t:'Split · to forum', c:'st-split', split:true} : kinds.has('challenge') ? {t:'Challenged', c:'st-split', split:true} : x.by.length >= AUDS.length ? {t:'Every team agrees', c:'st-agreed'} : {t:x.by.length + ' of 3 answered', c:'st-notyet'};
+    rows.push({key, t:'From → To · ' + r.dim + ': ' + r.to, prop:'Alpha proposal', cells: vals.map(v => v.v ? {t:(v.v === 'agree' ? 'Agree' : 'Challenge') + (v.note ? ' · ' + v.note : ''), hl: v.v === 'challenge'} : {t:'—', m:true}), st, kind:'ft'}); });
   return rows;
 }
 function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'When Sales steps in, and the service level: who decides'}; return map[k] || rowDef(k).t; }

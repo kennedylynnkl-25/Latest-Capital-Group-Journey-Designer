@@ -8,6 +8,7 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 
 The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
 
+- **From → To** (`src/fromto.js`): the middle Home tab. Eight rows (People, Process, Technology, Data, Governance, Measurement, AI) from what we heard today to Alpha's proposed target, to confirm with CG. Each audience team agrees or challenges each row with a comment; answers sync and show in Compare, What we decided, the readout and the exports.
 - **Stress-test this journey** (`src/scenarios.js`): scenario cards under each journey map. Each asks which journey leads, who decides, what the person sees and the rule, with a status (Agreed, Split between teams, Parked). Teams can edit, delete and add cards. Answers sync per audience team and appear in Compare, What we decided, the readout and every export.
 - **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required signal and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; and the always-on loop. (The journey overlaps band was removed in patch 34.) The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
 - **Joint brief** (`src/brief.js`): six header fields, five sections, 19 questions and 3 optional ones (patch 38); Marketing Enablement status and note; Partly and No answers feed What must be true.

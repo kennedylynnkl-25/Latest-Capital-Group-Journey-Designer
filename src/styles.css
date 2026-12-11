@@ -1497,3 +1497,18 @@ summary,.fl-sum{cursor:pointer}
 .sc-grid .chips{flex-wrap:wrap;gap:6px}
 .hm-tests .hm-more{color:#0A63B0;font-weight:600}.hm-tests .hm-more::before{content:''}
 .ag-raise{color:#6D1F5F;font-weight:600;margin-top:4px}
+/* Patch 48: From → To tab */
+.ft-tag{background:#F3ECF7;color:#6D1F5F;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.ft-team{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px;font-size:13px;color:#5B6472}
+.ft-rows{display:flex;flex-direction:column;gap:10px}
+.ft-row{display:grid;grid-template-columns:110px 1fr 28px 1fr 300px;gap:14px;align-items:center;background:#fff;border:1px solid #DCE3EC;border-radius:10px;padding:14px 16px}
+.ft-dim{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472}
+.ft-from{color:#6B7280;font-size:14px;line-height:20px}
+.ft-arr{color:#0A63B0;font-size:20px;text-align:center}
+.ft-to{color:#0B2E59;font-weight:600;font-size:14px;line-height:20px}
+.ft-ans .chips{gap:6px}.ft-ans .in{margin-top:6px;font-size:13px;padding:6px 8px}
+.ft-ans .chip.on.ch{background:#C77B00;border-color:#C77B00}
+.ft-others{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:#1D6B4F}.ft-others span{background:#E8F3EE;border-radius:4px;padding:1px 6px}.ft-others span.c{background:#FBF0DC;color:#7A4F00}
+.ft-dr{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-top:1px solid #E5E9F0;margin-top:8px}
+@media (max-width:1100px){.ft-row{grid-template-columns:1fr}.ft-arr{text-align:left}}
+.hm-h2row span.ft-tag{background:#F3ECF7;color:#6D1F5F;opacity:1;font-size:12px;font-weight:700}
