@@ -292,11 +292,17 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 <section class="gd-card"><h2>Still Open</h2>
 <ul>
 <li>Check the breakout mapping with Kennedy.</li>
-<li>For Kennedy to check: the wording. <code>docs/language-check.md</code> lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear; the Dec 7 notes asked to avoid them.</li>
+<li>For Kennedy to check: the wording. <code>docs/language-check.md</code> lists where "owner", "confirm" and "Marketing Ops" still appear, and the terms that are banned; the Dec 7 notes asked to avoid them.</li>
 </ul>
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>40. No Hand-Over Wording</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0040</p>
+<ul>
+<li>Every form of the banned wording for passing work to Sales is gone. It is listed under Banned terms in docs/language-check.md.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0040-No-hand-off-wording.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>39. Invite Entry Point</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0039</p>
 <ul>
@@ -595,7 +601,7 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 <section class="gd-card"><h2>4. Docs</h2>
 <p class="gd-meta">Dec 9, 2026, evening · Patch 0004</p>
 <ul>
-<li>Change log, a README section on the Dec 9 changes, and <code>docs/language-check.md</code>, which lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear, for Kennedy to check. The wording has not been changed.</li>
+<li>Change log, a README section on the Dec 9 changes, and <code>docs/language-check.md</code>, which lists where "owner", "confirm" and "Marketing Ops" still appear, and the terms that are banned, for Kennedy to check. The wording has not been changed.</li>
 <li>The cross-journey page's minimum width is now 1440px (was 1680px).</li>
 </ul>
 </section>

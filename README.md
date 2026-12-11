@@ -55,7 +55,7 @@ Each stage on the journey has three flags (Tech, Data, AI) that open their detai
 - **Team feedback (patch 12):** Set It Up as collapsing rows; editor about 30% wide; Save green, Delete red; no RACI column in Outputs.
 - **Patch 13:** the set-up step bar is back; long pick-any lists are multi-select dropdowns; Delete and Move sit beside Save.
 - **Patch 14:** outcomes and success measures are grouped dropdowns too.
-- `docs/language-check.md` lists where "owner", "confirm", "hand-off" and "Marketing Ops" still appear.
+- `docs/language-check.md` lists where "owner", "confirm" and "Marketing Ops" still appear, and the banned terms.
 - Every change is one patch in `patches/`; `git apply -R --exclude='dist/*' patches/<file>.patch` then `python3 build.py` rolls it back (see CHANGELOG.md for the order).
 
 ## Deploy on Netlify

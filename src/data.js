@@ -44,7 +44,7 @@ const RACI = {
     {t:'Design the journey flow and decision logic', l:['A/R','C','C','R','I','C','C','C','','C',''], step:5},
     {t:'Build and integrate in AEP, AJO, SFMC, etc.', l:['A','I','C','R','I','R','I','C','C','I','R'], step:5},
     {t:'Test and QA (links, consent, suppression, rules)', l:['A','I','C','R','I','C','I','I','','C','R'], step:5},
-    {t:'Agree the Sales hand-off and SLA', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
+    {t:'Agree when Sales steps in, and the service level', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
     {t:'Define KPIs and build the scorecard', l:['A','C','C','R','I','R','C','R','C','I',''], step:6},
     {t:'Register and approve AI agents for this journey', l:['R','I','C','R','A','C','I','C','C','C',''], step:6, ai:true},
     {t:'Approve go-live', l:['A/R','C','R','R','I','C','I','I','I','C',''], step:6}
@@ -56,7 +56,7 @@ const RACI = {
     {t:'Tune the dials: entry and exit, cadence, timing', st:'Stage 2', l:['A/R','C','C','R','I','C','C','C','I','C','R']},
     {t:'Refresh or swap content and test variants', st:'Stage 3', l:['A','R','C','R','I','I','C','C','','C','R']},
     {t:'Review changed content and disclosures', st:'Stage 3', l:['C','C','R','I','I','I','I','I','','A/R','R']},
-    {t:'Follow up Sales hand-offs and return won and lost results', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
+    {t:'Follow up leads Sales picked up and return won and lost results', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
     {t:'Read the scorecard and learn, monthly', st:'Stage 5', l:['A/R','C','C','I','I','I','C','C','I','I','R'], dec8:{7:'R'}},
     {t:'Reuse and evolve a journey for a new audience', st:'Stage 5', l:['A/R','C','C','R','I','C','C','C','C','C','R']},
     {t:'Scale, merge or retire a journey', st:'Stage 5', l:['A','C','C','I','C','C','C','C','I','I','R']},
@@ -68,7 +68,7 @@ const RACI = {
 /* Agents. level: 0 drafts, 1 recommends, 2 acts with approval */
 const LEVELS = ['Drafts','Recommends','Acts with approval'];
 const AGENTS = [
-  {id:'meeting', name:'Meeting assistant', stage:0, does:'Hands kickoff notes to the briefing agent', owner:'The person using it', level:0},
+  {id:'meeting', name:'Meeting assistant', stage:0, does:'Passes kickoff notes to the briefing agent', owner:'The person using it', level:0},
   {id:'briefing', name:'Briefing', stage:0, does:'Drafts the brief and raises the work requests', owner:'Audience team', level:0},
   {id:'compliance', name:'Compliance', stage:0, does:'Checks drafts against disclosures', owner:'Compliance & Legal', level:1},
   {id:'check', name:'Journey check', stage:0, does:'Checks consent, rules and links before go-live', owner:'TMT / MarTech', level:1},
@@ -176,7 +176,7 @@ const SETUP_STEPS = [
   {n:3, d:'Priority, caps and who is held back', t:'Set the Rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
   {n:4, d:'What we write and who clears it', t:'Content and Approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
   {n:5, d:'Consent, build and test', t:'Data, Build and Test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
-  {n:6, d:'KPIs, Sales hand-off and go-live', t:'Measures, Sales and Go-Live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
+  {n:6, d:'KPIs, when Sales steps in, and go-live', t:'Measures, Sales and Go-Live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
 ];
 const BUILD_STAGES = ['Consent','AEP profile','AJO journey','Test','Go-live'];
 const ASSET_STATES = ['To write','In review','Approved module'];
@@ -660,7 +660,7 @@ const HO_DAY1 = {
   n5:{h:[['Audience team', 'Sales', 'An alert in Salesforce with what the person read']], ex:'The wholesaler gets an alert as it happens, not a list a week later.'},
   n6:{h:[['I&A', 'Audience team', 'A live CJA dashboard, reviewed monthly']], ex:'Results are near real time, across channels. I&A still helps read them.'}
 };
-/* Target state: handoffs that still leave the audience team (the rest happens inside it) */
+/* Target state: passes that still leave the audience team (the rest happens inside it) */
 const HO_TARGET_OUT = {n1:0, n2:0, n3:1, n7:0, n4:0, n5:1, n6:0};
 const hoCount = view => FLOW.order.reduce((t, n) => t + (view === 'today' ? HO_TODAY[n].h.length : view === 'day1' ? HO_DAY1[n].h.length : HO_TARGET_OUT[n]), 0);
 
@@ -793,8 +793,8 @@ const AI_ASSIST = {
   }
 };
 
-/* Handoffs between teams at each step: [from, to, what passes, when / where], plus a real-life example. Illustrative. */
-const HANDOFFS = {
+/* Passes between teams at each step: [from, to, what passes, when / where], plus a real-life example. Illustrative. */
+const PASSES = {
   u2k: {
     n1:{h:[['Content teams', 'Audience team', 'Approved outlook articles and paid media and social creative', 'Before launch, in Workfront'], ['Audience team', 'TMT / MarTech', 'Paid media and social audiences, and tracking tags', 'Launch week']], ex:'The Q1 outlook goes live on the web. Content hands the final pieces over in Workfront; the Audience team sets the paid media and social audiences, and MarTech checks the tags fire before spend starts.'},
     n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'Marketing Operations', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces signs up with an email to get the full outlook. AEP matches it to an advisor we know of and connects those visits; the Audience team confirms they qualify, and Marketing Operations lets them into the journey.'},

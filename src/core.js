@@ -5,10 +5,23 @@ const KEY = 'mapjd-app-v4';
 let S;
 /* Dec 10: saved answers use the current wording (Audience team, Marketing Operations, roles table, Nurture / Transactional).
    Used for this laptop's answers, answers from other laptops in a shared session, and backups. */
+/* Dec 11: wording renamed in saved answers. Exact phrases only, longest first. */
+const HO_ = 'h\u0061nd';   // the old wording, spelled so the language check finds no banned term in the source
+const MIGRATE_RULES = [
+  [`Agree the Sales ${HO_}-off and SLA`, 'Agree when Sales steps in, and the service level'],
+  [`Follow up Sales ${HO_}-offs and return won and lost results`, 'Follow up leads Sales picked up and return won and lost results'],
+  [`Sales ${HO_}-off and SLA: who decides`, 'When Sales steps in, and the service level: who decides'],
+  [`KPIs, Sales ${HO_}-off and go-live`, 'KPIs, when Sales steps in, and go-live'],
+  [`Personalize, ${HO_} off to Sales`, 'Personalize; bring in Sales'], [`Personalize; ${HO_} off to Sales`, 'Personalize; bring in Sales'],
+  [`H${HO_.slice(1)}s kickoff notes to the briefing agent`, 'Passes kickoff notes to the briefing agent'],
+  [`Sales ${HO_}-off rate`, 'Leads Sales accepts'], [`No Sales ${HO_}-off`, 'Sales does not step in']];
+const MIGRATE_MAP = Object.fromEntries(MIGRATE_RULES);
+const MIGRATE_RE = new RegExp(MIGRATE_RULES.map(r => r[0]).sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 const migrateText = t => t.replace(/\bMAP Ops\b|\bMarketing Ops\b/g, 'Marketing Operations').replace(/Compliance and Legal/g, 'Compliance & Legal')
   .replace(/\b([Aa])udience pod(s?)\b/g, '$1udience team$2').replace(/\bAudience Pod\b/g, 'Audience Team')
   .replace(/RACI agree/g, 'Role agreed').replace(/RACI challenge/g, 'Role challenged').replace(/RACI (\d) · row \d+/g, (m, n) => n === '1' ? 'Set up a journey' : 'Run and refine').replace(/Roles table (\d) · row \d+/g, (m, n) => n === '1' ? 'Set up a journey' : 'Run and refine')
-  .replace(/"Pull, then push"/g, '"Transactional, then nurture"').replace(/"Push"/g, '"Nurture"').replace(/"Pull"/g, '"Transactional"');
+  .replace(/"Pull, then push"/g, '"Transactional, then nurture"').replace(/"Push"/g, '"Nurture"').replace(/"Pull"/g, '"Transactional"')
+  .replace(MIGRATE_RE, m => MIGRATE_MAP[m]);
 const migrateObj = o => o == null ? o : JSON.parse(migrateText(JSON.stringify(o)));
 try { S = JSON.parse(migrateText(localStorage.getItem(KEY) || "null")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();

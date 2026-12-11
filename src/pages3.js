@@ -135,7 +135,7 @@ function fromTo(j){
   const ovs = Object.values(S.ov[a] || {}).filter(x => x && x.status && x.status !== 'open').length;
   const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
   const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
-  const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
+  const rows = [['Times work passes between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>

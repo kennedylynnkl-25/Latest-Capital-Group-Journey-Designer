@@ -2,7 +2,7 @@
 
 > **Dec 10 update:** "Marketing Ops" and "MAP Ops" are now "Marketing Operations" everywhere, and "pod", "RACI" and "push/pull" are gone from the app's screens and exports (see `CHANGELOG-2026-12-10-joint-brief.md`). The "Marketing Ops" rows below are out of date; the other words were not changed.
 
-For Kennedy to check. The wording has not been changed (decision on Dec 9). This list shows where the words the Dec 7 notes asked to avoid appear in the app's source, so they can be changed if the team wants: "owner", "owned by", "confirm", "hand-off"/"handoff", and "Marketing Ops" (the notes preferred "MAP Ops").
+For Kennedy to check. This list shows where the words the Dec 7 notes asked to avoid appear in the app's source: "owner", "owned by", "confirm", and "Marketing Ops" (the notes preferred "MAP Ops"). Banned terms are listed under Banned terms below and no longer appear.
 
 Counts include code comments and content that may not show on screen. Property names in code (for example `owner:` in data) are skipped.
 
@@ -11,9 +11,14 @@ Counts include code comments and content that may not show on screen. Property n
 | Marketing Ops | 107 | `data.js` (74), `model.js` (31), `core.js` (1) |
 | confirm (any form) | 115 | `data.js` (58), `designer.js` (28), `model.js` (11) |
 | owner / owned by / owns | 85 | `data.js` (30), `pages3.js` (17), `readout.js` (9) |
-| hand-off/handoff | 22 | `pages2.js` (9), `data.js` (6), `model.js` (3) |
 
 Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (proposed)" and "Owners are proposed, not CG-approved", so the exports match the screens.
+
+## Banned terms
+
+| Term | Status | Say instead |
+|---|---|---|
+| hand off, in every form (hand off, hand-off, handoff, handoffs, hands off, handed off) | Banned in the app, its exports, the hub pages, the docs and the guide (Dec 11) | when Sales steps in · passes to · leads Sales accepts · bring in Sales |
 
 ## Every occurrence
 
@@ -21,8 +26,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 
 - `data.js:5` [Marketing Ops] const TEAMS = ['Audience pod','Content teams','Marketing Ops','TMT / MarTech','Marketing leadership','Marketin
 - `data.js:37` [confirm (any form)] {t:'Confirm data readiness and consent', l:['A','I','I','R','I','R','I','R','C','C',''], dec8:{8:'R'}, step:5}
-- `data.js:47` [hand-off/handoff] {t:'Agree the Sales hand-off and SLA', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
-- `data.js:59` [hand-off/handoff] {t:'Follow up Sales hand-offs and return won and lost results', st:'Stage 4', l:['C','I','I','I','I','I','A/R'
 - `data.js:108` [confirm (any form)] who:'Audience pod, with the content owner', ask:'What did they ask for, and how do we deliver it?', weight:'Tr
 - `data.js:108` [owner / owned by / owns] who:'Audience pod, with the content owner', ask:'What did they ask for, and how do we deliver it?', weight:'Tr
 - `data.js:110` [Marketing Ops] who:'Audience pod, content teams, Sales, Marketing Ops and Compliance', ask:'Who should get this, why, and wha
@@ -48,7 +51,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `data.js:162` [confirm (any form)] versions:'Some broker-dealers and platforms need firm-approved versions [to confirm with Compliance & Legal].'
 - `data.js:164` [Marketing Ops] rules:'One marketing email a week across all journeys (a global rule, held centrally, likely by Marketing Ops 
 - `data.js:164` [confirm (any form)] rules:'One marketing email a week across all journeys (a global rule, held centrally, likely by Marketing Ops 
-- `data.js:179` [hand-off/handoff] {n:6, d:'KPIs, Sales hand-off and go-live', t:'Measures, Sales and Go-Live', complete:['KPIs and targets','Sal
 - `data.js:248` [confirm (any form)] const CENTRAL_OWNER = 'Central rules owner (to confirm)';
 - `data.js:248` [owner / owned by / owns] const CENTRAL_OWNER = 'Central rules owner (to confirm)';
 - `data.js:345` [confirm (any form)] confirm:'Alpha proposes these segments. The team confirms which ones are in scope.',
@@ -99,7 +101,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `data.js:635` [owner / owned by / owns] q[6].push(['What can the team decide without escalating?', 'Entry and exit rules, content from approved module
 - `data.js:656` [Marketing Ops] n2:{h:[['TMT / MarTech', 'Audience pod', 'New profiles matched in AEP on one client ID'], ['Audience pod', 'Ma
 - `data.js:659` [Marketing Ops] n4:{h:[['Audience pod', 'Marketing Ops', 'Rules for the nurture, set once in AJO']], ex:'The nurture sends whe
-- `data.js:663` [hand-off/handoff] /* Target state: handoffs that still leave the audience pod (the rest happens inside it) */
 - `data.js:674` [Marketing Ops] {t:'Set priority and caps inside the central rules', now:'target', relies:'Marketing Ops sets them'},
 - `data.js:685` [Marketing Ops] embedded:[['Marketing Ops tech lead', 'Builds and runs the journey in the tools, across channels, not email on
 - `data.js:686` [Marketing Ops] support:[['Sales', 'Defines a warm lead, takes the signal, and feeds notes back'], ['Compliance & Legal', 'Rev
@@ -121,8 +122,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `data.js:768` [confirm (any form)] n1:{does:[['Suggests which outlook topics and paid media and social audiences to lead with, from past engageme
 - `data.js:777` [confirm (any form)] n1:{does:[['Suggests which registrants fit which follow-up topic, from profile and interaction data', 'audienc
 - `data.js:787` [confirm (any form)] n2:{does:[['Suggests the follow-up play from the meeting topics and flags overlap with other journeys', 'audie
-- `data.js:796` [hand-off/handoff] /* Handoffs between teams at each step: [from, to, what passes, when / where], plus a real-life example. Illus
-- `data.js:797` [hand-off/handoff] const HANDOFFS = {
 - `data.js:800` [Marketing Ops] n2:{h:[['TMT / MarTech', 'Audience pod', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audienc
 - `data.js:800` [confirm (any form)] n2:{h:[['TMT / MarTech', 'Audience pod', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audienc
 - `data.js:801` [Marketing Ops] n3:{h:[['Content teams', 'Compliance & Legal', 'Welcome and orientation drafts', 'Two weeks before go-live'], 
@@ -167,7 +166,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `model.js:26` [Marketing Ops] 2:{covers:'Score intent, route to the right journey, apply rules on every send', rows:['r2-3','r2-4'], dec:'Au
 - `model.js:27` [Marketing Ops] 3:{covers:'Send the right content in the right channel, refresh and test', rows:['r2-5','r2-6'], dec:'Audience
 - `model.js:31` [Marketing Ops] const ALL_STAGES_ROW = {rows:['r2-12'], covers:'Settle disputes and exceptions, add a rule if needed', dec:'Ma
-- `model.js:52` [hand-off/handoff] 'Conversion':['qualified leads accepted by Sales', 'Sales hand-off rate', 'meetings booked', 'Sales follow-up 
 - `model.js:61` [Marketing Ops] dec:'Audience pod', does:['Content teams','Marketing Ops','I&A','Sales','TMT / MarTech','Marketing Enablement'
 - `model.js:62` [Marketing Ops] rowDec:'Audience pod (all rows)', rowDoes:'Content teams (1, 3) · Marketing Ops (3) · I&A (2, 16) · Sales (15)
 - `model.js:64` [Marketing Ops] dec:'Audience pod', does:['Marketing Ops','Marketing Enablement','TMT / MarTech','Content teams','AI agents'],
@@ -185,7 +183,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `model.js:108` [Marketing Ops] ['3.1', 3, 'Welcome', 'pull', 'Gets what was promised and sets preferences', 'Send confirmation and the promis
 - `model.js:108` [confirm (any form)] ['3.1', 3, 'Welcome', 'pull', 'Gets what was promised and sets preferences', 'Send confirmation and the promis
 - `model.js:109` [Marketing Ops] ['3.2', 3, 'Nurture', 'push', 'Receives a short series on the topic, adjusted to what they read', 'Run the nur
-- `model.js:110` [hand-off/handoff] ['4.1', 4, 'Qualify for Sales', 'push', 'Keeps engaging, perhaps asks for more detail', 'Score engagement agai
 - `model.js:112` [Marketing Ops] ['5.1', 5, 'Learn and tune', 'push', '', 'Read the scorecard monthly. Tune the gate, the offer, the nurture an
 - `model.js:115` [confirm (any form)] rules:['Consent before any personal follow-up (confirm with Legal/Compliance)', 'Contact limits in nurture', '
 - `model.js:116` [owner / owned by / owns] whatifs:['A visitor registers, but already sits in another push journey (e.g., a product launch burst). Which 
@@ -204,7 +201,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `model.js:177` [Marketing Ops] ['1.2', 1, 'Pick up the signal', 'push', 'No visible step', 'The logged activity reaches the marketing platfor
 - `model.js:178` [Marketing Ops] ['2.1', 2, 'Choose the follow-up', 'push', 'No visible step', 'Classify the topic and choose the follow-up pat
 - `model.js:179` [Marketing Ops] ['3.1', 3, 'Follow-up content', 'push', 'Receives content tied to what they discussed, within the agreed windo
-- `model.js:181` [hand-off/handoff] ['4.2', 4, 'Signal back to Sales', 'push', 'No visible step', 'Share engagement with the rep (what they read, 
 - `model.js:200` [owner / owned by / owns] 'Global rules matter most where journeys overlap, which is why their owner (RACI 1.6, marketing leadership acc
 - `model.js:203` [Marketing Ops] ['All journeys', 'Global rules day-to-day holder (Marketing Ops and TMT / MarTech are R, marketing leadership 
 - `model.js:214` [owner / owned by / owns] /* The audiences a journey reaches, defined in Set it up. The audience pod owns the journey; these are who it 
@@ -230,18 +226,10 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `pages2.js:54` [owner / owned by / owns] <div><div class="lbl">Who owns it</div><div class="brm-v">${esc(b.owner)}</div></div>
 - `pages2.js:159` [owner / owned by / owns] const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and su
 - `pages2.js:179` [owner / owned by / owns] <div class="od-cards sm" style="grid-template-columns:repeat(${D.owners.length},1fr)">${D.owners.map(([t, d]) 
-- `pages2.js:298` [hand-off/handoff] function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who deci
 - `pages2.js:310` [owner / owned by / owns] <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6p
 - `pages2.js:423` [owner / owned by / owns] <div class="airows">${t.does.map(([task, id, lab]) => { const g = agentById(id); return `<div class="airow"><s
 - `pages2.js:432` [owner / owned by / owns] ['decides', 'Accountable', 'The owner', 1],
-- `pages2.js:500` [hand-off/handoff] /* ---------- Handoffs between teams at a step ---------- */
-- `pages2.js:508` [hand-off/handoff] <div title="Times work passes from one team to another across this journey"><b>${n}</b><span>handoffs between 
-- `pages2.js:510` [hand-off/handoff] </div><div class="sv-src">Today shows a typical current-state workflow. Handoff counts are illustrative.</div>
-- `pages2.js:524` [hand-off/handoff] <div class="cp-ft"><span class="small muted">${on} of 10 on their own · ${hoCount(vw)} handoffs between teams<
 - `pages2.js:535` [Marketing Ops] <p>A small team accountable for its journey end to end. People from Marketing Ops, Marketing Enablement and I&
-- `pages2.js:552` [hand-off/handoff] return `<div class="ho ${vw}"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work toge
-- `pages2.js:555` [hand-off/handoff] const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
-- `pages2.js:557` [hand-off/handoff] return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</
 
 ### pages3.js
 
@@ -252,7 +240,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `pages3.js:89` [owner / owned by / owns] <div class="small muted" style="font-size:14px">Proposed owners, with every table's challenges and the forum's
 - `pages3.js:145` [owner / owned by / owns] let m = `# MAP Journey Designer · what we decided\n\nExported ${now()}. Illustrative, proposed owners. Nothing
 - `pages3.js:155` [owner / owned by / owns] let b = `<h1>MAP Journey Designer · what we decided</h1><p>Exported ${esc(now())}. Illustrative content on a p
-- `pages3.js:172` [hand-off/handoff] const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through
 - `pages3.js:180` [confirm (any form)] return `<h2>Joint brief · ${esc(j.name)}</h2><table><tr><td style="width:28%"><b>Journey</b></td><td>${esc(j.n
 - `pages3.js:182` [owner / owned by / owns] download('Joint brief - ' + j.name + '.doc', wordDoc('Joint brief · ' + j.name, briefHtml(j, a) + '<p><i>Expor
 - `pages3.js:202` [owner / owned by / owns] <div class="sub">Every row links back to the step, overlap or RACI row it came from. Owners are proposed at te
@@ -276,7 +263,6 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 - `designer.js:265` [confirm (any form)] return `<div class="dz-prog"><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${c.changed ? `
 - `designer.js:288` [owner / owned by / owns] <div class="row" style="gap:8px"><span class="podpill">${ic('users', 13)} Owned by the ${esc(teamName(S.aud))}
 - `designer.js:292` [confirm (any form)] ${section('flow', 2, 'The Journey', 'Always on · click a box to change it and confirm who decides', () => flow
-- `designer.js:325` [hand-off/handoff] const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; 
 - `designer.js:374` [confirm (any form)] const stOf = s => s.status === 'confirmed' ? 'agreed' : s.status === 'forum' ? 'challenged' : s.status === 'ch
 - `designer.js:402` [owner / owned by / owns] if (cur.k === 'aud') return ssHead(n, 'Who This Journey Is For', `The ${esc(teamName(S.aud))} owns this journe
 - `designer.js:412` [confirm (any form)] return ssHead(n, s.t || 'New set-up step', s.id === 'S1' ? esc(SETUP_RULE) : 'Complete what this journey needs
@@ -328,9 +314,7 @@ Note: the new readout (`src/readout.js`) reuses two existing labels, "Owner (pro
 
 ### fragments/SeeBrief.html
 
-- `SeeBrief.html:14` [hand-off/handoff] <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 10px; fo
 - `SeeBrief.html:18` [confirm (any form)] <div style="padding: 12px; display: flex; flex-direction: column; gap: 9px; flex: 1 1 auto"><div style="border
-- `SeeBrief.html:24` [hand-off/handoff] <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 10px; fo
 
 ### fragments/SeeRegister.html
 

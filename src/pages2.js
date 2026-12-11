@@ -106,7 +106,7 @@ function nodePanel(j, v){
     ${S.showAI ? aiPanel(j, id) : ''}
 
     <div class="hr"></div>
-    ${handoffPanel(j, id)}
+    ${passPanel(j, id)}
     ${raciPanel(m.raci, e)}
     <div class="row between" style="margin-top:auto;padding-top:20px"><button class="lnk" data-act="stepNode" data-d="-1" ${idx > 0 ? '' : 'disabled style="opacity:.4"'}>Previous step</button><span class="small muted">${idx + 1} of ${FLOW.order.length}</span><button class="lnk" data-act="stepNode" data-d="1" ${idx < FLOW.order.length - 1 ? '' : 'disabled style="opacity:.4"'}>Next step</button></div></div>`;
 }
@@ -295,7 +295,7 @@ function compareRows(){
   });
   return rows;
 }
-function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'Sales hand-off and SLA: who decides'}; return map[k] || rowDef(k).t; }
+function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'When Sales steps in, and the service level: who decides'}; return map[k] || rowDef(k).t; }
 PAGES.compare = {
   w: 1440, title: 'Facilitator compare',
   render(){
@@ -497,7 +497,7 @@ function setupCard(j, v, a, st){
   </div>`;
 }
 
-/* ---------- Handoffs between teams at a step ---------- */
+/* ---------- Passes between teams at a step ---------- */
 const curView = () => S.view || 'target';
 function stageBar(j){
   const vw = curView(); const n = hoCount(vw); const caps = CAPS.filter(c => capOn(c, vw)).length;
@@ -505,9 +505,9 @@ function stageBar(j){
     <div class="sv-seg">${STAGE_VIEWS.map(([k, l]) => `<button class="${vw === k ? 'on' : ''}" data-act="setView" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="sv-note">${esc(STAGE_NOTE[vw])}</div>
     <div class="sv-stats">
-      <div title="Times work passes from one team to another across this journey"><b>${n}</b><span>handoffs between teams<br>${vw === 'today' ? 'across the journey' : 'down from 20 today'}</span></div>
+      <div title="Times work passes from one team to another across this journey"><b>${n}</b><span>times work passes between teams<br>${vw === 'today' ? 'across the journey' : 'down from 20 today'}</span></div>
       <button data-act="openCaps"><b>${caps}<i>/10</i></b><span>things the team does on its own ${ic('arrow', 11)}</span></button>
-    </div><div class="sv-src">Today shows a typical current-state workflow. Handoff counts are illustrative.</div></div>`;
+    </div><div class="sv-src">Today shows a typical current-state workflow. These counts are illustrative.</div></div>`;
 }
 ACT.setView = t => { S.view = t.dataset.v; save(); refresh('sview', 'jpanel'); };
 ACT.openCaps = () => openModal('Caps', {});
@@ -521,7 +521,7 @@ MODALS.Caps = {
       <p>Today marketers do a couple of things themselves and rely on other teams for the rest. The target is a team that runs its journey on tools built for it.</p>
       <div class="sv-seg" style="margin-top:12px;max-width:360px">${STAGE_VIEWS.map(([k, l]) => `<button class="${vw === k ? 'on' : ''}" data-act="setViewM" data-v="${k}">${l} · ${col(k)}</button>`).join('')}</div></div>
       <div class="cp-list">${CAPS.map(c => { const ok = capOn(c, vw); return `<div class="cp-row ${ok ? 'ok' : ''}"><span class="cp-ck">${ok ? '✓' : ''}</span><div><b>${esc(c.t)}</b>${ok ? '' : `<span>Relies on: ${esc(c.relies)}</span>`}</div><em>${c.now === 'today' ? 'Today' : c.now === 'day1' ? 'Day one' : 'Target'}</em></div>`; }).join('')}</div>
-      <div class="cp-ft"><span class="small muted">${on} of 10 on their own · ${hoCount(vw)} handoffs between teams</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
+      <div class="cp-ft"><span class="small muted">${on} of 10 on their own · ${hoCount(vw)} times work passes between teams</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
   }
 };
 ACT.setViewM = t => { S.view = t.dataset.v; save(); rerenderModal(); refresh('sview', 'jpanel'); };
@@ -546,15 +546,15 @@ ACT.teamQ = t => { teamSt().q = t.value; save(); };
 ACT.teamSave = () => { const t = teamSt(); const q = (TEAM_Q[S.cur] || [])[0];
   record({screen:'Journey', what:'Who is on the ' + teamName(S.aud), choice:TEAM_MAKEUP.embedded.map(([r]) => r + ': ' + (t.modes[r] || 'Dedicated')).join('; ') + (t.q ? ' · ' + q + ' ' + t.q : ''), type:'Team makeup'});
   save(); closeModal(); toast('Team saved to What we decided'); };
-function handoffPanel(j, nid){
+function passPanel(j, nid){
   const vw = curView();
   if (vw !== 'target') { const h = (vw === 'today' ? HO_TODAY : HO_DAY1)[nid]; if (!h) return '';
-    return `<div class="ho ${vw}"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge ${vw === 'today' ? 'st-challenged' : 'st-notyet'}" style="text-transform:none;letter-spacing:0">${vw === 'today' ? 'Today' : 'Day one'} · ${h.h.length} handoff${h.h.length === 1 ? '' : 's'}</span></div>
+    return `<div class="ho ${vw}"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge ${vw === 'today' ? 'st-challenged' : 'st-notyet'}" style="text-transform:none;letter-spacing:0">${vw === 'today' ? 'Today' : 'Day one'} · ${h.h.length} pass${h.h.length === 1 ? '' : 'es'} between teams</span></div>
       ${h.h.map(([f, t, what]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div></div>`).join('')}
       <div class="ho-ex"><b>${vw === 'today' ? 'Today' : 'On day one'}:</b> ${esc(h.ex)}</div></div>`; }
-  const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
+  const h = ((PASSES[j.from || j.id] || {})[nid]); if (!h) return '';
   const out = HO_TARGET_OUT[nid] || 0;
-  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience team here' : 'No handoff leaves the audience team here'}">Target</span></div>
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' pass still leaves the audience team here' : 'No pass leaves the audience team here'}">Target</span></div>
     ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
     <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }

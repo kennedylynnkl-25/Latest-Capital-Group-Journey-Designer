@@ -430,7 +430,7 @@ function audSummary(jid){
 }
 /* tailoring: options drawn from the three journeys */
 const CONTENT_OPTS = ['Gated guide', 'Tool or calculator', 'Subscription', 'Topic articles and insights', 'Market outlook', 'Webinar or event invitation', 'Session recordings', 'Session takeaways', 'Meeting recap', 'Pre-approved topic modules'];
-const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; marketing supports', 'Sales activity starts the journey', 'No Sales hand-off'];
+const SALES_OPTS = ['A Sales alert when engagement passes an agreed level', 'Sales takes over named accounts; marketing supports', 'Sales activity starts the journey', 'Sales does not step in'];
 const FOLLOW_OPTS = ['30 days', '60 days', '90 days', '6 months', 'Until Sales takes over', 'No end date'];
 const RULE_OPTS = uniq(Object.values(JSPEC).flatMap(sp => sp.rules || []));
 const TAILOR_DEF = {
