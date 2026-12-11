@@ -321,7 +321,7 @@ function nodeBox(x, s){
   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
     ${del}
     ${k === 'entry' ? `<span class="nd-etag" title="${esc(s.ep ? 'Entry point from the brief: ' + s.ep : 'Entry point')}">Entry point</span>` : ''}
-    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
       : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span>${s.chan ? `<span><i>Channel:</i> ${esc(s.chan)}</span>` : ''}${s.who ? `<span><i>Audience:</i> ${esc(s.who)}</span>` : ''}</div>`}
@@ -411,7 +411,7 @@ function stepEditorPanel(x){
   const pills = ['step', 'entry', 'review'].includes(k) ? `${ca}<div class="field">${msBox('ndMs', 'tools', toolOpts(), chs, 'Technology & data', 'nd-tools')}</div>${ndIn(s, 'ai', 'How AI could assist (optional)', 'e.g., Suggests the next best content')}` : '';
   return `<div class="card dz-ed">
     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
-      <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
+      <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div></div>
     <div class="dz-form">
       <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === (k === 'entry' ? 'step' : k) ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
       ${body}
@@ -858,7 +858,7 @@ function rolesTable(x, ph){
   const steps = ordered(x).filter(s => s.ph === ph);
   return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:9%">Status</th></tr></thead><tbody>
     ${steps.map(s => `<tr class="click" data-act="jxSel" data-k="${esc(s.key)}"><td><b style="color:#0B2E59">${esc(stepNum(x, s))} ${esc(s.t)}</b>${ph === 'run' ? `<div class="small muted">${esc((stageOf(x, s.st) || {}).t || '')}</div>` : ''}</td><td>${s.dec === DECIDES_OPEN ? '<span class="wp dz-open">Open</span>' : esc(s.dec || '—')}</td><td>${esc(s.does.join(', ') || '—')}</td><td>${esc(s.say.join(', ') || '—')}</td>
-      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
+      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${s.status === 'changed' ? '' : stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
 }
 /* Section 3, Our journey on a page, is in src/views.js (patch 51). */
 ACT.outDoc = () => {

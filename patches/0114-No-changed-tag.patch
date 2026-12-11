@@ -1,0 +1,111 @@
+From 1d759e263f89b7b94823ead00f2178b3a40bf071 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 20:00:41 +0000
+Subject: [PATCH] Journey: no Changed tags
+
+Edited steps no longer show a 'Changed' tag on the card, the step panel or the roles table.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 6 +++---
+ docs/guide.html | 6 ++++++
+ src/designer.js | 6 +++---
+ 4 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ba333f0..2d8ea6c 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 114 (Dec 11: Removed the 'Changed' badge from step cards, the step panel header and the roles table status column. Edits are still tracked for the readouts. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0114-No-changed-tag.patch`
++
+ Patch 113 (Dec 11: Added an 'Add this as an entry point' checkbox to the step panel; the entry point dropdown shows only when ticked and drops its 'Not an entry point' option. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0113-Entry-checkbox.patch`
+ 
+ Patch 112 (Dec 11: Added Channel (brief's channels first) and Audience (the brief's audience list) multi-selects to step and entry cards; shown on the card and in exported step lines. (Rollback: revert this patch; saved picks stay on steps but are not shown.) Rollback: `git apply -R --exclude='dist/*' patches/0112-Step-channel-audience.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 69578c3..7f1dc4c 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5011,7 +5011,7 @@ function nodeBox(x, s){
+   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}
+     ${k === 'entry' ? `<span class="nd-etag" title="${esc(s.ep ? 'Entry point from the brief: ' + s.ep : 'Entry point')}">Entry point</span>` : ''}
+-    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
++    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+       : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span>${s.chan ? `<span><i>Channel:</i> ${esc(s.chan)}</span>` : ''}${s.who ? `<span><i>Audience:</i> ${esc(s.who)}</span>` : ''}</div>`}
+@@ -5101,7 +5101,7 @@ function stepEditorPanel(x){
+   const pills = ['step', 'entry', 'review'].includes(k) ? `${ca}<div class="field">${msBox('ndMs', 'tools', toolOpts(), chs, 'Technology & data', 'nd-tools')}</div>${ndIn(s, 'ai', 'How AI could assist (optional)', 'e.g., Suggests the next best content')}` : '';
+   return `<div class="card dz-ed">
+     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
+-      <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
++      <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div></div>
+     <div class="dz-form">
+       <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === (k === 'entry' ? 'step' : k) ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
+       ${body}
+@@ -5548,7 +5548,7 @@ function rolesTable(x, ph){
+   const steps = ordered(x).filter(s => s.ph === ph);
+   return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:9%">Status</th></tr></thead><tbody>
+     ${steps.map(s => `<tr class="click" data-act="jxSel" data-k="${esc(s.key)}"><td><b style="color:#0B2E59">${esc(stepNum(x, s))} ${esc(s.t)}</b>${ph === 'run' ? `<div class="small muted">${esc((stageOf(x, s.st) || {}).t || '')}</div>` : ''}</td><td>${s.dec === DECIDES_OPEN ? '<span class="wp dz-open">Open</span>' : esc(s.dec || '—')}</td><td>${esc(s.does.join(', ') || '—')}</td><td>${esc(s.say.join(', ') || '—')}</td>
+-      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
++      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${s.status === 'changed' ? '' : stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
+ }
+ /* Section 3, Our journey on a page, is in src/views.js (patch 51). */
+ ACT.outDoc = () => {
+diff --git a/docs/guide.html b/docs/guide.html
+index 38b86e8..fa12dad 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>114. No Changed tags</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0114</p>
++<ul>
++<li>Edited steps no longer show a 'Changed' tag.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0114-No-changed-tag.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>113. Entry point checkbox</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0113</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index bdd6ef0..ab68d7c 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -321,7 +321,7 @@ function nodeBox(x, s){
+   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}
+     ${k === 'entry' ? `<span class="nd-etag" title="${esc(s.ep ? 'Entry point from the brief: ' + s.ep : 'Entry point')}">Entry point</span>` : ''}
+-    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
++    <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+       : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span>${s.chan ? `<span><i>Channel:</i> ${esc(s.chan)}</span>` : ''}${s.who ? `<span><i>Audience:</i> ${esc(s.who)}</span>` : ''}</div>`}
+@@ -411,7 +411,7 @@ function stepEditorPanel(x){
+   const pills = ['step', 'entry', 'review'].includes(k) ? `${ca}<div class="field">${msBox('ndMs', 'tools', toolOpts(), chs, 'Technology & data', 'nd-tools')}</div>${ndIn(s, 'ai', 'How AI could assist (optional)', 'e.g., Suggests the next best content')}` : '';
+   return `<div class="card dz-ed">
+     <div class="row between" style="align-items:flex-start;gap:10px"><div><div class="lbl" style="color:${st ? st.c : '#5B6472'}">Stage ${si} · ${esc(st ? tc(st.t) : '')}${hasTA(s) || k === 'review' ? ' · ' + esc(stepNum(x, s)) : ''}</div>
+-      <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div>${s.status === 'changed' ? stBadge('changed') : ''}</div>
++      <div class="h3" style="font-size:19px;margin-top:4px">${esc(nodeName(s))}</div></div></div>
+     <div class="dz-form">
+       <label class="field"><span class="lbl">Kind</span><select class="sel" data-act-change="ndKind">${kinds.map(v => `<option value="${v}" ${v === (k === 'entry' ? 'step' : k) ? 'selected' : ''}>${NODE_KINDS[v].l}</option>`).join('')}</select></label>
+       ${body}
+@@ -858,7 +858,7 @@ function rolesTable(x, ph){
+   const steps = ordered(x).filter(s => s.ph === ph);
+   return `<table class="tbl"><thead><tr><th style="width:17%">${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th style="width:13%">Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th style="width:14%">AI assist</th><th style="width:13%">Measure</th>' : ''}<th style="width:9%">Status</th></tr></thead><tbody>
+     ${steps.map(s => `<tr class="click" data-act="jxSel" data-k="${esc(s.key)}"><td><b style="color:#0B2E59">${esc(stepNum(x, s))} ${esc(s.t)}</b>${ph === 'run' ? `<div class="small muted">${esc((stageOf(x, s.st) || {}).t || '')}</div>` : ''}</td><td>${s.dec === DECIDES_OPEN ? '<span class="wp dz-open">Open</span>' : esc(s.dec || '—')}</td><td>${esc(s.does.join(', ') || '—')}</td><td>${esc(s.say.join(', ') || '—')}</td>
+-      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
++      ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${s.status === 'changed' ? '' : stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
+ }
+ /* Section 3, Our journey on a page, is in src/views.js (patch 51). */
+ ACT.outDoc = () => {
+-- 
+2.43.0
+

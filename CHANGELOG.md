@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 114 (Dec 11: Removed the 'Changed' badge from step cards, the step panel header and the roles table status column. Edits are still tracked for the readouts. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0114-No-changed-tag.patch`
+
 Patch 113 (Dec 11: Added an 'Add this as an entry point' checkbox to the step panel; the entry point dropdown shows only when ticked and drops its 'Not an entry point' option. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0113-Entry-checkbox.patch`
 
 Patch 112 (Dec 11: Added Channel (brief's channels first) and Audience (the brief's audience list) multi-selects to step and entry cards; shown on the card and in exported step lines. (Rollback: revert this patch; saved picks stay on steps but are not shown.) Rollback: `git apply -R --exclude='dist/*' patches/0112-Step-channel-audience.patch`
