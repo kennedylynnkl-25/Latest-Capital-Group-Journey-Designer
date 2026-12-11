@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 85 (Dec 11: Ask anything only answers from the Terms, the FAQ and the page on screen; anything else gets a not covered reply. (Rollback: revert patches/0085.) Rollback: `git apply -R --exclude='dist/*' patches/0085-Ask-grounded-only.patch`
+
 Patch 84 (Dec 11: Our journey on a page no longer shows % complete or to-dos. (Rollback: revert patches/0084.) Rollback: `git apply -R --exclude='dist/*' patches/0084-Page-no-todos.patch`
 
 Patch 83 (Dec 11: Progress: team roles move into Set It Up (brief sections) and The Journey (run and refine); Our journey on a page averages Set It Up, The Journey and Journey saved. (Rollback: revert patches/0083.) Rollback: `git apply -R --exclude='dist/*' patches/0083-Progress-roles-in-place.patch`
