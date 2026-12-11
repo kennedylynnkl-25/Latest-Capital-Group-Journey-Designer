@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 53 (Dec 11: the How the designer works section is gone from the Home page, including the five session steps and the 90-minute session note. The AI agents link stays. Rollback: `git apply -R --exclude='dist/*' patches/0053-Remove-how-it-works.patch`
+
 Patch 52 (Dec 11: the section 0 patch file is renamed so its name doesn't use the banned wording. Final checks passed: wording scan, every page and window with no console errors, scenarios and From → To syncing across two laptops. Rollback: `git apply -R --exclude='dist/*' patches/0052-Final-checks.patch`
 
 Patch 51 (Dec 11: three readout views. Our journey on a page (section 3 of each journey) shows what the team built and decided, with Present, Word, Markdown and Picture of the flow. What we decided has three tabs: Show and tell, Compare and Log; #/compare opens Compare and the Home Facilitator view button is gone. The Leadership readout (#/readout) replaces the Day 2 readout, with chips on every line, editable decisions and next steps, Mark as reviewed, and Word, PDF and Markdown exports. Rollback: `git apply -R --exclude='dist/*' patches/0051-Three-readout-views.patch`
