@@ -24,8 +24,8 @@ function vRoles(jid){
 /* Readiness: the Marketing Enablement answers. dot: ok (all Yes), part (some Partly), no (any No), none (not answered) */
 function vReady(jid){
   const jb = jbState(jid); const fs = JB_FIELDS.filter(f => f.kind === 'me'); const st = fs.map(f => ((jb.f[f.id] || {}).st || ''));
-  const dot = !st.some(Boolean) ? 'none' : st.some(s => /^No/.test(s)) ? 'no' : st.some(s => /^Partly/.test(s)) || st.some(s => !s) ? 'part' : 'ok';
-  return {dot, gaps: fs.filter((f, i) => /^(Partly|No)/.test(st[i])).length, n: fs.length, label: {ok:'Ready', part:'Partly ready', no:'Not ready', none:'Not answered'}[dot]};
+  const dot = !st.some(Boolean) ? 'none' : st.some(s => /^No,/.test(s)) ? 'no' : st.some(s => /^(Partly|Not sure)/.test(s)) || st.some(s => !s) ? 'part' : 'ok';
+  return {dot, gaps: fs.filter((f, i) => JB_NOTREADY.test(st[i])).length, n: fs.length, label: {ok:'Ready', part:'Partly ready', no:'Not ready', none:'Not answered'}[dot]};
 }
 const vDot = r => `<span class="vdot ${r.dot}" aria-hidden="true"></span>${esc(r.label)}${r.gaps ? ' · ' + r.gaps + ' gap' + (r.gaps === 1 ? '' : 's') : ''}`;
 
@@ -227,7 +227,7 @@ function vAcross(){
   const rc = {}; js.forEach(j => ((jbState(j.id).f.rules || {}).v || []).forEach(r => { rc[r] = (rc[r] || 0) + 1; }));
   const shared = Object.keys(rc).filter(r => rc[r] >= 2).map(r => r + ' (' + rc[r] + ' journeys)');
   scAll().filter(scAnswered).slice(0, 4).forEach(c => shared.push('Stress test · ' + c.jname + ': ' + c.ans.trim()));
-  const gaps = JB_FIELDS.filter(f => f.kind === 'me').map(f => ({f, js: js.filter(j => /^(Partly|No)/.test(((jbState(j.id).f[f.id] || {}).st || '')))})).filter(g => g.js.length >= 2);
+  const gaps = JB_FIELDS.filter(f => f.kind === 'me').map(f => ({f, js: js.filter(j => JB_NOTREADY.test(((jbState(j.id).f[f.id] || {}).st || '')))})).filter(g => g.js.length >= 2);
   const ftc = ftChallenged();
   return `<div class="card vx"><div class="h3">Across the journeys</div><div class="vx-g">
     <div><div class="op-sub">Candidates for shared rules</div>${shared.length ? `<ul class="op-ul">${shared.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : vEmpty()}</div>

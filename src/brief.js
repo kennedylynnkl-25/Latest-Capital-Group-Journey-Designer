@@ -16,8 +16,8 @@ const JB_SIZES = [
   {v:'Small', d:'Reuses approved content in one or two channels. Lighter review; optional questions skipped.'},
   {v:'Standard', d:'Some new content, several channels or teams. Full review; optional questions in.'},
   {v:'Large', d:'Mostly new content, paid media or many teams. Full review; optional questions in.'}];
-const JB_ME = [{v:'Yes, ready', c:'ok'}, {v:'Partly, needs work', c:'part'}, {v:'No, needs work', c:'no'}];
-const JB_NOTREADY = /^(Partly|No)/;
+const JB_ME = [{v:'Yes, ready', c:'ok'}, {v:'Partly, needs work', c:'part'}, {v:'No, needs work', c:'no'}, {v:'Not sure', c:'unsure'}];
+const JB_NOTREADY = /^(Partly|No,|Not sure)/;   // patch 104: Not sure is a gap to find out, not a No
 /* Who runs it after launch: four small pickers, each its own multi-select */
 const JB_RUN = [
   {id:'runWatch', l:'Who watches results', opts:['Audience team', 'I&A', 'Sales', 'Marketing Operations', 'Marketing Enablement']},
