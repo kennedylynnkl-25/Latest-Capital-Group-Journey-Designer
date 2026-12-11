@@ -61,6 +61,8 @@ function askPage(){
   const app = $('#app'); if (app) parts.push(app.innerText.trim());
   return parts.join('\n\n').replace(/\n{3,}/g, '\n\n').slice(0, 20000);
 }
+/* Who is asking: their team and the journey on screen, so answers can be put in their terms */
+function askWho(){ try { return 'Team: ' + teamName(S.aud) + (S.cur && J(S.cur) ? ' · Journey: ' + J(S.cur).name : ''); } catch (e) { return ''; } }
 function askWhere(){ return (document.title || '') + ' · ' + (location.hash || '#/home'); }
 
 function askEl(){
@@ -112,7 +114,7 @@ async function askSend(q){
   let answer = null;
   if (AQ.ai !== false && /^https?:$/.test(location.protocol)) {
     try {
-      const r = await fetch('/api/ask', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question: q, page: askPage(), where: askWhere(), history})});
+      const r = await fetch('/api/ask', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question: q, page: askPage(), where: askWhere(), who: askWho(), history})});
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.answer) { answer = d.answer; AQ.ai = true; }
       else if (r.status === 404 || d.error === 'not_configured') AQ.ai = false;

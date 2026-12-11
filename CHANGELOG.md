@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 97 (Dec 11: Ask anything answers are written for a CG colleague at the table and can combine entries; still limited to the Terms, FAQ and page. (Rollback: revert patches/0097.) Rollback: `git apply -R --exclude='dist/*' patches/0097-Ask-for-CG-colleagues.patch`
+
 Patch 96 (Dec 11: Stress test uses three short, fixed questions; AI-written questions and New questions removed. (Rollback: revert patches/0096.) Rollback: `git apply -R --exclude='dist/*' patches/0096-Stress-simple-questions.patch`
 
 Patch 95 (Dec 11: Ask anything starter questions now cover always-on journeys, campaign bursts, today versus the proposal, and the joint brief. (Rollback: revert patches/0095.) Rollback: `git apply -R --exclude='dist/*' patches/0095-Ask-starter-questions.patch`
