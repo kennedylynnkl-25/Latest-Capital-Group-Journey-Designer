@@ -391,7 +391,7 @@ PAGES.journey = {
         ${section('flow', 2, 'The Journey', 'Always on · click a card to edit it, drag to move it', () => flowSection(j, jxCur()))}
         ${section('out', 3, 'Outputs', 'The journey we designed and the roles we decided', () => outputSection(j, jxCur()), `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd" title="Markdown file for AI agents">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng" title="A picture of the whole flow, as a PNG">${ic('download', 12)} Picture of the flow</button></span>`)}
       </div>
-      <div class="row" style="gap:14px;justify-content:flex-end;margin-top:14px"><a class="lnk" href="#/across">Where the journeys meet</a><a class="lnk" data-act="jxResetAll">Start this journey again</a></div></div>`;
+      <div class="row" style="gap:14px;justify-content:flex-end;margin-top:14px"><a class="lnk" data-act="jxResetAll">Start this journey again</a></div></div>`;
   },
   after(){ if (S.jump) { const e = document.getElementById(S.jump); S.jump = null; if (e) setTimeout(() => e.scrollIntoView({block:'start'}), 30); } }
 };
@@ -478,7 +478,7 @@ ACT.dzAdd = t => { const x = jxCur(); const n = +t.dataset.st; const steps = x.s
   toast('Decision added after "' + (s.t || 'the new step') + '". Write the question and where each answer goes.'); };
 
 /* ---------- floating "See the flow" button: the canvas from anywhere ---------- */
-const FAB_PAGES = new Set(['journey', 'brief', 'across', 'overlaps', 'decided', 'compare', 'run']);
+const FAB_PAGES = new Set(['journey', 'brief', 'decided', 'compare', 'run']);
 function updateFab(){
   let b = document.getElementById('flowfab');
   if (!b) { b = document.createElement('button'); b.id = 'flowfab'; b.type = 'button'; b.dataset.act = 'fabOpen'; document.body.appendChild(b); }
@@ -780,46 +780,8 @@ MODALS.Libs = {
 };
 ACT.libTab = t => { S.libTab = t.dataset.v; save(); rerenderModal(); };
 
-/* ---------- Across all three journeys (Part E) ---------- */
-function openSteps(){
-  const out = [];
-  allJourneys().forEach(j => { const x = jx(j.id); x.steps.filter(s => s.dec === DECIDES_OPEN).forEach(s => out.push([j.name, stepNum(x, s) + ' ' + s.t + '', s.status === 'forum'])); });
-  return out;
-}
-function acrossHTML(){
-  const c = S.cross = S.cross || {lead:'', sees:'', rule:'', note:'', saved:null};
-  const js = ['u2k', 'event', 'sales'].map(J);
-  return `<div class="dz-two" style="grid-template-columns:1.25fr 1fr">
-    <div class="card" style="border:2px solid #0A63B0"><div class="eyebrow">WHEN JOURNEYS OVERLAP</div><div class="h3" style="font-size:19px;margin-top:4px">One Advisor, Three Journeys, One Week</div>
-      <div style="margin-top:8px;font-size:15px;line-height:22px">${esc(CROSS.scenario)}</div>
-      <div class="dz-wk">${js.map((j, i) => `<div><span class="lbl">Journey ${i + 1}</span><b>${esc(j.name)}</b><span class="small muted">${esc(['Registers after reading topic content', 'Registers for the event', 'Meets a sales rep'][i])}</span></div>`).join('')}</div>
-      <div class="lbl" style="margin-top:14px">Which journey leads?</div>
-      <div class="chips" style="margin-top:6px">${js.map(j => `<span class="chip ${c.lead === j.name ? 'on' : ''}" data-act="crPick" data-f="lead" data-v="${esc(j.name)}">${esc(j.name)}</span>`).join('')}</div>
-      <label class="field" style="margin-top:12px"><span class="lbl">What does the person see?</span><textarea class="ta" style="min-height:56px" data-act-change="crText" data-f="sees" placeholder="e.g., The event confirmation sends. The sales follow-up leads that week. The topic nurture pauses.">${esc(c.sees)}</textarea></label>
-      <div class="lbl" style="margin-top:12px">Which rule settles it?</div>
-      <div class="chips" style="margin-top:6px">${CROSS.settle.map(r => `<span class="chip sm ${c.rule === r ? 'on' : ''}" data-act="crPick" data-f="rule" data-v="${esc(r)}">${esc(r)}</span>`).join('')}</div>
-      <div class="row" style="margin-top:14px;gap:10px"><button class="btn lg" data-act="crSave" ${c.lead && c.rule ? '' : 'disabled'}>Save the answer</button><span class="small muted">${c.saved ? 'Saved ' + esc(c.saved) : 'Pick who leads and the rule to save.'}</span></div></div>
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="card"><div class="h3">Patterns Across the Three</div><ul class="dz-ul" style="margin-top:8px">${CROSS.patterns.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
-      <div class="card"><div class="h3">Still Open</div><div class="small muted" style="margin:4px 0 8px">Steps where Decides is Open, live from each team's journey, and questions the room still has to settle.</div>
-        ${[...openSteps(), ...CROSS.opens.map(o => [o[0], o[1], false])].map(([jn, t, f]) => `<div class="dz-hr"><span class="wp dz-open">${esc(jn)}</span> ${esc(t)}${f ? ' <span class="badge st-challenged">To forum</span>' : ''}</div>`).join('')}</div></div></div>`;
-}
-PAGES.across = {
-  w: 1440, title: 'Across all three journeys',
-  render(){
-    return header('journey') + `<div class="wrap" style="padding-top:24px"><div class="eyebrow">ACROSS ALL THREE JOURNEYS</div><h1 class="title" style="margin:4px 0 6px">Where the Journeys Meet</h1>
-      <div class="sub" style="font-size:16px;margin-bottom:18px">The same person can qualify for more than one journey. Settle who leads, what the person sees, and which rule decides it.</div>${acrossHTML()}
-      <div class="row" style="margin-top:18px;gap:10px"><a class="btn ghost" href="#/journey/${S.cur}">← Back to the flow</a></div></div>`;
-  }
-};
-ACT.crPick = t => { const c = S.cross; c[t.dataset.f] = c[t.dataset.f] === t.dataset.v ? '' : t.dataset.v; c.saved = null; save(); rerender(); };
-ACT.crText = t => { S.cross[t.dataset.f] = t.value; save(); };
-ACT.crSave = () => { const c = S.cross; c.saved = now();
-  record({screen:'Across journeys', what:'One advisor, three journeys, one week', choice:`${c.lead} leads · settled by ${c.rule}${c.sees ? ' · The person sees: ' + c.sees : ''}`, type: /forum/i.test(c.rule) ? 'To forum' : 'Overlap decided'});
-  toast('Saved to What we decided'); rerender(); };
-
-/* facilitator compare page: add the cross-journey view under the splits */
-(() => { const base = PAGES.compare.render; PAGES.compare.render = function(p){ return base.call(this, p) + `<div class="wrap" style="padding-top:0"><div class="h3" style="font-size:20px;margin-bottom:12px">Across All Three Journeys</div>${acrossHTML()}</div>`; }; })();
+/* Dec 11: "Where the journeys meet" was removed; old links open the journey. */
+PAGES.across = {w: 1440, title: 'Journey', render(){ setTimeout(() => location.replace('#/journey/' + S.cur), 0); return ''; }};
 
 /* home is where teams pick the journey: the cards open it (setAud), "Create your own" starts a blank one (newBlank). */
 ACT.newBlank = () => {

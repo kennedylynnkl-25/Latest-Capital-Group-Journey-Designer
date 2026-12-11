@@ -77,7 +77,6 @@ function fullReadoutHtml(title){
 
   { const ad = optAddedAll(); b += `<h2>Options added in the session</h2>` + (ad.length ? `<ul>${ad.map(r => `<li><b>${esc(r.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>` : '<p><i>None.</i></p>'); }
   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); b += `<h2>Ideas added for technology, data and AI</h2>` + (L.length ? L.map(r => `<h3>${esc(r.j.name)}</h3><ul>${r.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('') : '<p><i>No ideas added.</i></p>'); }
-  b += `<h2>Across the journeys</h2>` + (D.cross ? kv([['Which journey leads', D.cross.lead], ['What the person sees', D.cross.sees], ['Rule that settles it', D.cross.rule], ['Saved', D.cross.saved || 'Not saved yet']]) : '<p><i>Not answered yet.</i></p>');
   b += `<h2>AI agents</h2><table><tr><th>Agent</th><th>What it does</th><th>Accountable team</th><th>Level</th></tr>${D.agents.map(a => `<tr><td>${esc(a.g.name)}</td><td>${esc(a.g.does)}</td><td>${esc(a.g.owner)}</td><td>${esc(a.level)}${a.changed ? ' <i>(changed by the room)</i>' : ''}</td></tr>`).join('')}</table>`;
   b += `<h2>Open questions</h2><table><tr><th>Question</th><th>Status</th></tr>${D.oq.map(o => `<tr><td>${esc(o.q)}</td><td>${esc(o.st)}</td></tr>`).join('')}</table>`;
   b += `<h2>Parking lot and open questions</h2>${D.parking.length ? `<table><tr><th>Point</th><th>Type</th><th>Audience</th><th>Journey</th><th>Raise at</th></tr>${D.parking.map(p => `<tr><td>${esc(p.t)}</td><td>${esc(p.kind || '')}</td><td>${esc(p.aud)}</td><td>${esc(p.j)}</td><td>${esc(p.at)}</td></tr>`).join('')}</table>` : '<p><i>Empty.</i></p>'}`;
@@ -112,7 +111,6 @@ function fullReadoutMd(){
   D.journeys.forEach(J0 => { m += journeyMd(J0); });
   { const ad = optAddedAll(); m += `## Options added in the session\n\n` + (ad.length ? ad.map(r => `- ${r.q} ${r.v.join('; ')} (added in session)`).join('\n') : 'None.') + '\n\n'; }
   { const L = allJourneys().map(j => ({j, l: indChalList(j.id)})).filter(r => r.l.length); m += `## Ideas added for technology, data and AI\n\n` + (L.length ? L.map(r => `### ${r.j.name}\n\n` + r.l.map(t => '- ' + t).join('\n')).join('\n\n') + '\n\n' : 'No ideas added.\n\n'); }
-  if (D.cross) m += `## Across the journeys\n\n- Leads: ${D.cross.lead}\n- The person sees: ${D.cross.sees || ''}\n- Settled by: ${D.cross.rule}\n\n`;
   m += `## AI agents\n\n` + D.agents.map(a => `- ${a.g.name}: ${a.g.does} · ${a.g.owner} · ${a.level}${a.changed ? ' (changed by the room)' : ''}`).join('\n') + '\n\n';
   m += `## Open questions\n\n` + D.oq.map(o => `- ${o.q}: ${o.st}`).join('\n') + '\n\n';
   m += `\n## Parking lot\n\n` + (D.parking.map(p => `- ${p.t} (${p.kind || 'Point'}, ${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') || 'Empty.') + '\n\n';
