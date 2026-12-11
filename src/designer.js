@@ -413,14 +413,14 @@ PAGES.journey = {
       <div class="jsecs">
         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
         ${section('flow', 2, 'The Journey', 'Always on · click a card to edit it, drag to move it', () => flowSection(j, jxCur()))}
-        ${section('out', 3, 'Outputs', 'The journey we designed and the roles we decided', () => outputSection(j, jxCur()), `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd" title="Markdown file for AI agents">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng" title="A picture of the whole flow, as a PNG">${ic('download', 12)} Picture of the flow</button></span>`)}
+        ${section('out', 3, 'Our journey on a page', 'What we built and decided, ready to share', () => outputSection(j, jxCur()), opButtons())}
       </div>
       <div class="row" style="gap:14px;justify-content:flex-end;margin-top:14px"><a class="lnk" data-act="jxResetAll">Start this journey again</a></div></div>`;
   },
   after(){ if (S.jump) { const e = document.getElementById(S.jump); S.jump = null; if (e) setTimeout(() => e.scrollIntoView({block:'start'}), 30); } }
 };
 PAGES.setup = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout(() => openSec('setup', J(p[0]).id), 0); return ''; }};
-PAGES.output = {w: 1600, journey: true, title: 'Outputs', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
+PAGES.output = {w: 1600, journey: true, title: 'Our journey on a page', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
 
 /* ---------- 1 Set it up: the joint brief (src/brief.js). The audience and tailoring data below feed the exports of older answers. ---------- */
 function audState(jid){
@@ -752,24 +752,7 @@ function rolesTable(x, ph){
     ${steps.map(s => `<tr class="click" data-act="jxSel" data-k="${esc(s.key)}"><td><b style="color:#0B2E59">${esc(stepNum(x, s))} ${esc(s.t)}</b>${ph === 'run' ? `<div class="small muted">${esc((stageOf(x, s.st) || {}).t || '')}</div>` : ''}</td><td>${s.dec === DECIDES_OPEN ? '<span class="wp dz-open">Open</span>' : esc(s.dec || '—')}</td><td>${esc(s.does.join(', ') || '—')}</td><td>${esc(s.say.join(', ') || '—')}</td>
       ${ph === 'run' ? `<td>${esc(s.ai || '—')}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': ') || '—')}</td>` : ''}<td>${stBadge(s.status)}</td></tr>`).join('')}</tbody></table>`;
 }
-function outputSection(j, x){
-  const m = jSum(j.id); const sp = jspec(j.id); const c = jxCounts(x); const o = tailor(j.id);
-  const open = ordered(x).filter(s => s.dec === DECIDES_OPEN); const notyet = ordered(x).filter(s => s.status !== 'confirmed' && s.dec !== DECIDES_OPEN);
-  const scs = scList(j.id).filter(scAnswered);
-  return `<div class="of-sum">${jbSumRows(j.id).map(([l, v]) => `<div><span class="lbl">${esc(l)}</span><div>${esc(v)}</div></div>`).join('')}</div>
-    <div class="of-stats"><span><b>${x.stages.length}</b> stages</span><span><b>${x.steps.filter(s => s.ph === 'run').length}</b> steps in the journey</span><span><b>${c.conf}</b> of ${c.n} steps with roles confirmed</span>${open.length ? `<span class="dz-o"><b>${open.length}</b> still Open</span>` : ''}<span class="muted">${x.saved ? 'Saved ' + esc(x.saved) : 'Not saved yet'}</span></div>
-    <div class="of-flowmini">${x.stages.map((g, i) => `<div><span style="background:${g.c}">${i + 1} ${esc(g.t)}</span>${x.steps.filter(s => s.st === g.id).map(s => `<i>${esc(stepNum(x, s))} ${esc(s.t)}</i>`).join('')}</div>`).join('')}</div>
-    <div class="h3" style="font-size:18px;margin:20px 0 10px">Roles and Responsibilities We Decided</div>
-    ${rolesTable(x, 'run')}
-    <div class="dz-two" style="margin-top:16px">
-      <div class="card"><div class="h3">Still to Settle</div>
-        ${open.length ? `<div class="lbl" style="margin-top:10px">Decides is Open</div>${open.map(s => `<div class="dz-hr">${esc(stepNum(x, s))} ${esc(s.t)}${s.status === 'forum' ? ' <span class="badge st-challenged">To forum</span>' : ''}</div>`).join('')}` : ''}
-        ${notyet.length ? `<div class="lbl" style="margin-top:10px">Roles not confirmed yet</div><div class="small" style="font-size:13px;line-height:20px">${notyet.map(s => esc(stepNum(x, s) + ' ' + s.t)).join(' · ')}</div>` : ''}
-        ${!open.length && !notyet.length ? '<div class="sub" style="margin-top:8px">Every step has its roles confirmed.</div>' : ''}
-        ${sp.openQ ? `<div class="lbl" style="margin-top:12px">Open question</div><div style="font-size:14px;line-height:20px"><b>${esc(sp.openQ)}</b><br>${esc(x.oq || 'No answer yet')}</div>` : ''}</div>
-      <div class="card"><div class="h3">Scenarios We Answered</div>${scs.length ? scs.map(c => `<div style="margin-top:10px;font-size:14px;line-height:20px"><b style="color:#0B2E59">${esc(c.q)}</b><br>${esc(scLine(c).join(' · '))}</div>`).join('') : '<div class="sub" style="margin-top:8px">None answered yet. Answer them in The Journey.</div>'}</div></div>
-    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn ghost lg" data-act="outDoc">${ic('download', 14)} Download (Word)</button><button class="btn ghost lg" data-act="outMd">${ic('download', 14)} Markdown for agents</button><button class="btn ghost lg" data-act="flowPng">${ic('download', 14)} Picture of the flow</button><button class="btn lg" data-act="jxSave">Save the journey</button></div>`;
-}
+/* Section 3, Our journey on a page, is in src/views.js (patch 51). */
 ACT.outDoc = () => {
   const j = J(S.cur); const x = jx(j.id); const m = jSum(j.id); const sp = jspec(j.id); const o = tailor(j.id);
   const tbl = ph => `<table><tr><th>${ph === 'setup' ? 'Set-up step' : 'Stage · step'}</th><th>Decides</th><th>Does the work</th><th>Has a say</th>${ph === 'run' ? '<th>AI assist</th><th>Measure</th>' : ''}<th>Status</th></tr>${ordered(x).filter(s => s.ph === ph).map(s => `<tr><td>${esc(stepNum(x, s))} ${esc(s.t)}${ph === 'run' ? '<br><i>' + esc((stageOf(x, s.st) || {}).t || '') + '</i>' : ''}</td><td>${esc(s.dec || '—')}</td><td>${esc(s.does.join(', '))}</td><td>${esc(s.say.join(', '))}</td>${ph === 'run' ? `<td>${esc(s.ai)}</td><td>${esc([s.mc, s.mm].filter(Boolean).join(': '))}</td>` : ''}<td>${ST_LBL[s.status][0]}</td></tr>`).join('')}</table>`;
@@ -778,7 +761,7 @@ ACT.outDoc = () => {
     ${indHtml(j.id)}
     <h2>The always-on flow</h2><table><tr>${x.stages.map((g, i) => `<th>${i + 1} ${esc(g.t)}</th>`).join('')}</tr><tr>${x.stages.map(g => `<td>${x.steps.filter(s => s.st === g.id).map(s => `<p><b>${esc(s.kind ? (hasTA(s) || s.kind === 'review' ? stepNum(x, s) + ' ' + (s.t || '') : NODE_KINDS[s.kind].l) : stepNum(x, s) + ' ' + s.t)}</b>${!s.kind && s.ty ? ' (' + JTYPES[s.ty].n + ')' : ''}<br>${esc(s.kind ? nodeLine(x, s) : (s.person && s.person !== 'No visible step' ? s.person : s.work))}${s.kind ? '' : '<br><i>Decides: ' + esc(s.dec || '—') + '</i>'}${s.br ? '<br>◆ ' + esc(s.br) : ''}</p>`).join('')}</td>`).join('')}</tr></table>
     <p><b>Always on:</b> ${esc(x.loop != null ? x.loop : ((aoSpec(j.id) || {}).loop || 'Results from stage 5 feed back into stage 1.'))}</p>
-    <h2>Roles and responsibilities</h2>${tbl('run')}`;
+    <h2>Appendix: who decides at each step</h2>${tbl('run')}`;
   b += scHtml(j.id).replace('<h3>', '<h2>').replace('</h3>', '</h2>');
   if (sp.openQ && x.oq) b += `<h2>Open question</h2><p><b>${esc(sp.openQ)}</b> ${esc(x.oq)}</p>`;
   download(j.name + '.doc', wordDoc(j.name, b), 'application/msword');

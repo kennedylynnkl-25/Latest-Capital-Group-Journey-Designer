@@ -132,69 +132,7 @@ PAGES.overlaps = {
   render(p){ const o = OVERLAPS.find(x => x.id === +(p[0] || 2)) || OVERLAPS[1]; const jid = o.journeys.includes(S.cur) ? S.cur : o.journeys[0];
     setTimeout(() => location.replace('#/journey/' + jid), 0); return ''; }   // Dec 11: journey overlaps removed; old links just open the journey
 };
-/* =================== FACILITATOR COMPARE =================== */
-function compareRows(){
-  const rows = [];
-  allRows().forEach(k => {
-    const es = AUDS.map(a => (S.raci[a] || {})[k]);
-    if (!es.some(Boolean) && !S.forum[k]) return;
-    const prop = who(k, null).decides; const def = rowDef(k);
-    rows.push({key:k, t: compareName(k), prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
-      cells: es.map(e => !e ? {t:'—', m:true} : e.state === 'agreed' ? {t:'Agree'} : {t: e.decides + (e.reason ? ' · ' + e.reason.toLowerCase() : ''), hl:true}), st: rowStatus(k), kind:'raci'});
-  });
-  /* Patch 45: one row per answered scenario card, in its journey's column */
-  scAll().filter(scAnswered).forEach(c => {
-    const key = 'sc:' + c.jid + '.' + c.id; const f = S.forum[key];
-    const st = f && f.mode === 'rule' ? {t:'Ruled by the forum', c:'st-forum'} : f && f.mode === 'park' ? {t:'Parked · leadership', c:'st-parked'} : f && f.mode === 'data' ? {t:'Needs data first', c:'st-parked'}
-      : c.st === 'split' ? {t:'Split · to forum', c:'st-split', split:true} : c.st === 'parked' ? {t:'Parked by the team', c:'st-parked'} : c.st === 'agreed' ? {t:'Agreed by the team', c:'st-agreed'} : {t:'Answered, no status', c:'st-notyet'};
-    const txt = scLine(c).filter(l => !/^Status:/.test(l)).join(' · ') || 'Answered';
-    rows.push({key, t:'Scenario: ' + c.q, prop:'No proposal', cells: AUDS.map(a => jOfAud(a) === c.jid || (audOfJ(c.jid) === a && !JAUD[c.jid]) ? {t: txt} : {t:'Not this journey', m:true}), st, kind:'sc', c});
-  });
-  /* Patch 48: From → To rows any team answered */
-  FT_ROWS.forEach(r => { const x = ftRowState(r); if (!x.by.length) return; const key = 'ft:' + r.id; const f = S.forum[key];
-    const vals = AUDS.map(a => ftAns(a, r.id)); const kinds = new Set(x.by.map(b => b.v));
-    const st = f && f.mode === 'rule' ? {t:'Ruled by the forum', c:'st-forum'} : f && f.mode === 'park' ? {t:'Parked · leadership', c:'st-parked'} : f && f.mode === 'data' ? {t:'Needs data first', c:'st-parked'}
-      : kinds.size > 1 ? {t:'Split · to forum', c:'st-split', split:true} : kinds.has('challenge') ? {t:'Challenged', c:'st-split', split:true} : x.by.length >= AUDS.length ? {t:'Every team agrees', c:'st-agreed'} : {t:x.by.length + ' of 3 answered', c:'st-notyet'};
-    rows.push({key, t:'From → To · ' + r.dim + ': ' + r.to, prop:'Alpha proposal', cells: vals.map(v => v.v ? {t:(v.v === 'agree' ? 'Agree' : 'Challenge') + (v.note ? ' · ' + v.note : ''), hl: v.v === 'challenge'} : {t:'—', m:true}), st, kind:'ft'}); });
-  return rows;
-}
-function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'Apply qualification rules with Sales: who decides'}; return map[k] || rowDef(k).t; }
-PAGES.compare = {
-  w: 1440, title: 'Facilitator compare',
-  render(){
-    const rows = compareRows(); const sel = rows.find(r => r.key === S.selCmp) || rows.find(r => r.st.split) || rows[0];
-    const reasons = {}; REASONS.forEach(r => reasons[r] = 0); AUDS.forEach(a => Object.values(S.raci[a] || {}).forEach(e => { if (e.state === 'challenged' && e.reason) reasons[e.reason]++; }));
-    const reporting = AUDS.filter(a => Object.keys(S.raci[a] || {}).length || Object.keys((S.sc || {})[a] || {}).length).length;
-    const f = sel ? (S.forum[sel.key] || {}) : {}; const draft = S.forumDraft && S.forumDraft.key === (sel && sel.key) ? S.forumDraft : {key: sel && sel.key, mode: f.mode === 'sent' ? 'rule' : (f.mode || 'rule'), text: f.text || '', decides: f.decides || ''};
-    S.forumDraft = draft;
-    return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
-      <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
-      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience teams reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
-      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience team that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
-      <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. What the teams agree on drops out of the conversation. Splits go to the leadership forum. Click one to rule on it.</div>
-      <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(J(jOfAud(a)).name)}<div class="small" style="font-weight:500;color:rgba(255,255,255,.78)">${esc(teamName(a))}</div></th>`).join('')}<th>Status</th></tr></thead><tbody>
-        ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer scenarios, they appear here.</td></tr>`}</tbody></table>
-      <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
-        ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
-          <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>
-          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience team</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
-          ${draft.mode === 'rule' && sel.kind !== 'raci' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience team</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
-          <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
-          <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the role row for every audience.' : ''}</span></div></div>` : '<div></div>'}
-        <div class="card"><div class="h3">Why Teams Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
-          <div class="small muted" style="margin-top:8px">Challenges to who decides go to What we decided. Skills and capacity go to the workforce plan.</div></div></div></div>`;
-  }
-};
-ACT.selCmp = t => { S.selCmp = t.dataset.k; S.forumDraft = null; save(); rerender(); };
-ACT.fMode = t => { S.forumDraft.mode = t.dataset.m; rerender(); };
-ACT.fDec = t => { S.forumDraft.decides = S.forumDraft.decides === t.dataset.v ? '' : t.dataset.v; rerender(); };
-ACT.fText = t => { S.forumDraft.text = t.value; };
-ACT.fSave = () => { const d = S.forumDraft; const rows = compareRows(); const r = rows.find(x => x.key === d.key); if (!r) return;
-  const orig = r.kind === 'raci' ? who(d.key, null).decides : '';
-  S.forum[d.key] = {mode:d.mode, text:d.text, decides: d.mode === 'rule' ? (r.kind === 'raci' && d.decides === orig ? '' : d.decides) : ''};
-  record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · roles table' : 'Forum · scenario', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
-  S.forumDraft = null; save(); toast('Ruling saved'); rerender(); };
-ACT.fClear = () => { const d = S.forumDraft; delete S.forum[d.key]; S.forumDraft = null; save(); toast('Reopened'); rerender(); };
+/* Facilitator compare moved to What we decided > Compare (src/views.js, patch 52). */
 
 /* ---------- channels, timing and the always-on timeline ---------- */
 function stepCh(jid, nid){

@@ -1,6 +1,6 @@
 # MAP Journey Designer
 
-Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, work through the scenario cards, write the brief and log decisions. The facilitator view compares every table's answers.
+Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, work through the scenario cards, write the brief and log decisions. What we decided compares every table's answers, and the Leadership readout pulls the session together.
 
 The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrative Marketing Hub shown on the Run and tune tab. Deploy it on Netlify (below), or open `dist/index.html` in a browser.
 
@@ -8,6 +8,10 @@ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrativ
 
 The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
 
+- **Three readout views** (`src/views.js`):
+  - **Our journey on a page**: section 3 of each journey. Header strip, the flow picture, what changed from the example, what we agreed, what must be true, still open (each with Raise to leadership) and the full brief. Present, Word, Markdown for agents and Picture of the flow.
+  - **What we decided**: Show and tell (a tile per journey, Present the journeys, Across the journeys), Compare (roles by brief section, scenarios, From → To rows and AI levels raised; Splits only by default; with the Facilitator switch on, Rule, Park or Send to leadership) and Log (decision log with filters, parking lot, roles status, exports). `#/compare` opens Compare.
+  - **Leadership readout** (`#/readout`): headline, decisions for leadership by dimension, what the teams built, what held and what didn't, what must be true before build and next steps. Every line has a chip (Agreed by the teams, Ruled by the forum, Alpha proposal, To confirm with CG). Opens as Draft · Alpha review until Mark as reviewed. Present, Word, PDF and Markdown.
 - **Saved journeys** (`src/keep.js`): a Home tab listing every journey with its accountable team, brief status, type, last edit and whether its checks pass. Open, Make a copy, Archive (journeys a team made; Show archived restores them) and a What changed note. Approving a brief asks who approved it and when.
 - **Facilitator switch and workshop mode** (`src/keep.js`): on What we decided. The Facilitator switch is stored on that laptop only and shows Workshop mode and Clear all answers (type CLEAR, with Back up first). Workshop mode is shared and on until Dec 16; turned off, onsite wording (dates, timings, tables, the Alpha driver) is hidden or reworded so CG can keep using the tool.
 - **From → To** (`src/fromto.js`): the middle Home tab. Eight rows (People, Process, Technology, Data, Governance, Measurement, AI) from what we heard today to Alpha's proposed target, to confirm with CG. Each audience team agrees or challenges each row with a comment; answers sync and show in Compare, What we decided, the readout and the exports.

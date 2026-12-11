@@ -119,7 +119,6 @@ function fullReadoutMd(){
 
 /* The exports now all draw on the collector above. */
 ACT.expWord = () => download('MAP session readout.doc', wordDoc('MAP session readout', fullReadoutHtml('MAP Journey Designer · Session readout')), 'application/msword');
-ACT.roWord = () => download('MAP Day 2 leadership readout.doc', wordDoc('Day 2 leadership readout', fullReadoutHtml('Day 2 leadership readout')), 'application/msword');
 ACT.expMd = () => download('MAP session readout for agents.md', fullReadoutMd(), 'text/markdown');
 ACT.outMd = () => { const D = sessionData(); const J0 = D.journeys.find(o => o.j.id === S.cur); if (!J0) { toast('Nothing to export yet'); return; }
   download(J0.j.name + ' for agents.md', `# ${J0.j.name} · journey for agents\n\nExported ${now()}. Illustrative, proposed owners. Nothing here is CG-validated.\n\n` + journeyMd(J0, true), 'text/markdown'); };

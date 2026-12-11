@@ -81,7 +81,7 @@ PAGES.home = {
     const body = {journeys: homeJourneys, path: homeFromTo, stages: homeStages, saved: homeSaved}[tab]();
     return `<div class="hm"><div class="hm-in">
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
-        <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/compare">${ic('users', 14)} Facilitator view</a><a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
+        <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a></span></div>
       <div class="hm-hero"><div class="hm-eye">${esc(WS.eyebrow())}</div><h1>Journey Designer</h1>
         <p>Design and stress-test three always-on journey outcomes, or create your own. Each journey belongs to one audience team. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
       <div class="hm-tabs" role="tablist">${HOME_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="homeTab" data-v="${k}">${l}</button>`).join('')}</div>
