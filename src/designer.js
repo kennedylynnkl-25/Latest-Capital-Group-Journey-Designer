@@ -109,19 +109,22 @@ function jxUpgrade(jid, old){
   });
   return Object.assign({v:2, steps, stages: (old.stages || defaultStages()).map(g => Object.assign({goal:''}, g)), ov: []}, keep);
 }
-/* Dec 11 v2 deck: the three example maps are reseeded (new signals, the Meeting Follow-Up map, exits in stage 5, entry
-   points tagged from the brief). A team's own journey keeps its cards; its entry points are tagged when the brief has one. */
+/* Example maps follow the latest deck. An example nobody has touched is reseeded (new signals, the Meeting Follow-Up order,
+   entry points tagged from the brief); a touched example, or a team's own journey, keeps its cards and edits. */
+/* An example journey nobody has touched: every card still as proposed, none deleted, no stage edited or added */
+const EX_COUNT = {u2k:13, event:14, sales:13};
+const jxUntouched = (jid, x) => (x.steps || []).length === EX_COUNT[jid] && x.steps.every(s => (s.status || 'proposed') === 'proposed' && !s.saved && !s.added) && !(x.stages || []).some(g => g.added || g.edited);
 function jxUp3(jid, x){
-  if (aoSpec(jid) && !(S.custom || {})[jid]) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
+  if (aoSpec(jid) && !(S.custom || {})[jid] && jxUntouched(jid, x)) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
   else { const ins = ((((x.jb || {}).f || {}).in || {}).v || []); x.steps.forEach(s => { if (kindOf(s) === 'entry' && !s.ep && ins.length === 1) s.ep = ins[0]; }); }
-  x.v = 3;
+  x.v = 4;
 }
 function jx(jid){
   S.jx = S.jx || {};
   const old = S.jx[jid];
-  if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+  if (!old || ![1, 2, 3, 4].includes(old.v)) S.jx[jid] = {v:4, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
-  if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
+  if (S.jx[jid].v === 2 || S.jx[jid].v === 3) jxUp3(jid, S.jx[jid]);
   { const y = S.jx[jid]; if (!y.inv && jid === 'event' && !(S.custom || {})[jid]) { y.inv = 1; y.steps.forEach(s => { if ((s.key === 'b1' || s.key === 'b2') && s.ep === 'Registers for an event') s.ep = 'Gets an event invite'; }); } }   // Dec 11: invite entry point
   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });

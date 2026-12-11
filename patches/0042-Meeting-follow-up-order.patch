@@ -1,0 +1,176 @@
+From d07177f2111ccd5fea1fd59adad033e5e7353136 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 01:31:47 +0000
+Subject: [PATCH] Meeting Follow-Up: new order
+
+AO.sales follows the spec: goals, 13 cards with keys c1 to c13, Match the topic in stage 2 (Salesforce, AEP), the pre-meeting pack in stage 3, exits in stage 4. Related web content is gone. Saved sessions keep their edits; only an untouched example is reseeded.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 35 +++++++++++++++++++----------------
+ docs/guide.html |  6 ++++++
+ src/designer.js | 15 +++++++++------
+ src/journeys.js | 20 ++++++++++----------
+ 5 files changed, 46 insertions(+), 32 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 71dda03..8b9e5f4 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 42 (Dec 11: Meeting Follow-Up, new order): AO.sales in src/journeys.js has the goals "Start when Sales books a meeting · Match the meeting to the right content · Prepare, meet and follow up · Keep the conversation going to an outcome · Learn from what Sales hears back" and the cards c1 Meeting set (1, entry) → c2 Match the topic (2, tools Salesforce and AEP, AI "Suggests the content track from the meeting topic") → c3 Pre-meeting pack (3) → c5 Meeting held? (3; Yes → c6 Post-meeting follow-up, No → c4 Reschedule nudge in stage 2) → c8 Ongoing updates (4) → c9 Outcome from Sales? (4; Yes → c10 exit "Next step agreed, moves to onboarding", No → c11 exit "Not now, nurture, check in 6 months", Still open → c12 Sales alert); c7 campaign burst in stage 2; c13 Journey readout (5). "Related web content" is removed; moved steps keep their tools and AI help. Saved sessions: an example nobody has touched is reseeded; a touched example keeps its cards and edits (journey state v4). Rollback: `git apply -R --exclude='dist/*' patches/0042-Meeting-follow-up-order.patch`
++
+ Patch 41 (Dec 11: signal, not trigger): "Trigger:" is "Signal:" on cards, editor labels, readouts, Word and Markdown for agents. TRIGGER_HELP is renamed SIGNAL_HELP: "Signal: what the person does, or what changes, that starts this step. Action: what the journey does next. Nothing waits for a send date." Brief section 1 is "Audience and signals" everywhere, including older set-up data; the architecture layer "Signal / trigger" is "Signals"; other "triggers" wording now says "starts" or "signals". New migrateText rules: "Audience and triggers" → "Audience and signals", "Signal / trigger" → "Signals", "Trigger:" → "Signal:". The step signals in src/journeys.js (Matches target audience; 2 weeks since last piece; Fits the event audience) were set in patch 38. Not changed: the Marketing Hub page text, which is out of scope. Rollback: `git apply -R --exclude='dist/*' patches/0041-Signal-not-trigger.patch`
+ 
+ Patch 40 (Dec 11: no "hand off" wording): every form of "hand off" is gone from the app, its exports, the hub pages, the docs and the guide. Renames: "Sales hand-off rate" → "Leads Sales accepts"; "Agree the Sales hand-off and SLA" → "Agree when Sales steps in, and the service level"; "Follow up Sales hand-offs and return won and lost results" → "Follow up leads Sales picked up and return won and lost results"; "Personalize; hand off to Sales" → "Personalize; bring in Sales"; "Hands kickoff notes to the briefing agent" → "Passes kickoff notes to the briefing agent"; "KPIs, Sales hand-off and go-live" → "KPIs, when Sales steps in, and go-live"; "No Sales hand-off" → "Sales does not step in"; hub pages: "the new hand-off to sales" → "the new point where Sales steps in", "Hand-off to sales" → "When Sales steps in"; "handoffs between teams" → "times work passes between teams". Constants: HANDOFFS → PASSES, handoffPanel → passPanel. migrateText rules (MIGRATE_RULES in src/core.js) update saved sessions. docs/language-check.md lists the term as banned. Rollback: `git apply -R --exclude='dist/*' patches/0040-No-hand-off-wording.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 56d2d07..bde810b 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -2759,17 +2759,17 @@ const AO = {
+     goals:['Start when Sales books a meeting', 'Match the meeting to the right content', 'Prepare, meet and follow up', 'Keep the conversation going to an outcome', 'Learn from what Sales hears back'],
+     nodes:[
+       ['c1', 1, 'entry', 'Meeting set', 'Sales logs it in CRM', 'Start the journey', [['', 'c2']], {ep:'Sales logs a meeting or request', tools:['Salesforce', 'AEP']}],
+-      ['c2', 2, 'step', 'Match the topic', 'Sales tags the topic', 'Pick the content track', [['', 'c4']], {tools:['Salesforce', 'AEM'], ai:'Suggests the content track for the topic'}],
+-      ['c3', 2, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
+-      ['c6', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [['', 'c4']], {tools:['Salesforce', 'Email']}],
+-      ['c4', 3, 'step', 'Pre-meeting pack', 'Meeting is 2 days away', 'Send what Sales chose', [['', 'c5']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
+-      ['c5', 3, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c7'], ['No', 'c6']]],
+-      ['c7', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Drafts answers to follow-up questions for Sales to check'}],
++      ['c2', 2, 'step', 'Match the topic', 'Sales tags the topic', 'Pick the content track', [['', 'c3']], {tools:['Salesforce', 'AEP'], ai:'Suggests the content track from the meeting topic'}],
++      ['c7', 2, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
++      ['c4', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [], {tools:['Salesforce', 'Email']}],
++      ['c3', 3, 'step', 'Pre-meeting pack', 'Meeting is 2 days away', 'Send what Sales chose', [['', 'c5']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
++      ['c5', 3, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c6'], ['No', 'c4']]],
++      ['c6', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Summarizes the Q&A for Sales to check'}],
+       ['c8', 4, 'step', 'Ongoing updates', 'No outcome after a month', 'Content for their needs', [['', 'c9']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
+-      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c11'], ['No', 'c12'], ['Still open', 'c10']]],
+-      ['c10', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
+-      ['c11', 5, 'exit', 'Next step agreed: moves to onboarding'],
+-      ['c12', 5, 'exit', 'Not now: nurture, check in 6 months'],
++      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c10'], ['No', 'c11'], ['Still open', 'c12']]],
++      ['c10', 4, 'exit', 'Next step agreed, moves to onboarding'],
++      ['c11', 4, 'exit', 'Not now, nurture, check in 6 months'],
++      ['c12', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
+       ['c13', 5, 'review', 'Journey readout', 'Monthly', 'Sales feedback, what to change', [], {tools:['CJA', 'Salesforce']}]],
+     overlaps:[
+       [2, 'All other journeys', 'The contact is in other journeys too.', 'This journey goes first; others send only Sales-agreed content.', ['c1']],
+@@ -4781,19 +4781,22 @@ function jxUpgrade(jid, old){
+   });
+   return Object.assign({v:2, steps, stages: (old.stages || defaultStages()).map(g => Object.assign({goal:''}, g)), ov: []}, keep);
+ }
+-/* Dec 11 v2 deck: the three example maps are reseeded (new signals, the Meeting Follow-Up map, exits in stage 5, entry
+-   points tagged from the brief). A team's own journey keeps its cards; its entry points are tagged when the brief has one. */
++/* Example maps follow the latest deck. An example nobody has touched is reseeded (new signals, the Meeting Follow-Up order,
++   entry points tagged from the brief); a touched example, or a team's own journey, keeps its cards and edits. */
++/* An example journey nobody has touched: every card still as proposed, none deleted, no stage edited or added */
++const EX_COUNT = {u2k:13, event:14, sales:13};
++const jxUntouched = (jid, x) => (x.steps || []).length === EX_COUNT[jid] && x.steps.every(s => (s.status || 'proposed') === 'proposed' && !s.saved && !s.added) && !(x.stages || []).some(g => g.added || g.edited);
+ function jxUp3(jid, x){
+-  if (aoSpec(jid) && !(S.custom || {})[jid]) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
++  if (aoSpec(jid) && !(S.custom || {})[jid] && jxUntouched(jid, x)) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
+   else { const ins = ((((x.jb || {}).f || {}).in || {}).v || []); x.steps.forEach(s => { if (kindOf(s) === 'entry' && !s.ep && ins.length === 1) s.ep = ins[0]; }); }
+-  x.v = 3;
++  x.v = 4;
+ }
+ function jx(jid){
+   S.jx = S.jx || {};
+   const old = S.jx[jid];
+-  if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
++  if (!old || ![1, 2, 3, 4].includes(old.v)) S.jx[jid] = {v:4, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
+-  if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
++  if (S.jx[jid].v === 2 || S.jx[jid].v === 3) jxUp3(jid, S.jx[jid]);
+   { const y = S.jx[jid]; if (!y.inv && jid === 'event' && !(S.custom || {})[jid]) { y.inv = 1; y.steps.forEach(s => { if ((s.key === 'b1' || s.key === 'b2') && s.ep === 'Registers for an event') s.ep = 'Gets an event invite'; }); } }   // Dec 11: invite entry point
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
+   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
+diff --git a/docs/guide.html b/docs/guide.html
+index a2fbb5f..ca59b6e 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>42. Meeting Follow-Up: New Order</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0042</p>
++<ul>
++<li>Meeting Follow-Up follows the new order, from Meeting set to the Journey readout. Related web content is gone.</li><li>A saved session that edited this journey keeps its edits.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0042-Meeting-follow-up-order.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>41. Signal, Not Trigger</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0041</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index a175fc9..ff9331a 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -109,19 +109,22 @@ function jxUpgrade(jid, old){
+   });
+   return Object.assign({v:2, steps, stages: (old.stages || defaultStages()).map(g => Object.assign({goal:''}, g)), ov: []}, keep);
+ }
+-/* Dec 11 v2 deck: the three example maps are reseeded (new signals, the Meeting Follow-Up map, exits in stage 5, entry
+-   points tagged from the brief). A team's own journey keeps its cards; its entry points are tagged when the brief has one. */
++/* Example maps follow the latest deck. An example nobody has touched is reseeded (new signals, the Meeting Follow-Up order,
++   entry points tagged from the brief); a touched example, or a team's own journey, keeps its cards and edits. */
++/* An example journey nobody has touched: every card still as proposed, none deleted, no stage edited or added */
++const EX_COUNT = {u2k:13, event:14, sales:13};
++const jxUntouched = (jid, x) => (x.steps || []).length === EX_COUNT[jid] && x.steps.every(s => (s.status || 'proposed') === 'proposed' && !s.saved && !s.added) && !(x.stages || []).some(g => g.added || g.edited);
+ function jxUp3(jid, x){
+-  if (aoSpec(jid) && !(S.custom || {})[jid]) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
++  if (aoSpec(jid) && !(S.custom || {})[jid] && jxUntouched(jid, x)) { x.steps = proposedSteps(jid); x.stages = defaultStages(jid); x.sel = null; }
+   else { const ins = ((((x.jb || {}).f || {}).in || {}).v || []); x.steps.forEach(s => { if (kindOf(s) === 'entry' && !s.ep && ins.length === 1) s.ep = ins[0]; }); }
+-  x.v = 3;
++  x.v = 4;
+ }
+ function jx(jid){
+   S.jx = S.jx || {};
+   const old = S.jx[jid];
+-  if (!old || (old.v !== 1 && old.v !== 2 && old.v !== 3)) S.jx[jid] = {v:3, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
++  if (!old || ![1, 2, 3, 4].includes(old.v)) S.jx[jid] = {v:4, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
+-  if (S.jx[jid].v === 2) jxUp3(jid, S.jx[jid]);
++  if (S.jx[jid].v === 2 || S.jx[jid].v === 3) jxUp3(jid, S.jx[jid]);
+   { const y = S.jx[jid]; if (!y.inv && jid === 'event' && !(S.custom || {})[jid]) { y.inv = 1; y.steps.forEach(s => { if ((s.key === 'b1' || s.key === 'b2') && s.ep === 'Registers for an event') s.ep = 'Gets an event invite'; }); } }   // Dec 11: invite entry point
+   const x = S.jx[jid]; if (!x.stages) x.stages = defaultStages(jid); if (!x.ov) x.ov = [];
+   x.stages.forEach(g => { if (g.goal == null) g.goal = ''; });
+diff --git a/src/journeys.js b/src/journeys.js
+index 9faddba..1550c73 100644
+--- a/src/journeys.js
++++ b/src/journeys.js
+@@ -81,17 +81,17 @@ const AO = {
+     goals:['Start when Sales books a meeting', 'Match the meeting to the right content', 'Prepare, meet and follow up', 'Keep the conversation going to an outcome', 'Learn from what Sales hears back'],
+     nodes:[
+       ['c1', 1, 'entry', 'Meeting set', 'Sales logs it in CRM', 'Start the journey', [['', 'c2']], {ep:'Sales logs a meeting or request', tools:['Salesforce', 'AEP']}],
+-      ['c2', 2, 'step', 'Match the topic', 'Sales tags the topic', 'Pick the content track', [['', 'c4']], {tools:['Salesforce', 'AEM'], ai:'Suggests the content track for the topic'}],
+-      ['c3', 2, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
+-      ['c6', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [['', 'c4']], {tools:['Salesforce', 'Email']}],
+-      ['c4', 3, 'step', 'Pre-meeting pack', 'Meeting is 2 days away', 'Send what Sales chose', [['', 'c5']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
+-      ['c5', 3, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c7'], ['No', 'c6']]],
+-      ['c7', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Drafts answers to follow-up questions for Sales to check'}],
++      ['c2', 2, 'step', 'Match the topic', 'Sales tags the topic', 'Pick the content track', [['', 'c3']], {tools:['Salesforce', 'AEP'], ai:'Suggests the content track from the meeting topic'}],
++      ['c7', 2, 'burst', 'Campaign burst', 'New product launch content, added only if Sales agrees'],
++      ['c4', 2, 'step', 'Reschedule nudge', 'Not held in 5 days', 'Note from Sales', [], {tools:['Salesforce', 'Email']}],
++      ['c3', 3, 'step', 'Pre-meeting pack', 'Meeting is 2 days away', 'Send what Sales chose', [['', 'c5']], {tools:['AJO', 'AEM'], ai:'Suggests what to include for the meeting topic'}],
++      ['c5', 3, 'decision', 'Meeting held?', 'Sales updates CRM', '', [['Yes', 'c6'], ['No', 'c4']]],
++      ['c6', 3, 'step', 'Post-meeting follow-up', 'Meeting held', 'Materials + answers', [['', 'c8']], {tools:['AJO', 'AEM'], ai:'Summarizes the Q&A for Sales to check'}],
+       ['c8', 4, 'step', 'Ongoing updates', 'No outcome after a month', 'Content for their needs', [['', 'c9']], {tools:['AJO', 'AEM'], ai:'Suggests the next best content'}],
+-      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c11'], ['No', 'c12'], ['Still open', 'c10']]],
+-      ['c10', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
+-      ['c11', 5, 'exit', 'Next step agreed: moves to onboarding'],
+-      ['c12', 5, 'exit', 'Not now: nurture, check in 6 months'],
++      ['c9', 4, 'decision', 'Outcome from Sales?', 'updated monthly', '', [['Yes', 'c10'], ['No', 'c11'], ['Still open', 'c12']]],
++      ['c10', 4, 'exit', 'Next step agreed, moves to onboarding'],
++      ['c11', 4, 'exit', 'Not now, nurture, check in 6 months'],
++      ['c12', 4, 'step', 'Sales alert', 'Engages with an update', 'Tell Sales to call', [], {tools:['Salesforce', 'AJO']}],
+       ['c13', 5, 'review', 'Journey readout', 'Monthly', 'Sales feedback, what to change', [], {tools:['CJA', 'Salesforce']}]],
+     overlaps:[
+       [2, 'All other journeys', 'The contact is in other journeys too.', 'This journey goes first; others send only Sales-agreed content.', ['c1']],
+-- 
+2.43.0
+
