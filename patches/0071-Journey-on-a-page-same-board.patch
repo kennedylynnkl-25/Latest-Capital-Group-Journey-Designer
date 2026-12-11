@@ -1,0 +1,111 @@
+From 1112cb50e8fa0ec46d170459544db1747b16890d Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:09:00 +0000
+Subject: [PATCH] Our journey on a page shows the same board as The Journey
+
+The flow block in Our journey on a page now shows the journey board itself, read-only, instead of a separate drawing: same stage headers, goals, cards, decision arrows, tags and always-on bar. Add, remove, edit and drag controls are hidden there. Present mode uses the same board.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 11 ++++++++++-
+ docs/guide.html |  8 ++++++++
+ src/styles.css  |  8 ++++++++
+ src/views.js    |  3 ++-
+ 5 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index df91fdd..27d74fe 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 71 (Dec 11: Our journey on a page now shows the same journey board as The Journey, read-only, instead of a separate drawing.) Rollback: `git apply -R --exclude='dist/*' patches/0071-Journey-on-a-page-same-board.patch`
++
+ Patch 70 (Dec 11: Ask anything now has Sample questions and All terms tabs, and suggests up to three related questions after each answer.) Rollback: `git apply -R --exclude='dist/*' patches/0070-Ask-anything-questions-and-terms.patch`
+ 
+ Patch 69 (Dec 11: removed the Rules That Matter Most card under the journey map. Rules are still picked in the brief, section 4.) Rollback: `git apply -R --exclude='dist/*' patches/0069-Remove-rules-card.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 7108caa..54f7772 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1666,6 +1666,14 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .ask-next{margin-top:4px}
+ .ask-more{margin-top:12px;font-size:12.5px;color:#5A6B80}
+ .ask-link{font:inherit;background:none;border:0;padding:0;color:#0B5CAD;text-decoration:underline;cursor:pointer}
++/* Our journey on a page: the journey board, read-only */
++.op-board{overflow-x:auto}
++.op-board *{pointer-events:none}
++.op-board .fl{grid-template-columns:repeat(var(--n),minmax(176px,1fr))!important}
++.op-board .ind-bar,.op-board .fl-adds,.op-board .fl-addst,.op-board .fl-gap .fl-ins,.op-board .fl-x,.op-board .fl-sx,.op-board .fl-ed{display:none!important}
++.op-board .fl-gap.end{display:none}
++.op-board .fl-loop{cursor:default}
++.pr-b .op-board{zoom:.9}
+ 
+ </style>
+ </head>
+@@ -7146,7 +7154,8 @@ function opBlocks(j){
+   const must = jbMustBeTrue(j.id);
+   const E = must.length ? must.map(g => `<div class="op-sub">${g.s.n}. ${esc(g.s.t)}</div><ul class="op-ul">${g.items.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>`).join('') : vEmpty();
+   const F = open.length ? `<ul class="op-open">${open.map(o => `<li><div><span class="op-k">${esc(o.kind)}</span>${esc(o.t)}</div><label class="fac-sw sm"><input type="checkbox" ${o.raised ? 'checked' : ''} data-act-change="raiseTog" data-j="${j.id}" data-k="${esc(o.key)}" data-t="${esc(o.kind + ': ' + o.t)}"><span class="fac-tr"><i></i></span>Raise to leadership</label></li>`).join('')}</ul>` : vEmpty();
+-  const B = `<div class="op-flow" role="button" tabindex="0" data-act="fabOpen" title="Open See the flow">${flowSvg(j.id).svg}</div>`;
++  // The same board as The Journey, read-only: no add, remove, edit or drag controls
++  const B = `<div class="op-board" style="--n:${x.stages.length}">${runBoard(j, Object.assign({}, x, {sel: null}))}</div>`;
+   return [{id:'B', t:'The flow', h: B}, {id:'C', t:'What we changed from the example', h: C}, {id:'D', t:'What we agreed', h: D}, {id:'E', t:'What must be true', h: E}, {id:'F', t:'Still open', h: F}];
+ }
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+diff --git a/docs/guide.html b/docs/guide.html
+index 50995a0..b265753 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,14 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>71. Journey on a page matches The Journey</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0071</p>
++<ul>
++<li>The flow block shows the journey board itself: same stages, goals, cards, Yes/No arrows, tags and always-on bar.</li>
++<li>It is read-only there: no add, remove, edit or drag controls.</li>
++<li>Present mode shows the same board.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0071-Journey-on-a-page-same-board.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>70. Ask anything: sample questions and all terms</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0070</p>
+ <ul>
+diff --git a/src/styles.css b/src/styles.css
+index 2e249fc..7c4193a 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1656,3 +1656,11 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .ask-next{margin-top:4px}
+ .ask-more{margin-top:12px;font-size:12.5px;color:#5A6B80}
+ .ask-link{font:inherit;background:none;border:0;padding:0;color:#0B5CAD;text-decoration:underline;cursor:pointer}
++/* Our journey on a page: the journey board, read-only */
++.op-board{overflow-x:auto}
++.op-board *{pointer-events:none}
++.op-board .fl{grid-template-columns:repeat(var(--n),minmax(176px,1fr))!important}
++.op-board .ind-bar,.op-board .fl-adds,.op-board .fl-addst,.op-board .fl-gap .fl-ins,.op-board .fl-x,.op-board .fl-sx,.op-board .fl-ed{display:none!important}
++.op-board .fl-gap.end{display:none}
++.op-board .fl-loop{cursor:default}
++.pr-b .op-board{zoom:.9}
+diff --git a/src/views.js b/src/views.js
+index d735eb2..9ac731a 100644
+--- a/src/views.js
++++ b/src/views.js
+@@ -110,7 +110,8 @@ function opBlocks(j){
+   const must = jbMustBeTrue(j.id);
+   const E = must.length ? must.map(g => `<div class="op-sub">${g.s.n}. ${esc(g.s.t)}</div><ul class="op-ul">${g.items.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>`).join('') : vEmpty();
+   const F = open.length ? `<ul class="op-open">${open.map(o => `<li><div><span class="op-k">${esc(o.kind)}</span>${esc(o.t)}</div><label class="fac-sw sm"><input type="checkbox" ${o.raised ? 'checked' : ''} data-act-change="raiseTog" data-j="${j.id}" data-k="${esc(o.key)}" data-t="${esc(o.kind + ': ' + o.t)}"><span class="fac-tr"><i></i></span>Raise to leadership</label></li>`).join('')}</ul>` : vEmpty();
+-  const B = `<div class="op-flow" role="button" tabindex="0" data-act="fabOpen" title="Open See the flow">${flowSvg(j.id).svg}</div>`;
++  // The same board as The Journey, read-only: no add, remove, edit or drag controls
++  const B = `<div class="op-board" style="--n:${x.stages.length}">${runBoard(j, Object.assign({}, x, {sel: null}))}</div>`;
+   return [{id:'B', t:'The flow', h: B}, {id:'C', t:'What we changed from the example', h: C}, {id:'D', t:'What we agreed', h: D}, {id:'E', t:'What must be true', h: E}, {id:'F', t:'Still open', h: F}];
+ }
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+-- 
+2.43.0
+

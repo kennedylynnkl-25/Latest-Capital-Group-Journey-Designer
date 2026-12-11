@@ -110,7 +110,8 @@ function opBlocks(j){
   const must = jbMustBeTrue(j.id);
   const E = must.length ? must.map(g => `<div class="op-sub">${g.s.n}. ${esc(g.s.t)}</div><ul class="op-ul">${g.items.map(r => `<li><b>${esc(r.f.q)}</b> ${esc(r.v.join('; '))}</li>`).join('')}</ul>`).join('') : vEmpty();
   const F = open.length ? `<ul class="op-open">${open.map(o => `<li><div><span class="op-k">${esc(o.kind)}</span>${esc(o.t)}</div><label class="fac-sw sm"><input type="checkbox" ${o.raised ? 'checked' : ''} data-act-change="raiseTog" data-j="${j.id}" data-k="${esc(o.key)}" data-t="${esc(o.kind + ': ' + o.t)}"><span class="fac-tr"><i></i></span>Raise to leadership</label></li>`).join('')}</ul>` : vEmpty();
-  const B = `<div class="op-flow" role="button" tabindex="0" data-act="fabOpen" title="Open See the flow">${flowSvg(j.id).svg}</div>`;
+  // The same board as The Journey, read-only: no add, remove, edit or drag controls
+  const B = `<div class="op-board" style="--n:${x.stages.length}">${runBoard(j, Object.assign({}, x, {sel: null}))}</div>`;
   return [{id:'B', t:'The flow', h: B}, {id:'C', t:'What we changed from the example', h: C}, {id:'D', t:'What we agreed', h: D}, {id:'E', t:'What must be true', h: E}, {id:'F', t:'Still open', h: F}];
 }
 ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
