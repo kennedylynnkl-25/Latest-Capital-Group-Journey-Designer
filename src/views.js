@@ -112,8 +112,31 @@ function opBlocks(j){
   const F = open.length ? `<ul class="op-open">${open.map(o => `<li><div><span class="op-k">${esc(o.kind)}</span>${esc(o.t)}</div><label class="fac-sw sm"><input type="checkbox" ${o.raised ? 'checked' : ''} data-act-change="raiseTog" data-j="${j.id}" data-k="${esc(o.key)}" data-t="${esc(o.kind + ': ' + o.t)}"><span class="fac-tr"><i></i></span>Raise to leadership</label></li>`).join('')}</ul>` : vEmpty();
   // The same board as The Journey, read-only: no add, remove, edit or drag controls
   const B = `<div class="op-board" style="--n:${x.stages.length}">${runBoard(j, Object.assign({}, x, {sel: null}))}</div>`;
-  return [{id:'B', t:'The flow', h: B}, {id:'C', t:'What we changed from the example', h: C}, {id:'D', t:'What we agreed', h: D}, {id:'E', t:'What must be true', h: E}, {id:'F', t:'Still open', h: F}];
+  // Plain-text version of C to F, the starting point when a team edits a block
+  const T = {
+    C: d.blank ? ['Built from blank: ' + d.n + ' steps across ' + d.st + ' stages'] : d.lines.map(l => l.k + ': ' + l.t),
+    D: rolesAg.map(s => 'Roles · ' + s.s.n + '. ' + s.s.t + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
+      .concat(scAg.map(c => 'Scenario agreed · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
+      .concat(ft.map(o => 'From → To · ' + o.r.dim + ': ' + o.r.to + (o.v.note ? ' · ' + o.v.note : ''))),
+    E: [].concat(...must.map(g => g.items.map(r => r.f.q + ' ' + r.v.join('; ')))),
+    F: open.map(o => o.kind + ': ' + o.t)};
+  const ed = x.opEd || {};
+  const blk = (id, t, h) => {
+    if (S.opEditing === j.id + ':' + id) return {id, t, h: `<textarea class="ta op-ta" data-op-ta="${id}" aria-label="Edit ${esc(t)}, one point per line">${esc(ed[id] != null ? ed[id] : T[id].join('\n'))}</textarea>
+      <div class="row op-edb"><span class="small muted">One point per line.</span><button class="btn ghost sm" data-act="opEdX">Cancel</button><button class="btn sm" data-act="opEdSave" data-j="${j.id}" data-id="${id}">Save</button></div>`, editing: true};
+    if (ed[id] != null) { const ls = ed[id].split('\n').map(s => s.trim()).filter(Boolean);
+      return {id, t, h: (ls.length ? `<ul class="op-ul">${ls.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : vEmpty()) + `<div class="op-edn noprint">Edited by the team · <button class="lnk" data-act="opEdReset" data-j="${j.id}" data-id="${id}">Go back to the generated version</button></div>`, edited: true}; }
+    return {id, t, h};
+  };
+  return [{id:'B', t:'The flow', h: B}, blk('C', 'What we changed from the example', C), blk('D', 'What we agreed', D), blk('E', 'What must be true', E), blk('F', 'Still open', F)];
 }
+ACT.opEd = t => { S.opEditing = S.cur + ':' + t.dataset.id; rerender(); setTimeout(() => { const a = $(`[data-op-ta="${t.dataset.id}"]`); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }, 30); };
+ACT.opEdX = () => { S.opEditing = null; rerender(); };
+ACT.opEdSave = t => { const x = jx(t.dataset.j); const a = $(`[data-op-ta="${t.dataset.id}"]`); if (!a) return;
+  x.opEd = Object.assign({}, x.opEd || {}, {[t.dataset.id]: a.value}); x.rev = Date.now(); S.opEditing = null;
+  save(); rerender(); toast('Saved'); };
+ACT.opEdReset = t => { const x = jx(t.dataset.j); if (!x.opEd) return; const was = x.opEd[t.dataset.id];
+  ask('Go back to the generated version? Your edits to this block are removed.', 'Go back', () => { x.opEd = Object.assign({}, x.opEd); delete x.opEd[t.dataset.id]; x.rev = Date.now(); save(); rerender(); toast('Back to the generated version', {undo: true}); }, {label: 'reset block'}); };
 ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
 function opHeader(j){
   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
@@ -122,7 +145,7 @@ function opHeader(j){
 function outputSection(j, x){
   const bl = opBlocks(j);
   return `${opHeader(j)}
-    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}</div>${b.h}</div>`).join('')}</div>
+    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}${b.id !== 'B' && !b.editing ? `<button class="btn ghost sm op-edbtn noprint" data-act="opEd" data-id="${b.id}">${ic('edit', 12)} Edit</button>` : ''}</div>${b.h}</div>`).join('')}</div>
     <details class="op-brief"><summary>Show the full brief</summary><div class="op-bwrap">${jbHtml(j.id)}</div></details>`;
 }
 const opButtons = () => `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="opPresent">Present</button><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng">${ic('download', 12)} Picture of the flow</button></span>`;

@@ -297,6 +297,15 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
 </section>
 </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
 
+<section class="gd-card"><h2>74. Journey on a page: editable blocks</h2>
+<p class="gd-meta">Dec 11, 2026 · Patch 0074</p>
+<ul>
+<li>Edit on What we changed, What we agreed, What must be true and Still open.</li>
+<li>Edits start from the generated text, one point per line, and replace the generated list for that journey.</li>
+<li>Go back to the generated version removes the edits; Undo brings them back.</li>
+<li>Edited blocks do not change the leadership readout, which still uses the generated lists.</li>
+<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0074-Journey-on-a-page-editable.patch</code></li>
+</ul></section>
 <section class="gd-card"><h2>73. Signal and Action hints; no version note</h2>
 <p class="gd-meta">Dec 11, 2026 · Patch 0073</p>
 <ul>

@@ -1,0 +1,192 @@
+From 15570597f4b7914948c15a5cb15a40e3c25f22ec Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:14:40 +0000
+Subject: [PATCH] Our journey on a page: edit the C to F blocks
+
+Each of What we changed from the example, What we agreed, What must be true and Still open now has an Edit button. It opens the block as text, one point per line, starting from what the tool generated. Saved edits replace the generated list for that journey, sync like other journey edits, and show in Present and print. Go back to the generated version removes the edits (with Undo).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 35 ++++++++++++++++++++++++++++++++---
+ docs/guide.html |  9 +++++++++
+ src/core.js     |  1 +
+ src/styles.css  |  5 +++++
+ src/views.js    | 27 +++++++++++++++++++++++++--
+ 6 files changed, 74 insertions(+), 5 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f0f09f9..a1d6d59 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 74 (Dec 11: the C to F blocks in Our journey on a page can be edited: Edit opens them as text, one point per line, and Go back to the generated version undoes it.) Rollback: `git apply -R --exclude='dist/*' patches/0074-Journey-on-a-page-editable.patch`
++
+ Patch 73 (Dec 11: short hints under Signal and Action in the card editor (the blue box that repeated them is gone), and the Version note field is removed from Our journey on a page.) Rollback: `git apply -R --exclude='dist/*' patches/0073-Signal-action-hints-no-version-note.patch`
+ 
+ Patch 72 (Dec 11: the brief's stage question is now required and asks for the goal and key message at each stage, with rename, move, remove and add-a-stage controls. Goals are shared with the journey board.) Rollback: `git apply -R --exclude='dist/*' patches/0072-Stage-goals-and-messages-required.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 57d42a0..4212a23 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1687,6 +1687,11 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
+ .jb-stg-add{justify-self:start;margin-top:2px}
+ .fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}
++/* Our journey on a page: editable blocks */
++.op-edbtn{margin-left:auto}
++.op-ta{width:100%;box-sizing:border-box;min-height:120px;font-size:13.5px;line-height:1.5}
++.op-edb{gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}.op-edb .small{margin-right:auto}
++.op-edn{margin-top:8px;font-size:12px;color:#5A6B80}
+ 
+ </style>
+ </head>
+@@ -3045,6 +3050,7 @@ function toast(m, o){ const t = $('#toast'); const b = o && (o.undo ? ['undo', '
+   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on', 'act'), b ? 6000 : 2200); }
+ 
+ const ICON = {
++  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+   help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+   building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+@@ -7181,8 +7187,31 @@ function opBlocks(j){
+   const F = open.length ? `<ul class="op-open">${open.map(o => `<li><div><span class="op-k">${esc(o.kind)}</span>${esc(o.t)}</div><label class="fac-sw sm"><input type="checkbox" ${o.raised ? 'checked' : ''} data-act-change="raiseTog" data-j="${j.id}" data-k="${esc(o.key)}" data-t="${esc(o.kind + ': ' + o.t)}"><span class="fac-tr"><i></i></span>Raise to leadership</label></li>`).join('')}</ul>` : vEmpty();
+   // The same board as The Journey, read-only: no add, remove, edit or drag controls
+   const B = `<div class="op-board" style="--n:${x.stages.length}">${runBoard(j, Object.assign({}, x, {sel: null}))}</div>`;
+-  return [{id:'B', t:'The flow', h: B}, {id:'C', t:'What we changed from the example', h: C}, {id:'D', t:'What we agreed', h: D}, {id:'E', t:'What must be true', h: E}, {id:'F', t:'Still open', h: F}];
+-}
++  // Plain-text version of C to F, the starting point when a team edits a block
++  const T = {
++    C: d.blank ? ['Built from blank: ' + d.n + ' steps across ' + d.st + ' stages'] : d.lines.map(l => l.k + ': ' + l.t),
++    D: rolesAg.map(s => 'Roles · ' + s.s.n + '. ' + s.s.t + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
++      .concat(scAg.map(c => 'Scenario agreed · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
++      .concat(ft.map(o => 'From → To · ' + o.r.dim + ': ' + o.r.to + (o.v.note ? ' · ' + o.v.note : ''))),
++    E: [].concat(...must.map(g => g.items.map(r => r.f.q + ' ' + r.v.join('; ')))),
++    F: open.map(o => o.kind + ': ' + o.t)};
++  const ed = x.opEd || {};
++  const blk = (id, t, h) => {
++    if (S.opEditing === j.id + ':' + id) return {id, t, h: `<textarea class="ta op-ta" data-op-ta="${id}" aria-label="Edit ${esc(t)}, one point per line">${esc(ed[id] != null ? ed[id] : T[id].join('\n'))}</textarea>
++      <div class="row op-edb"><span class="small muted">One point per line.</span><button class="btn ghost sm" data-act="opEdX">Cancel</button><button class="btn sm" data-act="opEdSave" data-j="${j.id}" data-id="${id}">Save</button></div>`, editing: true};
++    if (ed[id] != null) { const ls = ed[id].split('\n').map(s => s.trim()).filter(Boolean);
++      return {id, t, h: (ls.length ? `<ul class="op-ul">${ls.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : vEmpty()) + `<div class="op-edn noprint">Edited by the team · <button class="lnk" data-act="opEdReset" data-j="${j.id}" data-id="${id}">Go back to the generated version</button></div>`, edited: true}; }
++    return {id, t, h};
++  };
++  return [{id:'B', t:'The flow', h: B}, blk('C', 'What we changed from the example', C), blk('D', 'What we agreed', D), blk('E', 'What must be true', E), blk('F', 'Still open', F)];
++}
++ACT.opEd = t => { S.opEditing = S.cur + ':' + t.dataset.id; rerender(); setTimeout(() => { const a = $(`[data-op-ta="${t.dataset.id}"]`); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }, 30); };
++ACT.opEdX = () => { S.opEditing = null; rerender(); };
++ACT.opEdSave = t => { const x = jx(t.dataset.j); const a = $(`[data-op-ta="${t.dataset.id}"]`); if (!a) return;
++  x.opEd = Object.assign({}, x.opEd || {}, {[t.dataset.id]: a.value}); x.rev = Date.now(); S.opEditing = null;
++  save(); rerender(); toast('Saved'); };
++ACT.opEdReset = t => { const x = jx(t.dataset.j); if (!x.opEd) return; const was = x.opEd[t.dataset.id];
++  ask('Go back to the generated version? Your edits to this block are removed.', 'Go back', () => { x.opEd = Object.assign({}, x.opEd); delete x.opEd[t.dataset.id]; x.rev = Date.now(); save(); rerender(); toast('Back to the generated version', {undo: true}); }, {label: 'reset block'}); };
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+ function opHeader(j){
+   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+@@ -7191,7 +7220,7 @@ function opHeader(j){
+ function outputSection(j, x){
+   const bl = opBlocks(j);
+   return `${opHeader(j)}
+-    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}</div>${b.h}</div>`).join('')}</div>
++    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}${b.id !== 'B' && !b.editing ? `<button class="btn ghost sm op-edbtn noprint" data-act="opEd" data-id="${b.id}">${ic('edit', 12)} Edit</button>` : ''}</div>${b.h}</div>`).join('')}</div>
+     <details class="op-brief"><summary>Show the full brief</summary><div class="op-bwrap">${jbHtml(j.id)}</div></details>`;
+ }
+ const opButtons = () => `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="opPresent">Present</button><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng">${ic('download', 12)} Picture of the flow</button></span>`;
+diff --git a/docs/guide.html b/docs/guide.html
+index 109f7a9..8770b4e 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,15 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>74. Journey on a page: editable blocks</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0074</p>
++<ul>
++<li>Edit on What we changed, What we agreed, What must be true and Still open.</li>
++<li>Edits start from the generated text, one point per line, and replace the generated list for that journey.</li>
++<li>Go back to the generated version removes the edits; Undo brings them back.</li>
++<li>Edited blocks do not change the leadership readout, which still uses the generated lists.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0074-Journey-on-a-page-editable.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>73. Signal and Action hints; no version note</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0073</p>
+ <ul>
+diff --git a/src/core.js b/src/core.js
+index 99d1d23..ba46856 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -51,6 +51,7 @@ function toast(m, o){ const t = $('#toast'); const b = o && (o.undo ? ['undo', '
+   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on', 'act'), b ? 6000 : 2200); }
+ 
+ const ICON = {
++  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+   help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+   building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+diff --git a/src/styles.css b/src/styles.css
+index 0df26b3..fb983b2 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1677,3 +1677,8 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
+ .jb-stg-add{justify-self:start;margin-top:2px}
+ .fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}
++/* Our journey on a page: editable blocks */
++.op-edbtn{margin-left:auto}
++.op-ta{width:100%;box-sizing:border-box;min-height:120px;font-size:13.5px;line-height:1.5}
++.op-edb{gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}.op-edb .small{margin-right:auto}
++.op-edn{margin-top:8px;font-size:12px;color:#5A6B80}
+diff --git a/src/views.js b/src/views.js
+index 77f91f1..dcf7e26 100644
+--- a/src/views.js
++++ b/src/views.js
+@@ -112,8 +112,31 @@ function opBlocks(j){
+   const F = open.length ? `<ul class="op-open">${open.map(o => `<li><div><span class="op-k">${esc(o.kind)}</span>${esc(o.t)}</div><label class="fac-sw sm"><input type="checkbox" ${o.raised ? 'checked' : ''} data-act-change="raiseTog" data-j="${j.id}" data-k="${esc(o.key)}" data-t="${esc(o.kind + ': ' + o.t)}"><span class="fac-tr"><i></i></span>Raise to leadership</label></li>`).join('')}</ul>` : vEmpty();
+   // The same board as The Journey, read-only: no add, remove, edit or drag controls
+   const B = `<div class="op-board" style="--n:${x.stages.length}">${runBoard(j, Object.assign({}, x, {sel: null}))}</div>`;
+-  return [{id:'B', t:'The flow', h: B}, {id:'C', t:'What we changed from the example', h: C}, {id:'D', t:'What we agreed', h: D}, {id:'E', t:'What must be true', h: E}, {id:'F', t:'Still open', h: F}];
++  // Plain-text version of C to F, the starting point when a team edits a block
++  const T = {
++    C: d.blank ? ['Built from blank: ' + d.n + ' steps across ' + d.st + ' stages'] : d.lines.map(l => l.k + ': ' + l.t),
++    D: rolesAg.map(s => 'Roles · ' + s.s.n + '. ' + s.s.t + ': ' + [s.ag ? s.ag + ' agreed' : '', s.mv ? s.mv + ' changed' : ''].filter(Boolean).join(', '))
++      .concat(scAg.map(c => 'Scenario agreed · ' + c.q + ' ' + scLine(c).filter(l => !/^Status/.test(l)).join(' · ')))
++      .concat(ft.map(o => 'From → To · ' + o.r.dim + ': ' + o.r.to + (o.v.note ? ' · ' + o.v.note : ''))),
++    E: [].concat(...must.map(g => g.items.map(r => r.f.q + ' ' + r.v.join('; ')))),
++    F: open.map(o => o.kind + ': ' + o.t)};
++  const ed = x.opEd || {};
++  const blk = (id, t, h) => {
++    if (S.opEditing === j.id + ':' + id) return {id, t, h: `<textarea class="ta op-ta" data-op-ta="${id}" aria-label="Edit ${esc(t)}, one point per line">${esc(ed[id] != null ? ed[id] : T[id].join('\n'))}</textarea>
++      <div class="row op-edb"><span class="small muted">One point per line.</span><button class="btn ghost sm" data-act="opEdX">Cancel</button><button class="btn sm" data-act="opEdSave" data-j="${j.id}" data-id="${id}">Save</button></div>`, editing: true};
++    if (ed[id] != null) { const ls = ed[id].split('\n').map(s => s.trim()).filter(Boolean);
++      return {id, t, h: (ls.length ? `<ul class="op-ul">${ls.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : vEmpty()) + `<div class="op-edn noprint">Edited by the team · <button class="lnk" data-act="opEdReset" data-j="${j.id}" data-id="${id}">Go back to the generated version</button></div>`, edited: true}; }
++    return {id, t, h};
++  };
++  return [{id:'B', t:'The flow', h: B}, blk('C', 'What we changed from the example', C), blk('D', 'What we agreed', D), blk('E', 'What must be true', E), blk('F', 'Still open', F)];
+ }
++ACT.opEd = t => { S.opEditing = S.cur + ':' + t.dataset.id; rerender(); setTimeout(() => { const a = $(`[data-op-ta="${t.dataset.id}"]`); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }, 30); };
++ACT.opEdX = () => { S.opEditing = null; rerender(); };
++ACT.opEdSave = t => { const x = jx(t.dataset.j); const a = $(`[data-op-ta="${t.dataset.id}"]`); if (!a) return;
++  x.opEd = Object.assign({}, x.opEd || {}, {[t.dataset.id]: a.value}); x.rev = Date.now(); S.opEditing = null;
++  save(); rerender(); toast('Saved'); };
++ACT.opEdReset = t => { const x = jx(t.dataset.j); if (!x.opEd) return; const was = x.opEd[t.dataset.id];
++  ask('Go back to the generated version? Your edits to this block are removed.', 'Go back', () => { x.opEd = Object.assign({}, x.opEd); delete x.opEd[t.dataset.id]; x.rev = Date.now(); save(); rerender(); toast('Back to the generated version', {undo: true}); }, {label: 'reset block'}); };
+ ACT.opAll = () => { S.opAll = !S.opAll; save(); rerender(); };
+ function opHeader(j){
+   const x = jx(j.id); const jb = jbState(j.id); const ch = journeyChecks(x).length;
+@@ -122,7 +145,7 @@ function opHeader(j){
+ function outputSection(j, x){
+   const bl = opBlocks(j);
+   return `${opHeader(j)}
+-    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}</div>${b.h}</div>`).join('')}</div>
++    <div class="op-grid">${bl.map(b => `<div class="op-card op-${b.id}"><div class="op-h"><span class="op-l">${b.id}</span>${esc(b.t)}${b.id !== 'B' && !b.editing ? `<button class="btn ghost sm op-edbtn noprint" data-act="opEd" data-id="${b.id}">${ic('edit', 12)} Edit</button>` : ''}</div>${b.h}</div>`).join('')}</div>
+     <details class="op-brief"><summary>Show the full brief</summary><div class="op-bwrap">${jbHtml(j.id)}</div></details>`;
+ }
+ const opButtons = () => `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="opPresent">Present</button><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng">${ic('download', 12)} Picture of the flow</button></span>`;
+-- 
+2.43.0
+

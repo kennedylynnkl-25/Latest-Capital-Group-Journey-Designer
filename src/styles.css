@@ -1677,3 +1677,8 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .jb-stg-b .ib:disabled{opacity:.35;cursor:default}
 .jb-stg-add{justify-self:start;margin-top:2px}
 .fhint{display:block;font-size:12px;color:#5A6B80;margin:-2px 0 5px;line-height:1.35}
+/* Our journey on a page: editable blocks */
+.op-edbtn{margin-left:auto}
+.op-ta{width:100%;box-sizing:border-box;min-height:120px;font-size:13.5px;line-height:1.5}
+.op-edb{gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}.op-edb .small{margin-right:auto}
+.op-edn{margin-top:8px;font-size:12px;color:#5A6B80}
