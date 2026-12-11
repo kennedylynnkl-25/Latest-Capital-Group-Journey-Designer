@@ -1,0 +1,251 @@
+From 6b04970494ee26384fa63a90e0f00d08622b2e7b Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:39:01 +0000
+Subject: [PATCH] Journey board: flowchart-style decision arrows; hide From the
+ brief tag
+
+Decision arrows now leave from the diamond's corners as right-angle lines, with a small YES / NO tag at the corner, and the Yes / No text under the diamond is hidden once its arrow is drawn. The From the brief tag no longer shows on entry point cards; the Entry point tag stays.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 64 +++++++++++++++++++++++++++++++------------------
+ docs/guide.html |  6 +++++
+ src/designer.js | 54 +++++++++++++++++++++++++----------------
+ src/styles.css  | 10 +++++---
+ 5 files changed, 90 insertions(+), 46 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 8933674..1589782 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 64 (Dec 11: Journey board: decision arrows leave the diamond's corners as right-angle lines with YES / NO tags; From the brief tag hidden on cards Rollback: `git apply -R --exclude='dist/*' patches/0064-Flowchart-arrows-hide-brief-tag.patch`
++
+ Patch 63 (Dec 11: Brief: optional questions no longer greyed out Rollback: `git apply -R --exclude='dist/*' patches/0063-Optional-questions-full-colour.patch`
+ 
+ Patch 62 (Dec 11: Brief: removed the dark outlines on the current stepper section and the section card Rollback: `git apply -R --exclude='dist/*' patches/0062-Remove-brief-outlines.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 49298f0..9fae6e9 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1617,11 +1617,15 @@ summary,.fl-sum{cursor:pointer}
+ 
+ /* patch 60: arrows from a decision's Yes / No to the card it goes to */
+ .fl{position:relative}
+-.fl>svg.fl-links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
++.fl>svg.fl-links,.fl>svg.fl-tags{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}.fl>svg.fl-tags{z-index:3}
+ .fl>.fl-col,.fl>.fl-add{position:relative;z-index:1}
+ .fl-lk{fill:none;stroke-width:2}
+-path.fl-lk-yes{stroke:#1D6B4F}path.fl-lk-no{stroke:#C4320A}
+-marker path.fl-lk-yes,circle.fl-lk-yes{fill:#1D6B4F;stroke:none}marker path.fl-lk-no,circle.fl-lk-no{fill:#C4320A;stroke:none}
++path.fl-lk-yes,path.fl-lk-no{stroke:#5B6472}
++.fl-lk{stroke-width:1.6;stroke-linejoin:round}
++.fl-tag rect{fill:#fff;stroke:#C9D1DC}.fl-tag text{font:700 10px Inter,system-ui,sans-serif;letter-spacing:.04em}
++.fl-tag-yes text{fill:#1D6B4F}.fl-tag-no text{fill:#C4320A}
++.nd-dec .nd-go .fl-drawn{display:none}.nd-dec .nd-go.fl-allin{display:none}
++marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
+ 
+ </style>
+@@ -4717,33 +4721,48 @@ const linkKey = (x, l) => { if (l.to && x.steps.some(z => z.key === l.to)) retur
+ /* Arrows from each Yes / No on a decision to the card it goes to, drawn over the board (patch 60) */
+ function drawDecLinks(){
+   document.querySelectorAll('.fl').forEach(fl => {
+-    const srcs = fl.querySelectorAll('.nd-dec .nd-go [data-to]');
++    const decs = [...fl.querySelectorAll('.nd-dec')].filter(d => d.querySelector('.nd-go [data-to]'));
+     let svg = fl.querySelector(':scope > svg.fl-links');
+-    if (!srcs.length) { if (svg) svg.remove(); return; }
++    if (!decs.length) { if (svg) svg.remove(); const t0 = fl.querySelector(':scope > svg.fl-tags'); if (t0) t0.remove(); return; }
+     if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fl-links'); svg.setAttribute('aria-hidden', 'true'); fl.prepend(svg); }
++    const cols = [...fl.querySelectorAll(':scope > .fl-col')];
++    // Hide the Yes / No text lines that get an arrow first, so the diamond is measured at its final size
++    const plan = decs.map(d => ({d, br: [...d.querySelectorAll('.nd-go [data-to]')].map(e => { const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const ok = !!tg && tg !== d; e.classList.toggle('fl-drawn', ok); return ok ? {e, tg} : null; }).filter(Boolean)}));
++    decs.forEach(d => { const go = d.querySelector('.nd-go'); if (go) go.classList.toggle('fl-allin', ![...go.children].some(c => !c.classList.contains('fl-drawn'))); });
+     const fr = fl.getBoundingClientRect(); const k = fr.width / (fl.offsetWidth || 1) || 1;
+-    const P = (r) => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
+-    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
+-    srcs.forEach(e => {
+-      const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const own = e.closest('.fl-node'); if (!tg || tg === own) return;
+-      const rs = [...(e.querySelector('.nd-gt') || e).getClientRects()].filter(r => r.width > 0); const a = P(rs.length ? rs[rs.length - 1] : e.getBoundingClientRect()); const b = P(tg.getBoundingClientRect());
+-      const sx = a.r + 6, sy = (a.t + a.b) / 2; let ex, ey, c1x, c1y, c2x, c2y;
+-      const cols = [...fl.querySelectorAll(':scope > .fl-col')]; const ci = cols.indexOf(own.closest('.fl-col')), ti = cols.indexOf(tg.closest('.fl-col'));
+-      if (ti < ci) { const s0 = a.l - 4; ex = b.r + 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); const yn = e.dataset.yn; const m = Math.max(40, (s0 - ex) / 2);
+-        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}C${s0 - m} ${sy} ${ex + m} ${ey} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
+-      if (ti > ci) { ex = b.l - 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); c1x = sx + Math.max(40, (ex - sx) / 2); c1y = sy; c2x = ex - Math.max(40, (ex - sx) / 2); c2y = ey; }
+-      else if (b.t > sy) { ex = Math.min(Math.max(sx + 30, b.l + 30), b.r - 30); ey = b.t - 2; c1x = sx + 50; c1y = sy; c2x = ex; c2y = ey - 40; }
+-      else { const col = P((own.closest('.fl-col') || own).getBoundingClientRect()); const lx = col.l - 7; const s0 = a.l - 4; ex = b.l - 2; ey = Math.min(b.t + 22, b.b - 10); const yn = e.dataset.yn;
+-        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}H${lx + 8}Q${lx} ${sy} ${lx} ${sy - 8}V${ey + 8}Q${lx} ${ey} ${lx + 8} ${ey}H${ex}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
+-      const yn = e.dataset.yn;
+-      out += `<path class="fl-lk fl-lk-${yn}" d="M${sx} ${sy}C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${sx - 2}" cy="${sy}" r="3"/>`;
++    const P = r => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
++    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
++    let tags = '';
++    const tag = (x, y, t, yn, anchor) => { const w = t.length * 6.6 + 10; const x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
++      tags += `<g class="fl-tag fl-tag-${yn}"><rect x="${x0}" y="${y - 8}" width="${w}" height="16" rx="3"/><text x="${x0 + w / 2}" y="${y + 3.5}" text-anchor="middle">${esc(t.toUpperCase())}</text></g>`; };
++    const pth = (pts, yn) => { let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length; i++) d += `L${pts[i][0]} ${pts[i][1]}`; out += `<path class="fl-lk fl-lk-${yn}" d="${d}" marker-end="url(#flm-${yn})"/>`; };
++    plan.forEach(({d, br}) => {
++      const dia = P((d.querySelector('.nd-dia') || d).getBoundingClientRect()); const node = P(d.getBoundingClientRect());
++      const cx = (dia.l + dia.r) / 2, cy = (dia.t + dia.b) / 2; const col = cols.indexOf(d.closest('.fl-col')); const cr = P(cols[col].getBoundingClientRect());
++      const used = {}; const free = v => !used[v] && (used[v] = 1);
++      // Targets that are higher take the side corner first, so lines do not cross
++      br.map(o => Object.assign(o, {b: P(o.tg.getBoundingClientRect()), ti: cols.indexOf(o.tg.closest('.fl-col'))})).sort((p, q) => p.b.t - q.b.t).forEach(({e, b, ti}) => {
++        const yn = e.dataset.yn; const lab = (e.querySelector('b') || {}).textContent || (yn === 'no' ? 'No' : 'Yes');
++        const ty = Math.min(Math.max(cy, b.t + 16), b.b - 16);
++        if (ti === col) {
++          if (b.t >= dia.b - 2 && free('bot')) { pth([[cx, dia.b], [cx, b.t - 1]], yn); tag(cx + 6, dia.b - 4, lab, yn, 'start'); return; }
++          const side = free('l') ? 'l' : 'r'; const vx = side === 'l' ? dia.l : dia.r; const gx = side === 'l' ? cr.l - 8 : cr.r + 8; const ey = b.t + 18;
++          pth([[vx, cy], [gx, cy], [gx, ey], [side === 'l' ? b.l - 1 : b.r + 1, ey]], yn); tag(side === 'l' ? vx + 2 : vx - 2, cy + 11, lab, yn, side === 'l' ? 'start' : 'end'); return; }
++        const right = ti > col; const gx = right ? b.l - 8 : b.r + 8; const ex = right ? b.l - 1 : b.r + 1;
++        if (free(right ? 'r' : 'l')) { const vx = right ? dia.r : dia.l;
++          pth(Math.abs(ty - cy) < 2 ? [[vx, cy], [ex, cy]] : [[vx, cy], [gx, cy], [gx, ty], [ex, ty]], yn); tag(right ? vx - 2 : vx + 2, cy + 11, lab, yn, right ? 'end' : 'start'); return; }
++        const yb = node.b + 6; const gx2 = right ? gx + 4 : gx - 4; pth([[cx, dia.b], [cx, yb], [gx2, yb], [gx2, ty], [ex, ty]], yn); tag(cx + 6, dia.b - 4, lab, yn, 'start');
++      });
+     });
+-    svg.setAttribute('width', fl.scrollWidth); svg.setAttribute('height', fl.scrollHeight);
++    let top = fl.querySelector(':scope > svg.fl-tags');
++    if (!top) { top = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); top.setAttribute('class', 'fl-tags'); top.setAttribute('aria-hidden', 'true'); fl.append(top); }
++    [svg, top].forEach(v => { v.setAttribute('width', fl.scrollWidth); v.setAttribute('height', fl.scrollHeight); });
+     if (svg.innerHTML !== out) svg.innerHTML = out;
++    if (top.innerHTML !== tags) top.innerHTML = tags;
+   });
+ }
+ (() => { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; drawDecLinks(); }); };
+-  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links')) && !(m.target.nodeName === 'svg'))) go(); });
++  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links,svg.fl-tags')) && !(m.target.nodeName === 'svg'))) go(); });
+   const start = () => { mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style']}); go(); };
+   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+   window.addEventListener('resize', go); document.addEventListener('transitionend', go, true); document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('fl')) go(); }, true);
+@@ -4783,7 +4802,6 @@ function nodeBox(x, s){
+     ${k === 'entry' ? `<span class="nd-etag" title="${esc(s.ep ? 'Entry point from the brief: ' + s.ep : 'Entry point')}">Entry point</span>` : ''}
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+-    ${k === 'entry' && s.ep ? `<div class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'Entry point from the brief' : 'No longer in the brief'}">From the brief: ${esc(s.ep)}</div>` : ''}
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+       : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
+diff --git a/docs/guide.html b/docs/guide.html
+index ec936fe..208f706 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>64. Flowchart arrows</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0064</p>
++<ul>
++<li>Decision arrows leave the diamond's corners as right-angle lines with YES / NO tags. Cards no longer show the From the brief tag.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0064-Flowchart-arrows-hide-brief-tag.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>63. Optional questions at full strength</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0063</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index 27f5801..ec696eb 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -205,33 +205,48 @@ const linkKey = (x, l) => { if (l.to && x.steps.some(z => z.key === l.to)) retur
+ /* Arrows from each Yes / No on a decision to the card it goes to, drawn over the board (patch 60) */
+ function drawDecLinks(){
+   document.querySelectorAll('.fl').forEach(fl => {
+-    const srcs = fl.querySelectorAll('.nd-dec .nd-go [data-to]');
++    const decs = [...fl.querySelectorAll('.nd-dec')].filter(d => d.querySelector('.nd-go [data-to]'));
+     let svg = fl.querySelector(':scope > svg.fl-links');
+-    if (!srcs.length) { if (svg) svg.remove(); return; }
++    if (!decs.length) { if (svg) svg.remove(); const t0 = fl.querySelector(':scope > svg.fl-tags'); if (t0) t0.remove(); return; }
+     if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fl-links'); svg.setAttribute('aria-hidden', 'true'); fl.prepend(svg); }
++    const cols = [...fl.querySelectorAll(':scope > .fl-col')];
++    // Hide the Yes / No text lines that get an arrow first, so the diamond is measured at its final size
++    const plan = decs.map(d => ({d, br: [...d.querySelectorAll('.nd-go [data-to]')].map(e => { const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const ok = !!tg && tg !== d; e.classList.toggle('fl-drawn', ok); return ok ? {e, tg} : null; }).filter(Boolean)}));
++    decs.forEach(d => { const go = d.querySelector('.nd-go'); if (go) go.classList.toggle('fl-allin', ![...go.children].some(c => !c.classList.contains('fl-drawn'))); });
+     const fr = fl.getBoundingClientRect(); const k = fr.width / (fl.offsetWidth || 1) || 1;
+-    const P = (r) => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
+-    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
+-    srcs.forEach(e => {
+-      const tg = fl.querySelector(`.fl-node[data-k="${CSS.escape(e.dataset.to)}"]`); const own = e.closest('.fl-node'); if (!tg || tg === own) return;
+-      const rs = [...(e.querySelector('.nd-gt') || e).getClientRects()].filter(r => r.width > 0); const a = P(rs.length ? rs[rs.length - 1] : e.getBoundingClientRect()); const b = P(tg.getBoundingClientRect());
+-      const sx = a.r + 6, sy = (a.t + a.b) / 2; let ex, ey, c1x, c1y, c2x, c2y;
+-      const cols = [...fl.querySelectorAll(':scope > .fl-col')]; const ci = cols.indexOf(own.closest('.fl-col')), ti = cols.indexOf(tg.closest('.fl-col'));
+-      if (ti < ci) { const s0 = a.l - 4; ex = b.r + 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); const yn = e.dataset.yn; const m = Math.max(40, (s0 - ex) / 2);
+-        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}C${s0 - m} ${sy} ${ex + m} ${ey} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
+-      if (ti > ci) { ex = b.l - 2; ey = Math.min(Math.max(sy, b.t + 18), b.b - 18); c1x = sx + Math.max(40, (ex - sx) / 2); c1y = sy; c2x = ex - Math.max(40, (ex - sx) / 2); c2y = ey; }
+-      else if (b.t > sy) { ex = Math.min(Math.max(sx + 30, b.l + 30), b.r - 30); ey = b.t - 2; c1x = sx + 50; c1y = sy; c2x = ex; c2y = ey - 40; }
+-      else { const col = P((own.closest('.fl-col') || own).getBoundingClientRect()); const lx = col.l - 7; const s0 = a.l - 4; ex = b.l - 2; ey = Math.min(b.t + 22, b.b - 10); const yn = e.dataset.yn;
+-        out += `<path class="fl-lk fl-lk-${yn}" d="M${s0} ${sy}H${lx + 8}Q${lx} ${sy} ${lx} ${sy - 8}V${ey + 8}Q${lx} ${ey} ${lx + 8} ${ey}H${ex}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${s0 + 2}" cy="${sy}" r="3"/>`; return; }
+-      const yn = e.dataset.yn;
+-      out += `<path class="fl-lk fl-lk-${yn}" d="M${sx} ${sy}C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}" marker-end="url(#flm-${yn})"/><circle class="fl-lk-${yn}" cx="${sx - 2}" cy="${sy}" r="3"/>`;
++    const P = r => ({l: (r.left - fr.left) / k + fl.scrollLeft, r: (r.right - fr.left) / k + fl.scrollLeft, t: (r.top - fr.top) / k + fl.scrollTop, b: (r.bottom - fr.top) / k + fl.scrollTop});
++    let out = `<defs>${['yes', 'no'].map(c => `<marker id="flm-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-lk-${c}"/></marker>`).join('')}</defs>`;
++    let tags = '';
++    const tag = (x, y, t, yn, anchor) => { const w = t.length * 6.6 + 10; const x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
++      tags += `<g class="fl-tag fl-tag-${yn}"><rect x="${x0}" y="${y - 8}" width="${w}" height="16" rx="3"/><text x="${x0 + w / 2}" y="${y + 3.5}" text-anchor="middle">${esc(t.toUpperCase())}</text></g>`; };
++    const pth = (pts, yn) => { let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length; i++) d += `L${pts[i][0]} ${pts[i][1]}`; out += `<path class="fl-lk fl-lk-${yn}" d="${d}" marker-end="url(#flm-${yn})"/>`; };
++    plan.forEach(({d, br}) => {
++      const dia = P((d.querySelector('.nd-dia') || d).getBoundingClientRect()); const node = P(d.getBoundingClientRect());
++      const cx = (dia.l + dia.r) / 2, cy = (dia.t + dia.b) / 2; const col = cols.indexOf(d.closest('.fl-col')); const cr = P(cols[col].getBoundingClientRect());
++      const used = {}; const free = v => !used[v] && (used[v] = 1);
++      // Targets that are higher take the side corner first, so lines do not cross
++      br.map(o => Object.assign(o, {b: P(o.tg.getBoundingClientRect()), ti: cols.indexOf(o.tg.closest('.fl-col'))})).sort((p, q) => p.b.t - q.b.t).forEach(({e, b, ti}) => {
++        const yn = e.dataset.yn; const lab = (e.querySelector('b') || {}).textContent || (yn === 'no' ? 'No' : 'Yes');
++        const ty = Math.min(Math.max(cy, b.t + 16), b.b - 16);
++        if (ti === col) {
++          if (b.t >= dia.b - 2 && free('bot')) { pth([[cx, dia.b], [cx, b.t - 1]], yn); tag(cx + 6, dia.b - 4, lab, yn, 'start'); return; }
++          const side = free('l') ? 'l' : 'r'; const vx = side === 'l' ? dia.l : dia.r; const gx = side === 'l' ? cr.l - 8 : cr.r + 8; const ey = b.t + 18;
++          pth([[vx, cy], [gx, cy], [gx, ey], [side === 'l' ? b.l - 1 : b.r + 1, ey]], yn); tag(side === 'l' ? vx + 2 : vx - 2, cy + 11, lab, yn, side === 'l' ? 'start' : 'end'); return; }
++        const right = ti > col; const gx = right ? b.l - 8 : b.r + 8; const ex = right ? b.l - 1 : b.r + 1;
++        if (free(right ? 'r' : 'l')) { const vx = right ? dia.r : dia.l;
++          pth(Math.abs(ty - cy) < 2 ? [[vx, cy], [ex, cy]] : [[vx, cy], [gx, cy], [gx, ty], [ex, ty]], yn); tag(right ? vx - 2 : vx + 2, cy + 11, lab, yn, right ? 'end' : 'start'); return; }
++        const yb = node.b + 6; const gx2 = right ? gx + 4 : gx - 4; pth([[cx, dia.b], [cx, yb], [gx2, yb], [gx2, ty], [ex, ty]], yn); tag(cx + 6, dia.b - 4, lab, yn, 'start');
++      });
+     });
+-    svg.setAttribute('width', fl.scrollWidth); svg.setAttribute('height', fl.scrollHeight);
++    let top = fl.querySelector(':scope > svg.fl-tags');
++    if (!top) { top = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); top.setAttribute('class', 'fl-tags'); top.setAttribute('aria-hidden', 'true'); fl.append(top); }
++    [svg, top].forEach(v => { v.setAttribute('width', fl.scrollWidth); v.setAttribute('height', fl.scrollHeight); });
+     if (svg.innerHTML !== out) svg.innerHTML = out;
++    if (top.innerHTML !== tags) top.innerHTML = tags;
+   });
+ }
+ (() => { let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; drawDecLinks(); }); };
+-  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links')) && !(m.target.nodeName === 'svg'))) go(); });
++  const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('svg.fl-links,svg.fl-tags')) && !(m.target.nodeName === 'svg'))) go(); });
+   const start = () => { mo.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style']}); go(); };
+   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+   window.addEventListener('resize', go); document.addEventListener('transitionend', go, true); document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('fl')) go(); }, true);
+@@ -271,7 +286,6 @@ function nodeBox(x, s){
+     ${k === 'entry' ? `<span class="nd-etag" title="${esc(s.ep ? 'Entry point from the brief: ' + s.ep : 'Entry point')}">Entry point</span>` : ''}
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+-    ${k === 'entry' && s.ep ? `<div class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'Entry point from the brief' : 'No longer in the brief'}">From the brief: ${esc(s.ep)}</div>` : ''}
+     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+       : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
+diff --git a/src/styles.css b/src/styles.css
+index ba7bcd9..c630c06 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1607,9 +1607,13 @@ summary,.fl-sum{cursor:pointer}
+ 
+ /* patch 60: arrows from a decision's Yes / No to the card it goes to */
+ .fl{position:relative}
+-.fl>svg.fl-links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
++.fl>svg.fl-links,.fl>svg.fl-tags{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}.fl>svg.fl-tags{z-index:3}
+ .fl>.fl-col,.fl>.fl-add{position:relative;z-index:1}
+ .fl-lk{fill:none;stroke-width:2}
+-path.fl-lk-yes{stroke:#1D6B4F}path.fl-lk-no{stroke:#C4320A}
+-marker path.fl-lk-yes,circle.fl-lk-yes{fill:#1D6B4F;stroke:none}marker path.fl-lk-no,circle.fl-lk-no{fill:#C4320A;stroke:none}
++path.fl-lk-yes,path.fl-lk-no{stroke:#5B6472}
++.fl-lk{stroke-width:1.6;stroke-linejoin:round}
++.fl-tag rect{fill:#fff;stroke:#C9D1DC}.fl-tag text{font:700 10px Inter,system-ui,sans-serif;letter-spacing:.04em}
++.fl-tag-yes text{fill:#1D6B4F}.fl-tag-no text{fill:#C4320A}
++.nd-dec .nd-go .fl-drawn{display:none}.nd-dec .nd-go.fl-allin{display:none}
++marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
+-- 
+2.43.0
+

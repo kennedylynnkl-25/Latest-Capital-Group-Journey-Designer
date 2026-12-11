@@ -1607,9 +1607,13 @@ summary,.fl-sum{cursor:pointer}
 
 /* patch 60: arrows from a decision's Yes / No to the card it goes to */
 .fl{position:relative}
-.fl>svg.fl-links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.fl>svg.fl-links,.fl>svg.fl-tags{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}.fl>svg.fl-tags{z-index:3}
 .fl>.fl-col,.fl>.fl-add{position:relative;z-index:1}
 .fl-lk{fill:none;stroke-width:2}
-path.fl-lk-yes{stroke:#1D6B4F}path.fl-lk-no{stroke:#C4320A}
-marker path.fl-lk-yes,circle.fl-lk-yes{fill:#1D6B4F;stroke:none}marker path.fl-lk-no,circle.fl-lk-no{fill:#C4320A;stroke:none}
+path.fl-lk-yes,path.fl-lk-no{stroke:#5B6472}
+.fl-lk{stroke-width:1.6;stroke-linejoin:round}
+.fl-tag rect{fill:#fff;stroke:#C9D1DC}.fl-tag text{font:700 10px Inter,system-ui,sans-serif;letter-spacing:.04em}
+.fl-tag-yes text{fill:#1D6B4F}.fl-tag-no text{fill:#C4320A}
+.nd-dec .nd-go .fl-drawn{display:none}.nd-dec .nd-go.fl-allin{display:none}
+marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
 .nd-dec .nd-go [data-yn="yes"] b{color:#1D6B4F}.nd-dec .nd-go [data-yn="no"] b{color:#C4320A}
