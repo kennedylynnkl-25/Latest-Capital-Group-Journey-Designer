@@ -1,0 +1,75 @@
+From d19c11a3bea7ef4861d156128b66a2fa179a3345 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:33:33 +0000
+Subject: [PATCH] Brief: optional questions no longer greyed out
+
+The three optional questions in the brief now show at full strength, like the others. They still start with Optional:.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 2 +-
+ docs/guide.html | 6 ++++++
+ src/styles.css  | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9b8f7d5..8933674 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 63 (Dec 11: Brief: optional questions no longer greyed out Rollback: `git apply -R --exclude='dist/*' patches/0063-Optional-questions-full-colour.patch`
++
+ Patch 62 (Dec 11: Brief: removed the dark outlines on the current stepper section and the section card Rollback: `git apply -R --exclude='dist/*' patches/0062-Remove-brief-outlines.patch`
+ 
+ Patch 61 (Dec 11: Activation Stages: removed the grey source line under the grid Rollback: `git apply -R --exclude='dist/*' patches/0061-Remove-stages-source-line.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 9d5edbd..49298f0 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1283,7 +1283,7 @@ summary,.fl-sum{cursor:pointer}
+ .jb-rows{display:grid;gap:8px}
+ .jb-row{display:grid;grid-template-columns:minmax(160px,24%) 1fr;gap:12px;align-items:center}
+ .jb-row>span{font-size:13px;font-weight:600;color:#334155}
+-.jb-opt{opacity:.75}
++.jb-opt{}
+ .jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
+ 
+ /* see how this gets completed, and challenges */
+diff --git a/docs/guide.html b/docs/guide.html
+index e0768c4..ec936fe 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>63. Optional questions at full strength</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0063</p>
++<ul>
++<li>The optional brief questions are no longer greyed out.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0063-Optional-questions-full-colour.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>62. Brief outlines removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0062</p>
+ <ul>
+diff --git a/src/styles.css b/src/styles.css
+index 7414a90..ba7bcd9 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1273,7 +1273,7 @@ summary,.fl-sum{cursor:pointer}
+ .jb-rows{display:grid;gap:8px}
+ .jb-row{display:grid;grid-template-columns:minmax(160px,24%) 1fr;gap:12px;align-items:center}
+ .jb-row>span{font-size:13px;font-weight:600;color:#334155}
+-.jb-opt{opacity:.75}
++.jb-opt{}
+ .jb-otag{font-size:11px;font-weight:600;color:#5B6472;background:#EEF1F5;border-radius:999px;padding:1px 8px;white-space:nowrap}
+ 
+ /* see how this gets completed, and challenges */
+-- 
+2.43.0
+
