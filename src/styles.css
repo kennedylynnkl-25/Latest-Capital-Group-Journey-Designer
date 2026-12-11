@@ -955,7 +955,7 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
 .sec-b .sx{margin-top:4px}
 .sx-addb .sx-dot{border-style:dashed;color:#0A63B0}
 .sx-addb .sx-t{color:#0A63B0 !important;font-weight:600}
-.ss-body{margin-top:18px;padding:24px 28px;border:2px solid #0B2E59}
+.ss-body{margin-top:18px;padding:24px 28px;border:1px solid #D9DEE5}
 .ss-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:28px}
 .ss-cols .field{margin-top:12px}
 .ss-roles{background:#F5F7FA;border-radius:10px;padding:16px 18px;align-self:start}
@@ -1588,7 +1588,7 @@ summary,.fl-sum{cursor:pointer}
 
 /* patch 58: clearer "where am I" on the brief stepper and the journey page sections */
 .sx-step{border-radius:14px;padding:10px 6px 12px;transition:background .15s}
-.sx-step.on{background:#E8F1FB;box-shadow:inset 0 0 0 2px #0B2E59}
+.sx-step.on{background:#E8F1FB}
 .sx-step.on .sx-dot{width:44px;height:44px;margin-top:-3px;background:#0B2E59;border-color:#0B2E59;color:#fff;box-shadow:0 0 0 4px #E8F1FB,0 0 0 6px #0B2E59}
 .sx-step.on.done .sx-dot{background:#1D6B4F;border-color:#1D6B4F}
 .sx-step.on .sx-t{font-size:15px;color:#0B2E59}

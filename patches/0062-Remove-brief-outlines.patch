@@ -1,0 +1,93 @@
+From 36a2fb69de791eddccff812a775468de0634e2b6 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 02:32:16 +0000
+Subject: [PATCH] Brief: remove the dark outlines
+
+Removed the dark outline around the current section in the brief stepper and around the section card below it. The current section keeps its light blue tint and You are here tag.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 4 ++--
+ docs/guide.html | 6 ++++++
+ src/styles.css  | 4 ++--
+ 4 files changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9c26a33..9b8f7d5 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 62 (Dec 11: Brief: removed the dark outlines on the current stepper section and the section card Rollback: `git apply -R --exclude='dist/*' patches/0062-Remove-brief-outlines.patch`
++
+ Patch 61 (Dec 11: Activation Stages: removed the grey source line under the grid Rollback: `git apply -R --exclude='dist/*' patches/0061-Remove-stages-source-line.patch`
+ 
+ Patch 60 (Dec 11: Journey board: arrows from each decision's Yes / No to its card; removed the open-section outline, the Journey checks line and the Owned by pill Rollback: `git apply -R --exclude='dist/*' patches/0060-Decision-arrows-and-tidy.patch`
+diff --git a/dist/index.html b/dist/index.html
+index ffc8d70..9d5edbd 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -965,7 +965,7 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .sec-b .sx{margin-top:4px}
+ .sx-addb .sx-dot{border-style:dashed;color:#0A63B0}
+ .sx-addb .sx-t{color:#0A63B0 !important;font-weight:600}
+-.ss-body{margin-top:18px;padding:24px 28px;border:2px solid #0B2E59}
++.ss-body{margin-top:18px;padding:24px 28px;border:1px solid #D9DEE5}
+ .ss-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:28px}
+ .ss-cols .field{margin-top:12px}
+ .ss-roles{background:#F5F7FA;border-radius:10px;padding:16px 18px;align-self:start}
+@@ -1598,7 +1598,7 @@ summary,.fl-sum{cursor:pointer}
+ 
+ /* patch 58: clearer "where am I" on the brief stepper and the journey page sections */
+ .sx-step{border-radius:14px;padding:10px 6px 12px;transition:background .15s}
+-.sx-step.on{background:#E8F1FB;box-shadow:inset 0 0 0 2px #0B2E59}
++.sx-step.on{background:#E8F1FB}
+ .sx-step.on .sx-dot{width:44px;height:44px;margin-top:-3px;background:#0B2E59;border-color:#0B2E59;color:#fff;box-shadow:0 0 0 4px #E8F1FB,0 0 0 6px #0B2E59}
+ .sx-step.on.done .sx-dot{background:#1D6B4F;border-color:#1D6B4F}
+ .sx-step.on .sx-t{font-size:15px;color:#0B2E59}
+diff --git a/docs/guide.html b/docs/guide.html
+index 69c069d..e0768c4 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>62. Brief outlines removed</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0062</p>
++<ul>
++<li>The brief stepper and the section card no longer have dark outlines.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0062-Remove-brief-outlines.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>61. Stages source line removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0061</p>
+ <ul>
+diff --git a/src/styles.css b/src/styles.css
+index 1be0117..7414a90 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -955,7 +955,7 @@ button.fl-sh:focus-visible{outline:2px solid #0A63B0;outline-offset:2px}
+ .sec-b .sx{margin-top:4px}
+ .sx-addb .sx-dot{border-style:dashed;color:#0A63B0}
+ .sx-addb .sx-t{color:#0A63B0 !important;font-weight:600}
+-.ss-body{margin-top:18px;padding:24px 28px;border:2px solid #0B2E59}
++.ss-body{margin-top:18px;padding:24px 28px;border:1px solid #D9DEE5}
+ .ss-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:28px}
+ .ss-cols .field{margin-top:12px}
+ .ss-roles{background:#F5F7FA;border-radius:10px;padding:16px 18px;align-self:start}
+@@ -1588,7 +1588,7 @@ summary,.fl-sum{cursor:pointer}
+ 
+ /* patch 58: clearer "where am I" on the brief stepper and the journey page sections */
+ .sx-step{border-radius:14px;padding:10px 6px 12px;transition:background .15s}
+-.sx-step.on{background:#E8F1FB;box-shadow:inset 0 0 0 2px #0B2E59}
++.sx-step.on{background:#E8F1FB}
+ .sx-step.on .sx-dot{width:44px;height:44px;margin-top:-3px;background:#0B2E59;border-color:#0B2E59;color:#fff;box-shadow:0 0 0 4px #E8F1FB,0 0 0 6px #0B2E59}
+ .sx-step.on.done .sx-dot{background:#1D6B4F;border-color:#1D6B4F}
+ .sx-step.on .sx-t{font-size:15px;color:#0B2E59}
+-- 
+2.43.0
+

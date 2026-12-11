@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 62 (Dec 11: Brief: removed the dark outlines on the current stepper section and the section card Rollback: `git apply -R --exclude='dist/*' patches/0062-Remove-brief-outlines.patch`
+
 Patch 61 (Dec 11: Activation Stages: removed the grey source line under the grid Rollback: `git apply -R --exclude='dist/*' patches/0061-Remove-stages-source-line.patch`
 
 Patch 60 (Dec 11: Journey board: arrows from each decision's Yes / No to its card; removed the open-section outline, the Journey checks line and the Owned by pill Rollback: `git apply -R --exclude='dist/*' patches/0060-Decision-arrows-and-tidy.patch`
