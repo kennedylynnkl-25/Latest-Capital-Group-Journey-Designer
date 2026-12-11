@@ -508,14 +508,14 @@ PAGES.journey = {
       <div class="jsecs">
         ${section('setup', 1, 'Set It Up', 'Once per journey · the joint brief, in five sections', () => region('setupboard', () => jbSection(j, jxCur())))}
         ${section('flow', 2, 'The Journey', 'Always on · click a card to edit it, drag to move it', () => flowSection(j, jxCur()))}
-        ${section('out', 3, 'Our journey on a page', 'What we built and decided, ready to share', () => outputSection(j, jxCur()), opButtons())}
+        ${section('out', 3, 'Designed Journey Output', 'What we built and decided, ready to share', () => outputSection(j, jxCur()), opButtons())}
       </div>
       <div class="row" style="gap:14px;justify-content:flex-end;margin-top:14px"><a class="lnk" data-act="jxResetAll">Start this journey again</a></div></div>`;
   },
   after(){ if (S.jump) { const e = document.getElementById(S.jump); S.jump = null; if (e) setTimeout(() => e.scrollIntoView({block:'start'}), 30); } }
 };
 PAGES.setup = {w: 1600, journey: true, title: 'Set it up', render(p){ setTimeout(() => openSec('setup', J(p[0]).id), 0); return ''; }};
-PAGES.output = {w: 1600, journey: true, title: 'Our journey on a page', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
+PAGES.output = {w: 1600, journey: true, title: 'Designed Journey Output', render(p){ setTimeout(() => openSec('out', J(p[0]).id), 0); return ''; }};
 
 /* ---------- 1 Set it up: the joint brief (src/brief.js). The audience and tailoring data below feed the exports of older answers. ---------- */
 function audState(jid){

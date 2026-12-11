@@ -70,7 +70,7 @@ function vOpen(jid){
   return out.map(o => Object.assign(o, {raised: !!((x.raise || {})[o.key])}));
 }
 ACT.raiseTog = t => { const x = jx(t.dataset.j); x.raise = x.raise || {}; const k = t.dataset.k; if (x.raise[k]) delete x.raise[k]; else x.raise[k] = true; x.rev = Date.now();
-  if (x.raise[k]) record({screen:'Our journey on a page', j: J(t.dataset.j).name, what:'Raised to leadership', choice: t.dataset.t || k, type:'For leadership'}); else save();
+  if (x.raise[k]) record({screen:'Designed Journey Output', j: J(t.dataset.j).name, what:'Raised to leadership', choice: t.dataset.t || k, type:'For leadership'}); else save();
   rerender(); toast(x.raise[k] ? 'Raised to leadership' : 'No longer raised'); };
 
 /* ---------- present mode: one screen at a time, arrow keys, Esc ---------- */
@@ -149,7 +149,7 @@ function outputSection(j, x){
     <details class="op-brief"><summary>Show the full brief</summary><div class="op-bwrap">${jbHtml(j.id)}</div></details>`;
 }
 const opButtons = () => `<span class="sec-x row" style="gap:6px"><button class="btn ghost sm" data-act="opPresent">Present</button><button class="btn ghost sm" data-act="outDoc">${ic('download', 12)} Word</button><button class="btn ghost sm" data-act="outMd">${ic('download', 12)} Markdown for agents</button><button class="btn ghost sm" data-act="flowPng">${ic('download', 12)} Picture of the flow</button></span>`;
-ACT.opPresent = () => { const j = J(S.cur); present(opBlocks(j).map(b => `<div class="pr-h">${esc(vName(j))}</div><h2 class="pr-t">${esc(b.t)}</h2><div class="pr-b">${b.h}</div>`), vName(j) + ' · Our journey on a page'); };
+ACT.opPresent = () => { const j = J(S.cur); present(opBlocks(j).map(b => `<div class="pr-h">${esc(vName(j))}</div><h2 class="pr-t">${esc(b.t)}</h2><div class="pr-b">${b.h}</div>`), vName(j) + ' · Designed Journey Output'); };
 
 /* =================== 2. WHAT WE DECIDED =================== */
 /* Compare rows. Columns are the journeys (each owned by one audience team). */

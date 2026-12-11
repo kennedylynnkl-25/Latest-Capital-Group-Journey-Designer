@@ -29,7 +29,7 @@ Building a journey
 * Team review: The step in stage 5 where the team looks at results and decides what to change.
 * Always-on loop: The arrow from stage 5 back to stage 1. Results reshape the audience, content and rules.
 * Journey checks: A card that's missing something gets a red dashed outline and a "Needs …" note, for example a step with no signal or action.
-* % complete: Set It Up and The Journey each show how much is done, with a chip for each part still to do. Our journey on a page has no to-dos: it is the output.
+* % complete: Set It Up and The Journey each show how much is done, with a chip for each part still to do. Designed Journey Output has no to-dos: it is the output.
 * Where you left off: When you open a journey, all three sections start shut and the one you used last is flagged. A new journey shows Start here.
 * Technology & data pill: The orange tag on a step. It shows the tools and data the step could use.
 * AI pill: The green tag on a step. It shows where an agent could help, and who answers for it.
@@ -150,8 +150,8 @@ Saving and sharing
 
 * Do I need to save? Yes. Save each brief section, and press "Save the journey" when you finish a change.
 * Can other tables see our work? Yes, when the room's shared answers are switched on, which the facilitators set up before the session. Keep each journey on one laptop: if two laptops edit the same journey, the later change wins.
-* How do we show the room what we built? Open "Our journey on a page" and press Present. Use Edit on a block to change its wording first.
-* Can I take it away? Yes. "Our journey on a page" downloads as Word, as Markdown for agents, or as a picture of the flow.
+* How do we show the room what we built? Open "Designed Journey Output" and press Present. Use Edit on a block to change its wording first.
+* Can I take it away? Yes. "Designed Journey Output" downloads as Word, as Markdown for agents, or as a picture of the flow.
 
 During the session
 
