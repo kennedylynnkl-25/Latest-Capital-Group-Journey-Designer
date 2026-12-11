@@ -133,13 +133,12 @@ function fromTo(j){
   const a = audOfJ(j.id); const v = jv(j.id, a); 
   const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
   const sc = scCounts(j.id);
-  const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
-  const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
-  const rows = [['Times work passes between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
+  const agreed = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'agreed').length;
+  const rows = [['Roles agreed', agreed], ['Roles challenged', raci], ['Scenarios answered', sc.a + ' of ' + sc.n]];   // patch 47: session counts replace the From/To numbers
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
-    <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
-    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${sc.a} of ${sc.n} scenarios answered</div>
+    <table class="ft-t"><thead><tr><th></th><th>This session</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>
+    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'}</div>
     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
 }
 function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
@@ -151,6 +150,7 @@ function readoutData(){
     const said = r.cells.map((c, i) => c.t === '—' ? null : AL(AUDS[i]) + ': ' + c.t).filter(Boolean).join('; ');
     lead.push({t: r.t, said, view: (f && f.text) || '', owner: r.kind === 'raci' && /Sales/.test(r.t) ? 'Marketing leadership with Sales' : 'Marketing leadership', when: f && f.mode === 'data' ? 'Once the data is in' : 'Next leadership session', st: f ? (f.mode === 'data' ? 'Needs data' : f.mode === 'sent' ? 'Sent by a table' : 'Parked') : 'Split'}); } });
   scAll().filter(c => c.st === 'parked' && !S.forum['sc:' + c.jid + '.' + c.id]).forEach(c => lead.push({t:'Scenario: ' + c.q, said: teamName(c.aud) + ' parked it' + (c.rule ? ': ' + c.rule : ''), view:'', owner:'Marketing leadership', when:'Next leadership session', st:'Parked by the team'}));
+  AGENTS.filter(g => agentLevel(g) === 2).forEach(g => lead.push({t:'AI autonomy: ' + g.name + ' agent acts with approval', said: S.agents && S.agents[g.id] === 2 && g.level !== 2 ? 'A table raised it to acts with approval' : 'Alpha proposal: acts with approval', view: AI_RAISE_NOTE, owner:'Marketing leadership with Compliance', when:'TBC', st:'Raised for leadership', dim:'AI'}));
   const agreed = allRows().filter(k => rowStatus(k).t === 'Agreed by all teams').map(k => rowDef(k).t);
   const ruled = allRows().filter(k => S.forum[k] && S.forum[k].mode === 'rule').map(k => (S.forum[k].text || rowDef(k).t + ': ' + (S.forum[k].decides || 'as proposed')));
   return {lead, agreed, ruled};
@@ -203,7 +203,7 @@ PAGES.ai = {
           <div style="background:#E3F4EE;border-radius:8px;padding:8px;margin-top:8px;min-height:430px">${AGENTS.filter(g => g.stage === s.n).map(g => { const lv = agentLevel(g); return `<div style="background:#fff;border:1px solid #BDE5D6;border-radius:8px;padding:10px;margin-bottom:8px">
             <span class="agent l${lv}" style="cursor:default">${esc(g.name)}</span><div style="font-size:13px;line-height:17px;margin:8px 0 4px">${esc(g.does)}</div><div class="small muted">Answers: <b style="color:#0B2E59">${esc(g.owner)}</b></div>
             <div class="row" style="gap:3px;margin-top:8px">${LEVELS.map((l, i) => `<button data-act="agentLevel" data-id="${g.id}" data-l="${i}" title="${l}" style="flex:1;font-size:10px;font-weight:600;border:1px solid ${i === lv ? '#0F4A43' : '#C9D1DC'};background:${i === lv ? '#0F4A43' : '#fff'};color:${i === lv ? '#fff' : '#4B5563'};border-radius:5px;padding:3px 2px">${l === 'Acts with approval' ? 'Acts' : l}</button>`).join('')}</div>
-            ${lv !== g.level ? `<div class="small" style="color:#7A4F00;margin-top:4px">Changed from ${LEVELS[g.level].toLowerCase()}</div>` : ''}</div>`; }).join('')}</div></div>`).join('')}</div>
+            ${lv === 2 ? `<div class="small ag-raise" title="${esc(AI_RAISE_NOTE)}">Raised for leadership</div>` : lv !== g.level ? `<div class="small" style="color:#7A4F00;margin-top:4px">Changed from ${LEVELS[g.level].toLowerCase()}</div>` : ''}</div>`; }).join('')}</div></div>`).join('')}</div>
         <div class="warn" style="margin-top:12px">${ic('users', 13)} A person approves at every client-facing step. Compliance approval is never removed.</div></div>
       <div style="display:grid;grid-template-columns:590px 1fr;gap:16px;margin-top:20px">
         <div style="background:#1A6B5C;border-radius:16px;padding:26px;color:#fff"><div style="font-size:20px;font-weight:700">${ic('shield', 18)} Every agent is governed the same way</div>
@@ -216,7 +216,7 @@ PAGES.ai = {
   }
 };
 ACT.agentLevel = t => { const g = AGENTS.find(x => x.id === t.dataset.id); const l = +t.dataset.l; S.agents = S.agents || {}; if (agentLevel(g) === l) return; S.agents[g.id] = l;
-  record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice:'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast('Agent level saved as a decision'); rerender(); };
+  record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice: l === 2 ? 'Raised for leadership: acts with approval (proposed: ' + LEVELS[g.level].toLowerCase() + '). ' + AI_RAISE_NOTE : 'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast(l === 2 ? 'Raised for leadership' : 'Agent level saved as a decision'); rerender(); };
 
 /* =================== MARKETING HUB, to explore =================== */
 const HUB_FEATURES = [

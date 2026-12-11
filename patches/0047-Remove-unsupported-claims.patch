@@ -1,0 +1,232 @@
+From 9cdd38ee760b902cc22b4d226b86b586424bb4e0 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 01:43:53 +0000
+Subject: [PATCH] Remove unsupported claims
+
+The readout's From (today) / To (target) numbers are gone; each journey shows session counts instead (roles agreed, roles challenged, scenarios answered). The Rules That Matter Most footnote now says it is proposed and who decides is to confirm with CG. Setting an AI agent to Acts with approval saves as Raised for leadership and lists it under Decisions for leadership with the Compliance note.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 21 ++++++++++++---------
+ docs/guide.html |  6 ++++++
+ src/data.js     |  2 ++
+ src/designer.js |  2 +-
+ src/pages3.js   | 14 +++++++-------
+ src/readout.js  |  2 +-
+ src/styles.css  |  1 +
+ 8 files changed, 32 insertions(+), 18 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 46e573f..d3097ac 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 47 (Dec 11: the From/To numbers are gone from the readout and exports; each journey shows roles agreed, roles challenged and scenarios answered. Rules That Matter Most reads: Proposed: set once for the platform; who decides is to confirm with CG. On the AI agents page, Acts with approval saves as Raised for leadership and appears under Decisions for leadership with the note AI autonomy: leadership and Compliance decide; confirm with CG Legal/Compliance. Rollback: `git apply -R --exclude='dist/*' patches/0047-Remove-unsupported-claims.patch`
++
+ Patch 46 (Dec 11: the Home cards show one line each, the type tag read from each journey's brief (Nurture, Transactional, Transactional), and What it tests lists the journey's scenario cards. Meeting Follow-Up is for SRG firm and home office contacts and says Sales or relationship manager instead of the rep. Rollback: `git apply -R --exclude='dist/*' patches/0046-Home-cards.patch`
+ 
+ Patch 45 (Dec 11: scenario cards replace the What if boxes. Each journey has Stress-test this journey: which journey leads, who decides, what the person sees, what the rule is, and a status (Agreed, Split between teams, Parked). Cards can be edited, deleted and added, sync per audience team and show in Compare (one row per scenario; splits go to the leadership forum), What we decided, the readout (Scenarios answered: x of y) and the Word, Markdown and backup exports. Saved What-if answers move into the matching card's rule. Overlap wording is gone from the app; the Marketing Hub is unchanged. Rollback: `git apply -R --exclude='dist/*' patches/0045-Scenario-cards.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 3a9a0fd..efe7d68 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1506,6 +1506,7 @@ summary,.fl-sum{cursor:pointer}
+ .sc-grid .ta{min-height:44px}
+ .sc-grid .chips{flex-wrap:wrap;gap:6px}
+ .hm-tests .hm-more{color:#0A63B0;font-weight:600}.hm-tests .hm-more::before{content:''}
++.ag-raise{color:#6D1F5F;font-weight:600;margin-top:4px}
+ 
+ </style>
+ </head>
+@@ -1598,6 +1599,8 @@ const RACI = {
+ 
+ /* Agents. level: 0 drafts, 1 recommends, 2 acts with approval */
+ const LEVELS = ['Drafts','Recommends','Acts with approval'];
++/* Patch 47: Acts with approval is never set by a table on its own. It is saved as Raised for leadership. */
++const AI_RAISE_NOTE = 'AI autonomy: leadership and Compliance decide; confirm with CG Legal/Compliance';
+ const AGENTS = [
+   {id:'meeting', name:'Meeting assistant', stage:0, does:'Passes kickoff notes to the briefing agent', owner:'The person using it', level:0},
+   {id:'briefing', name:'Briefing', stage:0, does:'Drafts the brief and raises the work requests', owner:'Audience team', level:0},
+@@ -4214,13 +4217,12 @@ function fromTo(j){
+   const a = audOfJ(j.id); const v = jv(j.id, a); 
+   const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
+   const sc = scCounts(j.id);
+-  const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
+-  const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
+-  const rows = [['Times work passes between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
++  const agreed = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'agreed').length;
++  const rows = [['Roles agreed', agreed], ['Roles challenged', raci], ['Scenarios answered', sc.a + ' of ' + sc.n]];   // patch 47: session counts replace the From/To numbers
+   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
+     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
+-    <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
+-    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${sc.a} of ${sc.n} scenarios answered</div>
++    <table class="ft-t"><thead><tr><th></th><th>This session</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>
++    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'}</div>
+     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
+ }
+ function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
+@@ -4232,6 +4234,7 @@ function readoutData(){
+     const said = r.cells.map((c, i) => c.t === '—' ? null : AL(AUDS[i]) + ': ' + c.t).filter(Boolean).join('; ');
+     lead.push({t: r.t, said, view: (f && f.text) || '', owner: r.kind === 'raci' && /Sales/.test(r.t) ? 'Marketing leadership with Sales' : 'Marketing leadership', when: f && f.mode === 'data' ? 'Once the data is in' : 'Next leadership session', st: f ? (f.mode === 'data' ? 'Needs data' : f.mode === 'sent' ? 'Sent by a table' : 'Parked') : 'Split'}); } });
+   scAll().filter(c => c.st === 'parked' && !S.forum['sc:' + c.jid + '.' + c.id]).forEach(c => lead.push({t:'Scenario: ' + c.q, said: teamName(c.aud) + ' parked it' + (c.rule ? ': ' + c.rule : ''), view:'', owner:'Marketing leadership', when:'Next leadership session', st:'Parked by the team'}));
++  AGENTS.filter(g => agentLevel(g) === 2).forEach(g => lead.push({t:'AI autonomy: ' + g.name + ' agent acts with approval', said: S.agents && S.agents[g.id] === 2 && g.level !== 2 ? 'A table raised it to acts with approval' : 'Alpha proposal: acts with approval', view: AI_RAISE_NOTE, owner:'Marketing leadership with Compliance', when:'TBC', st:'Raised for leadership', dim:'AI'}));
+   const agreed = allRows().filter(k => rowStatus(k).t === 'Agreed by all teams').map(k => rowDef(k).t);
+   const ruled = allRows().filter(k => S.forum[k] && S.forum[k].mode === 'rule').map(k => (S.forum[k].text || rowDef(k).t + ': ' + (S.forum[k].decides || 'as proposed')));
+   return {lead, agreed, ruled};
+@@ -4284,7 +4287,7 @@ PAGES.ai = {
+           <div style="background:#E3F4EE;border-radius:8px;padding:8px;margin-top:8px;min-height:430px">${AGENTS.filter(g => g.stage === s.n).map(g => { const lv = agentLevel(g); return `<div style="background:#fff;border:1px solid #BDE5D6;border-radius:8px;padding:10px;margin-bottom:8px">
+             <span class="agent l${lv}" style="cursor:default">${esc(g.name)}</span><div style="font-size:13px;line-height:17px;margin:8px 0 4px">${esc(g.does)}</div><div class="small muted">Answers: <b style="color:#0B2E59">${esc(g.owner)}</b></div>
+             <div class="row" style="gap:3px;margin-top:8px">${LEVELS.map((l, i) => `<button data-act="agentLevel" data-id="${g.id}" data-l="${i}" title="${l}" style="flex:1;font-size:10px;font-weight:600;border:1px solid ${i === lv ? '#0F4A43' : '#C9D1DC'};background:${i === lv ? '#0F4A43' : '#fff'};color:${i === lv ? '#fff' : '#4B5563'};border-radius:5px;padding:3px 2px">${l === 'Acts with approval' ? 'Acts' : l}</button>`).join('')}</div>
+-            ${lv !== g.level ? `<div class="small" style="color:#7A4F00;margin-top:4px">Changed from ${LEVELS[g.level].toLowerCase()}</div>` : ''}</div>`; }).join('')}</div></div>`).join('')}</div>
++            ${lv === 2 ? `<div class="small ag-raise" title="${esc(AI_RAISE_NOTE)}">Raised for leadership</div>` : lv !== g.level ? `<div class="small" style="color:#7A4F00;margin-top:4px">Changed from ${LEVELS[g.level].toLowerCase()}</div>` : ''}</div>`; }).join('')}</div></div>`).join('')}</div>
+         <div class="warn" style="margin-top:12px">${ic('users', 13)} A person approves at every client-facing step. Compliance approval is never removed.</div></div>
+       <div style="display:grid;grid-template-columns:590px 1fr;gap:16px;margin-top:20px">
+         <div style="background:#1A6B5C;border-radius:16px;padding:26px;color:#fff"><div style="font-size:20px;font-weight:700">${ic('shield', 18)} Every agent is governed the same way</div>
+@@ -4297,7 +4300,7 @@ PAGES.ai = {
+   }
+ };
+ ACT.agentLevel = t => { const g = AGENTS.find(x => x.id === t.dataset.id); const l = +t.dataset.l; S.agents = S.agents || {}; if (agentLevel(g) === l) return; S.agents[g.id] = l;
+-  record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice:'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast('Agent level saved as a decision'); rerender(); };
++  record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice: l === 2 ? 'Raised for leadership: acts with approval (proposed: ' + LEVELS[g.level].toLowerCase() + '). ' + AI_RAISE_NOTE : 'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast(l === 2 ? 'Raised for leadership' : 'Agent level saved as a decision'); rerender(); };
+ 
+ /* =================== MARKETING HUB, to explore =================== */
+ const HUB_FEATURES = [
+@@ -5017,7 +5020,7 @@ function flowSection(j, x){
+     ${region('board', () => runBoard(j, jxCur()))}
+     <div class="dz-two dz-one">
+       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
+-        <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform. Marketing leadership decides.</div></div>
++        <div class="small muted" style="margin-top:8px">Proposed: set once for the platform; who decides is to confirm with CG.</div></div>
+     </div>
+     ${region('scen', () => scBlock(j))}
+   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
+@@ -6476,7 +6479,7 @@ function sessionData(){
+   });
+   const cross = S.cross && (S.cross.lead || S.cross.rule || S.cross.sees) ? S.cross : null;
+   return {journeys, lead: readoutData(), k: kpis(), cross,
+-    agents: AGENTS.map(g => ({g, level: LEVELS[agentLevel(g)], changed: S.agents && S.agents[g.id] != null && S.agents[g.id] !== g.level})),
++    agents: AGENTS.map(g => ({g, level: agentLevel(g) === 2 ? 'Raised for leadership (acts with approval). ' + AI_RAISE_NOTE : LEVELS[agentLevel(g)], changed: S.agents && S.agents[g.id] != null && S.agents[g.id] !== g.level})),
+     oq: OPEN_QUESTIONS.map(([q, d]) => ({q, st: (S.oq || {})[q] || d})),
+     parking: S.parking || [], dec: (S.dec || []).filter(d => !d.sample)};
+ }
+diff --git a/docs/guide.html b/docs/guide.html
+index d153585..0bbceea 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>47. Unsupported claims removed</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0047</p>
++<ul>
++<li>No more From (today) / To (target) numbers. Each journey shows this session's counts.</li><li>An AI agent set to <b>Acts with approval</b> is <b>Raised for leadership</b>, not decided by the table.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0047-Remove-unsupported-claims.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>46. Home cards</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0046</p>
+ <ul>
+diff --git a/src/data.js b/src/data.js
+index 106185d..d8a9103 100644
+--- a/src/data.js
++++ b/src/data.js
+@@ -67,6 +67,8 @@ const RACI = {
+ 
+ /* Agents. level: 0 drafts, 1 recommends, 2 acts with approval */
+ const LEVELS = ['Drafts','Recommends','Acts with approval'];
++/* Patch 47: Acts with approval is never set by a table on its own. It is saved as Raised for leadership. */
++const AI_RAISE_NOTE = 'AI autonomy: leadership and Compliance decide; confirm with CG Legal/Compliance';
+ const AGENTS = [
+   {id:'meeting', name:'Meeting assistant', stage:0, does:'Passes kickoff notes to the briefing agent', owner:'The person using it', level:0},
+   {id:'briefing', name:'Briefing', stage:0, does:'Drafts the brief and raises the work requests', owner:'Audience team', level:0},
+diff --git a/src/designer.js b/src/designer.js
+index 5862049..26a4741 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -474,7 +474,7 @@ function flowSection(j, x){
+     ${region('board', () => runBoard(j, jxCur()))}
+     <div class="dz-two dz-one">
+       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
+-        <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform. Marketing leadership decides.</div></div>
++        <div class="small muted" style="margin-top:8px">Proposed: set once for the platform; who decides is to confirm with CG.</div></div>
+     </div>
+     ${region('scen', () => scBlock(j))}
+   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
+diff --git a/src/pages3.js b/src/pages3.js
+index 5e6b87e..1e321b1 100644
+--- a/src/pages3.js
++++ b/src/pages3.js
+@@ -133,13 +133,12 @@ function fromTo(j){
+   const a = audOfJ(j.id); const v = jv(j.id, a); 
+   const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
+   const sc = scCounts(j.id);
+-  const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
+-  const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
+-  const rows = [['Times work passes between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
++  const agreed = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'agreed').length;
++  const rows = [['Roles agreed', agreed], ['Roles challenged', raci], ['Scenarios answered', sc.a + ' of ' + sc.n]];   // patch 47: session counts replace the From/To numbers
+   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
+     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
+-    <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
+-    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${sc.a} of ${sc.n} scenarios answered</div>
++    <table class="ft-t"><thead><tr><th></th><th>This session</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>
++    <div class="ft-m">Brief: ${(() => { const jb = jbState(j.id); return esc([jb.type, jbProgress(jb), jb.status].filter(Boolean).join(' · ')); })()}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'}</div>
+     <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
+ }
+ function briefHtml(j){ return `<h2>Joint brief · ${esc(j.name)}</h2>` + jbHtml(j.id).replace('<h3>Joint brief</h3>', ''); }
+@@ -151,6 +150,7 @@ function readoutData(){
+     const said = r.cells.map((c, i) => c.t === '—' ? null : AL(AUDS[i]) + ': ' + c.t).filter(Boolean).join('; ');
+     lead.push({t: r.t, said, view: (f && f.text) || '', owner: r.kind === 'raci' && /Sales/.test(r.t) ? 'Marketing leadership with Sales' : 'Marketing leadership', when: f && f.mode === 'data' ? 'Once the data is in' : 'Next leadership session', st: f ? (f.mode === 'data' ? 'Needs data' : f.mode === 'sent' ? 'Sent by a table' : 'Parked') : 'Split'}); } });
+   scAll().filter(c => c.st === 'parked' && !S.forum['sc:' + c.jid + '.' + c.id]).forEach(c => lead.push({t:'Scenario: ' + c.q, said: teamName(c.aud) + ' parked it' + (c.rule ? ': ' + c.rule : ''), view:'', owner:'Marketing leadership', when:'Next leadership session', st:'Parked by the team'}));
++  AGENTS.filter(g => agentLevel(g) === 2).forEach(g => lead.push({t:'AI autonomy: ' + g.name + ' agent acts with approval', said: S.agents && S.agents[g.id] === 2 && g.level !== 2 ? 'A table raised it to acts with approval' : 'Alpha proposal: acts with approval', view: AI_RAISE_NOTE, owner:'Marketing leadership with Compliance', when:'TBC', st:'Raised for leadership', dim:'AI'}));
+   const agreed = allRows().filter(k => rowStatus(k).t === 'Agreed by all teams').map(k => rowDef(k).t);
+   const ruled = allRows().filter(k => S.forum[k] && S.forum[k].mode === 'rule').map(k => (S.forum[k].text || rowDef(k).t + ': ' + (S.forum[k].decides || 'as proposed')));
+   return {lead, agreed, ruled};
+@@ -203,7 +203,7 @@ PAGES.ai = {
+           <div style="background:#E3F4EE;border-radius:8px;padding:8px;margin-top:8px;min-height:430px">${AGENTS.filter(g => g.stage === s.n).map(g => { const lv = agentLevel(g); return `<div style="background:#fff;border:1px solid #BDE5D6;border-radius:8px;padding:10px;margin-bottom:8px">
+             <span class="agent l${lv}" style="cursor:default">${esc(g.name)}</span><div style="font-size:13px;line-height:17px;margin:8px 0 4px">${esc(g.does)}</div><div class="small muted">Answers: <b style="color:#0B2E59">${esc(g.owner)}</b></div>
+             <div class="row" style="gap:3px;margin-top:8px">${LEVELS.map((l, i) => `<button data-act="agentLevel" data-id="${g.id}" data-l="${i}" title="${l}" style="flex:1;font-size:10px;font-weight:600;border:1px solid ${i === lv ? '#0F4A43' : '#C9D1DC'};background:${i === lv ? '#0F4A43' : '#fff'};color:${i === lv ? '#fff' : '#4B5563'};border-radius:5px;padding:3px 2px">${l === 'Acts with approval' ? 'Acts' : l}</button>`).join('')}</div>
+-            ${lv !== g.level ? `<div class="small" style="color:#7A4F00;margin-top:4px">Changed from ${LEVELS[g.level].toLowerCase()}</div>` : ''}</div>`; }).join('')}</div></div>`).join('')}</div>
++            ${lv === 2 ? `<div class="small ag-raise" title="${esc(AI_RAISE_NOTE)}">Raised for leadership</div>` : lv !== g.level ? `<div class="small" style="color:#7A4F00;margin-top:4px">Changed from ${LEVELS[g.level].toLowerCase()}</div>` : ''}</div>`; }).join('')}</div></div>`).join('')}</div>
+         <div class="warn" style="margin-top:12px">${ic('users', 13)} A person approves at every client-facing step. Compliance approval is never removed.</div></div>
+       <div style="display:grid;grid-template-columns:590px 1fr;gap:16px;margin-top:20px">
+         <div style="background:#1A6B5C;border-radius:16px;padding:26px;color:#fff"><div style="font-size:20px;font-weight:700">${ic('shield', 18)} Every agent is governed the same way</div>
+@@ -216,7 +216,7 @@ PAGES.ai = {
+   }
+ };
+ ACT.agentLevel = t => { const g = AGENTS.find(x => x.id === t.dataset.id); const l = +t.dataset.l; S.agents = S.agents || {}; if (agentLevel(g) === l) return; S.agents[g.id] = l;
+-  record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice:'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast('Agent level saved as a decision'); rerender(); };
++  record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice: l === 2 ? 'Raised for leadership: acts with approval (proposed: ' + LEVELS[g.level].toLowerCase() + '). ' + AI_RAISE_NOTE : 'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast(l === 2 ? 'Raised for leadership' : 'Agent level saved as a decision'); rerender(); };
+ 
+ /* =================== MARKETING HUB, to explore =================== */
+ const HUB_FEATURES = [
+diff --git a/src/readout.js b/src/readout.js
+index 356c9c2..f29a898 100644
+--- a/src/readout.js
++++ b/src/readout.js
+@@ -34,7 +34,7 @@ function sessionData(){
+   });
+   const cross = S.cross && (S.cross.lead || S.cross.rule || S.cross.sees) ? S.cross : null;
+   return {journeys, lead: readoutData(), k: kpis(), cross,
+-    agents: AGENTS.map(g => ({g, level: LEVELS[agentLevel(g)], changed: S.agents && S.agents[g.id] != null && S.agents[g.id] !== g.level})),
++    agents: AGENTS.map(g => ({g, level: agentLevel(g) === 2 ? 'Raised for leadership (acts with approval). ' + AI_RAISE_NOTE : LEVELS[agentLevel(g)], changed: S.agents && S.agents[g.id] != null && S.agents[g.id] !== g.level})),
+     oq: OPEN_QUESTIONS.map(([q, d]) => ({q, st: (S.oq || {})[q] || d})),
+     parking: S.parking || [], dec: (S.dec || []).filter(d => !d.sample)};
+ }
+diff --git a/src/styles.css b/src/styles.css
+index d4f26fb..1e1df40 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1496,3 +1496,4 @@ summary,.fl-sum{cursor:pointer}
+ .sc-grid .ta{min-height:44px}
+ .sc-grid .chips{flex-wrap:wrap;gap:6px}
+ .hm-tests .hm-more{color:#0A63B0;font-weight:600}.hm-tests .hm-more::before{content:''}
++.ag-raise{color:#6D1F5F;font-weight:600;margin-top:4px}
+-- 
+2.43.0
+

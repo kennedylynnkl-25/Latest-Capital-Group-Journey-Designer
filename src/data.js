@@ -67,6 +67,8 @@ const RACI = {
 
 /* Agents. level: 0 drafts, 1 recommends, 2 acts with approval */
 const LEVELS = ['Drafts','Recommends','Acts with approval'];
+/* Patch 47: Acts with approval is never set by a table on its own. It is saved as Raised for leadership. */
+const AI_RAISE_NOTE = 'AI autonomy: leadership and Compliance decide; confirm with CG Legal/Compliance';
 const AGENTS = [
   {id:'meeting', name:'Meeting assistant', stage:0, does:'Passes kickoff notes to the briefing agent', owner:'The person using it', level:0},
   {id:'briefing', name:'Briefing', stage:0, does:'Drafts the brief and raises the work requests', owner:'Audience team', level:0},

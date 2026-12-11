@@ -474,7 +474,7 @@ function flowSection(j, x){
     ${region('board', () => runBoard(j, jxCur()))}
     <div class="dz-two dz-one">
       <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
-        <div class="small muted" style="margin-top:8px">Global rules (frequency, priority, suppression) are set once for the platform. Marketing leadership decides.</div></div>
+        <div class="small muted" style="margin-top:8px">Proposed: set once for the platform; who decides is to confirm with CG.</div></div>
     </div>
     ${region('scen', () => scBlock(j))}
   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;

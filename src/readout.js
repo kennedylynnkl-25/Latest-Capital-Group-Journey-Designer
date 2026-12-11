@@ -34,7 +34,7 @@ function sessionData(){
   });
   const cross = S.cross && (S.cross.lead || S.cross.rule || S.cross.sees) ? S.cross : null;
   return {journeys, lead: readoutData(), k: kpis(), cross,
-    agents: AGENTS.map(g => ({g, level: LEVELS[agentLevel(g)], changed: S.agents && S.agents[g.id] != null && S.agents[g.id] !== g.level})),
+    agents: AGENTS.map(g => ({g, level: agentLevel(g) === 2 ? 'Raised for leadership (acts with approval). ' + AI_RAISE_NOTE : LEVELS[agentLevel(g)], changed: S.agents && S.agents[g.id] != null && S.agents[g.id] !== g.level})),
     oq: OPEN_QUESTIONS.map(([q, d]) => ({q, st: (S.oq || {})[q] || d})),
     parking: S.parking || [], dec: (S.dec || []).filter(d => !d.sample)};
 }
