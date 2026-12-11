@@ -1,0 +1,75 @@
+From 6e22c094458fce2508b7d77f3ef8a44e4c19307f Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 20:03:40 +0000
+Subject: [PATCH] Brief: example-answers note removed
+
+The note 'Example answers are fictional and illustrative. Timings and rules are placeholders.' is gone from the bottom of Set It Up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 2 +-
+ docs/guide.html | 6 ++++++
+ src/brief.js    | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index dcfc031..adede07 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 117 (Dec 11: Removed the example-answers note under the Set It Up section footer. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0117-No-example-note.patch`
++
+ Patch 116 (Dec 11: Removed the meAud readiness question from Audience and signals, its example answers and its import mapping. Saved answers are kept but not shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0116-No-audience-ready.patch`
+ 
+ Patch 115 (Dec 11: Removed the Checks item from the Designed Journey Output summary strip. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0115-No-checks-strip.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 74c7438..dde2485 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -6164,7 +6164,7 @@ function jbSection(j, x){
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+           ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `${jbDraftBtn(true)}<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
+-    <div class="small muted" style="margin-top:10px">Example answers are fictional and illustrative. Timings and rules are placeholders.</div></div>`;
++    </div>`;
+ }
+ 
+ /* ---------- actions ---------- */
+diff --git a/docs/guide.html b/docs/guide.html
+index 870518b..97765d5 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>117. Example-answers note removed</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0117</p>
++<ul>
++<li>The 'Example answers are fictional' note is gone from Set It Up.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0117-No-example-note.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>116. Audience readiness question removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0116</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 4c165c9..ddad769 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -333,7 +333,7 @@ function jbSection(j, x){
+       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
+         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
+           ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `${jbDraftBtn(true)}<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
+-    <div class="small muted" style="margin-top:10px">Example answers are fictional and illustrative. Timings and rules are placeholders.</div></div>`;
++    </div>`;
+ }
+ 
+ /* ---------- actions ---------- */
+-- 
+2.43.0
+

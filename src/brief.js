@@ -333,7 +333,7 @@ function jbSection(j, x){
       <div class="row between ss-foot"><span>${cur > 1 ? `<button class="btn ghost" data-act="jbSec" data-n="${cur - 1}">← ${esc(JB_SECS[cur - 2].t)}</button>` : ''}</span>
         <div class="row" style="gap:8px">${cancelBtn(true).replace('to this step', 'to the brief')}<button class="btn lg ${jb.done[cur] ? 'agree on' : ''}" data-act="jbSave">${jb.done[cur] ? '✓ Saved' : 'Save this section'}</button>
           ${cur < 5 ? `<button class="btn ghost lg" data-act="jbSec" data-n="${cur + 1}">Next: ${esc(JB_SECS[cur].t)} →</button>` : `${jbDraftBtn(true)}<button class="btn ghost lg" data-act="ssDone">Go to the journey →</button>`}</div></div></div>
-    <div class="small muted" style="margin-top:10px">Example answers are fictional and illustrative. Timings and rules are placeholders.</div></div>`;
+    </div>`;
 }
 
 /* ---------- actions ---------- */

@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 117 (Dec 11: Removed the example-answers note under the Set It Up section footer. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0117-No-example-note.patch`
+
 Patch 116 (Dec 11: Removed the meAud readiness question from Audience and signals, its example answers and its import mapping. Saved answers are kept but not shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0116-No-audience-ready.patch`
 
 Patch 115 (Dec 11: Removed the Checks item from the Designed Journey Output summary strip. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0115-No-checks-strip.patch`
