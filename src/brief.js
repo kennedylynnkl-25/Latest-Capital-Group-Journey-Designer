@@ -83,7 +83,7 @@ const jbBase = f => !f.opts ? [] : Array.isArray(f.opts) ? f.opts : Object.value
 /* The three example briefs, as filled in on the deck (Dec 11 v2; fictional, generic; answers are illustrative) */
 const JB_START = {
   u2k:{type:'Nurture', size:'Standard', team:'Advisor audience team', f:{
-    aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates', 'Unknown visitor', 'Known visitor'],
+    aud:['RIA', 'IBD / regional BD', 'Wirehouse', 'Advisor or lead advisor', 'Team members and associates'],
     in:['Clicks a paid ad', 'Visits key web pages'], out:['Sales takes over', 'No opens in 6 months', 'Opts out'], back:['Yes, if they re-engage'],
     move:'Subscribes in 14 days, or a follow-up ad · Asks for a call or reads 3+ on a topic',
     meAud:{st:'Partly, needs work', t:'Once subscribed; ad clicks need set-up'},
@@ -96,7 +96,7 @@ const JB_START = {
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Suggest the next best content', 'Draft content versions', 'Content teams', 'Compliance'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['Monthly'], signoff:['Advisor audience team lead']}},
   event:{type:'Transactional', size:'Standard', team:'Institutional audience team', f:{
-    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff', 'Known visitor'],
+    aud:['Corporate pension (DB)', 'Public pension', 'Endowments and foundations', 'Investment consultants and OCIOs', 'CIO or investment staff'],
     in:['Gets an event invite', 'Registers for an event', 'Attends or misses an event'], out:['Asks to meet', 'No reply in 14 days', 'Opts out'], back:['Yes, at the next event or meeting'],
     move:'Registers in 7 days, or one reminder · Attends or not · Asks to talk in 14 days',
     meAud:{st:'Partly, needs work', t:'Attendance needs matching'},
@@ -109,7 +109,7 @@ const JB_START = {
     approve:['Compliance review of content', 'Required disclosures'], aiHelp:['Draft the recap', 'Summarize Q&A or feedback', 'Content teams', 'Compliance'],
     runWatch:['Audience team', 'I&A'], runContent:['Content teams'], runStop:['Audience team lead'], runOften:['After each event'], signoff:['Institutional audience team lead']}},
   sales:{type:'Transactional', size:'Small', team:'SRG audience team', f:{
-    aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates', 'Known visitor'],
+    aud:['Home office / gatekeeper', 'Decision maker', 'Team members and associates'],
     in:['Sales logs a meeting or request'], out:['An outcome from Sales', 'Not now: check again in 6 months'], back:['Yes, at the next event or meeting'],
     move:'Meeting held · Engages with an update · Monthly outcome from Sales',
     meAud:{st:'Partly, needs work', t:'CRM contacts and meeting status; outcome not recorded yet'},
@@ -349,7 +349,7 @@ function jbVal(f, a, jid){
   if (f.kind === 'grid') { const jb = jbState(jid || S.cur); return JB_RUN.map(r => { const v = jbVal(JB_F[r.id], jb.f[r.id], jid); return v ? `${r.l}: ${v}` : ''; }).filter(Boolean).join(' · '); }
   return (a.v || []).map(v => v + (jbIsAdded(f, v) ? ' (' + addedTag() + ')' : '')).join('; ');
 }
-const jbFNote = f => [f.kind === 'me' ? f.me : '', f.legal ? LEGAL_NOTE : '', f.illus ? 'Illustrative' : ''].filter(Boolean).join(' · ');
+const jbFNote = f => [f.kind === 'me' ? f.me : '', f.legal ? LEGAL_NOTE : ''].filter(Boolean).join(' · ');
 function jbHtml(jid){
   const j = J(jid); const jb = jbState(jid);
   let b = `<h3>Joint brief</h3><table>${jbHeadRows(j, jb).map(([l, v]) => `<tr><td style="width:26%;background:#EEF2F7;font-weight:bold;color:#0B2E59">${esc(l)}</td><td>${esc(v || '')}</td></tr>`).join('')}</table>`;

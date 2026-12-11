@@ -122,7 +122,8 @@ function jxUp3(jid, x){
 function jx(jid){
   S.jx = S.jx || {};
   const old = S.jx[jid];
-  if (!old || ![1, 2, 3, 4].includes(old.v)) S.jx[jid] = {v:4, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+  if (!old || ![1, 2, 3, 4].includes(old.v)) { S.jx[jid] = {v:4, steps: proposedSteps(jid), stages: defaultStages(jid), ov: aoOverlaps(jid), sel:null, saved:null, sum:{}, wi:{}, oq:''};
+    if ((S.ex65reset || []).includes(jid)) { S.jx[jid].rev = Date.now(); S.ex65reset = S.ex65reset.filter(k => k !== jid); } }   // patch 65: share the deck version once
   else if (old.v === 1) S.jx[jid] = jxUpgrade(jid, old);
   if (S.jx[jid].v === 2 || S.jx[jid].v === 3) jxUp3(jid, S.jx[jid]);
   { const y = S.jx[jid]; if (!y.inv && jid === 'event' && !(S.custom || {})[jid]) { y.inv = 1; y.steps.forEach(s => { if ((s.key === 'b1' || s.key === 'b2') && s.ep === 'Registers for an event') s.ep = 'Gets an event invite'; }); } }   // Dec 11: invite entry point
@@ -175,7 +176,7 @@ const rowChip = k => `<span class="dz-row" title="${esc(rowTitle(k))}">${esc(row
 const kindOf = s => s.kind || 'step';
 const hasTA = s => ['step', 'entry'].includes(kindOf(s));
 const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|daily|weekly|monthly|quarterly|threshold|limit)\b/i.test(String(v || ''));
-const illus = () => '<span class="illus" title="A placeholder: timings, thresholds and rules are illustrative">Illustrative</span>';
+const illus = () => '';   // patch 65: Illustrative tags no longer shown
 const legalNote = () => `<span class="legal-n">${ic('shield', 11)} ${LEGAL_NOTE}</span>`;
 /* A signal is what the person did, or how long since they last did something. Never a calendar date. */
 const CAL_RE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(st|nd|rd|th)?\b|\b\d{1,2}(st|nd|rd|th)?\s+(of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b|\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b|\b(on|every)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b|\bon the \d{1,2}(st|nd|rd|th)\b/i;
@@ -223,21 +224,39 @@ function drawDecLinks(){
     plan.forEach(({d, br}) => {
       const dia = P((d.querySelector('.nd-dia') || d).getBoundingClientRect()); const node = P(d.getBoundingClientRect());
       const cx = (dia.l + dia.r) / 2, cy = (dia.t + dia.b) / 2; const col = cols.indexOf(d.closest('.fl-col')); const cr = P(cols[col].getBoundingClientRect());
-      const used = {}; const free = v => !used[v] && (used[v] = 1);
-      // Targets that are higher take the side corner first, so lines do not cross
-      br.map(o => Object.assign(o, {b: P(o.tg.getBoundingClientRect()), ti: cols.indexOf(o.tg.closest('.fl-col'))})).sort((p, q) => p.b.t - q.b.t).forEach(({e, b, ti}) => {
-        const yn = e.dataset.yn; const lab = (e.querySelector('b') || {}).textContent || (yn === 'no' ? 'No' : 'Yes');
-        const ty = Math.min(Math.max(cy, b.t + 16), b.b - 16);
-        if (ti === col) {
-          if (b.t >= dia.b - 2 && free('bot')) { pth([[cx, dia.b], [cx, b.t - 1]], yn); tag(cx + 6, dia.b - 4, lab, yn, 'start'); return; }
-          const side = free('l') ? 'l' : 'r'; const vx = side === 'l' ? dia.l : dia.r; const gx = side === 'l' ? cr.l - 8 : cr.r + 8; const ey = b.t + 18;
-          pth([[vx, cy], [gx, cy], [gx, ey], [side === 'l' ? b.l - 1 : b.r + 1, ey]], yn); tag(side === 'l' ? vx + 2 : vx - 2, cy + 11, lab, yn, side === 'l' ? 'start' : 'end'); return; }
-        const right = ti > col; const gx = right ? b.l - 8 : b.r + 8; const ex = right ? b.l - 1 : b.r + 1;
-        if (free(right ? 'r' : 'l')) { const vx = right ? dia.r : dia.l;
-          pth(Math.abs(ty - cy) < 2 ? [[vx, cy], [ex, cy]] : [[vx, cy], [gx, cy], [gx, ty], [ex, ty]], yn); tag(right ? vx - 2 : vx + 2, cy + 11, lab, yn, right ? 'end' : 'start'); return; }
-        const yb = node.b + 6; const gx2 = right ? gx + 4 : gx - 4; pth([[cx, dia.b], [cx, yb], [gx2, yb], [gx2, ty], [ex, ty]], yn); tag(cx + 6, dia.b - 4, lab, yn, 'start');
+      const txt = [...d.querySelectorAll('.nd-dia b, .nd-dia i')].flatMap(e => [...e.getClientRects()]).map(P);
+      // a side tag sits below its line, or above it when below would cover the diamond's text
+      const sideY = (x, y, lab, anchor, up) => { const w = lab.length * 6.6 + 10; const x0 = anchor === 'end' ? x - w : x;
+        const hits = yy => txt.some(r => r.l < x0 + w && r.r > x0 && r.t < yy + 8 && r.b > yy - 8);
+        const o = up ? [y - 11, y + 11] : [y + 11, y - 11]; return o.find(yy => !hits(yy)) || o[0]; };
+      const L = br.map(o => { const b = P(o.tg.getBoundingClientRect()); const ti = cols.indexOf(o.tg.closest('.fl-col')); const yn = o.e.dataset.yn;
+        return {b, ti, yn, lab: (o.e.querySelector('b') || {}).textContent || (yn === 'no' ? 'No' : 'Yes'), ty: Math.min(Math.max(cy, b.t + 16), b.b - 16)}; });
+      // a point on the diamond's edge, part way from the side corner toward the top (u) or bottom (d)
+      const edge = (side, ud) => { const vx = side === 'r' ? dia.r : dia.l; const t = 0.35; const yy = ud === 'u' ? dia.t : dia.b; return [vx + (cx - vx) * t, cy + (yy - cy) * t]; };
+      const sideRun = (o, side, pt, off) => { const right = side === 'r'; const gx = right ? o.b.l - off : o.b.r + off; const ex = right ? o.b.l - 1 : o.b.r + 1; const [sx, sy] = pt;
+        pth(Math.abs(o.ty - sy) < 2 ? [[sx, sy], [ex, sy]] : [[sx, sy], [gx, sy], [gx, o.ty], [ex, o.ty]], o.yn);
+        tag(right ? sx - 2 : sx + 2, sideY(right ? sx - 2 : sx + 2, sy, o.lab, right ? 'end' : 'start', pt.up), o.lab, o.yn, right ? 'end' : 'start'); };
+      const bottomRun = (o, gxOff) => { const right = o.ti >= col; const gx = right ? o.b.l - gxOff : o.b.r + gxOff; const ex = right ? o.b.l - 1 : o.b.r + 1; const yb = node.b + 6;
+        pth([[cx, dia.b], [cx, yb], [gx, yb], [gx, o.ty], [ex, o.ty]], o.yn); tag(cx + 6, dia.b - 4, o.lab, o.yn, 'start'); };
+      let bot = false; const sideUsed = {};
+      const below = L.filter(o => o.ti === col && o.b.t >= dia.b - 2).sort((p, q) => p.b.t - q.b.t);
+      if (below.length) { const o = below.shift(); bot = true; pth([[cx, dia.b], [cx, o.b.t - 1]], o.yn); tag(cx + 6, dia.b - 4, o.lab, o.yn, 'start'); }
+      ['r', 'l'].forEach(side => {
+        const grp = L.filter(o => side === 'r' ? o.ti > col : o.ti < col).sort((p, q) => p.ty - q.ty); if (!grp.length) return; sideUsed[side] = 1;
+        const vtx = side === 'r' ? [dia.r, cy] : [dia.l, cy];
+        if (grp.length === 1) { sideRun(grp[0], side, vtx, 8); return; }
+        const [a, b] = grp; const rest = grp.slice(2);
+        if (b.ty <= cy + 4) { const u = edge(side, 'u'); u.up = true; sideRun(a, side, u, 12); sideRun(b, side, vtx, 5); }
+        else if (a.ty >= cy - 4) { sideRun(a, side, vtx, 5); sideRun(b, side, edge(side, 'd'), 12); }
+        else { const u = edge(side, 'u'); u.up = true; sideRun(a, side, u, 8); sideRun(b, side, edge(side, 'd'), 8); }
+        rest.forEach(o => { if (!bot) { bot = true; bottomRun(o, 16); } });
       });
+      // same column, above (or more than one below): run down the column's free side and come in from that side
+      L.filter(o => o.ti === col && !(o.b.t >= dia.b - 2 && bot && !below.includes(o))).filter(o => !(o.b.t >= dia.b - 2) || below.includes(o)).forEach(o => {
+        const side = !sideUsed.l ? 'l' : 'r'; sideUsed[side] = 1; const vx = side === 'l' ? dia.l : dia.r; const gx = side === 'l' ? cr.l - 8 : cr.r + 8; const ey = o.b.t + 18;
+        pth([[vx, cy], [gx, cy], [gx, ey], [side === 'l' ? o.b.l - 1 : o.b.r + 1, ey]], o.yn); tag(side === 'l' ? vx + 2 : vx - 2, sideY(side === 'l' ? vx + 2 : vx - 2, cy, o.lab, side === 'l' ? 'start' : 'end'), o.lab, o.yn, side === 'l' ? 'start' : 'end'); });
     });
+    out += '';
     let top = fl.querySelector(':scope > svg.fl-tags');
     if (!top) { top = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); top.setAttribute('class', 'fl-tags'); top.setAttribute('aria-hidden', 'true'); fl.append(top); }
     [svg, top].forEach(v => { v.setAttribute('width', fl.scrollWidth); v.setAttribute('height', fl.scrollHeight); });
@@ -255,7 +274,7 @@ function drawDecLinks(){
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
   if (hasTA(s)) return `Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
-  if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
+  if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ')' : ''}. ${go}`;
   if (k === 'exit') return 'Exit: ' + (s.where || '');
   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
   if (k === 'review') return `Team review: ${s.often || ''}. Look at: ${s.look || ''}.`;

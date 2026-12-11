@@ -46,6 +46,7 @@ const SYNC = (() => {
     if (root === 'jx') {
       S.jx = S.jx || {}; const was = S.jx[p[1]];
       if (value == null) { delete S.jx[p[1]]; return; }
+      if (S.ex65 && ['u2k', 'event', 'sales'].includes(p[1]) && !(S.custom || {})[p[1]] && (value.rev || 0) < Date.parse('2026-12-11T02:42:13Z')) return;   // patch 65: an older copy of an example does not come back
       S.jx[p[1]] = Object.assign({}, value, was ? {sel: was.sel, sstep: was.sstep, jbSec: was.jbSec} : {sel: null});
       return;
     }

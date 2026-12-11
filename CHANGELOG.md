@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 65 (Dec 11: Examples match the deck (one-time reset of the three examples before Dec 14); Illustrative tags removed; decision tags placed clear of text Rollback: `git apply -R --exclude='dist/*' patches/0065-Deck-examples-no-illustrative.patch`
+
 Patch 64 (Dec 11: Journey board: decision arrows leave the diamond's corners as right-angle lines with YES / NO tags; From the brief tag hidden on cards Rollback: `git apply -R --exclude='dist/*' patches/0064-Flowchart-arrows-hide-brief-tag.patch`
 
 Patch 63 (Dec 11: Brief: optional questions no longer greyed out Rollback: `git apply -R --exclude='dist/*' patches/0063-Optional-questions-full-colour.patch`

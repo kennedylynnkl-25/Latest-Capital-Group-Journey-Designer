@@ -518,7 +518,7 @@ const OV_AT = {
 /* Seed: the state the room starts from. "Clear all answers" brings it back. */
 function seedState(){
   // Workshop start: no table has reacted yet. Answers fill in as tables agree, challenge and decide.
-  const S = {v:4, aud:'Institutional', cur:'u2k', jv:{}, raci:{}, forum:{}, ov:{}, agents:{}, dec:[], parking:[], custom:{}, briefs:{}, hub:{}, created:Date.now()};
+  const S = {v:4, aud:'Institutional', cur:'u2k', jv:{}, raci:{}, forum:{}, ov:{}, agents:{}, dec:[], parking:[], custom:{}, briefs:{}, hub:{}, created:Date.now(), ex65:Date.now()};
   AUDS.forEach(a=>{S.raci[a]={}; S.ov[a]={}});
   return S;
 }

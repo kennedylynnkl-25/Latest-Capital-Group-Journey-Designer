@@ -31,6 +31,11 @@ const migrateText = t => t.replace(/\bMAP Ops\b|\bMarketing Ops\b/g, 'Marketing 
 const migrateObj = o => o == null ? o : JSON.parse(migrateText(JSON.stringify(o)));
 try { S = JSON.parse(migrateText(localStorage.getItem(KEY) || "null")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();
+/* Patch 65: the three example journeys and their briefs are set once to the deck versions (Dec 11), before the session on
+   Dec 14. A team's own journeys are not touched. The earlier versions are kept on this laptop under mapjd-before-examples. */
+if (!S.ex65 && Date.now() < Date.parse('2026-12-14T00:00:00')) { const was = {}; ['u2k', 'event', 'sales'].forEach(j => { if (S.jx && S.jx[j] && !(S.custom || {})[j]) { was[j] = S.jx[j]; delete S.jx[j]; } });
+  if (Object.keys(was).length) { try { localStorage.setItem('mapjd-before-examples', JSON.stringify(was)); } catch (e) {} S.ex65reset = Object.keys(was); }
+  S.ex65 = Date.now(); }
 const save = () => { if (typeof undoTrack === 'function') undoTrack(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
 /* ---------- helpers ---------- */

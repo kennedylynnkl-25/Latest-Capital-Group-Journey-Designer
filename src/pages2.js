@@ -220,7 +220,7 @@ function agentById(id){ return AGENTS.find(g => g.id === id) || {name:'AI', owne
 function aiPanel(j, nid){
   const t = aiFor(j.id, nid);
   if (!t) return `<div class="aibox"><div class="lbl" style="color:#0F4A43">✦ Where AI assists</div><div class="small muted" style="margin-top:6px">No AI assist mapped for this step yet.</div></div>`;
-  return `<div class="aibox"><div class="row between"><div class="lbl" style="color:#0F4A43">✦ Where AI assists at this step</div><span class="badge st-notyet">Illustrative</span></div>
+  return `<div class="aibox"><div class="row between"><div class="lbl" style="color:#0F4A43">✦ Where AI assists at this step</div></div>
     <div class="airows">${t.does.map(([task, id, lab]) => { const g = agentById(id); return `<div class="airow"><span class="agent l${agentLevel(g)}" style="cursor:default">${esc(lab || g.name)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(g.name)} agent · ${esc(LEVELS[agentLevel(g)])} · answers to ${esc(g.owner.toLowerCase())}</div></div></div>`; }).join('')}</div>
     <div class="aiperson"><b>A person decides:</b> ${esc(t.person)}.</div>
     <div class="ainever"><b>Limit:</b> ${esc(t.never)}.</div>
