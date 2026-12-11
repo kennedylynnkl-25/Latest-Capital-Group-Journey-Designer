@@ -28,6 +28,7 @@ const STAGES = [
 ];
 
 /* roles table: letters in TEAMS order, then the AI agents column. dec8 = cells updated on Dec 8 (was). */
+/* Patch 50: activity names match the Op Model Designer where the meaning is the same (see CHANGELOG). */
 const RACI = {
   r1: {title:'Roles table 1 · Set up a journey', rows:[
     {t:'Set the big idea, goals and success measures', l:['A/R','R','I','I','C','C','C','C','C','I',''], step:1},
@@ -40,11 +41,11 @@ const RACI = {
     {t:'Set audience rules (suppression, cross-audience entry and exit)', l:['A/R','C','C','C','I','R','C','C','C','C',''], step:2},
     {t:'Plan and create source content (modular)', l:['C','A/R','C','I','I','I','C','I','','C','R'], step:4},
     {t:'Create journey content and audience variants', l:['A/R','C','C','I','I','I','C','I','','C','R'], step:4},
-    {t:'Review and approve content and disclosures', l:['C','C','R','I','I','I','I','I','','A/R','R'], step:4},
-    {t:'Design the journey flow and decision logic', l:['A/R','C','C','R','I','C','C','C','','C',''], step:5},
-    {t:'Build and integrate in AEP, AJO, SFMC, etc.', l:['A','I','C','R','I','R','I','C','C','I','R'], step:5},
+    {t:'Review and approve content', l:['C','C','R','I','I','I','I','I','','A/R','R'], step:4},
+    {t:'Design the journey and play', l:['A/R','C','C','R','I','C','C','C','','C',''], step:5},
+    {t:'Build, test and launch in the platforms', l:['A','I','C','R','I','R','I','C','C','I','R'], step:5},
     {t:'Test and QA (links, consent, suppression, rules)', l:['A','I','C','R','I','C','I','I','','C','R'], step:5},
-    {t:'Agree when Sales steps in, and the service level', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
+    {t:'Apply qualification rules with Sales', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
     {t:'Define KPIs and build the scorecard', l:['A','C','C','R','I','R','C','R','C','I',''], step:6},
     {t:'Register and approve AI agents for this journey', l:['R','I','C','R','A','C','I','C','C','C',''], step:6, ai:true},
     {t:'Approve go-live', l:['A/R','C','R','R','I','C','I','I','I','C',''], step:6}
@@ -56,8 +57,8 @@ const RACI = {
     {t:'Tune the dials: entry and exit, cadence, timing', st:'Stage 2', l:['A/R','C','C','R','I','C','C','C','I','C','R']},
     {t:'Refresh or swap content and test variants', st:'Stage 3', l:['A','R','C','R','I','I','C','C','','C','R']},
     {t:'Review changed content and disclosures', st:'Stage 3', l:['C','C','R','I','I','I','I','I','','A/R','R']},
-    {t:'Follow up leads Sales picked up and return won and lost results', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
-    {t:'Read the scorecard and learn, monthly', st:'Stage 5', l:['A/R','C','C','I','I','I','C','C','I','I','R'], dec8:{7:'R'}},
+    {t:'Capture Sales feedback in CRM', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
+    {t:'Report journey and stage performance', st:'Stage 5', l:['A/R','C','C','I','I','I','C','C','I','I','R'], dec8:{7:'R'}},
     {t:'Reuse and evolve a journey for a new audience', st:'Stage 5', l:['A/R','C','C','R','I','C','C','C','C','C','R']},
     {t:'Scale, merge or retire a journey', st:'Stage 5', l:['A','C','C','I','C','C','C','C','I','I','R']},
     {t:'Review AI agent performance and autonomy', st:'Stage 5', l:['R','I','C','R','A','R','I','C','I','C',''], dec8:{8:'C'}, ai:true},

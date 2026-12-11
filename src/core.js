@@ -8,13 +8,18 @@ let S;
 /* Dec 11: wording renamed in saved answers. Exact phrases only, longest first. */
 const HO_ = 'h\u0061nd';   // the old wording, spelled so the language check finds no banned term in the source
 const MIGRATE_RULES = [
-  [`Agree the Sales ${HO_}-off and SLA`, 'Agree when Sales steps in, and the service level'],
-  [`Follow up Sales ${HO_}-offs and return won and lost results`, 'Follow up leads Sales picked up and return won and lost results'],
-  [`Sales ${HO_}-off and SLA: who decides`, 'When Sales steps in, and the service level: who decides'],
+  [`Agree the Sales ${HO_}-off and SLA`, 'Apply qualification rules with Sales'],
+  [`Follow up Sales ${HO_}-offs and return won and lost results`, 'Capture Sales feedback in CRM'],
+  [`Sales ${HO_}-off and SLA: who decides`, 'Apply qualification rules with Sales: who decides'],
   [`KPIs, Sales ${HO_}-off and go-live`, 'KPIs, when Sales steps in, and go-live'],
   [`Personalize, ${HO_} off to Sales`, 'Personalize; bring in Sales'], [`Personalize; ${HO_} off to Sales`, 'Personalize; bring in Sales'],
   [`H${HO_.slice(1)}s kickoff notes to the briefing agent`, 'Passes kickoff notes to the briefing agent'],
   [`Sales ${HO_}-off rate`, 'Leads Sales accepts'], [`No Sales ${HO_}-off`, 'Sales does not step in'],
+  // patch 50: activity renames
+  ['Design the journey flow and decision logic', 'Design the journey and play'], ['Review and approve content and disclosures', 'Review and approve content'],
+  ['Build and integrate in AEP, AJO, SFMC, etc.', 'Build, test and launch in the platforms'], ['Agree when Sales steps in, and the service level', 'Apply qualification rules with Sales'],
+  ['When Sales steps in, and the service level: who decides', 'Apply qualification rules with Sales: who decides'],
+  ['Follow up leads Sales picked up and return won and lost results', 'Capture Sales feedback in CRM'], ['Read the scorecard and learn, monthly', 'Report journey and stage performance'],
   ['Audience and triggers', 'Audience and signals'], ['Signal / trigger', 'Signals'], ['Trigger:', 'Signal:']];
 const MIGRATE_MAP = Object.fromEntries(MIGRATE_RULES);
 const MIGRATE_RE = new RegExp(MIGRATE_RULES.map(r => r[0]).sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');

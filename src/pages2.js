@@ -158,7 +158,7 @@ function compareRows(){
     rows.push({key, t:'From → To · ' + r.dim + ': ' + r.to, prop:'Alpha proposal', cells: vals.map(v => v.v ? {t:(v.v === 'agree' ? 'Agree' : 'Challenge') + (v.note ? ' · ' + v.note : ''), hl: v.v === 'challenge'} : {t:'—', m:true}), st, kind:'ft'}); });
   return rows;
 }
-function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'When Sales steps in, and the service level: who decides'}; return map[k] || rowDef(k).t; }
+function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'Apply qualification rules with Sales: who decides'}; return map[k] || rowDef(k).t; }
 PAGES.compare = {
   w: 1440, title: 'Facilitator compare',
   render(){

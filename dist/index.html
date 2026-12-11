@@ -1589,6 +1589,7 @@ const STAGES = [
 ];
 
 /* roles table: letters in TEAMS order, then the AI agents column. dec8 = cells updated on Dec 8 (was). */
+/* Patch 50: activity names match the Op Model Designer where the meaning is the same (see CHANGELOG). */
 const RACI = {
   r1: {title:'Roles table 1 · Set up a journey', rows:[
     {t:'Set the big idea, goals and success measures', l:['A/R','R','I','I','C','C','C','C','C','I',''], step:1},
@@ -1601,11 +1602,11 @@ const RACI = {
     {t:'Set audience rules (suppression, cross-audience entry and exit)', l:['A/R','C','C','C','I','R','C','C','C','C',''], step:2},
     {t:'Plan and create source content (modular)', l:['C','A/R','C','I','I','I','C','I','','C','R'], step:4},
     {t:'Create journey content and audience variants', l:['A/R','C','C','I','I','I','C','I','','C','R'], step:4},
-    {t:'Review and approve content and disclosures', l:['C','C','R','I','I','I','I','I','','A/R','R'], step:4},
-    {t:'Design the journey flow and decision logic', l:['A/R','C','C','R','I','C','C','C','','C',''], step:5},
-    {t:'Build and integrate in AEP, AJO, SFMC, etc.', l:['A','I','C','R','I','R','I','C','C','I','R'], step:5},
+    {t:'Review and approve content', l:['C','C','R','I','I','I','I','I','','A/R','R'], step:4},
+    {t:'Design the journey and play', l:['A/R','C','C','R','I','C','C','C','','C',''], step:5},
+    {t:'Build, test and launch in the platforms', l:['A','I','C','R','I','R','I','C','C','I','R'], step:5},
     {t:'Test and QA (links, consent, suppression, rules)', l:['A','I','C','R','I','C','I','I','','C','R'], step:5},
-    {t:'Agree when Sales steps in, and the service level', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
+    {t:'Apply qualification rules with Sales', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
     {t:'Define KPIs and build the scorecard', l:['A','C','C','R','I','R','C','R','C','I',''], step:6},
     {t:'Register and approve AI agents for this journey', l:['R','I','C','R','A','C','I','C','C','C',''], step:6, ai:true},
     {t:'Approve go-live', l:['A/R','C','R','R','I','C','I','I','I','C',''], step:6}
@@ -1617,8 +1618,8 @@ const RACI = {
     {t:'Tune the dials: entry and exit, cadence, timing', st:'Stage 2', l:['A/R','C','C','R','I','C','C','C','I','C','R']},
     {t:'Refresh or swap content and test variants', st:'Stage 3', l:['A','R','C','R','I','I','C','C','','C','R']},
     {t:'Review changed content and disclosures', st:'Stage 3', l:['C','C','R','I','I','I','I','I','','A/R','R']},
-    {t:'Follow up leads Sales picked up and return won and lost results', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
-    {t:'Read the scorecard and learn, monthly', st:'Stage 5', l:['A/R','C','C','I','I','I','C','C','I','I','R'], dec8:{7:'R'}},
+    {t:'Capture Sales feedback in CRM', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
+    {t:'Report journey and stage performance', st:'Stage 5', l:['A/R','C','C','I','I','I','C','C','I','I','R'], dec8:{7:'R'}},
     {t:'Reuse and evolve a journey for a new audience', st:'Stage 5', l:['A/R','C','C','R','I','C','C','C','C','C','R']},
     {t:'Scale, merge or retire a journey', st:'Stage 5', l:['A','C','C','I','C','C','C','C','I','I','R']},
     {t:'Review AI agent performance and autonomy', st:'Stage 5', l:['R','I','C','R','A','R','I','C','I','C',''], dec8:{8:'C'}, ai:true},
@@ -2849,13 +2850,18 @@ let S;
 /* Dec 11: wording renamed in saved answers. Exact phrases only, longest first. */
 const HO_ = 'h\u0061nd';   // the old wording, spelled so the language check finds no banned term in the source
 const MIGRATE_RULES = [
-  [`Agree the Sales ${HO_}-off and SLA`, 'Agree when Sales steps in, and the service level'],
-  [`Follow up Sales ${HO_}-offs and return won and lost results`, 'Follow up leads Sales picked up and return won and lost results'],
-  [`Sales ${HO_}-off and SLA: who decides`, 'When Sales steps in, and the service level: who decides'],
+  [`Agree the Sales ${HO_}-off and SLA`, 'Apply qualification rules with Sales'],
+  [`Follow up Sales ${HO_}-offs and return won and lost results`, 'Capture Sales feedback in CRM'],
+  [`Sales ${HO_}-off and SLA: who decides`, 'Apply qualification rules with Sales: who decides'],
   [`KPIs, Sales ${HO_}-off and go-live`, 'KPIs, when Sales steps in, and go-live'],
   [`Personalize, ${HO_} off to Sales`, 'Personalize; bring in Sales'], [`Personalize; ${HO_} off to Sales`, 'Personalize; bring in Sales'],
   [`H${HO_.slice(1)}s kickoff notes to the briefing agent`, 'Passes kickoff notes to the briefing agent'],
   [`Sales ${HO_}-off rate`, 'Leads Sales accepts'], [`No Sales ${HO_}-off`, 'Sales does not step in'],
+  // patch 50: activity renames
+  ['Design the journey flow and decision logic', 'Design the journey and play'], ['Review and approve content and disclosures', 'Review and approve content'],
+  ['Build and integrate in AEP, AJO, SFMC, etc.', 'Build, test and launch in the platforms'], ['Agree when Sales steps in, and the service level', 'Apply qualification rules with Sales'],
+  ['When Sales steps in, and the service level: who decides', 'Apply qualification rules with Sales: who decides'],
+  ['Follow up leads Sales picked up and return won and lost results', 'Capture Sales feedback in CRM'], ['Read the scorecard and learn, monthly', 'Report journey and stage performance'],
   ['Audience and triggers', 'Audience and signals'], ['Signal / trigger', 'Signals'], ['Trigger:', 'Signal:']];
 const MIGRATE_MAP = Object.fromEntries(MIGRATE_RULES);
 const MIGRATE_RE = new RegExp(MIGRATE_RULES.map(r => r[0]).sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
@@ -3344,10 +3350,10 @@ const HOME_HOW = [
 /* Dec 11 v2 deck, orientation slide: what teams do, the touchpoints and where each stage shows up in the three journeys */
 const HOME_STAGES = [
   {t:'1. Identify and segment', d:'Who matters, and why', c:'#0B2E59', does:['Plan segment priorities and journey goals', 'Define and refresh audiences', 'Surface priority clients, prospects and signals'], tp:'CRM and prospect data; paid social and web', inj:'Paid ads, search, an event audience, a meeting logged in CRM'},
-  {t:'2. Qualify and classify', d:'Intent and the right journey', c:'#0A63B0', does:['Score intent and readiness', 'Apply qualification rules with Sales', 'Choose the journey for each person'], tp:'Engagement signals; registrations and preferences', inj:'Subscribes? Registered? Match the topic'},
-  {t:'3. Activate and execute', d:'Launch the play', c:'#0F7D8C', does:['Design the journey and play', 'Create, review and approve content', 'Build, test and launch'], tp:'Email; events and webinars; web pages', inj:'Welcome email, confirm + remind, pre-meeting pack'},
-  {t:'4. Engage and deepen', d:'Personalize; bring in Sales', c:'#0D7F6B', does:['Personalize the next step', 'Hand qualified leads to Sales', 'Capture Sales feedback in CRM'], tp:'Wholesaler and relationship manager outreach; gated content', inj:'Ready to talk? Sales alert, relationship manager follow-up'},
-  {t:'5. Measure and learn', d:'Feed outcomes back', c:'#6D1F5F', does:['Report journey performance', 'Run tests and read results', 'Feed learning back into segments and plays'], tp:'Engagement data; journey health; Sales feedback', inj:'Journey and event readouts'}];
+  {t:'2. Qualify and classify', d:'Intent and the right journey', c:'#0A63B0', does:['Score intent and readiness', 'Apply qualification rules with Sales', 'Select the journey for each client or prospect'], tp:'Engagement signals; registrations and preferences', inj:'Subscribes? Registered? Match the topic'},
+  {t:'3. Activate and execute', d:'Launch the play', c:'#0F7D8C', does:['Design the journey and play', 'Review and approve content', 'Build, test and launch in the platforms'], tp:'Email; events and webinars; web pages', inj:'Welcome email, confirm + remind, pre-meeting pack'},
+  {t:'4. Engage and deepen', d:'Personalize; bring in Sales', c:'#0D7F6B', does:['Personalize the next step', 'Pass qualified leads to Sales', 'Capture Sales feedback in CRM'], tp:'Wholesaler and relationship manager outreach; gated content', inj:'Ready to talk? Sales alert, relationship manager follow-up'},
+  {t:'5. Measure and learn', d:'Feed outcomes back', c:'#6D1F5F', does:['Report journey and stage performance', 'Run tests and read results', 'Feed learning back into segments and plays'], tp:'Engagement data; journey health; Sales feedback', inj:'Journey and event readouts'}];
 const HOME_WHY = [
   ['Why it matters', ['Agreeing the stages first describes the work before deciding who does it, and makes the points where work moves to Sales and other teams visible.', 'Decisions on the stages will shape the teams, decision rights and KPIs.']],
   ['What good looks like', ['<b>A few shared stages.</b> Five to seven, used by Marketing, Sales and Service.', '<b>Always-on by default.</b> Campaigns become bursts inside a journey.', '<b>Clear lead alignment with Sales.</b> When a lead goes to Sales, and what Sales reports back.', '<b>Learning fed back to the start.</b> Results reshape audiences, content and offers.', '<b>The whole buying group.</b> Consultants, home offices and platform teams included.', '<b>Every activity has one home.</b> No work falls between teams.', '<b>Both rhythms fit.</b> Slow institutional searches, fast advisor signals.']],
@@ -3848,7 +3854,7 @@ function compareRows(){
     rows.push({key, t:'From → To · ' + r.dim + ': ' + r.to, prop:'Alpha proposal', cells: vals.map(v => v.v ? {t:(v.v === 'agree' ? 'Agree' : 'Challenge') + (v.note ? ' · ' + v.note : ''), hl: v.v === 'challenge'} : {t:'—', m:true}), st, kind:'ft'}); });
   return rows;
 }
-function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'When Sales steps in, and the service level: who decides'}; return map[k] || rowDef(k).t; }
+function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'Apply qualification rules with Sales: who decides'}; return map[k] || rowDef(k).t; }
 PAGES.compare = {
   w: 1440, title: 'Facilitator compare',
   render(){
