@@ -185,7 +185,7 @@ const isCalDate = v => CAL_RE.test(String(v || ''));
 function nodeProblems(x, s){
   const k = kindOf(s); const p = [];
   if (hasTA(s)) { if (!String(s.trg || '').trim()) p.push('a signal'); if (isCalDate(s.trg)) p.push('a signal that is not a calendar date'); }
-  if (k === 'entry') { const ins = jbEntryList(x); if (!s.ep) p.push('an entry point from the brief'); else if (!ins.includes(s.ep)) p.push('an entry point that is in the brief'); }
+  if (k === 'entry') { const ins = jbEntryList(x); if (!s.ep) p.push(s.epOther ? 'a name for the entry point' : 'an entry point from the brief'); }
   if (k === 'decision') { if (!String(s.q || '').trim()) p.push('a question'); if ((s.go || []).filter(l => l.to || (l.txt || '').trim()).length < 2) p.push('at least two paths'); }
   if (k === 'exit' && !String(s.where || '').trim()) p.push('where they go');
   if (k === 'burst' && !String(s.what || '').trim()) p.push('what the burst is');
@@ -284,12 +284,24 @@ function nodeLine(x, s){
 const jbEntryList = x => { const jid = (x && Object.keys(S.jx || {}).find(k => S.jx[k] === x)) || S.cur; return ((jbState(jid).f.in || {}).v) || []; };
 function epField(s){
   const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
-  const opts = uniq([...ins, ...(cur && !ins.includes(cur) ? [cur] : [])]);
+  const other = kindOf(s) === 'entry' && (s.epOther || (cur && !ins.includes(cur)));
   return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
-    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${opts.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}${ins.includes(v) ? '' : ' (not in the brief)'}</option>`).join('')}${kindOf(s) === 'entry' && !cur ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
+    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option>${kindOf(s) === 'entry' && !cur && !other ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
+    ${other ? `<input class="in" style="margin-top:6px" data-act-change="ndEpTxt" value="${esc(cur)}" placeholder="Name the entry point" aria-label="Other entry point">` : ''}
     ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
 }
-ACT.ndEp = t => { const s = ndCur(); if (!s) return; s.ep = t.value; s.kind = t.value ? 'entry' : 'step'; markEdited(s); ndRe(); };
+ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = o || t.value ? 'entry' : 'step'; markEdited(s); ndRe();
+  if (o) requestAnimationFrame(() => { const e = $('.dz-ed [data-act-change="ndEpTxt"]'); if (e) e.focus(); }); };
+ACT.ndEpTxt = t => { const s = ndCur(); if (!s) return; s.ep = t.value.trim(); s.epOther = true; s.kind = 'entry'; markEdited(s); ndRe(); };
+/* Signal: pick one already used in this journey, or Other… to type a new one */
+const sigList = x => uniq(x.steps.map(y => String(y.trg || '').trim()).filter(v => v && !isCalDate(v))).sort((a, b) => a.localeCompare(b));
+function sigField(x, s){
+  const L = sigList(x); const cur = String(s.trg || '').trim(); const other = s.trgOther || (cur && !L.includes(cur)) || (cur && isCalDate(cur));
+  return `<select class="sel ${isCalDate(cur) ? 'err' : ''}" data-act-change="ndSig" aria-label="Signal"><option value="" ${!cur && !other ? 'selected' : ''}>Pick a signal…</option>${L.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option></select>
+    ${other ? `<input class="in ${isCalDate(cur) ? 'err' : ''}" style="margin-top:6px" data-act-change="ndF" data-f="trg" value="${esc(cur)}" placeholder="What the person did, or how long since they last did something" aria-label="Other signal">` : ''}`;
+}
+ACT.ndSig = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.trgOther = o; s.trg = o ? '' : t.value; markEdited(s); ndRe();
+  if (o) requestAnimationFrame(() => { const e = $('.dz-ed [aria-label="Other signal"]'); if (e) e.focus(); }); };
 function nodeBox(x, s){
   const on = x.sel === s.key; const k = kindOf(s); const bad = nodeProblems(x, s);
   const base = `data-act="jxSel" data-k="${esc(s.key)}" role="button" tabindex="0" data-drag="run" title="Click to edit. Drag to move it."`;
@@ -376,7 +388,7 @@ function stepEditorPanel(x){
   let body = '';
   if (hasTA(s)) body = `${ndIn(s, 't', 'Title', 'What this step is called')}
       ${epField(s)}
-      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span><input class="in ${isCalDate(s.trg) ? 'err' : ''}" data-act-change="ndF" data-f="trg" value="${esc(s.trg || '')}" placeholder="What the person did, or how long since they last did something"></label>
+      <label class="field"><span class="lbl">Signal <span class="req">required</span></span><span class="fhint">What the person does, or what changes, that starts this step</span>${sigField(x, s)}</label>
       ${isCalDate(s.trg) ? '<div class="nd-err">A signal is never a calendar date. Say what the person did, or how long since they last did something.</div>' : ''}
       ${isIllus(s.trg) ? `<div class="small">${illus()} Timings and thresholds are placeholders.</div>` : ''}
       ${linkRows(x, s, false)}
@@ -566,7 +578,6 @@ function flowSection(j, x){
     ${jdBar(x)}
     <div class="tw-runlink"><div><b>Who does what while it runs</b><span>Proposed roles for watching, tuning and learning, stage by stage. Agree or challenge each one.</span></div><button class="btn ghost sm" data-act="twOpen" data-n="r1">${ic('users', 14)} See who does what</button></div>
     ${region('board', () => runBoard(j, jxCur()))}
-    ${region('scen', () => scBlock(j))}
   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
 }
 /* A slot between steps: hover shows "+" to insert a step there; while dragging, the nearest slot lights up. */
@@ -692,7 +703,7 @@ ACT.ndLink = t => { const s = ndCur(); if (!s) return; const i = +t.dataset.i; c
 ACT.ndLinkAdd = () => { const s = ndCur(); if (!s) return; s.go = (s.go || []).concat({l: kindOf(s) === 'decision' ? '' : '', to:''}); markEdited(s); ndRe(); };
 ACT.ndLinkDel = t => { const s = ndCur(); if (!s) return; const i = +t.dataset.i; if (kindOf(s) === 'decision' && (s.go || []).length <= 2) { toast('A decision needs at least two paths'); return; } s.go.splice(i, 1); markEdited(s); ndRe(); };
 ACT.ndSave = () => { const x = jxCur(); const s = ndCur(); if (!s) return; const bad = nodeProblems(x, s);
-  if (bad.length) { toast("Can't save yet: it needs " + bad.join(', ')); const f = $(`.dz-ed [data-f="${hasTA(s) ? 'trg' : kindOf(s) === 'decision' ? 'q' : kindOf(s) === 'exit' ? 'where' : 'what'}"]`); if (f) f.focus(); return; }
+  if (bad.length) { toast("Can't save yet: it needs " + bad.join(', ')); const f = $(`.dz-ed [data-f="${hasTA(s) ? 'trg' : kindOf(s) === 'decision' ? 'q' : kindOf(s) === 'exit' ? 'where' : 'what'}"]`) || $('.dz-ed [aria-label="Signal"]'); if (f) f.focus(); return; }
   s.saved = now(); delete s.pristine; editMark();
   record({screen:'Journey', what: `${J(S.cur).name} · ${NODE_KINDS[kindOf(s)].l} · ${nodeName(s)}`, choice: nodeLine(x, s), type:'Step saved', step: s.key});
   x.sel = null; save(); refresh('board', 'prog', 'editor'); toast('Saved'); };

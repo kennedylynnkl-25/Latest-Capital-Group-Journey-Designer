@@ -218,7 +218,7 @@ function vTile(j){
   return `<div class="st-tile"><div class="st-pic" role="button" tabindex="0" data-act="stOpen" data-j="${j.id}" title="Open the journey">${flowSvg(j.id).svg}</div>
     <div class="st-b"><div class="st-n">${esc(vName(j))}</div><div class="small muted">${esc(vTeam(j))}</div>
       <div class="op-sub">Top changes</div><ul class="op-ul">${jDiffTop(j.id, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <div class="st-k"><span><b>${R.ag}</b> roles agreed · <b>${R.mv}</b> changed · <b>${R.ch}</b> challenged</span><span><b>${c.a}</b> of ${c.n} stress-test questions answered${c.split ? ' · ' + c.split + ' split' : ''}</span><span>${vDot(rd)}</span></div>
+      <div class="st-k"><span><b>${R.ag}</b> roles agreed · <b>${R.mv}</b> changed · <b>${R.ch}</b> challenged</span><span>${vDot(rd)}</span></div>
       <a class="btn ghost sm" href="#/journey/${j.id}" data-act="stOpen" data-j="${j.id}">Open</a></div></div>`;
 }
 ACT.stOpen = t => { const j = t.dataset.j; S.aud = audOfJ(j); onlySec('out'); S.jump = 'sec-out'; save(); go('journey/' + j); };
@@ -354,7 +354,7 @@ function lrData(){
   js.forEach(j => jbMustBeTrue(j.id).forEach(g => g.items.forEach(r => { const m = must[r.f.id] = must[r.f.id] || {f: r.f, dim: LR_ME[r.f.id] || 'Data', js: []}; m.js.push(vName(j) + ': ' + r.v.join('; ')); })));
   const built = js.map(j => { const d = jDiff(j.id); const c = scCounts(j.id); const x = jx(j.id);
     return {j, chip: x.saved ? 'agreed' : 'cg', t: `${vName(j)} (${vTeam(j)}): ` + (d.blank ? `built from blank, ${d.n} steps across ${d.st} stages` : d.lines.length ? ['Added', 'Removed', 'Changed', 'Moved'].map(k => { const n = d.lines.filter(l => l.k === k).length; return n ? n + ' ' + k.toLowerCase() : ''; }).filter(Boolean).join(', ') + ' from the example' : 'the example as proposed') + `; ${c.a} of ${c.n} stress-test questions answered; brief ${jbApproval(jbState(j.id)).toLowerCase()}${x.saved ? '; saved by the team' : ''}`}; });
-  const head = lrS().head || `${vReporting().length || 'The'} audience team${vReporting().length === 1 ? '' : 's'} stress-tested ${js.length} always-on journeys. ${rolesAg} role${rolesAg === 1 ? '' : 's'} agreed, ${scA} of ${scs.length} stress-test questions answered, and ${lead.length} decision${lead.length === 1 ? '' : 's'} for leadership.`;
+  const head = lrS().head || `${vReporting().length || 'The'} audience team${vReporting().length === 1 ? '' : 's'} reviewed ${js.length} always-on journeys. ${rolesAg} role${rolesAg === 1 ? '' : 's'} agreed and ${lead.length} decision${lead.length === 1 ? '' : 's'} for leadership.`;
   return {js, lead, rolesAg, scA, scN: scs.length, roles, am, ftc, must: Object.values(must), built, head, next: lrNext()};
 }
 function lrSections(D, edit){

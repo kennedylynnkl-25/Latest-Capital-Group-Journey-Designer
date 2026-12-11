@@ -71,7 +71,7 @@ PAGES.home = {
       <div class="hm-top"><span class="hm-logo"><img data-logo alt="Capital Group logo"></span><span class="hm-org"><span>Capital Group · Marketing Activation</span><span>Prepared by Alpha FMC</span></span>
         <span class="hm-acts">${SYNC.pill()}<a class="hm-btn" href="#/run">${ic('gauge', 14)} Marketing Hub (illustrative)</a>${askBtn()}</span></div>
       <div class="hm-hero"><div class="hm-eye">${esc(WS.eyebrow())}</div><h1>Journey Designer</h1>
-        <p>Design and stress-test three always-on journey outcomes, or create your own. Each journey belongs to one audience team. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
+        <p>Design three always-on journey outcomes, or create your own. Each journey belongs to one audience team. Your team adapts the brief, challenges who does what, and saves what it decides.</p></div>
       <div class="hm-tabs" role="tablist">${HOME_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="homeTab" data-v="${k}">${l}</button>`).join('')}</div>
       <div class="hm-body">${body}</div>
       <div class="hm-foot">Always-on journeys are our future state. The journey blueprints, owners and staffing here are illustrative proposals for your teams to confirm, not a live integration.</div>

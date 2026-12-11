@@ -71,9 +71,8 @@ Teams and roles
 * What we decided: Every decision your table saved, with the roles, stress-test answers and journeys from all tables.
 * Leadership readout: The short version for leaders: what was agreed, what needs a decision, the roles and the parking lot.
 
-Stress-testing
+Decision states
 
-* Stress-test questions: Three "What happens when…?" questions under The Journey: when someone is in two journeys at once, when Sales starts talking to them, and when they stop responding and come back. Write your table's answer under each and press "Save answers".
 * Agreed: Your table settled it.
 * Split between teams: Tables gave different answers. It goes to the leadership forum.
 * Parked: It can't be settled today. It goes to the parking lot.
@@ -130,11 +129,6 @@ Who does what
 * What happens when we move a role? It's compared with the other tables. If tables differ, the leadership forum rules on it or parks it.
 * Can a task have two owners? No. Each task needs exactly one team that owns it. You'll see a warning if it has none or more than one.
 * Why are there teams and no names? We're deciding how the work is organized, not who does it.
-
-Stress-testing
-
-* What are the stress-test questions? Three "What happens when…?" questions for your journey. Talk each one through, write your answer, and press "Save answers". Saved answers go into What we decided.
-* What if our table can't agree? Write down both views in the answer, or put the question in the Parking lot.
 
 AI
 

@@ -94,7 +94,7 @@ function fromTo(j){
   const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
   const sc = scCounts(j.id);
   const agreed = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'agreed').length;
-  const rows = [['Roles agreed', agreed], ['Roles challenged', raci], ['Stress-test questions answered', sc.a + ' of ' + sc.n]];   // patch 47: session counts replace the From/To numbers
+  const rows = [['Roles agreed', agreed], ['Roles challenged', raci]];   // patch 47: session counts replace the From/To numbers
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>This session</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>
