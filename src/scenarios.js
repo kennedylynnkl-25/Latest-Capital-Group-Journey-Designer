@@ -22,6 +22,14 @@ const SC_SEED = {
     'Others at the same firm are in the Content-to-Known series.',
     'A new product launches partway through the conversation.']
 };
+/* Example answers on the first card of each journey (patch 58): filled in so teams see what a good answer looks like.
+   Not stored until someone changes them, and not counted as answered until the team picks a status or rewrites the rule. */
+const SC_EX = {
+  u2k: {lead: 'Both, in order', who: 'Audience team', sees: 'Event emails take over until the event; the content series pauses, then picks up a week after.', rule: 'An event registration pauses the content series until a week after the event.'},
+  event: {lead: 'This journey', who: 'Sales', sees: 'One invitation to the consultant, not one per plan; Sales follows up in person.', rule: 'One invitation per consultant, however many plans they advise; Sales owns the follow-up.'},
+  sales: {lead: 'This journey', who: 'Audience team', sees: 'The follow-up still goes out and refers to the meeting, not the earlier nurture email.', rule: 'Meeting follow-up starts when the meeting is logged and pauses nurture for two weeks.'}
+};
+const SC_EX_F = ['lead', 'who', 'sees', 'rule'];
 /* Old What-if index -> new card. null: no close match, so the old question becomes a card the team added. */
 const SC_WI_MAP = {u2k: ['s1', 's3', 's4'], event: ['s3', 's1', null], sales: ['s1', 's2', null]};
 const SC_OLD_Q = {
@@ -36,11 +44,12 @@ const scKey = (jid, id) => jid + '.' + id;
 function scList(jid){
   scMigrate(jid);
   const st = scStore(jid); const base = scBase(jid); const out = [];
-  (SC_SEED[base] || []).forEach((q, i) => { const id = 's' + (i + 1); const v = st[scKey(jid, id)] || {}; if (!v.del) out.push(Object.assign({id, q, seed: true}, v, {q: v.q || q})); });
+  (SC_SEED[base] || []).forEach((q, i) => { const id = 's' + (i + 1); const v = st[scKey(jid, id)] || {}; if (!v.del) out.push(Object.assign({id, q, seed: true}, i === 0 && SC_EX[base] ? Object.assign({ex: SC_EX[base]}, SC_EX[base]) : {}, v, {q: v.q || q})); });
   Object.keys(st).filter(k => k.startsWith(jid + '.c')).map(k => Object.assign({id: k.slice(jid.length + 1)}, st[k])).filter(v => !v.del).sort((p, q) => (p.o || 0) - (q.o || 0)).forEach(v => out.push(v));
   return out;
 }
-const scAnswered = c => !!(c.st || (c.rule || '').trim());
+const scIsEx = c => !!c.ex && !c.st && SC_EX_F.every(f => (c[f] || '') === (c.ex[f] || ''));   // still the untouched example
+const scAnswered = c => !!(c.st || ((c.rule || '').trim() && !(c.ex && c.rule === c.ex.rule)));
 const scStLbl = st => (SC_ST.find(s => s[0] === st) || [, ''])[1];
 const scLead = c => c.lead === 'Other' ? (c.leadO || 'Other') : (c.lead || '');
 function scCounts(jid){ const l = scList(jid); return {n: l.length, a: l.filter(scAnswered).length, agreed: l.filter(c => c.st === 'agreed').length, split: l.filter(c => c.st === 'split').length, parked: l.filter(c => c.st === 'parked').length}; }
@@ -78,8 +87,9 @@ function scCard(jid, s, n){
   return `<div class="sc-card ${s.st ? 'st-' + s.st : ''}" data-sc="${esc(s.id)}">
     <div class="row between" style="gap:10px;align-items:flex-start"><span class="sc-n">${n}</span>
       <textarea class="sc-q" rows="1" aria-label="Scenario ${n}" placeholder="Describe the scenario" data-act-change="scF" data-f="q" ${D}>${esc(s.q || '')}</textarea>
-      ${!s.seed && !s.copied ? '<span class="sc-tag">' + esc(addedTag()) + '</span>' : ''}
+      ${!s.seed && !s.copied ? '<span class="sc-tag">' + esc(addedTag()) + '</span>' : ''}${scIsEx(s) ? '<span class="sc-ex">Example answer</span>' : ''}
       <button class="lnk" data-act="scDel" ${D} title="Delete this scenario" aria-label="Delete scenario ${n}">${ic('trash', 12)}</button></div>
+    ${scIsEx(s) ? '<div class="sc-exn">Filled in as an example. Change any answer, or pick a status to keep it.</div>' : ''}
     <div class="sc-grid">
       <div class="field"><span class="lbl">Which journey leads?</span><div class="chips">${lead.map(v => `<span class="chip sm ${s.lead === v ? 'on' : ''}" role="button" tabindex="0" data-act="scLead" data-v="${esc(v)}" ${D}>${esc(v)}</span>`).join('')}</div>
         ${s.lead === 'Other' ? `<input class="in" style="margin-top:6px" placeholder="Which journey leads, in a few words" data-act-change="scF" data-f="leadO" ${D} value="${esc(s.leadO || '')}">` : ''}</div>
@@ -106,7 +116,7 @@ ACT.scDel = t => { const {j, id} = t.dataset; const c = scList(j).find(x => x.id
   toast('Scenario deleted', {undo: () => { if (was) st[k] = was; else delete st[k]; save(); scRe(); }}); };
 
 /* ---------- exports ---------- */
-const scLine = c => [scLead(c) ? 'Leads: ' + scLead(c) : '', c.who ? 'Decides: ' + c.who : '', c.sees ? 'Sees: ' + c.sees : '', c.rule ? 'Rule: ' + c.rule : '', c.st ? 'Status: ' + scStLbl(c.st) : ''].filter(Boolean).concat(scAnswered(c) || c.lead || c.who || c.sees ? [] : ['Not answered']);
+const scLine = c => [scIsEx(c) ? 'Example answer, not yet confirmed' : '', scLead(c) ? 'Leads: ' + scLead(c) : '', c.who ? 'Decides: ' + c.who : '', c.sees ? 'Sees: ' + c.sees : '', c.rule ? 'Rule: ' + c.rule : '', c.st ? 'Status: ' + scStLbl(c.st) : ''].filter(Boolean).concat(scAnswered(c) || c.lead || c.who || c.sees ? [] : ['Not answered']);
 function scHtml(jid){
   const l = scList(jid); const c = scCounts(jid);
   return `<h3>Stress-test scenarios (${c.a} of ${c.n} answered)</h3>` + (l.length ? `<table><tr><th style="width:36%">Scenario</th><th>Which journey leads</th><th>Who decides</th><th>What the person sees</th><th>The rule</th><th>Status</th></tr>${l.map(s => `<tr><td>${esc(s.q)}${s.seed || s.copied ? '' : ' <i>(' + esc(addedTag()) + ')</i>'}</td><td>${esc(scLead(s))}</td><td>${esc(s.who || '')}</td><td>${esc(s.sees || '')}</td><td>${esc(s.rule || '')}</td><td>${esc(scStLbl(s.st) || 'Not answered')}</td></tr>`).join('')}</table>` : '<p><i>None.</i></p>');

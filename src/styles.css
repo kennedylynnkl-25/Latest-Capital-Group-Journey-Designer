@@ -1585,3 +1585,23 @@ summary,.fl-sum{cursor:pointer}
   body.print-lr .lr-sec:first-of-type{page-break-before:auto;break-before:auto}
   body.print-lr .lr-ed{border:0}
 }
+
+/* patch 58: clearer "where am I" on the brief stepper and the journey page sections */
+.sx-step{border-radius:14px;padding:10px 6px 12px;transition:background .15s}
+.sx-step.on{background:#E8F1FB;box-shadow:inset 0 0 0 2px #0B2E59}
+.sx-step.on .sx-dot{width:44px;height:44px;margin-top:-3px;background:#0B2E59;border-color:#0B2E59;color:#fff;box-shadow:0 0 0 4px #E8F1FB,0 0 0 6px #0B2E59}
+.sx-step.on.done .sx-dot{background:#1D6B4F;border-color:#1D6B4F}
+.sx-step.on .sx-t{font-size:15px;color:#0B2E59}
+.sx-step:not(.on) .sx-t{color:#5B6472;font-weight:600}
+.sx-step:not(.on):hover{background:#F5F8FC}
+.sx-here{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0B2E59;border-radius:999px;padding:3px 9px;margin-top:2px}
+.sec.open{border:2px solid #0B2E59;box-shadow:0 4px 14px rgba(11,46,89,.10)}
+.sec.open>.sec-h{background:#E8F1FB;border-radius:12px 12px 0 0;border-bottom:1px solid #C9DAEE}
+.sec.open .sec-burger{background:#0B2E59;color:#fff}
+.sec:not(.open) .sec-t{color:#5B6472}
+.sec:not(.open) .sec-n{background:#8A94A3}
+.sec:not(.open) .sec-btn:hover .sec-t{color:#0B2E59}
+.sec-here{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0B2E59;border-radius:999px;padding:3px 9px}
+.sec-chev{font-size:13px;font-weight:600;color:#0A63B0}
+.sc-ex{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A3FA0;background:#F3ECF8;border-radius:999px;padding:3px 9px;white-space:nowrap;align-self:center}
+.sc-exn{font-size:12px;color:#7A3FA0;margin:6px 0 2px 34px}

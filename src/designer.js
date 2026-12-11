@@ -391,13 +391,15 @@ const secs = () => { S.secs = S.secs || {setup:true, flow:false, out:false}; if 
 function section(id, n, title, sub, body, extra){
   const open = secs()[id];
   return `<section class="sec ${open ? 'open' : ''}" id="sec-${id}"><div class="sec-h"><button class="sec-btn" data-act="secTog" data-s="${id}" aria-expanded="${open}">
-      <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span><span class="sec-sub">${sub}</span><span class="sec-chev">${open ? '▾' : '▸'}</span></button>${extra || ''}</div>
+      <span class="sec-burger">${ic('menu', 18)}</span><span class="sec-n">${n}</span><span class="sec-t">${title}</span>${open ? '<span class="sec-here">You are here</span>' : ''}<span class="sec-sub">${sub}</span><span class="sec-chev">${open ? 'Close ▾' : 'Open ▸'}</span></button>${extra || ''}</div>
     ${open ? `<div class="sec-b">${body()}</div>` : ''}</section>`;
 }
 /* Sections open one at a time (opening one closes the others), so the page stays short. */
 const onlySec = id => { const o = secs(); Object.keys(o).forEach(k => o[k] = k === id); };
-ACT.secTog = t => { const o = secs(); const id = t.dataset.s; if (o[id]) o[id] = false; else { onlySec(id); S.jump = 'sec-' + id; } save(); rerender(); PAGES.journey.after(); };
-const openSec = (id, jid) => { onlySec(id); S.jump = 'sec-' + id; save(); go('journey/' + jid); };
+/* Opening Set It Up always starts at section 1 of the brief (patch 58) */
+const setupFirst = jid => { const x = jx(jid || S.cur); if (x) { x.jbSec = 1; MS_OPEN = null; JB_OTHER = null; } };
+ACT.secTog = t => { const o = secs(); const id = t.dataset.s; if (o[id]) o[id] = false; else { onlySec(id); if (id === 'setup') setupFirst(); S.jump = 'sec-' + id; } save(); rerender(); PAGES.journey.after(); };
+const openSec = (id, jid) => { onlySec(id); if (id === 'setup') setupFirst(jid); S.jump = 'sec-' + id; save(); go('journey/' + jid); };
 
 PAGES.journey = {
   w: 1600, maxW: Infinity, journey: true, title: p => 'Journey · ' + J(p[0]).name,

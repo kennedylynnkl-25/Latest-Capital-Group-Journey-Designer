@@ -250,7 +250,7 @@ function render(keepScroll){
   // Arriving at a journey (from another page, another journey or a reload) opens Set It Up, the first section,
   // unless the way in asked for a section (See the flow, Tailor it, Save the journey set S.jump).
   const here = R.name + '/' + (R.p[0] || ''); const arrived = render.last !== here; render.last = here;
-  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') { onlySec('setup'); const jx0 = (S.jx || {})[S.cur]; if (jx0) jx0.sel = null; }
+  if (R.name === 'journey' && arrived && !S.jump && typeof onlySec === 'function') { onlySec('setup'); const jx0 = (S.jx || {})[S.cur]; if (jx0) { jx0.sel = null; jx0.jbSec = 1; } }
   app.innerHTML = `<div class="sc" data-w="${pg.w}" data-max="${pg.maxW || 'Infinity'}">${pg.render(R.p)}</div>`;
   document.title = 'MAP Journey Designer · ' + (typeof pg.title === 'function' ? pg.title(R.p) : pg.title);
   hydrateImgs(app);

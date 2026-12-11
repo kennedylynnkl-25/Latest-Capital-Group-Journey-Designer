@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 58 (Dec 11: Stress-test: example answer on the first scenario; Set It Up opens at section 1; stepper and section headers show You are here Rollback: `git apply -R --exclude='dist/*' patches/0058-Example-scenario-and-where-am-I.patch`
+
 Patch 57 (Dec 11: Brief: Section 1 readiness question reworded to Do we have the information to build this audience list today?, note box removed Rollback: `git apply -R --exclude='dist/*' patches/0057-Audience-list-question.patch`
 
 Patch 56 (Dec 11: Home cards: description starts with Example:, label is What it tests, no + more scenario cards line Rollback: `git apply -R --exclude='dist/*' patches/0056-Home-card-example-label.patch`
