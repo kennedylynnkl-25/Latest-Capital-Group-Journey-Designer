@@ -1,0 +1,75 @@
+From 3fca05e71fdfe8cd6941eceb01e7b95041e17cdf Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 19:31:59 +0000
+Subject: [PATCH] Brief: rules question reworded
+
+Rules and partners now asks 'What rules do we need to set in place?'.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 2 +-
+ docs/guide.html | 6 ++++++
+ src/brief.js    | 2 +-
+ 4 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index dbe6afc..8a801be 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 107 (Dec 11: Rules question reworded to 'What rules do we need to set in place?'. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0107-Rules-question.patch`
++
+ Patch 106 (Dec 11: Content and channels: content question reworded, 'Provided by' options and 'No new content needed to launch' removed (saved picks cleared once, flag jb.np); channel question reworded. (Rollback: revert this patch; cleared picks are not restored.) Rollback: `git apply -R --exclude='dist/*' patches/0106-Content-questions.patch`
+ 
+ Patch 105 (Dec 11: Swapped brief sections 1 and 2 so Goals and success comes first. Saved ticks, team roles and the open section are moved once per brief (flag jb.s12). (Rollback: revert this patch; briefs already moved keep the new order of saved data.) Rollback: `git apply -R --exclude='dist/*' patches/0105-Goals-first.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 40d9c9d..03d1de7 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5868,7 +5868,7 @@ const JB_SECS = [
+     {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']},
+     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
+   {n:4, t:'Rules and partners', fields:[
+-    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
++    {id:'rules', q:'What rules do we need to set in place?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
+     {id:'sales', q:'When does Sales get involved, and what do they send back?', illus:true,
+      opts:{'Sales gets involved when':['Asks to talk', 'Asks for a call or reads 3+ pieces on a topic', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
+     {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
+diff --git a/docs/guide.html b/docs/guide.html
+index 9b086ab..1d8b21c 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>107. Rules question reworded</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0107</p>
++<ul>
++<li>Rules and partners asks 'What rules do we need to set in place?'.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0107-Rules-question.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>106. Simpler content and channel questions</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0106</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 2b3e205..dbe9588 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -55,7 +55,7 @@ const JB_SECS = [
+     {id:'bursts', opt:true, q:'Optional: Which campaigns or launches can plug in?', opts:['Product launch', 'Seasonal content push', 'Market-event response', 'Event topic']},
+     {id:'meCh', kind:'me', me:'Marketing Enablement', q:'Can we build this in our channels today?'}]},
+   {n:4, t:'Rules and partners', fields:[
+-    {id:'rules', q:'Which rules does it follow?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
++    {id:'rules', q:'What rules do we need to set in place?', illus:true, opts:['Contact limits', 'Events and meetings go first', 'Goes first while the event is live', 'Goes first over other journeys', 'Sales approves every send', 'Who should never get it', 'Quiet periods', 'Clients get the client invite', 'Pause when content is on hold']},
+     {id:'sales', q:'When does Sales get involved, and what do they send back?', illus:true,
+      opts:{'Sales gets involved when':['Asks to talk', 'Asks for a call or reads 3+ pieces on a topic', 'High engagement', 'Key firm or account', 'Sales leads throughout'], 'Back from Sales':['Followed up', 'Meeting held', 'Next step agreed', 'Not a fit', 'Not now']}},
+     {id:'meConsent', kind:'me', me:'Marketing Enablement', legal:true, q:'Do we have consent, and can the rules run automatically?'},
+-- 
+2.43.0
+
