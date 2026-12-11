@@ -1471,10 +1471,10 @@ summary,.fl-sum{cursor:pointer}
 .jd-bar.empty b{font-size:16px}
 .jd-btn{white-space:nowrap}
 .hm-co{display:block;font-size:15px;line-height:1.4;font-weight:600;color:#0A63B0;margin-top:6px}
-/* Dec 11 v2: entry point tag on a card, from the brief */
-.nd-ep{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 6px}
-.nd-eptag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#FFE9A8;color:#6B4E00;border-radius:4px;padding:2px 6px}
-.nd-epv{font-size:11.5px;color:#6B4E00;background:#FFF7DC;border:1px solid #F0D98A;border-radius:10px;padding:1px 8px}
+/* Entry point tag at the top right of the card (no Start marker, no yellow edge) */
+.nd-step{position:relative}
+.nd-etag{position:absolute;top:8px;right:30px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#FFD84D;color:#3D2E00;border-radius:8px;padding:1px 7px}
+.nd-epv{display:inline-block;font-size:11.5px;color:#6B4E00;background:#FFF7DC;border:1px solid #F0D98A;border-radius:10px;padding:1px 8px;margin:2px 0 4px}
 .nd-epv.off{color:#A3195B;background:#FDEFF4;border-color:#F3C1D3;text-decoration:line-through}
 .jb-epn{margin-top:8px}
 .jb-eps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -4873,7 +4873,7 @@ function nodeLinks(x, s){
 /* One line per node, for exports */
 function nodeLine(x, s){
   const k = kindOf(s); const go = (s.go || []).map(l => (l.l ? l.l + ' → ' : '→ ') + linkTxt(x, l)).filter(v => !/→ $/.test(v)).join('; ');
-  if (hasTA(s)) return `${k === 'entry' ? 'Entry point' + (s.ep ? ' (from the brief: ' + s.ep + ')' : '') + '. ' : ''}Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
+  if (hasTA(s)) return `Signal: ${s.trg || '(missing)'}. Action: ${s.act || '(missing)'}.${go ? ' ' + go + (/[.?!]$/.test(go) ? '' : '.') : ''}`;
   if (k === 'decision') return `${s.q || 'Decision?'}${s.wait ? ' (' + s.wait + ', illustrative)' : ''}. ${go}`;
   if (k === 'exit') return 'Exit: ' + (s.where || '');
   if (k === 'burst') return 'Campaign burst: ' + (s.what || '');
@@ -4902,9 +4902,10 @@ function nodeBox(x, s){
   const review = k === 'review';
   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
     ${del}
-    ${k === 'entry' ? `<div class="nd-ep"><span class="nd-eptag">Entry point</span>${s.ep ? `<span class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'From the brief' : 'No longer in the brief'}">${esc(s.ep)}</span>` : ''}</div>` : ''}
+    ${k === 'entry' ? `<span class="nd-etag" title="${esc(s.ep ? 'Entry point from the brief: ' + s.ep : 'Entry point')}">Entry point</span>` : ''}
     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+    ${k === 'entry' && s.ep ? `<div class="nd-epv ${jbEntryList(x).includes(s.ep) ? '' : 'off'}" title="${jbEntryList(x).includes(s.ep) ? 'Entry point from the brief' : 'No longer in the brief'}">From the brief: ${esc(s.ep)}</div>` : ''}
     ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
       : `<div class="nd-ta"><span><i>Signal:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
