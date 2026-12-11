@@ -1,0 +1,123 @@
+From ea4f115853bb3ae8cfd4d701e2698ab5047f0dba Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 19:59:57 +0000
+Subject: [PATCH] Step panel: entry point checkbox
+
+The step panel has an 'Add this as an entry point' checkbox. Tick it to pick which entry point; untick it to make the card a plain step.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ dist/index.html | 16 ++++++++++------
+ docs/guide.html |  6 ++++++
+ src/designer.js | 15 +++++++++------
+ src/styles.css  |  1 +
+ 5 files changed, 28 insertions(+), 12 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 34e616b..ba333f0 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 113 (Dec 11: Added an 'Add this as an entry point' checkbox to the step panel; the entry point dropdown shows only when ticked and drops its 'Not an entry point' option. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0113-Entry-checkbox.patch`
++
+ Patch 112 (Dec 11: Added Channel (brief's channels first) and Audience (the brief's audience list) multi-selects to step and entry cards; shown on the card and in exported step lines. (Rollback: revert this patch; saved picks stay on steps but are not shown.) Rollback: `git apply -R --exclude='dist/*' patches/0112-Step-channel-audience.patch`
+ 
+ Patch 111 (Dec 11: Entry point and Signal get 'Other…' (Signal becomes a dropdown of the journey's signals); an Other entry point no longer has to be in the brief. Stress test section removed from The Journey; its counts removed from the team cards, status and leadership headline; KB entries removed. Saved stress answers are kept and still listed where shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0111-Other-options-no-stress.patch`
+diff --git a/dist/index.html b/dist/index.html
+index 5ba3355..69578c3 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -1794,6 +1794,7 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .sc-busy{font-size:13px;color:#0A63B0;margin-top:10px}
+ .hm-illus{margin:-6px 0 18px;font-size:14px;color:rgba(255,255,255,.75);font-style:italic}
+ .jb-st-unsure .jb-dot,.jb-rdst.jb-st-unsure .jb-dot{background:#7A8699}.jb-st-unsure.on{border-color:#7A8699;background:#EEF1F5;color:#3A4B60}
++.nd-epchk{margin:2px 0 10px}
+ 
+ </style>
+ </head>
+@@ -4975,14 +4976,17 @@ const splitSemi = v => String(v || '').split(/;\s*/).filter(Boolean);
+ /* Channel options: the channels picked in this journey's brief first, then the rest of the brief's channel list */
+ const chanOpts = () => { const f = (jbState(S.cur).f.ch || {}).v || []; const base = JB_F.ch.opts.Channels || []; return uniq([...f.filter(v => base.includes(v)), ...base]); };
+ function epField(s){
+-  const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
+-  const other = kindOf(s) === 'entry' && (s.epOther || (cur && !ins.includes(cur)));
+-  return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
+-    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option>${kindOf(s) === 'entry' && !cur && !other ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
++  const ins = jbEntryList(); const isE = kindOf(s) === 'entry'; const cur = isE ? s.ep || '' : '';
++  const other = isE && (s.epOther || (cur && !ins.includes(cur)));
++  return `<label class="nd-chk nd-epchk"><input type="checkbox" ${isE ? 'checked' : ''} data-act-change="ndEpOn"> Add this as an entry point</label>
++    ${isE ? `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
++    <select class="sel" data-act-change="ndEp" aria-label="Which entry point"><option value="" ${!cur && !other ? 'selected' : ''} disabled>Pick an entry point…</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option></select>
+     ${other ? `<input class="in" style="margin-top:6px" data-act-change="ndEpTxt" value="${esc(cur)}" placeholder="Name the entry point" aria-label="Other entry point">` : ''}
+-    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
++    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 2</a>, or choose Other.</span>`}</label>` : ''}`;
+ }
+-ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = o || t.value ? 'entry' : 'step'; markEdited(s); ndRe();
++ACT.ndEpOn = t => { const s = ndCur(); if (!s) return; if (t.checked) { s.kind = 'entry'; } else { s.kind = 'step'; s.ep = ''; s.epOther = false; } markEdited(s); ndRe();
++  if (t.checked) requestAnimationFrame(() => { const e = $('.dz-ed [aria-label="Which entry point"]'); if (e) e.focus(); }); };
++ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = 'entry'; markEdited(s); ndRe();
+   if (o) requestAnimationFrame(() => { const e = $('.dz-ed [data-act-change="ndEpTxt"]'); if (e) e.focus(); }); };
+ ACT.ndEpTxt = t => { const s = ndCur(); if (!s) return; s.ep = t.value.trim(); s.epOther = true; s.kind = 'entry'; markEdited(s); ndRe(); };
+ /* Signal: pick one already used in this journey, or Other… to type a new one */
+diff --git a/docs/guide.html b/docs/guide.html
+index 692b111..38b86e8 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>113. Entry point checkbox</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0113</p>
++<ul>
++<li>Tick 'Add this as an entry point' on a step to pick its entry point.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0113-Entry-checkbox.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>112. Channel and Audience on step cards</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0112</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index f15991f..bdd6ef0 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -286,14 +286,17 @@ const splitSemi = v => String(v || '').split(/;\s*/).filter(Boolean);
+ /* Channel options: the channels picked in this journey's brief first, then the rest of the brief's channel list */
+ const chanOpts = () => { const f = (jbState(S.cur).f.ch || {}).v || []; const base = JB_F.ch.opts.Channels || []; return uniq([...f.filter(v => base.includes(v)), ...base]); };
+ function epField(s){
+-  const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
+-  const other = kindOf(s) === 'entry' && (s.epOther || (cur && !ins.includes(cur)));
+-  return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
+-    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option>${kindOf(s) === 'entry' && !cur && !other ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
++  const ins = jbEntryList(); const isE = kindOf(s) === 'entry'; const cur = isE ? s.ep || '' : '';
++  const other = isE && (s.epOther || (cur && !ins.includes(cur)));
++  return `<label class="nd-chk nd-epchk"><input type="checkbox" ${isE ? 'checked' : ''} data-act-change="ndEpOn"> Add this as an entry point</label>
++    ${isE ? `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
++    <select class="sel" data-act-change="ndEp" aria-label="Which entry point"><option value="" ${!cur && !other ? 'selected' : ''} disabled>Pick an entry point…</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option></select>
+     ${other ? `<input class="in" style="margin-top:6px" data-act-change="ndEpTxt" value="${esc(cur)}" placeholder="Name the entry point" aria-label="Other entry point">` : ''}
+-    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
++    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 2</a>, or choose Other.</span>`}</label>` : ''}`;
+ }
+-ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = o || t.value ? 'entry' : 'step'; markEdited(s); ndRe();
++ACT.ndEpOn = t => { const s = ndCur(); if (!s) return; if (t.checked) { s.kind = 'entry'; } else { s.kind = 'step'; s.ep = ''; s.epOther = false; } markEdited(s); ndRe();
++  if (t.checked) requestAnimationFrame(() => { const e = $('.dz-ed [aria-label="Which entry point"]'); if (e) e.focus(); }); };
++ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = 'entry'; markEdited(s); ndRe();
+   if (o) requestAnimationFrame(() => { const e = $('.dz-ed [data-act-change="ndEpTxt"]'); if (e) e.focus(); }); };
+ ACT.ndEpTxt = t => { const s = ndCur(); if (!s) return; s.ep = t.value.trim(); s.epOther = true; s.kind = 'entry'; markEdited(s); ndRe(); };
+ /* Signal: pick one already used in this journey, or Other… to type a new one */
+diff --git a/src/styles.css b/src/styles.css
+index 0910072..fd3619b 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1784,3 +1784,4 @@ marker path.fl-lk-yes,marker path.fl-lk-no{fill:#5B6472;stroke:none}
+ .sc-busy{font-size:13px;color:#0A63B0;margin-top:10px}
+ .hm-illus{margin:-6px 0 18px;font-size:14px;color:rgba(255,255,255,.75);font-style:italic}
+ .jb-st-unsure .jb-dot,.jb-rdst.jb-st-unsure .jb-dot{background:#7A8699}.jb-st-unsure.on{border-color:#7A8699;background:#EEF1F5;color:#3A4B60}
++.nd-epchk{margin:2px 0 10px}
+-- 
+2.43.0
+

@@ -286,14 +286,17 @@ const splitSemi = v => String(v || '').split(/;\s*/).filter(Boolean);
 /* Channel options: the channels picked in this journey's brief first, then the rest of the brief's channel list */
 const chanOpts = () => { const f = (jbState(S.cur).f.ch || {}).v || []; const base = JB_F.ch.opts.Channels || []; return uniq([...f.filter(v => base.includes(v)), ...base]); };
 function epField(s){
-  const ins = jbEntryList(); const cur = kindOf(s) === 'entry' ? s.ep || '' : '';
-  const other = kindOf(s) === 'entry' && (s.epOther || (cur && !ins.includes(cur)));
-  return `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
-    <select class="sel" data-act-change="ndEp" aria-label="Tag this card as an entry point"><option value="">Not an entry point</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option>${kindOf(s) === 'entry' && !cur && !other ? '<option value="" selected disabled>Pick one from the brief…</option>' : ''}</select>
+  const ins = jbEntryList(); const isE = kindOf(s) === 'entry'; const cur = isE ? s.ep || '' : '';
+  const other = isE && (s.epOther || (cur && !ins.includes(cur)));
+  return `<label class="nd-chk nd-epchk"><input type="checkbox" ${isE ? 'checked' : ''} data-act-change="ndEpOn"> Add this as an entry point</label>
+    ${isE ? `<label class="field nd-epf"><span class="lbl">Entry point <span class="muted">(from the brief)</span></span>
+    <select class="sel" data-act-change="ndEp" aria-label="Which entry point"><option value="" ${!cur && !other ? 'selected' : ''} disabled>Pick an entry point…</option>${ins.map(v => `<option value="${esc(v)}" ${!other && v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other…</option></select>
     ${other ? `<input class="in" style="margin-top:6px" data-act-change="ndEpTxt" value="${esc(cur)}" placeholder="Name the entry point" aria-label="Other entry point">` : ''}
-    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 1</a>, then tag this card.</span>`}</label>`;
+    ${ins.length ? '' : `<span class="small muted">No entry points in the brief yet. <a class="lnk" data-act="ssSel2">Pick them in section 2</a>, or choose Other.</span>`}</label>` : ''}`;
 }
-ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = o || t.value ? 'entry' : 'step'; markEdited(s); ndRe();
+ACT.ndEpOn = t => { const s = ndCur(); if (!s) return; if (t.checked) { s.kind = 'entry'; } else { s.kind = 'step'; s.ep = ''; s.epOther = false; } markEdited(s); ndRe();
+  if (t.checked) requestAnimationFrame(() => { const e = $('.dz-ed [aria-label="Which entry point"]'); if (e) e.focus(); }); };
+ACT.ndEp = t => { const s = ndCur(); if (!s) return; const o = t.value === '__other'; s.epOther = o; s.ep = o ? '' : t.value; s.kind = 'entry'; markEdited(s); ndRe();
   if (o) requestAnimationFrame(() => { const e = $('.dz-ed [data-act-change="ndEpTxt"]'); if (e) e.focus(); }); };
 ACT.ndEpTxt = t => { const s = ndCur(); if (!s) return; s.ep = t.value.trim(); s.epOther = true; s.kind = 'entry'; markEdited(s); ndRe(); };
 /* Signal: pick one already used in this journey, or Other… to type a new one */
