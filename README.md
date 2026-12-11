@@ -4,6 +4,17 @@ Interactive workshop app for the Capital Group Marketing Activation Program. Tab
 
 The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrative Marketing Hub shown on the Run and tune tab. Deploy it on Netlify (below), or open `dist/index.html` in a browser.
 
+## Dec 11 update: always-on journeys
+
+The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
+
+- **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; the always-on loop; and the journey overlaps band. The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
+- **Joint brief** (`src/brief.js`): six header fields, five sections, 18 questions and 2 optional ones; Marketing Enablement status and note; Partly and No answers feed What must be true.
+- **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
+- Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
+
+Details and rollback notes: `CHANGELOG-2026-12-11-always-on-journeys.md`, `CHANGELOG-2026-12-11-joint-brief-18.md`, `CHANGELOG-2026-12-11-teams-work-together.md` and `CHANGELOG.md`.
+
 ## Dec 10 update: Set It Up is the joint brief
 
 Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
@@ -14,7 +25,7 @@ Each pre-filled step box has thin pills: Tech & data (light orange) and AI (seaf
 
 ## Dec 10 update: see how this gets completed
 
-The brief no longer shows Answered by on each question. Each section has a See how this gets completed link with who decides, does the work, has a say and is kept informed for that section's activities, and every activity can be challenged. Details: `CHANGELOG-2026-12-10-how-completed.md`.
+Replaced on Dec 11 by See how teams work together (above). Details of the earlier version: `CHANGELOG-2026-12-10-how-completed.md`.
 
 ## Dec 10 update: better brief questions
 

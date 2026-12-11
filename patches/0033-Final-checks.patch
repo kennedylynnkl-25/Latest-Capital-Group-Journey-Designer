@@ -1,0 +1,127 @@
+From 50678742f8c840d8617c91efb87cfb15a5e4e165 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 00:24:48 +0000
+Subject: [PATCH] Final checks: illustrative tags on every timing, README
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    |  2 ++
+ README.md       | 13 ++++++++++++-
+ dist/index.html | 10 +++++-----
+ src/designer.js | 10 +++++-----
+ 4 files changed, 24 insertions(+), 11 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 0281881..a3758ad 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,8 @@ Patch 16 (Dec 10: technology, data and AI flags on each stage) has its own chang
+ Patch 17 (Dec 10: better brief questions) has its own change log: `CHANGELOG-2026-12-10-brief-questions.md`.
+ Patch 18 (Dec 10: see how this gets completed, in place of Answered by) has its own change log: `CHANGELOG-2026-12-10-how-completed.md`.
+ Patch 19 (Dec 10: technology, data and AI as switches) has its own change log: `CHANGELOG-2026-12-10-indicator-switches.md`.
++Patch 33 (Dec 11: final checks): the Illustrative tag now also shows on exits, bursts, actions and team review cadences that contain a timing (for example "No opens in 6 months", "Monthly"). README section for the Dec 11 update. Final checklist, run in a browser: every step and entry point in the three journeys has a trigger and an action and none is a calendar date; each journey has an entry point, at least one exit, no "END" and a stage 5 team review; the brief has exactly 18 questions and 2 optional ones in the five sections; roles stay hidden until "See how teams work together", and agree, challenge, comment and save survive a reload; the Day 2 readout has What must be true and How teams work together; and no banned wording appears anywhere in the app or its exports. Patch file: `patches/0033-Final-checks.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0033-Final-checks.patch`, then `python3 build.py`.
++
+ Patch 32 (Dec 11: readouts follow the always-on journeys): the Word and Markdown readouts and the journey's own downloads list the stages with their goals, every card with its type, trigger, action and where it leads (with the Legal/Compliance note where it applies), the always-on note, and the journey overlaps (illustrative, to confirm). The "Who decides" stage column and the step role columns are gone from these tables. The old overlap answers appear only if a table answered them. "Options added in the session" now also lists options typed under Other in the journey editors (tech & data, team review, overlap with). Tech & data by stage reads each step's own tools. Patch file: `patches/0032-Readouts-follow-always-on-journeys.patch`. Rollback: `git apply -R --exclude='dist/*' patches/0032-Readouts-follow-always-on-journeys.patch`, then `python3 build.py`.
+ 
+ Patch 31 (Dec 11: see how teams work together) has its own change log: `CHANGELOG-2026-12-11-teams-work-together.md`. Patch file: `patches/0031-See-how-teams-work-together.patch`.
+diff --git a/README.md b/README.md
+index 9bb8e7e..8dbe658 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,17 @@ Interactive workshop app for the Capital Group Marketing Activation Program. Tab
+ 
+ The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrative Marketing Hub shown on the Run and tune tab. Deploy it on Netlify (below), or open `dist/index.html` in a browser.
+ 
++## Dec 11 update: always-on journeys
++
++The three example journeys, the joint brief and the team roles now follow the always-on journeys deck (patches 29 to 33):
++
++- **Journey map** (`src/journeys.js`, `src/designer.js`): five stages with a goal each; step cards with a required trigger and action; entry points, decisions, exits, campaign bursts and stage 5 team reviews; journey checks; the always-on loop; and the journey overlaps band. The examples are Content-to-Known, Event Follow-Up and Meeting Follow-Up.
++- **Joint brief** (`src/brief.js`): six header fields, five sections, 18 questions and 2 optional ones; Marketing Enablement status and note; Partly and No answers feed What must be true.
++- **See how teams work together** (`src/teams.js`): roles per brief section in four lanes, with agree, challenge, drag to propose, comments and save. Day 2 lists contested roles first.
++- Every pick-many list ends with Other; what people type stays for the session, tagged "added in session", and is exported. Timings show an Illustrative tag, and consent and approvals say "Confirm with Legal/Compliance".
++
++Details and rollback notes: `CHANGELOG-2026-12-11-always-on-journeys.md`, `CHANGELOG-2026-12-11-joint-brief-18.md`, `CHANGELOG-2026-12-11-teams-work-together.md` and `CHANGELOG.md`.
++
+ ## Dec 10 update: Set It Up is the joint brief
+ 
+ Set It Up is now the joint brief from `docs/Simulator_Brief_Spec_2026-12-10.md`: header fields, then five sections of multi-select questions, each with Other, Answered by and an AI could pre-fill this checkbox. The wording across the app now says Audience team, Marketing Operations, roles table, Nurture and Transactional. What changed and how to undo it: `CHANGELOG-2026-12-10-joint-brief.md`.
+@@ -14,7 +25,7 @@ Each pre-filled step box has thin pills: Tech & data (light orange) and AI (seaf
+ 
+ ## Dec 10 update: see how this gets completed
+ 
+-The brief no longer shows Answered by on each question. Each section has a See how this gets completed link with who decides, does the work, has a say and is kept informed for that section's activities, and every activity can be challenged. Details: `CHANGELOG-2026-12-10-how-completed.md`.
++Replaced on Dec 11 by See how teams work together (above). Details of the earlier version: `CHANGELOG-2026-12-10-how-completed.md`.
+ 
+ ## Dec 10 update: better brief questions
+ 
+diff --git a/dist/index.html b/dist/index.html
+index 4090af5..2296295 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -4786,7 +4786,7 @@ const rowChip = k => `<span class="dz-row" title="${esc(rowTitle(k))}">${esc(row
+ /* ---------- the journey map: one card per node, by kind (src/journeys.js) ---------- */
+ const kindOf = s => s.kind || 'step';
+ const hasTA = s => ['step', 'entry'].includes(kindOf(s));
+-const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|threshold|limit)\b/i.test(String(v || ''));
++const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|daily|weekly|monthly|quarterly|threshold|limit)\b/i.test(String(v || ''));
+ const illus = () => '<span class="illus" title="A placeholder: timings, thresholds and rules are illustrative">Illustrative</span>';
+ const legalNote = () => `<span class="legal-n">${ic('shield', 11)} ${LEGAL_NOTE}</span>`;
+ /* A trigger is what the person did, or how long since they last did something. Never a calendar date. */
+@@ -4828,15 +4828,15 @@ function nodeBox(x, s){
+   const warn = bad.length ? `<div class="nd-warn">Needs ${esc(bad.join(', '))}</div>` : '';
+   if (k === 'decision') return `<div class="node fl-node nd-dec ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}
+     <div class="nd-dia"><b>${esc(s.q || 'New decision')}</b>${s.wait ? `<i>${esc(s.wait)}</i>` : ''}</div>${s.wait && isIllus(s.wait) ? `<div class="nd-c">${illus()}</div>` : ''}${nodeLinks(x, s)}${warn}</div>`;
+-  if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${warn}</div>`;
+-  if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}</div>${warn}</div>`;
++  if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${isIllus(s.where) ? ' ' + illus() : ''}${warn}</div>`;
++  if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}${isIllus(s.what) ? ' ' + illus() : ''}</div>${warn}</div>`;
+   const review = k === 'review';
+   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${k === 'entry' ? 'nd-entry' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}${ovMarks(x, s)}
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${k === 'entry' ? '<span class="nd-etag">Entry point</span><span class="nd-start" title="Start">Start ▶</span>' : ''}${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+-    ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+-      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}</span></div>`}
++    ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
++      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
+ }
+ const stepCard = nodeBox;
+diff --git a/src/designer.js b/src/designer.js
+index 295632b..5bb6742 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -164,7 +164,7 @@ const rowChip = k => `<span class="dz-row" title="${esc(rowTitle(k))}">${esc(row
+ /* ---------- the journey map: one card per node, by kind (src/journeys.js) ---------- */
+ const kindOf = s => s.kind || 'step';
+ const hasTA = s => ['step', 'entry'].includes(kindOf(s));
+-const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|threshold|limit)\b/i.test(String(v || ''));
++const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|daily|weekly|monthly|quarterly|threshold|limit)\b/i.test(String(v || ''));
+ const illus = () => '<span class="illus" title="A placeholder: timings, thresholds and rules are illustrative">Illustrative</span>';
+ const legalNote = () => `<span class="legal-n">${ic('shield', 11)} ${LEGAL_NOTE}</span>`;
+ /* A trigger is what the person did, or how long since they last did something. Never a calendar date. */
+@@ -206,15 +206,15 @@ function nodeBox(x, s){
+   const warn = bad.length ? `<div class="nd-warn">Needs ${esc(bad.join(', '))}</div>` : '';
+   if (k === 'decision') return `<div class="node fl-node nd-dec ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}
+     <div class="nd-dia"><b>${esc(s.q || 'New decision')}</b>${s.wait ? `<i>${esc(s.wait)}</i>` : ''}</div>${s.wait && isIllus(s.wait) ? `<div class="nd-c">${illus()}</div>` : ''}${nodeLinks(x, s)}${warn}</div>`;
+-  if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${warn}</div>`;
+-  if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}</div>${warn}</div>`;
++  if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${isIllus(s.where) ? ' ' + illus() : ''}${warn}</div>`;
++  if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}${isIllus(s.what) ? ' ' + illus() : ''}</div>${warn}</div>`;
+   const review = k === 'review';
+   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${k === 'entry' ? 'nd-entry' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
+     ${del}${ovMarks(x, s)}
+     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${k === 'entry' ? '<span class="nd-etag">Entry point</span><span class="nd-start" title="Start">Start ▶</span>' : ''}${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
+     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
+-    ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+-      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}</span></div>`}
++    ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
++      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
+     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
+ }
+ const stepCard = nodeBox;
+-- 
+2.43.0
+

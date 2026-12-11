@@ -4786,7 +4786,7 @@ const rowChip = k => `<span class="dz-row" title="${esc(rowTitle(k))}">${esc(row
 /* ---------- the journey map: one card per node, by kind (src/journeys.js) ---------- */
 const kindOf = s => s.kind || 'step';
 const hasTA = s => ['step', 'entry'].includes(kindOf(s));
-const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|threshold|limit)\b/i.test(String(v || ''));
+const isIllus = v => /\d|\b(day|days|week|weeks|month|months|hour|hours|year|years|daily|weekly|monthly|quarterly|threshold|limit)\b/i.test(String(v || ''));
 const illus = () => '<span class="illus" title="A placeholder: timings, thresholds and rules are illustrative">Illustrative</span>';
 const legalNote = () => `<span class="legal-n">${ic('shield', 11)} ${LEGAL_NOTE}</span>`;
 /* A trigger is what the person did, or how long since they last did something. Never a calendar date. */
@@ -4828,15 +4828,15 @@ function nodeBox(x, s){
   const warn = bad.length ? `<div class="nd-warn">Needs ${esc(bad.join(', '))}</div>` : '';
   if (k === 'decision') return `<div class="node fl-node nd-dec ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}
     <div class="nd-dia"><b>${esc(s.q || 'New decision')}</b>${s.wait ? `<i>${esc(s.wait)}</i>` : ''}</div>${s.wait && isIllus(s.wait) ? `<div class="nd-c">${illus()}</div>` : ''}${nodeLinks(x, s)}${warn}</div>`;
-  if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${warn}</div>`;
-  if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}</div>${warn}</div>`;
+  if (k === 'exit') return `<div class="node fl-node nd-exit ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-xl">Exit</span> ${esc(s.where || 'Where they go')}${isIllus(s.where) ? ' ' + illus() : ''}${warn}</div>`;
+  if (k === 'burst') return `<div class="node fl-node nd-burst ${on ? 'on' : ''} ${bad.length ? 'bad' : ''}" ${base}>${del}${ovMarks(x, s)}<span class="nd-bl">Campaign burst</span><div>${esc(s.what || 'What the burst is')}${isIllus(s.what) ? ' ' + illus() : ''}</div>${warn}</div>`;
   const review = k === 'review';
   return `<div class="node fl-node nd-step ${review ? 'nd-review' : ''} ${k === 'entry' ? 'nd-entry' : ''} ${on ? 'on' : ''} ${s.added ? 'added' : ''} ${bad.length ? 'bad' : ''}" ${base}>
     ${del}${ovMarks(x, s)}
     <div class="bd"><span class="fl-num">${esc(stepNum(x, s))}</span>${k === 'entry' ? '<span class="nd-etag">Entry point</span><span class="nd-start" title="Start">Start ▶</span>' : ''}${review ? '<span class="nd-rtag">Team review</span>' : ''}${s.status === 'changed' ? stBadge('changed') : ''}</div>
     <b>${esc(s.t || (review ? 'Team review' : 'New step'))}</b>
-    ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
-      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}</span></div>`}
+    ${review ? `<div class="nd-ta"><span><i>Team review:</i> ${esc(s.often || '—')}${isIllus(s.often) ? ' ' + illus() : ''}</span><span><i>Look at:</i> ${esc(s.look || '—')}</span></div>`
+      : `<div class="nd-ta"><span><i>Trigger:</i> ${esc(s.trg || '—')}${isIllus(s.trg) ? ' ' + illus() : ''}</span><span><i>Action:</i> ${esc(s.act || '—')}${isIllus(s.act) ? ' ' + illus() : ''}</span></div>`}
     ${s.legal ? `<div class="nd-c">${legalNote()}</div>` : ''}${nodeLinks(x, s)}${warn}${indPills(x, s)}</div>`;
 }
 const stepCard = nodeBox;
