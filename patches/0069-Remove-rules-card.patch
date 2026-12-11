@@ -1,0 +1,90 @@
+From 475e3db03e61ca79b6e34f94567e74c161f25b2f Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Fri, 11 Dec 2026 03:02:45 +0000
+Subject: [PATCH] Remove the Rules That Matter Most card
+
+Removes the Rules That Matter Most card and its Proposed note from under the journey map. The rules are still picked and saved in the brief, section 4.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 6 +-----
+ docs/guide.html | 7 +++++++
+ src/designer.js | 6 +-----
+ 4 files changed, 11 insertions(+), 10 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 6fb00dd..358e301 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 69 (Dec 11: removed the Rules That Matter Most card under the journey map. Rules are still picked in the brief, section 4.) Rollback: `git apply -R --exclude='dist/*' patches/0069-Remove-rules-card.patch`
++
+ Patch 68 (Dec 11: updated four Ask anything FAQ and Terms lines to match the current screens: journey checks, entry points, AI could pre-fill this, and sharing.) Rollback: `git apply -R --exclude='dist/*' patches/0068-Ask-anything-FAQ-current.patch`
+ 
+ Patch 67 (Dec 11: added the Ask anything help panel, top right on every page. It answers only from the Terms and FAQ and the current page. Needs ANTHROPIC_API_KEY in Netlify; without it, it shows the closest Terms and FAQ entries.) Rollback: `git apply -R --exclude='dist/*' patches/0067-Ask-anything.patch`
+diff --git a/dist/index.html b/dist/index.html
+index f9d4b59..bce2eed 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5088,14 +5088,10 @@ function jdBar(x){
+   return `<div class="jd-bar ${empty ? 'empty' : ''}"><div><b>${empty ? 'This journey has no cards yet.' : 'Start from the brief'}</b><span>${empty ? 'Fill in the brief, then draft the journey from it. Or add cards to any stage below.' : 'Draft cards from the brief\'s answers: entry points, the ask, follow-up, Sales, exits and the team review.'}${x.drafted ? ' Last drafted ' + esc(x.drafted) + '.' : ''}</span></div>${jbDraftBtn(empty)}</div>`;
+ }
+ function flowSection(j, x){
+-  const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
++  const sp = jspec(j.id);
+   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
+     ${jdBar(x)}
+     ${region('board', () => runBoard(j, jxCur()))}
+-    <div class="dz-two dz-one">
+-      <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
+-        <div class="small muted" style="margin-top:8px">Proposed: set once for the platform; who decides is to confirm with CG.</div></div>
+-    </div>
+     ${region('scen', () => scBlock(j))}
+   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
+ }
+diff --git a/docs/guide.html b/docs/guide.html
+index 219ffff..bbf96d8 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,13 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>69. Rules card removed from the journey</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0069</p>
++<ul>
++<li>The Rules That Matter Most card and its Proposed note no longer show under the journey map.</li>
++<li>Rules are still picked and saved in the brief, section 4.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0069-Remove-rules-card.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>68. Ask anything: FAQ matches the screens</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0068</p>
+ <ul>
+diff --git a/src/designer.js b/src/designer.js
+index 7c0681a..b19a1a5 100644
+--- a/src/designer.js
++++ b/src/designer.js
+@@ -541,14 +541,10 @@ function jdBar(x){
+   return `<div class="jd-bar ${empty ? 'empty' : ''}"><div><b>${empty ? 'This journey has no cards yet.' : 'Start from the brief'}</b><span>${empty ? 'Fill in the brief, then draft the journey from it. Or add cards to any stage below.' : 'Draft cards from the brief\'s answers: entry points, the ask, follow-up, Sales, exits and the team review.'}${x.drafted ? ' Last drafted ' + esc(x.drafted) + '.' : ''}</span></div>${jbDraftBtn(empty)}</div>`;
+ }
+ function flowSection(j, x){
+-  const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
++  const sp = jspec(j.id);
+   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
+     ${jdBar(x)}
+     ${region('board', () => runBoard(j, jxCur()))}
+-    <div class="dz-two dz-one">
+-      <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
+-        <div class="small muted" style="margin-top:8px">Proposed: set once for the platform; who decides is to confirm with CG.</div></div>
+-    </div>
+     ${region('scen', () => scBlock(j))}
+   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
+ }
+-- 
+2.43.0
+

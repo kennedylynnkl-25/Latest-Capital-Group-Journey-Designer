@@ -541,14 +541,10 @@ function jdBar(x){
   return `<div class="jd-bar ${empty ? 'empty' : ''}"><div><b>${empty ? 'This journey has no cards yet.' : 'Start from the brief'}</b><span>${empty ? 'Fill in the brief, then draft the journey from it. Or add cards to any stage below.' : 'Draft cards from the brief\'s answers: entry points, the ask, follow-up, Sales, exits and the team review.'}${x.drafted ? ' Last drafted ' + esc(x.drafted) + '.' : ''}</span></div>${jbDraftBtn(empty)}</div>`;
 }
 function flowSection(j, x){
-  const sp = jspec(j.id); const rules = ((jbState(j.id).f.rules || {}).v || []);
+  const sp = jspec(j.id);
   return `${flowStrip(j)}<div class="jgrid ${x.sel ? 'open' : ''}"><div class="jleft">
     ${jdBar(x)}
     ${region('board', () => runBoard(j, jxCur()))}
-    <div class="dz-two dz-one">
-      <div class="card"><div class="h3">Rules That Matter Most</div><ul class="dz-ul" style="margin-top:10px">${rules.map(r => `<li>${esc(r)}</li>`).join('') || '<li class="muted">None picked yet. Pick them in the brief, section 4.</li>'}</ul>
-        <div class="small muted" style="margin-top:8px">Proposed: set once for the platform; who decides is to confirm with CG.</div></div>
-    </div>
     ${region('scen', () => scBlock(j))}
   </div><div class="jright" role="complementary" aria-label="Edit the selected box"><button class="jp-x" data-act="jxSel" data-k="" title="Close (Esc)" aria-label="Close the panel">×</button>${region('editor', () => stepEditorPanel(jxCur()))}</div></div>`;
 }
