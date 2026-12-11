@@ -16,8 +16,7 @@ const HOME_CARDS = [
     d:"Sales logs a meeting; the journey prepares, follows up and keeps content going until there's an outcome."}
 ];
 const homeType = id => (typeof jbState === 'function' && jbState(id).type) || '';
-function homeTests(id){ const l = scList(id); const more = l.length - 2;
-  return l.slice(0, 2).map(c => `<span>${esc(c.q)}</span>`).join('') + (more > 0 ? `<span class="hm-more">+ ${more} more scenario card${more === 1 ? '' : 's'}</span>` : ''); }
+function homeTests(id){ return scList(id).slice(0, 2).map(c => `<span>${esc(c.q)}</span>`).join(''); }
 /* Dec 11 v2 deck, orientation slide: what teams do, the touchpoints and where each stage shows up in the three journeys */
 const HOME_STAGES = [
   {t:'1. Identify and segment', d:'Who matters, and why', c:'#0B2E59', does:['Plan segment priorities and journey goals', 'Define and refresh audiences', 'Surface priority clients, prospects and signals'], tp:'CRM and prospect data; paid social and web', inj:'Paid ads, search, an event audience, a meeting logged in CRM'},
@@ -37,8 +36,8 @@ function homeJourneys(){
   const card = c => { const cur = S.cur === c.id;
     return `<a class="hm-card ${cur ? 'cur' : ''}" href="#/journey/${c.id}" data-act="setAud" data-aud="${c.aud}" data-to="journey/${c.id}">
       <span class="hm-ch"><span class="hm-ic">${ic(c.icon, 16)}</span><span class="hm-pod"><i>${esc(c.pod.split(' · ')[0])}${homeType(c.id) ? `<span class="hm-tag">${esc(homeType(c.id))}</span>` : ''}</i>${esc(c.pod.split(' · ')[1])}</span></span>
-      <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd">${esc(c.d)}</span>
-      <span class="hm-tl">What it tests · the scenario cards</span><span class="hm-tests">${homeTests(c.id)}</span>
+      <span class="hm-ct">${esc(c.t)}</span><span class="hm-cd"><b>Example:</b> ${esc(c.d)}</span>
+      <span class="hm-tl">What it tests</span><span class="hm-tests">${homeTests(c.id)}</span>
       <span class="hm-go">${cur ? 'Continue this journey' : 'Design this journey'} ${ic('arrow', 15)}</span></a>`; };
   return `<div class="hm-h2row"><h2>The Journeys</h2><span>${WS.teamLine()}</span></div>
     <div class="hm-cards">${HOME_CARDS.map(card).join('')}

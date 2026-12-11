@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 56 (Dec 11: Home cards: description starts with Example:, label is What it tests, no + more scenario cards line Rollback: `git apply -R --exclude='dist/*' patches/0056-Home-card-example-label.patch`
+
 Patch 55 (Dec 11: Home: removed the From → To and Saved journeys tabs; old links open The Journeys Rollback: `git apply -R --exclude='dist/*' patches/0055-Remove-FromTo-and-Saved-tabs.patch`
 
 Patch 54 (Dec 11: the On Monday, for validation box under the Home Activation Stages grid is gone; the source line below it stays. Rollback: `git apply -R --exclude='dist/*' patches/0054-Remove-validation-note.patch`
