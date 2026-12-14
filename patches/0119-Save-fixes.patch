@@ -1,0 +1,102 @@
+From a015f03913000e17ac1efe0aa60700b2d7e65407 Mon Sep 17 00:00:00 2001
+From: Kennedy Lynn <kennedylynn.kl@gmail.com>
+Date: Mon, 14 Dec 2026 17:09:27 +0000
+Subject: [PATCH] Save fixes: run-stage roles and re-saving a section
+
+Who does what saves in the Run and refine stages now record against the right stage. Saving a Set it up section again after an edit now re-saves it instead of clearing the save.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EPwFGD71wSLaA6ZBENKM6g
+---
+ CHANGELOG.md    | 2 ++
+ dist/index.html | 6 +++---
+ docs/guide.html | 6 ++++++
+ src/brief.js    | 4 ++--
+ src/teams.js    | 2 +-
+ 5 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index fb5f1aa..10cfc91 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
+ To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
+ Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
+ 
++Patch 119 (Dec 11: Save fixes. Who does what: saves in Run and refine stages went to the wrong key and recorded no stage name; twSave now uses twNorm. Set it up: clicking Save on an already-saved section cleared the save, so edits made after saving could be lost from What we decided; Save now always saves and records the current answers. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0119-Save-fixes.patch`
++
+ Patch 118 (Dec 11: Removed meCh, meConsent and meTrack (all readiness questions now gone), their example answers and import mapping; removed the What must be true block (output letters now run B to E), the readout section, the Show and tell readiness dot, the 'Close the readiness gaps' next step and the KB entries. Saved answers kept but not shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0118-No-readiness-questions.patch`
+ 
+ Patch 117 (Dec 11: Removed the example-answers note under the Set It Up section footer. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0117-No-example-note.patch`
+diff --git a/dist/index.html b/dist/index.html
+index f20a52c..0389047 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -6193,8 +6193,8 @@ ACT.jbOtherAdd = t => jbAddOther(t.dataset.f);
+ document.addEventListener('keydown', e => { const t = e.target; if (!t.dataset || !t.dataset.jbOther) return;
+   if (e.key === 'Enter') { e.preventDefault(); UNDO.user = 'click'; undoAct = 'jbOtherAdd'; jbAddOther(t.dataset.jbOther); UNDO.user = null; } else if (e.key === 'Escape') { e.stopImmediatePropagation(); JB_OTHER = null; refresh('setupboard'); } }, true);
+ ACT.jbSave = () => { JB_ED = new Set(); const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
+-  jb.done = jb.done || {}; jb.done[n] = jb.done[n] ? null : now();
+-  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
++  jb.done = jb.done || {}; jb.done[n] = now();
++  { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
+     editMark(); if (n < 5) { x.jbSec = n + 1; MS_OPEN = null; } toast('Section saved to What we decided'); }
+   jbRe(); };
+ 
+@@ -6803,7 +6803,7 @@ ACT.twUnmove = t => { const T = twState(jbCur(), twN()); delete T.mv[t.dataset.t
+ ACT.twCom = () => { const a = $('[data-tw="com"]'); const text = (a ? a.value : '').trim(); if (!text) { if (a) a.focus(); return; }
+   const T = twState(jbCur(), twN()); T.cm.push({id: uid(), text, by: twAuthor(), at: now()}); twRe(); toast('Comment added'); };
+ ACT.twComDel = t => { const T = twState(jbCur(), twN()); T.cm = T.cm.filter(c => c.id !== t.dataset.id); twRe(); };
+-ACT.twSave = t => { const n = +t.dataset.n; const jb = jbCur(); const T = twState(jb, n);
++ACT.twSave = t => { const n = twNorm(t.dataset.n); const jb = jbCur(); const T = twState(jb, n);
+   const iss = twOwnerIssues(jb, n); T.saved = now();
+   record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + twSetLbl(twSets().find(s => s.n === n) || {n, t: ''}), choice: twSummary(jb, n) || 'Saved with no changes to the proposed roles', type:'Teams'});
+   twRe(); toast(iss.length ? 'Saved. Each task needs exactly one owner: check the warning.' : 'Saved to What we decided'); };
+diff --git a/docs/guide.html b/docs/guide.html
+index aa665bf..94e4687 100644
+--- a/docs/guide.html
++++ b/docs/guide.html
+@@ -297,6 +297,12 @@ mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+ </section>
+ </section><section role="tabpanel" id="view-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+ 
++<section class="gd-card"><h2>119. Saving now works the same everywhere</h2>
++<p class="gd-meta">Dec 11, 2026 · Patch 0119</p>
++<ul>
++<li>Run and refine roles now save to What we decided with the stage name.</li><li>Clicking Save on a Set it up section you have already saved now saves your latest answers again, instead of clearing the save.</li>
++<li>Rollback: <code>git apply -R --exclude='dist/*' patches/0119-Save-fixes.patch</code></li>
++</ul></section>
+ <section class="gd-card"><h2>118. Readiness questions removed</h2>
+ <p class="gd-meta">Dec 11, 2026 · Patch 0118</p>
+ <ul>
+diff --git a/src/brief.js b/src/brief.js
+index 9aeb187..eba82cf 100644
+--- a/src/brief.js
++++ b/src/brief.js
+@@ -362,8 +362,8 @@ ACT.jbOtherAdd = t => jbAddOther(t.dataset.f);
+ document.addEventListener('keydown', e => { const t = e.target; if (!t.dataset || !t.dataset.jbOther) return;
+   if (e.key === 'Enter') { e.preventDefault(); UNDO.user = 'click'; undoAct = 'jbOtherAdd'; jbAddOther(t.dataset.jbOther); UNDO.user = null; } else if (e.key === 'Escape') { e.stopImmediatePropagation(); JB_OTHER = null; refresh('setupboard'); } }, true);
+ ACT.jbSave = () => { JB_ED = new Set(); const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
+-  jb.done = jb.done || {}; jb.done[n] = jb.done[n] ? null : now();
+-  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
++  jb.done = jb.done || {}; jb.done[n] = now();
++  { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
+     editMark(); if (n < 5) { x.jbSec = n + 1; MS_OPEN = null; } toast('Section saved to What we decided'); }
+   jbRe(); };
+ 
+diff --git a/src/teams.js b/src/teams.js
+index 25e4b8e..dbf0446 100644
+--- a/src/teams.js
++++ b/src/teams.js
+@@ -196,7 +196,7 @@ ACT.twUnmove = t => { const T = twState(jbCur(), twN()); delete T.mv[t.dataset.t
+ ACT.twCom = () => { const a = $('[data-tw="com"]'); const text = (a ? a.value : '').trim(); if (!text) { if (a) a.focus(); return; }
+   const T = twState(jbCur(), twN()); T.cm.push({id: uid(), text, by: twAuthor(), at: now()}); twRe(); toast('Comment added'); };
+ ACT.twComDel = t => { const T = twState(jbCur(), twN()); T.cm = T.cm.filter(c => c.id !== t.dataset.id); twRe(); };
+-ACT.twSave = t => { const n = +t.dataset.n; const jb = jbCur(); const T = twState(jb, n);
++ACT.twSave = t => { const n = twNorm(t.dataset.n); const jb = jbCur(); const T = twState(jb, n);
+   const iss = twOwnerIssues(jb, n); T.saved = now();
+   record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + twSetLbl(twSets().find(s => s.n === n) || {n, t: ''}), choice: twSummary(jb, n) || 'Saved with no changes to the proposed roles', type:'Teams'});
+   twRe(); toast(iss.length ? 'Saved. Each task needs exactly one owner: check the warning.' : 'Saved to What we decided'); };
+-- 
+2.43.0
+

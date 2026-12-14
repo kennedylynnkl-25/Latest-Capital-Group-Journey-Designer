@@ -362,8 +362,8 @@ ACT.jbOtherAdd = t => jbAddOther(t.dataset.f);
 document.addEventListener('keydown', e => { const t = e.target; if (!t.dataset || !t.dataset.jbOther) return;
   if (e.key === 'Enter') { e.preventDefault(); UNDO.user = 'click'; undoAct = 'jbOtherAdd'; jbAddOther(t.dataset.jbOther); UNDO.user = null; } else if (e.key === 'Escape') { e.stopImmediatePropagation(); JB_OTHER = null; refresh('setupboard'); } }, true);
 ACT.jbSave = () => { JB_ED = new Set(); const x = jxCur(); const jb = jbCur(); const n = Math.min(Math.max(+x.jbSec || 1, 1), 5); const sec = JB_SECS[n - 1];
-  jb.done = jb.done || {}; jb.done[n] = jb.done[n] ? null : now();
-  if (jb.done[n]) { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
+  jb.done = jb.done || {}; jb.done[n] = now();
+  { record({screen:'Set it up', what: J(S.cur).name + ' · brief · ' + sec.t, choice: jbShown(jb, sec).map(f => f.q + ' ' + (jbVal(f, jb.f[f.id], S.cur) || 'not answered')).join(' · '), type:'Brief section'});
     editMark(); if (n < 5) { x.jbSec = n + 1; MS_OPEN = null; } toast('Section saved to What we decided'); }
   jbRe(); };
 

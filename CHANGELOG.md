@@ -5,6 +5,8 @@ Each numbered entry is one patch file in `patches/` (made with `git format-patch
 To undo one in your repo: `git apply -R --exclude='dist/*' patches/<file>.patch`, then `python3 build.py` to rebuild `dist/`. To review one: open the patch file, or `git apply --stat patches/<file>.patch`.
 Undo patches newest first: each patch builds on the ones before it, so to undo one, undo every later patch first.
 
+Patch 119 (Dec 11: Save fixes. Who does what: saves in Run and refine stages went to the wrong key and recorded no stage name; twSave now uses twNorm. Set it up: clicking Save on an already-saved section cleared the save, so edits made after saving could be lost from What we decided; Save now always saves and records the current answers. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0119-Save-fixes.patch`
+
 Patch 118 (Dec 11: Removed meCh, meConsent and meTrack (all readiness questions now gone), their example answers and import mapping; removed the What must be true block (output letters now run B to E), the readout section, the Show and tell readiness dot, the 'Close the readiness gaps' next step and the KB entries. Saved answers kept but not shown. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0118-No-readiness-questions.patch`
 
 Patch 117 (Dec 11: Removed the example-answers note under the Set It Up section footer. (Rollback: revert this patch.) Rollback: `git apply -R --exclude='dist/*' patches/0117-No-example-note.patch`

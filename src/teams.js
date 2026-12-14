@@ -196,7 +196,7 @@ ACT.twUnmove = t => { const T = twState(jbCur(), twN()); delete T.mv[t.dataset.t
 ACT.twCom = () => { const a = $('[data-tw="com"]'); const text = (a ? a.value : '').trim(); if (!text) { if (a) a.focus(); return; }
   const T = twState(jbCur(), twN()); T.cm.push({id: uid(), text, by: twAuthor(), at: now()}); twRe(); toast('Comment added'); };
 ACT.twComDel = t => { const T = twState(jbCur(), twN()); T.cm = T.cm.filter(c => c.id !== t.dataset.id); twRe(); };
-ACT.twSave = t => { const n = +t.dataset.n; const jb = jbCur(); const T = twState(jb, n);
+ACT.twSave = t => { const n = twNorm(t.dataset.n); const jb = jbCur(); const T = twState(jb, n);
   const iss = twOwnerIssues(jb, n); T.saved = now();
   record({screen:'Set it up', what: J(S.cur).name + ' · how teams work together · ' + twSetLbl(twSets().find(s => s.n === n) || {n, t: ''}), choice: twSummary(jb, n) || 'Saved with no changes to the proposed roles', type:'Teams'});
   twRe(); toast(iss.length ? 'Saved. Each task needs exactly one owner: check the warning.' : 'Saved to What we decided'); };
